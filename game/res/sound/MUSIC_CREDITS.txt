@@ -1,0 +1,121 @@
+SCENE MUSIC CREDITS / 场景配乐署名 (Maou Redux v0.6.8)
+========================================================================
+
+[Part 1: 原版基础场景配乐 — 魔王魂 / MaouDamashii]
+音楽：魔王魂 / Music: MaouDamashii
+作曲：森田交一 / Composer: Koichi Morita
+Official website: https://maou.audio/
+Official terms: https://maou.audio/rule/
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+- maoudamashii-fantasy06.mp3 (ファンタジー06 — 新世界へ) -> https://maou.audio/bgm_fantasy06/
+- maoudamashii-fantasy07-loop.mp3 (ファンタジー07 — 深層で見た太陽) -> https://maou.audio/bgm_fantasy07/
+- maoudamashii-fantasy08-loop.mp3 (ファンタジー08 — 旅路の音) -> https://maou.audio/bgm_fantasy08/
+- maoudamashii-fantasy09-loop.mp3 (ファンタジー09 — 闇に眠る場所) -> https://maou.audio/bgm_fantasy09/
+- maoudamashii-fantasy10-loop.mp3 (ファンタジー10 — ひとときの休息) -> https://maou.audio/bgm_fantasy10/
+- maoudamashii-fantasy12-loop.mp3 (ファンタジー12 — 戦術的構想) -> https://maou.audio/bgm_fantasy12/
+- maoudamashii-fantasy13-loop.mp3 (ファンタジー13 — 新たな大地) -> https://maou.audio/bgm_fantasy13/
+- maoudamashii-fantasy15-loop.mp3 (ファンタジー15 — 駆け抜ける戦場の嵐) -> https://maou.audio/bgm_fantasy15/
+- maoudamashii-orchestra15.mp3 (オーケストラ15) -> https://maou.audio/bgm_orchestra15/
+- maoudamashii-healing17.mp3 (ヒーリング17 · 人魚の目覚め) -> https://maou.audio/bgm_healing17/
+- maoudamashii-fantasy01-loop.mp3 (ファンタジー01 · Vast world) -> https://maou.audio/bgm_fantasy01/
+- maoudamashii-dungeon16.mp3 (ダンジョン16) -> https://maou.audio/game_dangeon16/
+- maoudamashii-fantasy05-loop.mp3 (ファンタジー05 · Peaceful Place) -> https://maou.audio/bgm_fantasy05/
+- maoudamashii-fantasy03-loop.mp3 (ファンタジー03 · 戦いのアーチ) -> https://maou.audio/bgm_fantasy03/
+- maoudamashii-fantasy14.mp3 (ファンタジー14 · やすらぎの丘) -> https://maou.audio/bgm_fantasy14/
+- maoudamashii-fantasy11-loop.mp3 (ファンタジー11 · bravery heart) -> https://maou.audio/bgm_fantasy11/
+
+------------------------------------------------------------------------
+[Part 2: v0.6.8 调教四态心境曲库与魔城主界面机能专曲 — PeriTune]
+音楽：PeriTune / Music: PeriTune
+作曲：ムツキセイ / Composer: Sei Mutsuki
+Official website: https://peritune.com/
+Master Track List: https://peritune.com/freematerial_list/
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Auto-fetch script: `node tools/fetch-bgm.cjs`
+
+1. 调教 · 初见/阴森抗拒 (training_cold):
+   - peritune-creep.mp3 (Creep)
+     Page: https://peritune.com/blog/2022/06/28/creep/
+     Direct MP3: https://peritune.com/music/PerituneMaterial_Creep.mp3
+   - peritune-echoed-art.mp3 (Echoed_Art)
+     Page: https://peritune.com/blog/2023/10/13/echoed_art/
+     Direct MP3: https://peritune.com/music/Peritune_Echoed_Art.mp3
+
+2. 调教 · 屈服/顺从沉沦 (training_sub):
+   - peritune-grief2-musicbox.mp3 (Grief2 Musicbox)
+     Page: https://peritune.com/freematerial_list/
+     Direct MP3: https://peritune.com/music/PerituneMaterial_Grief2_musicbox.mp3
+   - peritune-dark-moon.mp3 (Dark_Moon)
+     Page: https://peritune.com/blog/2022/01/30/dark_moon/
+     Direct MP3: https://peritune.com/music/PerituneMaterial_Dark_Moon.mp3
+
+3. 调教 · 爱慕/纯爱温存 & 魔王内殿 (training_love / harem):
+   - peritune-tender-gaze.mp3 (Tender_Gaze)
+     Page: https://peritune.com/blog/2024/05/17/tender_gaze/
+     Direct MP3: https://peritune.com/music/Peritune_Tender_Gaze.mp3
+   - peritune-recollection.mp3 (Recollection)
+     Page: https://peritune.com/blog/2022/05/03/recollection/
+     Direct MP3: https://peritune.com/music/PerituneMaterial_Recollection.mp3
+
+4. 调教 · 淫乱/妖艳沉沦 (training_lust):
+   - peritune-obsession.mp3 (Obsession)
+     Page: https://peritune.com/freematerial_list/
+     Direct MP3: https://peritune.com/music/PerituneMaterial_Obsession.mp3
+   - peritune-nook-nights.mp3 (Nook_Nights)
+     Page: https://peritune.com/blog/2023/10/25/nook_nights/
+     Direct MP3: https://peritune.com/music/Peritune_Nook_Nights.mp3
+
+5. [997] 悬赏看板 & [114] 打工公会 (guild):
+   - peritune-backstreet-swing.mp3 (Backstreet_Swing)
+     Page: https://peritune.com/freematerial_list/
+     Direct MP3: https://peritune.com/music/PeriTune_Backstreet_Swing.mp3
+   - stronghold-2.mp3 (内置经典曲目 据点2.mp3)
+
+6. [113] 魔界银行 & [107] 购物 / [108] 换装 (shop):
+   - peritune-gilded-bazaar.mp3 (Gilded_Bazaar)
+     Page: https://peritune.com/blog/2026/03/26/gilded-bazaar/
+     Direct MP3: https://peritune.com/music/Peritune_Gilded_Bazaar.mp3
+   - peritune-clay-and-spice.mp3 (Clay_and_Spice)
+     Page: https://peritune.com/blog/2025/04/13/clay_and_spice/
+     Direct MP3: https://peritune.com/music/Peritune_Clay_and_Spice.mp3
+
+7. [111]/[888] 魔城领地 · 炼金工坊 (atelier):
+   - peritune-gentle-brew.mp3 (Gentle_Brew)
+     Page: https://peritune.com/blog/2025/01/22/gentle_brew/
+     Direct MP3: https://peritune.com/music/Peritune_Gentle_Brew.mp3
+   - peritune-cackle-cauldro.mp3 (Cackle_Cauldro)
+     Page: https://peritune.com/blog/2025/03/23/cackle_cauldro/
+     Direct MP3: https://peritune.com/music/Peritune_Cackle_Cauldro.mp3
+
+8. [110] 秘密实验室 & [120] 魔物召唤祭坛 (lab / summon):
+   - peritune-cryptic-canvas.mp3 (Cryptic_Canvas)
+     Page: https://peritune.com/freematerial_list/
+     Direct MP3: https://peritune.com/music/Peritune_Cryptic_Canvas.mp3
+   - peritune-foreboding.mp3 (Foreboding)
+     Page: https://peritune.com/blog/2022/11/15/foreboding/
+     Direct MP3: https://peritune.com/music/PerituneMaterial_Foreboding.mp3
+
+9. [115] 远征：向着世界之外 (expedition):
+   - peritune-dual-illusions.mp3 (Dual_Illusions)
+     Page: https://peritune.com/blog/2024/03/02/dual_illusions/
+     Direct MP3: https://peritune.com/music/Peritune_Dual_Illusions.mp3
+   - peritune-black-crystal.mp3 (Black_Crystal)
+     Page: https://peritune.com/blog/2023/11/23/black_crystal/
+     Direct MP3: https://peritune.com/music/Peritune_Black_Crystal.mp3
+
+10. [115] 地牢审讯室 & [103] 公开处刑 (interrogate / execution):
+   - peritune-midnight-masquerade.mp3 (Midnight_Masquerade)
+     Page: https://peritune.com/blog/2023/06/15/midnight_masquerade/
+     Direct MP3: https://peritune.com/music/Peritune_Midnight_Masquerade.mp3
+   - peritune-crimson-moon.mp3 (Crimson_Moon)
+     Page: https://peritune.com/blog/2023/12/07/crimson_moon/
+     Direct MP3: https://peritune.com/music/Peritune_Crimson_Moon.mp3
+
+11. [996] 实绩 / [998] 魔王调教典 / [101] 角色档案 (library):
+   - great-library.mp3 (内置经典曲目 大书库.mp3)
+   - peritune-cerebral-maze.mp3 (Cerebral_Maze)
+     Page: https://peritune.com/blog/2026/03/17/cerebral_maze/
+     Direct MP3: https://peritune.com/music/Peritune_Cerebral_Maze.mp3

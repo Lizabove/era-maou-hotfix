@@ -1,0 +1,48 @@
+;====背景音乐====
+; 三首内置经典 BGM（issue #69）。注册名就是调用点 era.playMusic 的实参，磁盘文件名
+; 用 ASCII kebab-case——两列分开，调用点 era.playMusic('据点2.mp3') / era.playMusic('大书库.mp3') 直接生效。
+TFM-003A_17.mp3,TFM-003A_17.mp3
+据点2.mp3,stronghold-2.mp3
+大书库.mp3,great-library.mp3
+; 场景配乐（基础篇）：音楽：魔王魂／作曲：森田交一。详情见MUSIC_CREDITS.txt。
+BGM_OPENING,maoudamashii-fantasy06.mp3
+BGM_QUIET,maoudamashii-fantasy07-loop.mp3
+BGM_INVASION,maoudamashii-fantasy08-loop.mp3
+BGM_DUNGEON,maoudamashii-fantasy09-loop.mp3
+BGM_MAIN,maoudamashii-fantasy10-loop.mp3
+BGM_BATTLE,maoudamashii-fantasy12-loop.mp3
+BGM_ENDING,maoudamashii-fantasy13-loop.mp3
+BGM_BOSS,maoudamashii-fantasy15-loop.mp3
+
+; Alternate scene tracks: music by MaouDamashii / Koichi Morita.
+BGM_OPENING_ALT,maoudamashii-orchestra15.mp3
+BGM_QUIET_ALT,maoudamashii-healing17.mp3
+BGM_INVASION_ALT,maoudamashii-fantasy01-loop.mp3
+BGM_DUNGEON_ALT,maoudamashii-dungeon16.mp3
+BGM_MAIN_ALT,maoudamashii-fantasy05-loop.mp3
+BGM_BATTLE_ALT,maoudamashii-fantasy03-loop.mp3
+BGM_ENDING_ALT,maoudamashii-fantasy14.mp3
+BGM_BOSS_ALT,maoudamashii-fantasy11-loop.mp3
+
+; v0.6.8 新增：调教四态心境曲库与魔城主界面机能专曲（音楽：PeriTune / ムツキセイ CC BY 4.0）
+; 由 node tools/fetch-bgm.cjs 一键拉取至 game/res/sound/ 目录。
+BGM_TRAIN_COLD,peritune-creep.mp3
+BGM_TRAIN_COLD_ALT,peritune-echoed-art.mp3
+BGM_TRAIN_SUB,peritune-grief2-musicbox.mp3
+BGM_TRAIN_SUB_ALT,peritune-dark-moon.mp3
+BGM_TRAIN_LOVE,peritune-tender-gaze.mp3
+BGM_TRAIN_LOVE_ALT,peritune-recollection.mp3
+BGM_TRAIN_LUST,peritune-obsession.mp3
+BGM_TRAIN_LUST_ALT,peritune-nook-nights.mp3
+BGM_GUILD,peritune-backstreet-swing.mp3
+BGM_SHOP,peritune-gilded-bazaar.mp3
+BGM_SHOP_ALT,peritune-clay-and-spice.mp3
+BGM_ATELIER,peritune-gentle-brew.mp3
+BGM_ATELIER_ALT,peritune-cackle-cauldro.mp3
+BGM_LAB,peritune-cryptic-canvas.mp3
+BGM_LAB_ALT,peritune-foreboding.mp3
+BGM_EXPEDITION,peritune-dual-illusions.mp3
+BGM_EXPEDITION_ALT,peritune-black-crystal.mp3
+BGM_EXECUTION,peritune-midnight-masquerade.mp3
+BGM_EXECUTION_ALT,peritune-crimson-moon.mp3
+BGM_LIBRARY_ALT,peritune-cerebral-maze.mp3

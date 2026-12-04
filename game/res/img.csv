@@ -1,0 +1,15 @@
+;====菜单通用====
+; UI 图标注册表（issue #69）：「注册名,文件名」两列，头像素材不在这张表里。
+; 引擎装载行为（app.asar eraStart 实证）：注册名统一小写落表；查名
+; （playMusic/checkImage/printImage/printWholeImage）同样先小写再查。
+; 文件名两处写成小写 .png（COVER_WHITE 与 WHITE_L），与仓库文件一致：
+; Windows/WSL-NTFS 大小写不敏感会掩盖不匹配，ext4 工作树（变异检查的
+; 并行副本）上「同目录存在」即红——文件名要与磁盘精确匹配。
+; TITLE.png 已恢复同目录旧引擎原作 eraMaouEX 的 800×155 透明标题图，
+; 宽高由引擎注册时自动读取。
+HEART,HEART.png
+HEART_R,HEART_R.png
+HEART_B,HEART_B.png
+TITLE,TITLE.png
+COVER_WHITE,COVER_WHITE.png
+ROW_WHITE,WHITE_L.png

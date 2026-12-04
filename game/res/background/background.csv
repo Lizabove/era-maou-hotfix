@@ -1,0 +1,20 @@
+; P0 atmosphere backgrounds. Registration names are case-insensitive; file names are exact.
+BG_MAIN,bg_main.png
+BG_TRAINING,bg_training.png
+BG_TRAINING_LOVE,bg_training_love.png
+BG_TRAINING_LUST,bg_training_lust.png
+BG_BATTLE,bg_battle.png
+BG_CASTLE,bg_castle.png
+BG_DUNGEON,bg_dungeon.png
+BG_QUEST,bg_quest.png
+BG_BANK,bg_bank.png
+BG_GUILD,bg_guild.png
+BG_SHOP,bg_shop.png
+BG_ATELIER,bg_atelier.png
+BG_LAB,bg_lab.png
+BG_SUMMON,bg_summon.png
+BG_INVASION,bg_invasion.png
+BG_EXPEDITION,bg_expedition.png
+BG_INTERROGATE,bg_interrogate.png
+BG_HAREM,bg_harem.png
+BG_LIBRARY,bg_library.png

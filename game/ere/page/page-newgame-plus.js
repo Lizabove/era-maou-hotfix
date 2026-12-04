@@ -1,0 +1,416 @@
+/**
+ * @file 二周目入口（天界终章 · 大纲 A 的「500 天通关档 → 二周目」，2026-10-20）。
+ *
+ * 操作者拍板：**丙 全带**——角色（含剧情角色）、等级、好感、金钱、道具全部
+ * 继承；只重置**本局进度**（时间轴、四界侵攻/征服、天神宫、终章阶段）。
+ *
+ * == 流程 ==
+ *
+ * 标题画面按 `[1] 新的猎物` → 先试读 `CLEAR_SLOT`（98 号通关档）：
+ *
+ *   1. **不存通关档 / 备注不是「一周目通关」** → 返回 false，
+ *      标题照旧走一周目新游戏（`resetData` + 加 0 号 + `BEGIN FIRST`）；
+ *   2. `era.loadData(98)` 失败（版本不认 / 文件丢失）→ 返回 false，同上；
+ *   3. 读进来了但档内 `EX_FLAG:2817 != 2`（不是终章存出来的档，比如玩家
+ *      手动把半途档存进了 98）→ `resetData()` 清场后返回 false，同上；
+ *   4. 读进来了且档内校验通过 → 进入功勋商店：
+ *      - 玩家主动选「取消并返回标题」→ `resetData()` 清场、零扣玉并返回 `0`（falsy），
+ *        标题画面回到主循环（不误进一周目新档）；
+ *      - 玩家选「启程」→ 清理商店场景 → 执行未勾选域清零与进度重置 → 生成候补与盖章 →
+ *        原子扣玉落 `global.sav` → 立刻 `auto_save()` 落 99 号自动档 → 返回 true，
+ *        调用方 `begin(STATE.SHOP)` 直接进据点主菜单。
+ *
+ * **不重跑开局设置**（first-setting 的五个问答）也不重跑开场叙事：那些是
+ * 一周目 FIRST 链的内容，二周目从「魔王已经醒着、城里已经有人」的状态
+ * 起手，`STATE.SHOP` 正是 FIRST 链跑完后的落点（event-first.js 的出口）。
+ *
+ * == 为什么通关档在 98、且带两道校验 ==
+ *
+ * 99 是每日自动存档（page-save-load.js 的 AUTOSAVE_SLOT，auto_save 每天
+ * 覆盖），通关档只能另找一格；98 是手动档 0-98 的最后一格，**仍可能被
+ * 玩家手动覆盖**。所以这里不只看槽位存在：备注前缀必须是
+ * `CLEAR_COMMENT_PREFIX`，且读进来的档必须自带 `EX_FLAG:2817 == 2`
+ * （终章在写档前落的值，见 event/event-ending.js 的 ending_heaven_final）。
+ * 双保险失效时退回一周目新游戏，绝不把半途档当成通关档带进二周目。
+ */
+
+const era = require('#/era-electron');
+const era_flag = require('#/era-utils/era-flag');
+const era_exflag = require('#/era-utils/era-exflag');
+const {
+  CLEAR_SLOT,
+  CLEAR_COMMENT_PREFIX,
+  has_valid_save,
+  auto_save,
+} = require('#/page/page-save-load');
+// 【实绩 2026-10-24 P2】周目计数
+const { counter_report_newloop } = require('#/system/achievement-bus');
+const { with_style } = require('#/utils/text-style');
+const { emit_story_scene_ui } = require('#/utils/subpage-ui-payload');
+// 【功勋商店 2026-10-24 P3】二周目开局兑换
+const {
+  merit_shop,
+  apply_inheritance_choices,
+  apply_merit_purchases,
+} = require('#/page/page-merit-shop');
+const { log_caught_error } = require('#/utils/safe-catch');
+
+/**
+ * 98 号槽是否存在「像样的」通关档：备注存在且以「一周目通关」开头。
+ * @returns {boolean}
+ */
+function clear_save_exists() {
+  const comment = era.get(`global:saves:${CLEAR_SLOT}`);
+  return has_valid_save(comment) && comment.startsWith(CLEAR_COMMENT_PREFIX);
+}
+
+/**
+ * 二周目要重置的「本局进度」清单（数值来源与语义见各行的尾注）。
+ *
+ * **不在这里动的**（= 全带）：角色列表与 `addCharacter` 装进来的全部数据、
+ * CFLAG（等级 CFLAG:9 / 好感 CFLAG:2 / 各项数值）、TALENT、ITEM、
+ * `flag:10004` 金钱、`EX_FLAG:4444` 非作弊资金追踪器（与金钱成对，动一个
+ * 就会让回合结算的反作弊判定失准——见 event-first.js 的注释）、
+ * `EX_FLAG:99` 威望、550-555 实绩终身计数器。
+ * **重置 / 二周目口径**：时间轴、五界与天神宫侵攻进度、悬赏告示板（含 `flag:510..549`、
+ * `flag:585..594`、`cflag:0:9400..9419`、`cflag:0:9520..9539`）、五界关隘犒赏掩码
+ * `9450..9454`、全角色线 `exflag:2805..2817/2821` 与 `flag:224..226/2815..2816`，
+ * 以及置 `flag:580 = 10` / `flag:583 = 1`（老手/二周目跳过新手引导与 0 号首单强插）。
+ */
+function reset_run_progress() {
+  counter_report_newloop(); // 【实绩】周目数 +1
+  const prev_day = era_flag.day_count || 0;
+  // —— 时间轴：第 0 天 / 上午 / 1 月 / 0 日（与一周目新档同值）——
+  era_flag.day_count = 0; // flag:10000
+  era_flag.time = 0; // flag:10003（0 = 上午）
+  era_flag.month = 1; // flag:10001
+  era_flag.date = 0; // flag:10002
+
+  // —— 一周目主线截止（0 = 未起步；500 天的 Normal End 与终章都能再触发）——
+  era_exflag.first_run_deadline = 0; // exflag:2801
+
+  // —— 四界侵攻度 / 征服标记（flag:81/82/86/87/88/89/90/91）——
+  era_flag.human_realm_invasion = 0;
+  era_flag.human_realm_fallen = 0;
+  era_flag.elf_realm_invasion = 0;
+  era_flag.elf_realm_conquered = 0;
+  era_flag.dragon_realm_invasion = 0;
+  era_flag.dragon_realm_conquered = 0;
+  era_flag.heaven_invasion = 0;
+  era_flag.heaven_conquered = 0;
+
+  // —— 天神宫（FLAG:101 侵攻度 / FLAG:102 SINDO 位，与 K2 口上同槽）——
+  era.set('flag:101', 0);
+  era.set('flag:102', 0);
+
+  // —— 其它本局进度（不重置就会带着「已攻陷 / 战役进行中」开局）——
+  era_flag.arcana_fort_stage = 0; // flag:92 圣灵骑士堡垒四门位掩码
+  era_flag.human_realm_event_stage = 0; // flag:93 人间界侵略事件进度
+  era_flag.hero_campaign_active = 0; // flag:400 勇者战役中
+  era_flag.campaign_story_progress = 0; // flag:401 战役剧情进度
+
+  // —— 天神宫 / 狂王城 / 全角色个人线阶段重置（支持二周目继承角色重走全结局）——
+  era_exflag.shrine_invasion = 0; // exflag:101 天神宫侵攻度
+  era_exflag.shrine_stage = 0; // exflag:102 天神宫阶段
+  era_exflag.heaven_finale_stage = 0; // exflag:2817 天界终章阶段
+  era.set('flag:223', 0); // flag:223 莉莉登场済（已在队时 k_11_lily 自带 get_chara(24)>0 防重入；未继承角色时允许二周目正常触发）
+  era_flag.crazylord_entered = 0; // flag:224 狂王替身登场
+  era_flag.crazylord_castle = 0; // flag:225 狂王城开启
+  era_flag.route_double = 0; // flag:226 葵希罗线
+  era_flag.route_34 = 0; // flag:2815 狂王线
+  era_flag.rebellion_ending = 0; // flag:2816 叛乱结局位
+  for (let f = 2805; f <= 2816; f += 1) era.set(`exflag:${f}`, 0);
+  era.set('exflag:2821', 0);
+  for (let f = 9032; f <= 9037; f += 1) era.set(`exflag:${f}`, 0);
+  let boss_mask = 0;
+  for (const cid of era.getAddedCharacters ? era.getAddedCharacters() : []) {
+    if (cid > 0) {
+      era.set(`cflag:${cid}:515`, 0);
+      era.set(`cflag:${cid}:9310`, 0); // 清零跨周目审讯冷却
+      // 召回通关档中仍处于异界远征中（cflag:cid:1 === 12）的已继承角色，避免因战役进度重置而永久滞留远征态
+      if ((era.get(`cflag:${cid}:1`) || 0) === 12) {
+        era.set(`cflag:${cid}:1`, 0);
+        era.set(`cflag:${cid}:507`, 0);
+      }
+      // 平移怀孕预产期与产后育儿日（cflag:cid:110 存绝对天数），防止 day_count 归零后孕期/育儿期被拉长超百日
+      const due_day = era.get(`cflag:${cid}:110`) || 0;
+      if (due_day > 0 && prev_day > 0) {
+        const is_nursing = (era.get(`talent:${cid}:154`) || 0) !== 0;
+        const shifted_due = due_day - prev_day;
+        era.set(`cflag:${cid}:110`, is_nursing ? Math.max(-4, shifted_due) : Math.max(1, shifted_due));
+      }
+      const b_stage = era.get(`cflag:${cid}:9387`) || 0;
+      if (b_stage >= 1 && b_stage <= 10 && (era.get(`cflag:${cid}:1`) || 0) !== -1) {
+        boss_mask |= 1 << b_stage;
+      }
+    }
+  }
+  era.set('cflag:0:9380', 0);
+  era.set('cflag:0:9397', 0);
+  era.set('cflag:0:9381', boss_mask);
+  era.set('cflag:0:9382', 0);
+  era.set('cflag:0:9383', 0);
+  era.set('cflag:0:9384', 0);
+
+  // —— 悬赏运行态（2026-10-24 自查补：每周目一块新告示板）——
+  // 500-508 卡/已接/进度/累计/教程掩码/毕业位 + 510-549 各条完成次数 +
+  // 556 赏金加成位全部归零；**550-555 实绩终身计数器不在其列**（人口生意
+  // 等成就读的是终身累计）。560-570 是调教菜单序列槽（com-register，
+  // 2026-10-24 审计从 550-560 挪来避让实绩计数器），按本局进度一并归零。
+  for (let f = 500; f <= 508; f += 1) era.set(`flag:${f}`, 0); // 508=换批次数（§2.43）
+  for (let f = 510; f <= 549; f += 1) era.set(`flag:${f}`, 0);
+  for (let f = 585; f <= 594; f += 1) era.set(`flag:${f}`, 0); // 40-49 号悬赏完成数
+  for (let c = 9400; c <= 9419; c += 1) era.set(`cflag:0:${c}`, 0); // 50-69 号悬赏完成数
+  for (let c = 9520; c <= 9539; c += 1) era.set(`cflag:0:${c}`, 0); // 70-89 号悬赏完成数
+  era.set('cflag:0:9385', 0); // 主线章节归零
+  era.set('cflag:0:9437', 0); // 炼金釜周目神兵限产掩码归零
+  for (let c = 9450; c <= 9454; c += 1) era.set(`cflag:0:${c}`, 0); // 五界关隘犒赏掩码与据点战报阶段归零
+  for (let f = 560; f <= 570; f += 1) era.set(`flag:${f}`, 0); // comseq 长度+序列槽
+  era.set('flag:556', 0);
+  // 银行计息日与按天数/回合打戳的轻量标记归零，避免 day_count 重置后首日倒挂或撞键跳过
+  era_exflag.bank_interest_day = 0;
+  era.set('cflag:0:9321', 0); // 本回合调教标记
+  era.set('cflag:0:9375', 0); // 地下城单回合房间时间戳
+  era.set('cflag:0:9429', 0); // 打工每日密函掉落日键
+  era.set('cflag:0:9440', 0); // 今日新婚魔妃 ID
+  // 【2026-10-25 1A 修】二周目老手不再重走一周目的十段强制新手引导（防 0.4.0 旧通关档进二周目弹引导）
+  era.set('flag:580', 10);
+  era.set('flag:582', 0);
+  era.set('flag:583', 1); // 二周目亦不再向悬赏板强塞 0 号首单「初次调教」
+}
+
+/**
+ * 二周目保底班底：
+ *   - 若未勾选「后宫随行（继承角色）」，自动保底补回初始村娘玛奥(17)与专属助手露露姆(37)，防二周目变空城死档；
+ *   - 若勾选了继承角色但通关档来自 0.5.0 前（无 37 号露露姆），同样补入露露姆。
+ * @param {boolean} kept_chara 是否勾选了继承角色
+ */
+async function ensure_ngplus_base_cast(kept_chara) {
+  try {
+    const { add_chara_ex } = require('#/chara/chara-ex');
+    const { init_portcflag } = require('#/chara/chara-portcflag');
+    const { char_body_generate_wapped } = require('#/chara/chara-body');
+    const added = era.getAddedCharacters ? era.getAddedCharacters() : [];
+    if (!kept_chara && !added.includes(17)) {
+      era.addCharacter(17);
+      await add_chara_ex(17);
+      init_portcflag(17);
+      era.set('cflag:17:420', 1);
+      era.set('cflag:17:9', 1);
+      era.set('cflag:17:1', 0);
+      era.set('cflag:17:11', 15);
+      era.set('cflag:17:12', 15);
+      era.set('cflag:17:13', 15);
+      era.set('cflag:17:14', 15);
+      era.set('cflag:17:16', -1);
+      era.set('cflag:17:450', 31);
+      char_body_generate_wapped(17);
+      era_flag.target = 17;
+    }
+    const added_now = era.getAddedCharacters ? era.getAddedCharacters() : [];
+    if (!added_now.includes(37)) {
+      era.addCharacter(37);
+      await add_chara_ex(37);
+      init_portcflag(37);
+      char_body_generate_wapped(37);
+    }
+    const added_final = era.getAddedCharacters ? era.getAddedCharacters() : [];
+    if ((era_flag.assi || -1) > 0 && !added_final.includes(era_flag.assi)) {
+      era_flag.assi = -1;
+    }
+    if ((era_flag.assi || -1) < 1 && added_final.includes(37)) {
+      era_flag.assi = 37;
+      era.set('flag:2', 37);
+    }
+    if ((era_flag.target || -1) > 0 && !added_final.includes(era_flag.target)) {
+      era_flag.target = -1;
+    }
+    if ((era_flag.target || -1) < 1 && added_final.includes(17)) {
+      era_flag.target = 17;
+    }
+  } catch (_) {
+    /* 增益层：桩环境缺依赖时不阻断 */
+    log_caught_error('page/page-newgame-plus:ensure_ngplus_base_cast', _);
+  }
+}
+
+/**
+ * 二周目开局：试读 98 号通关档并按功勋商店选择结转。
+ *
+ * 成功时**不改转场**——由调用方（page-title.js）`begin(STATE.SHOP)`；
+ * 这样本函数可以被静默驱动（探针/mock）而不必捕获 BeginSignal。
+ *
+ * @returns {Promise<boolean | 0>} true = 已开启二周目；0 = 玩家在功勋商店主动取消返回标题；false = 无有效通关档（走一周目新档）
+ */
+async function start_second_run() {
+  // ⓪ 现行会话若为硬核模式（exflag:9031 === 3），直接拦截二周目继承/功勋转生
+  if ((era.get('exflag:9031') || 0) === 3) {
+    era.drawLine();
+    era.print('【硬核模式禁止继承】当前存档为硬核模式，禁止进入二周目继承与功勋转生。');
+    await era.waitAnyKey();
+    return 0;
+  }
+  // ① 槽位与备注
+  if (!clear_save_exists()) {
+    return false;
+  }
+  // ② 读档（引擎拒读：版本/文件丢失 → false）
+  if (!(await era.loadData(CLEAR_SLOT))) {
+    return false;
+  }
+  // ③ 档内校验：必须是一周目终章存出来的档（EX_FLAG:2817 == 2）
+  if (era_exflag.heaven_finale_stage < 2) {
+    // 读错了（手动档被存进 98）：清场，让调用方走一周目新游戏
+    era.resetData();
+    return false;
+  }
+  // ③.1 硬核模式通关档禁止二周目继承与功勋转生（清理残留槽位后走一周目全新开局）
+  if ((era.get('exflag:9031') || 0) === 3) {
+    era.drawLine();
+    era.print('【硬核模式禁止继承】检测到 98 号槽残留硬核模式存档，已自动清理该槽位，即将开启全新一周目。');
+    await era.waitAnyKey();
+    if (typeof era.rmData === 'function') {
+      await era.rmData(CLEAR_SLOT);
+    }
+    era.resetData();
+    return false;
+  }
+  // ③.4 侵攻度快照（reset 会清零，继承项要在重置之后凭快照恢复；
+  //     【2026-10-25 1A 修】天界侵攻度真名为 heaven_invasion，修复原 heaven_realm_invasion 拼写导致天界归零的缺陷）
+  const invade_snapshot = {
+    human: Math.max(era_flag.human_realm_invasion || 0, (era_flag.human_realm_fallen || 0) !== 0 ? 10000 : 0),
+    elf: Math.max(era_flag.elf_realm_invasion || 0, (era_flag.elf_realm_conquered || 0) !== 0 ? 20000 : 0),
+    dragon: Math.max(era_flag.dragon_realm_invasion || 0, (era_flag.dragon_realm_conquered || 0) !== 0 ? 35000 : 0),
+    heaven: Math.max(era_flag.heaven_invasion || 0, (era_flag.heaven_conquered || 0) !== 0 ? 50000 : 0),
+    human_fallen: (era_flag.human_realm_fallen || 0) !== 0 || (era_flag.human_realm_invasion || 0) >= 10000 ? 1 : 0,
+    elf_conquered: (era_flag.elf_realm_conquered || 0) !== 0 || (era_flag.elf_realm_invasion || 0) >= 20000 ? 2 : 0,
+    dragon_conquered: (era_flag.dragon_realm_conquered || 0) !== 0 || (era_flag.dragon_realm_invasion || 0) >= 35000 ? 2 : 0,
+    heaven_conquered: (era_flag.heaven_conquered || 0) !== 0 || (era_flag.heaven_invasion || 0) >= 50000 ? 2 : 0,
+    campaign_max: era.get('cflag:0:9380') || 0,
+    campaign_cleared_mask: era.get('cflag:0:9397') || 0,
+    arcana_fort_stage: era_flag.arcana_fort_stage || 0,
+    gate_masks: [9450, 9451, 9452, 9453, 9454].map((c) => era.get(`cflag:0:${c}`) || 0),
+  };
+  // ③.4b 远征首领生擒与二阶真名觉醒快照（支持功勋商店 [8] 位面真名 独立跨周目继承）
+  let snap_cap_mask = era.get('cflag:0:9381') || 0;
+  let snap_awk_mask = era.get('cflag:0:9388') || 0;
+  for (const cid of era.getAddedCharacters ? era.getAddedCharacters() : []) {
+    const st = era.get(`cflag:${cid}:9387`) || 0;
+    if (st >= 1 && st <= 10) {
+      snap_cap_mask |= 1 << st;
+      if ((era.get(`cflag:${cid}:9389`) || 0) === 1 || (era.get(`talent:${cid}:85`) || 0) === 1 || (era.get(`talent:${cid}:76`) || 0) === 1) {
+        snap_awk_mask |= 1 << st;
+      }
+    }
+  }
+  for (let s = 1; s <= 10; s += 1) {
+    if (era.get(`global:boss_awaken:${s}`)) {
+      snap_cap_mask |= 1 << s;
+      snap_awk_mask |= 1 << s;
+    }
+  }
+  const boss_awaken_snapshot = { cap_mask: snap_cap_mask, awk_mask: snap_awk_mask };
+  // ③.5 功勋商店（草稿事务化：未启程前不扣玉不落盘，支持主动取消返回标题）
+  const cart = await merit_shop();
+  if (!cart) {
+    // 玩家主动选择「取消并返回标题」：清掉临时载入的 98 号槽内存态，零扣玉返回 0
+    era.resetData();
+    return 0;
+  }
+
+  // 离开商店前清屏并切换为故事过场场景，防止宿命俘虏选人及二周目开场残留「功勋商店」舞台态
+  try {
+    await era.clear();
+    emit_story_scene_ui('二周目 / 轮回启程');
+  } catch (err) {
+    log_caught_error('page/page-newgame-plus:scene_transition', err);
+  }
+
+  // ③.6 未勾选的继承域 → 清回初始（必须在重置之前，对载入全量做减法）
+  apply_inheritance_choices(cart.inherit);
+  // ④ 重置本局进度（时间轴、四界、天神宫、各线、悬赏板）
+  reset_run_progress();
+  // ④.1 保底班底（未勾选角色时补回玛奥17与露露姆37，防空城死档）
+  await ensure_ngplus_base_cast(Boolean(cart.inherit.chara));
+  // ④.2 继承侵攻度与四界臣服旗标（方案E1：直通终盘沙盒，解锁 Stage 11 Lv.500 威权锁与十阶位面远征）
+  if (cart.inherit.invade) {
+    era_flag.human_realm_invasion = invade_snapshot.human;
+    era_flag.elf_realm_invasion = invade_snapshot.elf;
+    era_flag.dragon_realm_invasion = invade_snapshot.dragon;
+    era_flag.heaven_invasion = invade_snapshot.heaven;
+    era_flag.human_realm_fallen = invade_snapshot.human_fallen;
+    era_flag.elf_realm_conquered = invade_snapshot.elf_conquered;
+    era_flag.dragon_realm_conquered = invade_snapshot.dragon_conquered;
+    era_flag.heaven_conquered = invade_snapshot.heaven_conquered;
+    era.set('cflag:0:9380', invade_snapshot.campaign_max);
+    era.set('cflag:0:9397', invade_snapshot.campaign_cleared_mask);
+    era_flag.arcana_fort_stage = invade_snapshot.arcana_fort_stage;
+    for (let i = 0; i < 5; i += 1) {
+      era.set(`cflag:0:${9450 + i}`, invade_snapshot.gate_masks[i] || 0);
+    }
+    era.set('cflag:0:9381', (era.get('cflag:0:9381') || 0) | boss_awaken_snapshot.cap_mask);
+  }
+  // ④.3 继承远征首领二阶真名觉醒状态（勾选 boss_awaken，或勾选 chara 随行时同步保留已觉醒位；三项均未勾时清零 cflag:0:9381）
+  if (cart.inherit.boss_awaken) {
+    era.set('cflag:0:9381', (era.get('cflag:0:9381') || 0) | boss_awaken_snapshot.cap_mask);
+    era.set('cflag:0:9388', boss_awaken_snapshot.awk_mask);
+    for (const cid of era.getAddedCharacters ? era.getAddedCharacters() : []) {
+      const st = era.get(`cflag:${cid}:9387`) || 0;
+      if (st >= 1 && st <= 10 && (boss_awaken_snapshot.awk_mask & (1 << st)) !== 0) {
+        era.set(`cflag:${cid}:9389`, 1);
+      }
+    }
+  } else if (cart.inherit.chara) {
+    let chara_awk_mask = 0;
+    for (const cid of era.getAddedCharacters ? era.getAddedCharacters() : []) {
+      const st = era.get(`cflag:${cid}:9387`) || 0;
+      if (st >= 1 && st <= 10 && (era.get(`cflag:${cid}:9389`) || 0) === 1) {
+        chara_awk_mask |= 1 << st;
+      }
+    }
+    era.set('cflag:0:9388', chara_awk_mask);
+  } else {
+    era.set('cflag:0:9388', 0);
+    if (!cart.inherit.invade) {
+      era.set('cflag:0:9381', 0);
+    }
+  }
+  // ④.5 买断件、宿命俘虏生成、全员刻印盖章 + 原子扣玉并落 global.sav
+  const { spent } = await apply_merit_purchases(cart);
+
+  // ④.6 二周目开局立即落 99 号自动存档，杜绝重载/闪退后「魔玉已扣但继承进度全失」
+  let auto_saved = false;
+  try {
+    if (typeof era.saveData === 'function') {
+      await auto_save();
+      auto_saved = true;
+    }
+  } catch (err) {
+    log_caught_error('page/page-newgame-plus:auto_save', err);
+  }
+
+  // 开场叙述（地文），包进 narrative 上下文；【二周目】标题行按打印层规则保持白色
+  await with_style('narrative', async () => {
+    era.drawLine();
+    era.print('【二周目】');
+    era.print('上一轮的终章已经落幕，你在功勋商店签下了新的轮回血契。');
+    era.print('露露姆早已将王座与调教室擦拭一新，等待着你开启新一轮的征途。');
+    era.print('四大界域的征服旗帜已经重置，新的猎物正在门外等候。');
+    if (auto_saved) {
+      era.print(
+        spent > 0
+          ? `（本次结算消耗 ${spent} 枚魔玉，二周目开局继承状态已自动保存至 99 号自动存档。）`
+          : '（二周目开局继承状态已自动保存至 99 号自动存档。）',
+      );
+    }
+    await era.waitAnyKey();
+  });
+  return true;
+}
+
+module.exports = {
+  clear_save_exists,
+  ensure_ngplus_base_cast,
+  reset_run_progress,
+  start_second_run,
+};

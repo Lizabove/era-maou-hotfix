@@ -1,0 +1,19 @@
+# 本文件为人工产出：CFLAG 没有名字表（游戏侧一律用数字下标）。
+#
+# 它的存在只有一个目的：让引擎装载循环（app.asar 的 eraStart）建出
+# staticData.cflag——引擎的 staticData 初始为空（{}），角色预设文件里的
+# 「フラグ」行（映射到 cflag，如 Chara17.yml）在 staticData.cflag 缺位时报
+# 「角色数据表不存在: cflag!」并整行丢弃（issue #50 用引擎代码实测）。本文件
+# 装载后 staticData.cflag = {}，预设行零错误装载；预设第二列是数字下标，名字
+# 翻译为恒等（引擎 safeUndefinedCheck），空表即够用，不需要名字条目。
+#
+# 已知边界（引擎行为，app.asar 的 addCharacter 实测）：预设的 cflag 值不会随
+# addCharacter 落进 data——引擎的 initCharaTable 初始化只覆盖名字表内登记的
+# 下标。Chara17 的 フラグ,1,1（初始占用）随即被 EVENTFIRST 村娘分支的
+# CFLAG:1 = 0 覆盖，无行为差异。将来若某个角色的
+# 预设 cflag 值需要在加入时直接生效，在此补「名称: id」条目即可。
+#
+# == 动态角色扩展槽位分段说明（按设计保持本表为空表，不建 YAML 键，避免污染 initCharaTable） ==
+#   1101..1152 : Batch 4 全角色口上添笔层（kojo-k0/1/2/3/6/7/8/9/10/11-thicken.js）独占 APPEND_SLOT
+#                （每名角色 52 条高阶/隐藏指令首触发防复读槽位，与主口上 460-471 / 9300+ 彻底隔离）
+#   1153..1320 : 方向B 七套核心专属口上添笔层（kojo-k16/17/18/34/901/902/905-thicken.js）独占 SLOT/APPEND/SPECIAL 槽位

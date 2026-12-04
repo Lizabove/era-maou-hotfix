@@ -1,0 +1,857 @@
+# flag 表：旧引擎内置 FLAG 数组 + 并入 flag 的旧引擎内置变量（#5 决议）。
+#
+# id 分配约定（两层，互不重叠）：
+#   - FLAG:N 条目沿用既有下标落表（实用下标 104 个、最大 9001，随各
+#     子系统票渐进声明——已立：调教路径（#44）、侵略线（#113，9/81/82/
+#     86-91/400/502））；
+#   - 10000 起为保留区：ere 无对应表的旧引擎内置变量并入 flag（DAY/TIME/
+#     MONEY）与角色指针占 flag 槽位（TARGET/ASSI，ere-kanon 同做法，#5
+#     决议第六条）。FLAG 实用下标最大 9001，10000 起无撞号风险。
+#
+# 本表为人工产出（与 Global.yml 同一先例，issue #18）：没有现成的 flag 名表，
+# flag 语义只散见于旧代码注释与游戏内 flag 说明文档。
+# 包装层产物：ere/era-utils/era-flag.js（tools/gen-wrapper.js 生成初稿）。
+# 各变量的语义与来源见该文件手写区补注。
+#
+# —— 侵略线一段（issue #113，语义依据逐条注明）——
+# 魔王特别税加成（百分比）：主菜单「休息」每休息一次 +5（可叠加），
+# 每月 10/20/30 的收税结算把「合计税收」乘 (本值 + 100) / 100 后**加进 MONEY**
+# （收入加成、对玩家有利，不是罚款），结算完清零；两次发税日之间一直保留。
+"特别税加成":
+  id: 9
+  name: "tax_surcharge"
+  type: "number"
+# 人间界侵攻度（0-10000）。出兵累加（AREA 循环）、每日自然衰减 RAND:100；
+# ≥10000 触发 ENDING_1；税单按 /10 折殖民地数
+"人间界侵攻度":
+  id: 81
+  name: "human_realm_invasion"
+  type: "number"
+# ENDING_1（魔王掌握世界）已演出标记：演出内置 1，
+# 亦是「人间界已陷落」的世界状态读点（闲聊差分、勇者数量检查）
+"人间界陷落":
+  id: 82
+  name: "human_realm_fallen"
+  type: "number"
+# 人间界侵略事件进度（kyoten_event 的状态机）：
+# 0=未占、1=占村、2=占港、3=陷堡垒、4=占街道、5=占城市；侵攻度回落时按档
+# 回退。角色线读数点：嘉德线判定 == 3
+"人间界侵略事件进度":
+  id: 93
+  name: "human_realm_event_stage"
+  type: "number"
+# 精灵族领域侵攻度（衰减与税单同 FLAG:81 型）；满值触发 ENDING_3
+"精灵领域侵攻度":
+  id: 86
+  name: "elf_realm_invasion"
+  type: "number"
+# 精灵领域征服标记：ENDING_3 演出前置 =1、献上圣女（CHAR_GIFT）毕 =2
+# ；按三区征服数限勇者
+"精灵领域征服":
+  id: 87
+  name: "elf_realm_conquered"
+  type: "number"
+# 龙之山脉侵攻度；满值触发
+# ENDING_4
+"龙之山脉侵攻度":
+  id: 88
+  name: "dragon_realm_invasion"
+  type: "number"
+# 龙之山脉征服标记（ENDING_4 演出 =1 → CHAR_GIFT 献上龙族公主 → =2）
+"龙之山脉征服":
+  id: 89
+  name: "dragon_realm_conquered"
+  type: "number"
+# 天界侵攻度；满值触发
+# ENDING_5
+"天界侵攻度":
+  id: 90
+  name: "heaven_invasion"
+  type: "number"
+# 天界征服标记（ENDING_5 演出 =1 → CHAR_GIFT 献下代主神天使 → =2）
+"天界征服":
+  id: 91
+  name: "heaven_conquered"
+  type: "number"
+# 圣灵骑士堡垒攻略进度：位掩码，&1 东 &2 南
+# &4 西 &8 北，本体按门逐个累加置位；15 = 四门全破即已攻陷
+# （「已征服」的判断条件），不是线性阶段数，不能写成
+# >= 15 或 += 1。内部推进逻辑未移植（阶段 5 范围），
+# 本表仅登记读点所需的下标与含义
+"圣灵骑士堡垒攻略进度":
+  id: 92
+  name: "arcana_fort_stage"
+  type: "number"
+# 勇者战役进行中：置 1、战役结束清 0。为 1 时每回合魔王气力回复改为 -10、
+# 战役角色（CFLAG:x:1 == 12）在战役结束后复位
+"勇者战役中":
+  id: 400
+  name: "hero_campaign_active"
+  type: "number"
+# 战役剧情进度：SELECT_CAMPAIGN 选定战役时归零，
+# CAMPAIGN_QUEST 判定角色所在楼层（CFLAG:501）超过本值时推进剧情、本值 +1；
+# CAMPAIGN_STORY_1 按本值 0-5 六档分支打印对应剧情文本
+"战役剧情进度":
+  id: 401
+  name: "campaign_story_progress"
+  type: "number"
+# 2D 地图模式开关 —— 【2026-10-21 已封存，全库无写入路径，恒 0】
+# 原文（SYSTEM.ERB:749-757）这一项在开局总菜单里是注释掉的「隐藏指令」；
+# 本作 #181 H12 曾把它提成开局必答的一问，2026-10-21 按操作者拍板整条封存
+# （上游 0.320 即「2Dダンジョンの封印」，野外战斗函数已被删除）。
+# 声明保留：引擎要求已登记序号有 yml 条目，删行会连带 flag 表结构变化。
+# 【2026-10-24 拍板 1A 同款】自 502 挪出——原槽与悬赏告示卡位三双占
+# （悬赏抽卡写 502，解封即读垃圾）。休眠封存位，访问器零消费者。
+"二维地图模式":
+  id: 557
+  name: "map_2d_mode"
+  type: "number"
+# 狂王性别（0/2=扶她，1=女性）：自 500 挪出至 558，彻底解除与悬赏告示卡位一（flag:500）的槽位冲突
+"狂王性别":
+  id: 558
+  name: "crazylord_gender"
+  type: "number"
+# —— 勇者来袭的特殊登场（issue #171 H2）——
+# 狂王替身（葵希罗替身，角色号 34）登场済标志：k_34_crazylord 的防重复
+# 触发判断条件（SIF FLAG:224 == 1 RETURN），登场即置 1。属主 chara（ownership/flag-ownership.yml "224"）——跨域写须
+# 具名，故进本表生成包装层（era_flag.crazylord_entered）；同函数族的
+# FLAG:223（莉莉登场済）属主 event、域内裸写，不进表
+"狂王替身登场":
+  id: 224
+  name: "crazylord_entered"
+  type: "number"
+# 狂王城开放（2026-10-23 狂王线）：四门全破且审问过金红桃后置 1，
+# 侵略菜单出现「攻略狂王城」。
+"狂王城开放":
+  id: 225
+  name: "crazylord_castle"
+  type: "number"
+# 葵希罗线（2026-10-23 狂王线二期）：0 未开 / 10 恋慕中 / 20 淫乱中 /
+# 30 恋慕结局待播 / 40 淫乱结局待播；打完置 31/41 防重播。
+"葵希罗线":
+  id: 226
+  name: "route_double"
+  type: "number"
+# —— 结局线区间（issue #116）——
+# 结局线区间 2801-2820 声明在 EX_FLAG（ere/event/event-endcheck.js 头注释），但两条实际
+# 写进了 FLAG 侧（ENDCHECK 链逐条按原写点移植，见 yml/ExFlag.yml 头注的
+# 错写登记；ExFlag.yml 同 id 的 2815/2816 条目是语义登记，真值归属由
+# ENDING_1 演出票 #118 定夺——两侧均无读者，写侧必须与 ENDCHECKCHARA 的
+# 读点同侧才保既有状态机行为）。
+# 葵希罗（角色号 34）线进度：TALENT:85 恋慕 → 10、TALENT:76 淫乱 → 20
+# 不在队清零。分派循环读的是
+# EX_FLAG:2815（族错位，恒 0 → END15_0 静默），FLAG 侧永不被分派消费
+"狂王线":
+  id: 2815
+  name: "route_34"
+  type: "number"
+# 反叛结局标记：威望（EX_FLAG:99）≤ 0 时置 10。
+# 全库无消费点（死代码），原样保留写入
+"反叛结局":
+  id: 2816
+  name: "rebellion_ending"
+  type: "number"
+"天数":
+  id: 10000
+  name: "day_count"
+  type: "number"
+"月":
+  id: 10001
+  name: "month"
+  type: "number"
+"日":
+  id: 10002
+  name: "date"
+  type: "number"
+"时段":
+  id: 10003
+  name: "time"
+  type: "number"
+"所持金":
+  id: 10004
+  name: "money"
+  type: "number"
+"目标":
+  id: 10005
+  name: "target"
+  type: "number"
+"助手":
+  id: 10006
+  name: "assi"
+  type: "number"
+# 以下七项 + 三项暂存是调教域的旧引擎内置变量（ASSIPLAY/PLAYER/PREVCOM/
+# NEXTCOM/SELECTCOM 与指针数组元素 TARGET:1/ASSI:1、单字母数组 T:10-12 的
+# 调教路径用法），随 #44（T14 调教回合骨架）并入保留区；语义注释见
+# ere/era-utils/era-flag.js 手写区。
+"助手参与调教":
+  id: 10007
+  name: "assiplay"
+  type: "number"
+"调教者":
+  id: 10008
+  name: "player"
+  type: "number"
+"上次指令":
+  id: 10009
+  name: "prevcom"
+  type: "number"
+"下次指令":
+  id: 10010
+  name: "nextcom"
+  type: "number"
+"当前指令":
+  id: 10011
+  name: "selectcom"
+  type: "number"
+"记录调教对象":
+  id: 10012
+  name: "target_record"
+  type: "number"
+"记录助手":
+  id: 10013
+  name: "assi_record"
+  type: "number"
+"暂存主人":
+  id: 10014
+  name: "master_backup"
+  type: "number"
+"暂存目标":
+  id: 10015
+  name: "target_backup"
+  type: "number"
+"暂存助手":
+  id: 10016
+  name: "assi_backup"
+  type: "number"
+# 星期（DAY:3，EVENTTURNEND 的日推进写入：+1 超过 6 回 0——日曜的次日是
+# 月曜，即 0=月曜…6=日曜；开局不写、留 0，随 #114 进保留区）
+"星期":
+  id: 10017
+  name: "weekday"
+  type: "number"
+# —— 存读档域（#136 返工登记）：两组变量来源不同，初值语义见
+# ere/era-utils/era-flag.js 手写区——
+# 上次读取存档（10018）：旧引擎内建只读变量 LASTLOAD_NO（LOADDATA 后更新，
+# RESETDATA 或返回标题后恢复初值 -1，技能 data-save-load.md「LASTLOAD 变量」）。
+# ere 无内建等价物，读档成功后由 ere/page/page-save-load.js 写入。
+"上次读取存档":
+  id: 10018
+  name: "last_load_no"
+  type: "number"
+# 上次保存存档（10019..10028）：引擎变量的 `#DIM LASTSAVE_NO,10
+# = -1`——声明即带初值 -1，_1.._9 是 ARRAYSHIFT 压栈的历史元素
+# （list_data 的高亮比较只读 [0]，历史元素仅占位防撞号）。
+"上次保存存档":
+  id: 10019
+  name: "last_save_no"
+  type: "number"
+"上次保存存档_1":
+  id: 10020
+  name: "last_save_no_1"
+  type: "number"
+"上次保存存档_2":
+  id: 10021
+  name: "last_save_no_2"
+  type: "number"
+"上次保存存档_3":
+  id: 10022
+  name: "last_save_no_3"
+  type: "number"
+"上次保存存档_4":
+  id: 10023
+  name: "last_save_no_4"
+  type: "number"
+"上次保存存档_5":
+  id: 10024
+  name: "last_save_no_5"
+  type: "number"
+"上次保存存档_6":
+  id: 10025
+  name: "last_save_no_6"
+  type: "number"
+"上次保存存档_7":
+  id: 10026
+  name: "last_save_no_7"
+  type: "number"
+"上次保存存档_8":
+  id: 10027
+  name: "last_save_no_8"
+  type: "number"
+"上次保存存档_9":
+  id: 10028
+  name: "last_save_no_9"
+  type: "number"
+# 购入品指针（BOUGHT，旧引擎内置标量，issue #395 落表）：
+# EVENTSHOP 每轮进商店时重置为 -1；usershop 的 107 分支（购物）
+# 置 1，下一轮 show_shop 据此跳过主菜单、改向道具/陷阱商店（0-53 = 道具、
+# >=54 = 陷阱商店，商店票 #399 落真身）；
+# 新档不落表默认 0（fillData 语义，#13），必须显式初始化为 -1（event-first.js），
+# 否则新档第一次进商店会被误判为「正在购物道具 0 号」
+"购入品指针":
+  id: 10029
+  name: "bought"
+  type: "number"
+# —— 迷宫情报与建设一段（issue #180）——
+# 迷宫布置区（寻址 FLAG:(层-1 + 列*10 + 300)，层 1-9、列 A/B/C 即 +0/+10/+20）。
+# 槽值语义：陷阱槽存 Item.yml 的陷阱 id（60-88；-1 = 未布置，显示侧把
+# ITEM 查无的值也归 -1）；宝物槽存宝物 id
+# （300-320，-1 = 无）；设施槽存设施 id（500-507）或 0（通路）。
+"第1层陷阱A":
+  id: 300
+  name: "floor_1_trap_a"
+  type: "number"
+"第2层陷阱A":
+  id: 301
+  name: "floor_2_trap_a"
+  type: "number"
+"第3层陷阱A":
+  id: 302
+  name: "floor_3_trap_a"
+  type: "number"
+"第4层陷阱A":
+  id: 303
+  name: "floor_4_trap_a"
+  type: "number"
+"第5层陷阱A":
+  id: 304
+  name: "floor_5_trap_a"
+  type: "number"
+"第6层陷阱A":
+  id: 305
+  name: "floor_6_trap_a"
+  type: "number"
+"第7层陷阱A":
+  id: 306
+  name: "floor_7_trap_a"
+  type: "number"
+"第8层陷阱A":
+  id: 307
+  name: "floor_8_trap_a"
+  type: "number"
+"第9层陷阱A":
+  id: 308
+  name: "floor_9_trap_a"
+  type: "number"
+"第1层陷阱B":
+  id: 310
+  name: "floor_1_trap_b"
+  type: "number"
+"第2层陷阱B":
+  id: 311
+  name: "floor_2_trap_b"
+  type: "number"
+"第3层陷阱B":
+  id: 312
+  name: "floor_3_trap_b"
+  type: "number"
+"第4层陷阱B":
+  id: 313
+  name: "floor_4_trap_b"
+  type: "number"
+"第5层陷阱B":
+  id: 314
+  name: "floor_5_trap_b"
+  type: "number"
+"第6层陷阱B":
+  id: 315
+  name: "floor_6_trap_b"
+  type: "number"
+"第7层陷阱B":
+  id: 316
+  name: "floor_7_trap_b"
+  type: "number"
+"第8层陷阱B":
+  id: 317
+  name: "floor_8_trap_b"
+  type: "number"
+"第9层陷阱B":
+  id: 318
+  name: "floor_9_trap_b"
+  type: "number"
+"第1层陷阱C":
+  id: 320
+  name: "floor_1_trap_c"
+  type: "number"
+"第2层陷阱C":
+  id: 321
+  name: "floor_2_trap_c"
+  type: "number"
+"第3层陷阱C":
+  id: 322
+  name: "floor_3_trap_c"
+  type: "number"
+"第4层陷阱C":
+  id: 323
+  name: "floor_4_trap_c"
+  type: "number"
+"第5层陷阱C":
+  id: 324
+  name: "floor_5_trap_c"
+  type: "number"
+"第6层陷阱C":
+  id: 325
+  name: "floor_6_trap_c"
+  type: "number"
+"第7层陷阱C":
+  id: 326
+  name: "floor_7_trap_c"
+  type: "number"
+"第8层陷阱C":
+  id: 327
+  name: "floor_8_trap_c"
+  type: "number"
+"第9层陷阱C":
+  id: 328
+  name: "floor_9_trap_c"
+  type: "number"
+"第1层宝箱":
+  id: 340
+  name: "floor_1_treasure"
+  type: "number"
+"第2层宝箱":
+  id: 341
+  name: "floor_2_treasure"
+  type: "number"
+"第3层宝箱":
+  id: 342
+  name: "floor_3_treasure"
+  type: "number"
+"第4层宝箱":
+  id: 343
+  name: "floor_4_treasure"
+  type: "number"
+"第5层宝箱":
+  id: 344
+  name: "floor_5_treasure"
+  type: "number"
+"第6层宝箱":
+  id: 345
+  name: "floor_6_treasure"
+  type: "number"
+"第7层宝箱":
+  id: 346
+  name: "floor_7_treasure"
+  type: "number"
+"第8层宝箱":
+  id: 347
+  name: "floor_8_treasure"
+  type: "number"
+"第9层宝箱":
+  id: 348
+  name: "floor_9_treasure"
+  type: "number"
+"第1层设施":
+  id: 350
+  name: "floor_1_facility"
+  type: "number"
+"第2层设施":
+  id: 351
+  name: "floor_2_facility"
+  type: "number"
+"第3层设施":
+  id: 352
+  name: "floor_3_facility"
+  type: "number"
+"第4层设施":
+  id: 353
+  name: "floor_4_facility"
+  type: "number"
+"第5层设施":
+  id: 354
+  name: "floor_5_facility"
+  type: "number"
+"第6层设施":
+  id: 355
+  name: "floor_6_facility"
+  type: "number"
+"第7层设施":
+  id: 356
+  name: "floor_7_facility"
+  type: "number"
+"第8层设施":
+  id: 357
+  name: "floor_8_facility"
+  type: "number"
+"第9层设施":
+  id: 358
+  name: "floor_9_facility"
+  type: "number"
+# 肉便器数 / 展品数：主菜单 [111] 设施·设备的可用性判断条件
+# 与地城概况统计行的读数
+"肉便器数":
+  id: 83
+  name: "meat_toilet_count"
+  type: "number"
+"展品数":
+  id: 84
+  name: "exhibit_count"
+  type: "number"
+# —— CONFIG 残余票（issue #463）——
+# 陷落之后处女主动献身的后续发生方式：菜单 0/1/2 → -1/0/1（从不发生/每人
+# 一次/持续触发，设定菜单写入）。属主 system 的
+# FLAG:37 与本 id 同属合并区间「37-38」（ownership/flag-ownership.yml），
+# 跨域写须具名，故进本表生成包装层（era_flag.virgin_conceded_mode）
+"处女献上后续发生方式":
+  id: 38
+  name: "virgin_conceded_mode"
+  type: "number"
+# 勇者相关杂项开关（位掩码，INVERTBIT FLAG:8,LOCAL-22）：
+# &1 男冒险者许可（菜单文字本就注释掉，未公开隐藏分支）、&2 勇者
+# 出現时的素质表示、&4 勇者的恋爱发展、&8 勇者的任务揭示板
+# （显示语义反向——置位＝禁止）。FLAG:8 无归属条目，仍需具名
+# （tools/domain-ledger.mjs 已冻结、不接受新裸写）
+"勇者相关杂项开关":
+  id: 8
+  name: "adventurer_flags"
+  type: "number"
+
+# ── 悬赏系统（2026-10-24 P1，data/quest-catalog.js + system/quest-bus.js）──
+# 500-502 当前告示三张（quest 序号+1，0=空位）；503 已接（0=未接）；
+# 504 进度；505 累计完成单数（50 毕业）；506 教程已读章位掩码；507 毕业位；
+# 510-549 各条悬赏的历史完成次数（序号 0-39）。
+"悬赏·告示一":
+  id: 500
+  name: "quest_card_1"
+  type: "number"
+"悬赏·告示二":
+  id: 501
+  name: "quest_card_2"
+  type: "number"
+"悬赏·告示三":
+  id: 502
+  name: "quest_card_3"
+  type: "number"
+"悬赏·已接任务":
+  id: 503
+  name: "quest_active"
+  type: "number"
+"悬赏·进度":
+  id: 504
+  name: "quest_progress"
+  type: "number"
+"悬赏·累计完成数":
+  id: 505
+  name: "quest_done_count"
+  type: "number"
+"悬赏·教程章掩码":
+  id: 506
+  name: "quest_tutorial_mask"
+  type: "number"
+"悬赏·毕业位":
+  id: 507
+  name: "quest_graduated"
+  type: "number"
+"悬赏·第1条完成数":
+  id: 510
+  name: "quest_done_0"
+  type: "number"
+"悬赏·第2条完成数":
+  id: 511
+  name: "quest_done_1"
+  type: "number"
+"悬赏·第3条完成数":
+  id: 512
+  name: "quest_done_2"
+  type: "number"
+"悬赏·第4条完成数":
+  id: 513
+  name: "quest_done_3"
+  type: "number"
+"悬赏·第5条完成数":
+  id: 514
+  name: "quest_done_4"
+  type: "number"
+"悬赏·第6条完成数":
+  id: 515
+  name: "quest_done_5"
+  type: "number"
+"悬赏·第7条完成数":
+  id: 516
+  name: "quest_done_6"
+  type: "number"
+"悬赏·第8条完成数":
+  id: 517
+  name: "quest_done_7"
+  type: "number"
+"悬赏·第9条完成数":
+  id: 518
+  name: "quest_done_8"
+  type: "number"
+"悬赏·第10条完成数":
+  id: 519
+  name: "quest_done_9"
+  type: "number"
+"悬赏·第11条完成数":
+  id: 520
+  name: "quest_done_10"
+  type: "number"
+"悬赏·第12条完成数":
+  id: 521
+  name: "quest_done_11"
+  type: "number"
+"悬赏·第13条完成数":
+  id: 522
+  name: "quest_done_12"
+  type: "number"
+"悬赏·第14条完成数":
+  id: 523
+  name: "quest_done_13"
+  type: "number"
+"悬赏·第15条完成数":
+  id: 524
+  name: "quest_done_14"
+  type: "number"
+"悬赏·第16条完成数":
+  id: 525
+  name: "quest_done_15"
+  type: "number"
+"悬赏·第17条完成数":
+  id: 526
+  name: "quest_done_16"
+  type: "number"
+"悬赏·第18条完成数":
+  id: 527
+  name: "quest_done_17"
+  type: "number"
+"悬赏·第19条完成数":
+  id: 528
+  name: "quest_done_18"
+  type: "number"
+"悬赏·第20条完成数":
+  id: 529
+  name: "quest_done_19"
+  type: "number"
+"悬赏·第21条完成数":
+  id: 530
+  name: "quest_done_20"
+  type: "number"
+"悬赏·第22条完成数":
+  id: 531
+  name: "quest_done_21"
+  type: "number"
+"悬赏·第23条完成数":
+  id: 532
+  name: "quest_done_22"
+  type: "number"
+"悬赏·第24条完成数":
+  id: 533
+  name: "quest_done_23"
+  type: "number"
+"悬赏·第25条完成数":
+  id: 534
+  name: "quest_done_24"
+  type: "number"
+"悬赏·第26条完成数":
+  id: 535
+  name: "quest_done_25"
+  type: "number"
+"悬赏·第27条完成数":
+  id: 536
+  name: "quest_done_26"
+  type: "number"
+"悬赏·第28条完成数":
+  id: 537
+  name: "quest_done_27"
+  type: "number"
+"悬赏·第29条完成数":
+  id: 538
+  name: "quest_done_28"
+  type: "number"
+"悬赏·第30条完成数":
+  id: 539
+  name: "quest_done_29"
+  type: "number"
+"悬赏·第31条完成数":
+  id: 540
+  name: "quest_done_30"
+  type: "number"
+"悬赏·第32条完成数":
+  id: 541
+  name: "quest_done_31"
+  type: "number"
+"悬赏·第33条完成数":
+  id: 542
+  name: "quest_done_32"
+  type: "number"
+"悬赏·第34条完成数":
+  id: 543
+  name: "quest_done_33"
+  type: "number"
+"悬赏·第35条完成数":
+  id: 544
+  name: "quest_done_34"
+  type: "number"
+"悬赏·第36条完成数":
+  id: 545
+  name: "quest_done_35"
+  type: "number"
+"悬赏·第37条完成数":
+  id: 546
+  name: "quest_done_36"
+  type: "number"
+"悬赏·第38条完成数":
+  id: 547
+  name: "quest_done_37"
+  type: "number"
+"悬赏·第39条完成数":
+  id: 548
+  name: "quest_done_38"
+  type: "number"
+"悬赏·第40条完成数":
+  id: 549
+  name: "quest_done_39"
+  type: "number"
+
+# ── 实绩系统的累计计数器（2026-10-24 P2，system/achievement-bus.js）──
+# 550 累计卖出人数；551 周目数（NG+ 时 +1）；552 累计卖出金额；
+# 553 实验室服务次数；554 最高单次卖价；555 最高单日税金。
+"实绩·累计卖出数":
+  id: 550
+  name: "ach_sale_count"
+  type: "number"
+"实绩·周目数":
+  id: 551
+  name: "ach_loop_count"
+  type: "number"
+"实绩·累计卖出金额":
+  id: 552
+  name: "ach_sale_total"
+  type: "number"
+"实绩·实验室次数":
+  id: 553
+  name: "ach_labo_count"
+  type: "number"
+"实绩·最高单次卖价":
+  id: 554
+  name: "ach_sale_best"
+  type: "number"
+"实绩·最高单日税金":
+  id: 555
+  name: "ach_tax_best"
+  type: "number"
+# 悬赏赏金 ×1.2（功勋商店「议会人情」，每周目一次，2026-10-24 P3）
+"悬赏·赏金加成位":
+  id: 556
+  name: "quest_rate_boost"
+  type: "number"
+# 悬赏换批次数（本批已换次数，quest-bus flag:508；补登记 2026-10-24 审计）
+"悬赏·换批次数":
+  id: 508
+  name: "quest_reroll_used"
+  type: "number"
+# 开局问答「初期奴隶类型」（0 随机 / 1 村娘）。2026-10-24 拍板 1A 自 501
+# 挪出——原槽与悬赏告示卡位二（500-502）双占：选村娘顶掉卡位二、抽卡覆写
+# 本题记录。写点 first-setting.js、读取 event-first.js、访问器 game-system。
+"开局·初期奴隶类型":
+  id: 509
+  name: "initial_slave_type"
+  type: "number"
+# ── 调教菜单序列槽（com-register，2026-10-24 审计从 550/551-560 挪来，
+#    让位给上面的实绩终身计数器 550-555）──
+"调教·序列菜单长度":
+  id: 560
+  name: "comseq_length"
+  type: "number"
+"调教·序列槽0":
+  id: 561
+  name: "comseq_slot0"
+  type: "number"
+"调教·序列槽1":
+  id: 562
+  name: "comseq_slot1"
+  type: "number"
+"调教·序列槽2":
+  id: 563
+  name: "comseq_slot2"
+  type: "number"
+"调教·序列槽3":
+  id: 564
+  name: "comseq_slot3"
+  type: "number"
+"调教·序列槽4":
+  id: 565
+  name: "comseq_slot4"
+  type: "number"
+"调教·序列槽5":
+  id: 566
+  name: "comseq_slot5"
+  type: "number"
+"调教·序列槽6":
+  id: 567
+  name: "comseq_slot6"
+  type: "number"
+"调教·序列槽7":
+  id: 568
+  name: "comseq_slot7"
+  type: "number"
+"调教·序列槽8":
+  id: 569
+  name: "comseq_slot8"
+  type: "number"
+"调教·序列槽9":
+  id: 570
+  name: "comseq_slot9"
+  type: "number"
+# ── 引导式主线（0.5.0 需求 6，`system/guide-main.js`）──
+# 580 进度（0=未开始，n=n 段已播完；十段合计发 15000，开局资金已归零）
+"引导·进度":
+  id: 580
+  name: "guide_step"
+  type: "number"
+# 581 作业完成位（1 看过信息 / 2 做过调教 / 4 休息 / 8 地城 / 16 侵略 / 32 悬赏 / 64 能力）
+"引导·作业位":
+  id: 581
+  name: "guide_done_bits"
+  type: "number"
+# 582 当前高亮的入口号（主菜单据此给按钮加 ★，0=无）
+"引导·高亮入口":
+  id: 582
+  name: "guide_target_acc"
+  type: "number"
+# 583 老手一键跳过标记（1=已跳过新手引导，悬赏公告板不再强塞 0 号首单「初次调教」）
+"引导·已跳过":
+  id: 583
+  name: "guide_skipped"
+  type: "number"
+# ── 悬赏系统二期新增 10 条（id 40-49，2026-10-25 拍板 2A，避开 550-582）──
+"悬赏·第41条完成数":
+  id: 585
+  name: "quest_done_40"
+  type: "number"
+"悬赏·第42条完成数":
+  id: 586
+  name: "quest_done_41"
+  type: "number"
+"悬赏·第43条完成数":
+  id: 587
+  name: "quest_done_42"
+  type: "number"
+"悬赏·第44条完成数":
+  id: 588
+  name: "quest_done_43"
+  type: "number"
+"悬赏·第45条完成数":
+  id: 589
+  name: "quest_done_44"
+  type: "number"
+"悬赏·第46条完成数":
+  id: 590
+  name: "quest_done_45"
+  type: "number"
+"悬赏·第47条完成数":
+  id: 591
+  name: "quest_done_46"
+  type: "number"
+"悬赏·第48条完成数":
+  id: 592
+  name: "quest_done_47"
+  type: "number"
+"悬赏·第49条完成数":
+  id: 593
+  name: "quest_done_48"
+  type: "number"
+"悬赏·第50条完成数":
+  id: 594
+  name: "quest_done_49"
+  type: "number"
+

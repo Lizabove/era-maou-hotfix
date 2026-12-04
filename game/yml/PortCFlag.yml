@@ -1,0 +1,441 @@
+# 移植角色旗标表（portcflag）：移植版自建的二维角色扩展表（issue #67，
+# ADR-0001「新字段落在自造扩展表」的第一个实例）。这张表是移植工程的
+# 自有数据，二次开发新增的按角色字段一律落此，不占既有表的空闲区段
+# （空闲区段不可信，见 ADR-0001）。
+#
+# 二维生效靠登记：yml/_fixed.json 的 system.extendedCharaTables 含
+# "portcflag"。引擎读表在先、按叶子键合并 _fixed.json 在前（app.asar 的
+# syncConfig，fixed 赢），登记先于静态表装载——未登记的表会被引擎按一维
+# 自动生效（extendedTables[name] = tableType.normal），后果：三段寻址的
+# 角色桶永不创建、写入静默丢弃、角色数据表的预设行被装载循环跳过。
+# 原注释引用的 test/portcflag-table.test.js 在本仓库不存在（没有 test/ 目录）；
+# 现由 _dev/probe-chara-preset-columns.cjs 锁定「表在场 ⇔ 名字表登记 + 角色预设列白名单」。
+#
+# 字段形状与引擎自带转换器的产出一致（同 Base.yml 人工表先例）：
+#   键    = 中文显示名（#5 决议三层命名的第一层）
+#   name  = 英文 snake_case 标识符（JS 侧访问器名）
+#   id    = 数字下标（底层寻址一律用它）
+#
+# 区段规划：0 起归移植自建字段；后续票据按域认领区段（同 CFLAG 的区段
+# 所有权思路，#65/#70），不预先划段。
+"数据版本":
+  id: 0
+  name: "data_version"
+  type: "number"
+  # 语义：该角色数据的移植版本。预设基线 0 = 移植起点的算法（现有角色
+  # 预设按旧数据直接转换）；角色加入时由 ere/chara/chara-portcflag.js 盖当时的
+  # PORT_DATA_VERSION。#135 起为诊断戳（ADR-0006）：无迁移消费者，读档后
+  # 可辨别该角色由哪一版预设生成——引擎 addCharacter 只在加入时套预设、
+  # 存档里的老角色永不刷新（yml/CFlag.yml 头注记录的引擎行为），预设演进
+  # 按判定表属破坏性改动，抬版本废档处理，不据此补值。寻址示例：
+  # era.get(`portcflag:17:数据版本`)——具名与序号（:0）同槽，引擎
+  # staticData.portcflag 翻译。
+"排序编号":
+  id: 1
+  name: "sort_number"
+  type: "number"
+  # 语义：角色在名册「编号」视图里的排列键（issue #545 返工，ADR-0001）。
+  # 名册页 [1700] 的换号只交换两个角色的这个值——不搬任何角色数据、不改
+  # 角色 ID（ID 即身份，见 issue #21）。0 = 未设，读取侧一律 `|| 角色 ID`
+  # 回落，所以默认顺序与 ID 序一致；只有换过号的角色才带非 0 值。
+  # 显示标准：屏幕上的编号格仍是角色 ID（引擎按 showAcc 拼的按钮快捷键），
+  # 排序编号只决定行的先后，理由见 ere/page/page-chara-number-swap.js 文件头。
+  # 随档往返：真引擎的写入 → saveData → loadData 往返由
+  # 引擎写入的存档往返由真机验证（原注释引用的 test/portcflag-table.test.js 不存在）；本字段另由
+  # test/page-chara-info.test.js 的「排序编号随存档往返」用例覆盖。
+"淫纹时计":
+  id: 2
+  name: "yin_mark_timer"
+  type: "number"
+  # 语义：淫纹的「稳定倒计时」（AM `MARK:淫紋時計`）。
+  # AM 把「时计」也放在 MARK 表里，本表的 Mark.yml 是**具名素质表**，
+  # 塞纯数值项会污染名字表 ⇒ 按 ADR-0001 落 portcflag。
+  # 刻绘时置 7（AM `EVENT_WISH.ERB:909`），每回合 -1（AM `SYSTEM.ERB:538-553`），
+  # **归 0 即「定型」＝永久**；`MARK:淫紋時計 == 0` 也正是「还可以再刻」的条件
+  # （AM `EVENT_WISH.ERB:138`）。0 = 未刻或已定型。
+  # 读写：ere/system/train/wish-mark.js。
+"体位组":
+  id: 3
+  name: "position_group"
+  type: "number"
+  # 语义：当前「正插在哪一组体位」（AM `TEQUIP:体位` 位掩码 0-9bit 的等价物，
+  # 见 `FUNCTION_COM.ERB:928-929`）。
+  # AM 用 TEQUIP 的位掩码，本作没有那条槽 ⇒ 按「机制倾向魔王」用一个普通
+  # 数值存**组号**（1 正常位系 / 2 後背位系 / 3 対面座位系 / 4 背面座位系 / 0 无）。
+  # 用途：AM `COMABLE_DEF.ERB:78-89` 的四组「禁止体位」部分互斥
+  # （ere/system/train/position-state.js）。调教回合内记录，进调教时归 0。
+"淫纹等级":
+  id: 4
+  name: "yin_mark_level"
+  type: "number"
+  # 语义：淫纹等级 0-5（AM `MARK:淫紋`）。
+  # ⚠ 本字段与 `yml/Mark.yml` 的「淫纹」(mark:5) **同义但分表**：Mark.yml 那份
+  #   给「刻印一览/情报界面」按具名表读取用，本份给 wish-mark.js 直连读写用。
+  #   两者必须同步写 —— 见 wish-mark.js 的 `set_level()`。
+  # 首次刻绘算 LV2（AM `EVENT_WISH.ERB:963` 的 `MAX(旧+1, 2)`，LV1 是「淫紋贴纸」）。
+"插入孔":
+  id: 5
+  name: "insert_hole"
+  type: "number"
+  # 语义：当前插入用的是哪个孔（1 Ｖ / 2 Ａ / 3 尿道 / 0 未知或没插）。
+  # 与 `体位组`(id 3) 由 `position-state.js` 的 `set_group()` **一起写**。
+  # 为什么另开一位：`体位组` 只记「组」（正常位系/背后位系…），而同一组里
+  # V（20 正常位）、A（26 正常位肛交）、尿道（140 尿道正常位）都有 ⇒ 光凭组号
+  # 判不出插的是哪个孔。166 子宫插入 / 167 插入子宫口玩弄 必须 **Ｖ 插入中** 才能用
+  # （操作者 2026-10-23 口径：肛交四姿势 / 尿道系 / 骑乘位肛交 / 开脚屈曲位肛交
+  # 一律不算）。此前用「体位组 ≠ 0」近似，把肛交和尿道也放进来了。
+
+# —— 葵希罗（34）口上事件防重（2026-10-23 K34 第三批）——
+"k34王座独白":
+  id: 6
+  name: "k34_throne_monologue"
+  type: "number"
+"k34爱初见":
+  id: 7
+  name: "k34_first_love"
+  type: "number"
+"k34淫初见":
+  id: 8
+  name: "k34_first_lust"
+  type: "number"
+"k34妊娠确认":
+  id: 9
+  name: "k34_preg_confirmed"
+  type: "number"
+"k34生产确认":
+  id: 10
+  name: "k34_birth_done"
+  type: "number"
+"k34生育经验快照":
+  id: 11
+  name: "k34_birth_exp_snapshot"
+  type: "number"
+
+"k34NTR旁观":
+  id: 12
+  name: "k34_ntr_echo"
+  type: "number"
+
+"k34旧影像":
+  id: 13
+  name: "k34_old_video"
+  type: "number"
+
+# —— 据点日常剧情池防重（2026-10-24 日常加厚 A 类，event/daily-*.js）——
+#  A1 好感里程碑请安：位掩码，bit0=2000 贺过 / bit1=5000 / bit2=10000；
+#    bit3=校准位（旧档首见把已跨门槛记成贺过、不补演）。
+"日常好感里程碑":
+  id: 20
+  name: "dsc_milestone"
+  type: "number"
+#  A2 定线次晨小剧场：「日常素质快照」存昨日（爱慕?1:0)+(淫乱?1:0)*2，
+#    「日常定线已演」bit0=爱慕段演过 / bit1=淫乱段演过 / bit3=校准位
+#    （旧档首见把快照对齐到当前、不补演）。
+"日常素质快照":
+  id: 21
+  name: "dsc_talent_snap"
+  type: "number"
+"日常定线已演":
+  id: 22
+  name: "dsc_line_done"
+  type: "number"
+#  A5 反抗者的夜动静：上次演出日（day_count），冷却 5 日。
+"日常反抗动静":
+  id: 23
+  name: "dsc_rebel_last"
+  type: "number"
+#  A4 孕期小剧场：bit0=临月前三日 / bit1=临月前日 / bit2=生产当日 /
+#    bit3=产后五日（各段一次性）。
+"日常孕产掩码":
+  id: 24
+  name: "dsc_preg_mask"
+  type: "number"
+#  A6 婚后纪念：成婚日（day_count），首场婚姻日事件时落值。
+"日常成婚日":
+  id: 25
+  name: "dsc_wedding_day"
+  type: "number"
+#  B2 恋人事件阶梯（dungeon-lovers.js）：位掩码，bit0=爱情10 段演过 /
+#    bit1=20 / bit2=30 / bit3=40 及以上。
+"恋人阶梯已演":
+  id: 26
+  name: "dsc_lover_ladder"
+  type: "number"
+#  B4 俘虏日常（dungeon-captive-scenes.js）：上次演出日（day_count），冷却 4 日。
+"俘虏动静日":
+  id: 27
+  name: "dsc_captive_last"
+  type: "number"
+
+# ── C 区六条角色线的计数器（2026-10-24 登记，id 30-42）──
+#  C 区空白角色线（`_dev/C区-角色线/02-落地技术约定.md` 第二节）的 13 个
+#  计数器键（六人 × 相处天数 + 各自的专属键），操作者 2026-10-24 拍板
+#  「1A = 走 portcflag」，ADR-0001：不占 `cflag` 的空闲区段（空隙不可信）。
+#  区段：本表 0-13 为移植自建 + K34、20-27 为据点日常 A/B 类已占；C 区按
+#  预留块从 **30** 起认领，占用 **30-42**（六族的计数器 13 格）+ **43-45**
+#  （族 6 从 cflag:760/761/762 挪来的三个状态机内部量），整段 30-45 已用满；
+#  28/29 与 46+ 空闲。
+#  名字与约定文件第六节、各族 `event/line-<角色>.js` 的常量**一字不差**——
+#  引擎按中文显示名解析，名字错一个字读取就恒 0（静默）。
+"玛奥·相处天数":
+  id: 30
+  name: "mao_days"
+  type: "number"
+"玛奥·差事":
+  id: 31
+  name: "mao_errand"
+  type: "number"
+"金红桃·相处天数":
+  id: 32
+  name: "heart_days"
+  type: "number"
+# 差事：0 未定 / 1 守北堡垒旧部 / 2 管内城账目（族 13 段 5 的 ask 写）
+"金红桃·差事":
+  id: 33
+  name: "heart_errand"
+  type: "number"
+# 告解标记：段 2 / 12 写，event/line-heart.js 只读（爱慕归位的先决条件）
+"金红桃·告解":
+  id: 34
+  name: "heart_confess"
+  type: "number"
+"白梅花·相处天数":
+  id: 35
+  name: "club_days"
+  type: "number"
+# 手记页数：全篇唯一的累加器，门槛 2/10/30/60/100/150（族 12）
+"白梅花·手记":
+  id: 36
+  name: "club_notes"
+  type: "number"
+"莉莉·相处天数":
+  id: 37
+  name: "lily_days"
+  type: "number"
+# 卖身：公开许可开着的每一天 +1（族 6）
+"莉莉·卖身":
+  id: 38
+  name: "lily_sell"
+  type: "number"
+"琼·相处天数":
+  id: 39
+  name: "qiong_days"
+  type: "number"
+# 信仰净差：正负都记，故不拆两格（族 8）
+"琼·信仰净差":
+  id: 40
+  name: "qiong_faith_gap"
+  type: "number"
+"普林希斯·相处天数":
+  id: 41
+  name: "princeth_days"
+  type: "number"
+# 账期：她按账期记事，段门槛读这一格（族 9）
+"普林希斯·账期":
+  id: 42
+  name: "princeth_bill"
+  type: "number"
+# ── 族 6 状态机的三个内部量（2026-10-24 从 cflag:760/761/762 挪来）──
+#  挪的因由：ADR-0001 的口径统一（角色线的按角色字段一律走 portcflag，
+#  `cflag` 的空闲区段不可信）。原 cflag 号保留给旧存档读，写入点已改到本表。
+#  **43/44/45 均为族 6 内部量**（`event/line-lily.js` 自己读写，别线不读；
+#  玛奥线落地者已确认族 5 只做在场判定 `present(24)`，不碰这三格）。
+#  土气：莉莉的「土气值」100 → 0，每日至多 −2（族 6 的进度条之一）。
+"莉莉·土气":
+  id: 43
+  name: "lily_clumsy"
+  type: "number"
+#  归乡念：她想回乡的刻度，0-100 计数（族 6 内部量）。
+#  族 5 目前不读；将来若要读，按 45 的编码对齐，别按本格的数值直接判。
+"莉莉·归乡念":
+  id: 44
+  name: "lily_homesick"
+  type: "number"
+#  姐姐当时：编码位，0 = 未记 / 1 = 玛奥在淫乱 / 2 = 玛奥在恋慕。
+#  族 6 内部量（她记下来的「姐姐当时是怎么活的」）；族 5 目前不读，
+#  将来若要读按此编码。
+"莉莉·姐姐当时":
+  id: 45
+  name: "lily_mao_snap"
+  type: "number"
+# ── 露露姆（37，族 21）个人剧情线计数器（2026-10-25 拍板 3A 登记，id 46-47）──
+"露露姆·相处天数":
+  id: 46
+  name: "lulum_days"
+  type: "number"
+"露露姆·笔记":
+  id: 47
+  name: "lulum_notes"
+  type: "number"
+"露露姆·城务日常进度":
+  id: 48
+  name: "lulum_castle_daily_mask"
+  type: "number"
+"露露姆·城务日常冷却日":
+  id: 49
+  name: "lulum_castle_daily_last_day"
+  type: "number"
+"玛奥·城务日常进度":
+  id: 50
+  name: "mao_castle_daily_mask"
+  type: "number"
+"玛奥·城务日常冷却日":
+  id: 51
+  name: "mao_castle_daily_last_day"
+  type: "number"
+"莉莉·城务日常进度":
+  id: 52
+  name: "lily_castle_daily_mask"
+  type: "number"
+"莉莉·城务日常冷却日":
+  id: 53
+  name: "lily_castle_daily_last_day"
+  type: "number"
+"菲娅·城务日常进度":
+  id: 54
+  name: "fia_castle_daily_mask"
+  type: "number"
+"菲娅·城务日常冷却日":
+  id: 55
+  name: "fia_castle_daily_last_day"
+  type: "number"
+"金红桃·城务日常进度":
+  id: 56
+  name: "heart_castle_daily_mask"
+  type: "number"
+"金红桃·城务日常冷却日":
+  id: 57
+  name: "heart_castle_daily_last_day"
+  type: "number"
+"银黑桃·城务日常进度":
+  id: 58
+  name: "spade_castle_daily_mask"
+  type: "number"
+"银黑桃·城务日常冷却日":
+  id: 59
+  name: "spade_castle_daily_last_day"
+  type: "number"
+"黑方片·城务日常进度":
+  id: 60
+  name: "diamond_castle_daily_mask"
+  type: "number"
+"黑方片·城务日常冷却日":
+  id: 61
+  name: "diamond_castle_daily_last_day"
+  type: "number"
+"白梅花·城务日常进度":
+  id: 62
+  name: "club_castle_daily_mask"
+  type: "number"
+"白梅花·城务日常冷却日":
+  id: 63
+  name: "club_castle_daily_last_day"
+  type: "number"
+"普林希斯·城务日常进度":
+  id: 64
+  name: "princeth_castle_daily_mask"
+  type: "number"
+"普林希斯·城务日常冷却日":
+  id: 65
+  name: "princeth_castle_daily_last_day"
+  type: "number"
+"琼·城务日常进度":
+  id: 66
+  name: "qiong_castle_daily_mask"
+  type: "number"
+"琼·城务日常冷却日":
+  id: 67
+  name: "qiong_castle_daily_last_day"
+  type: "number"
+"嘉德·城务日常进度":
+  id: 68
+  name: "garde_castle_daily_mask"
+  type: "number"
+"嘉德·城务日常冷却日":
+  id: 69
+  name: "garde_castle_daily_last_day"
+  type: "number"
+"远征首领·城务日常进度":
+  id: 70
+  name: "campaign_boss_castle_daily_mask"
+  type: "number"
+"远征首领·城务日常冷却日":
+  id: 71
+  name: "campaign_boss_castle_daily_last_day"
+  type: "number"
+"葵希罗·城务日常进度":
+  id: 72
+  name: "kuixiluo_castle_daily_mask"
+  type: "number"
+"葵希罗·城务日常冷却日":
+  id: 73
+  name: "kuixiluo_castle_daily_last_day"
+  type: "number"
+# —— 打工花名册与一键续派自动机（2026-11-27，id 74-76）——
+# 编入名册：0 未编入 / 1 已编入常驻打工编制
+"打工·编入名册":
+  id: 74
+  name: "ptj_roster_enabled"
+  type: "number"
+# 指定工种：0 自动选当前最优合法工种 / 400..409 玩家指定固定工种
+"打工·指定工种":
+  id: 75
+  name: "ptj_roster_job"
+  type: "number"
+# 指定天数：0 跟随全局默认天数 / 1, 3, 7 单人覆盖天数
+"打工·指定天数":
+  id: 76
+  name: "ptj_roster_days"
+  type: "number"
+# —— 四界总督府驻守（WO-G1，id 77-78）——
+# 驻守界域：0 无 / 1 人间 / 2 精灵 / 3 龙脉 / 4 天界
+"总督·驻守界域":
+  id: 77
+  name: "governor_realm"
+  type: "number"
+# 累计驻守天数
+"总督·累计驻守天数":
+  id: 78
+  name: "governor_days"
+  type: "number"
+# —— 助手暗室托教（3日代训，2026-11-29，id 79-86）——
+# 0=无/高阶闭关；1..6=受训学员课题；101..106=执教助手(100+课题)
+"特训·代训课题":
+  id: 79
+  name: "patrol_train_mode"
+  type: "number"
+# 托教选项位掩码：bit0=保护初体验 / bit1=允许实验室原价代垫耗材
+"特训·托教选项":
+  id: 80
+  name: "patrol_train_opts"
+  type: "number"
+# 3日内真实执行的指令总步数
+"特训·累计步数":
+  id: 81
+  name: "patrol_train_steps"
+  type: "number"
+# 3日内真实触发的绝顶总次数
+"特训·累计绝顶":
+  id: 82
+  name: "patrol_train_orgasms"
+  type: "number"
+# 3日内实验室代垫消耗品累计金额(G)
+"特训·补给账单":
+  id: 83
+  name: "patrol_train_supply_bill"
+  type: "number"
+# 消耗品计数压缩：lube_cnt*100 + aphro_cnt
+"特训·道具计数":
+  id: 84
+  name: "patrol_train_item_pack"
+  type: "number"
+# 3日内耳濡目染铺垫的好感增量
+"特训·累计好感":
+  id: 85
+  name: "patrol_train_affection_gain"
+  type: "number"
+# 入关时的核心宝珠基线(juel:0..7之和)
+"特训·初始宝珠":
+  id: 86
+  name: "patrol_train_init_juel"
+  type: "number"

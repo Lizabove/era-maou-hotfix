@@ -1,0 +1,395 @@
+# EX_FLAG 名字表（issue #113）：魔改版从原版 FLAG 移出的独有旗标
+# （#DIM SAVEDATA EX_FLAG,10000）。#5 决议的「自定义一维表」，与 Flag.yml
+# 同为人工产出（先例 Global.yml，issue #18）。
+#
+# 机制（yml/Audio.yml 同款，app.asar eraStart 实测）：非内建表名落 yml 即
+# 注册为扩展普通表，fillData 自动建 data.exflag 桶并把声明槽位置 0；
+# saveData 整存、resetData 重建桶——与 #DIM SAVEDATA 的存清语义一致。
+# setVar 接受 exflag:99 与 exflag:威望 两种寻址。
+#
+# 条目范围：#5 决议实测的 34 个实用下标 + 2815/2816 两个槽位 + 2817（天界
+# 终章阶段，2026-10-20 立）+ 2818/2819（琼 / 普林希斯口上会话，2026-10-24
+# C 区立：两条独占声线 K901/K902 各占一格，见 kojo-system.js 的存在判定），
+# **不做超出用点的扩表**——每次扩表都对应一处真实读写点，不是为了凑连续号段。
+# 逐条语义见各条注释。
+#
+# 两条已查实的旧实现缺陷，按本注释处置（不要「修回去」）：
+#   - id 101（天神宫侵攻度）：地区选择把 AREA 置成 101，而出兵时的累加与
+#     封顶写的是 `FLAG:AREA` 即 FLAG:101，EX_FLAG:101 只有只读显示点
+#     （征服后菜单、出兵菜单、魔力结果段），无写入点（issue #102 查明）。
+#     **#505 补齐的另一半**：另外三处结果段的进度条也只写 `BAR FLAG:AREA`，
+#     且 SINDO = 102 让各结果段的已征服判断读 FLAG:102 —— 与 K2 的「口上
+#     存在标志」同槽（人数上限阶梯读 FLAG:94 同源）。槽位按既有意图保留；
+#     读点的表选择逐处写死在 ere/page/page-invasion.js 的 `region_progress()`
+#     调用参数里，原样保留这种不统一。
+#   - id 2815/2816：结局线区间被错写进 FLAG 侧（【葵希罗】行写 FLAG:2815 = 0、
+#     ENDCHECKMAIN 写 FLAG:2816 = 10）；EX_FLAG 侧 ENDCHECK 的动态读
+#     EX_FLAG:(2800+LOCAL)（LOCAL 取 2-15）只达 2815。两槽按语义区间登记
+#     在案，真值归属由 ENDING_1 演出票决定。
+#
+# 包装层产物：暂未生成——首个消费者（侵略线各票）实现时由
+# tools/gen-wrapper.js 入白名单生成 ere/era-utils/era-exflag.js 初稿。
+# 上届魔王的角色号（event_maou_tenshin：EX_FLAG:0 = MASTER，注释「上届魔王记录」，
+# 角色名单跳过它）
+"上届魔王":
+  id: 0
+  name: "prev_maou"
+  type: "number"
+# 指定继任的魔王角色号（maou_kouho 选出存入，event_maou_tenshin 据此交接）
+"继任魔王":
+  id: 3
+  name: "next_maou"
+  type: "number"
+# 已击破勇者的种族位域（人类|1、精灵|2、龙族|4、…）
+"勇者击破位域":
+  id: 95
+  name: "defeated_heroes_bits"
+  type: "number"
+# 威望。EVENTFIRST 播种 70，每次侵略 +2；出兵效率按区间打折
+# （≤20 侵攻失败、21-40 战斗力÷4、41-60 略受
+# 质疑、61-80 相安无事、81-100 广受爱戴）；魔王交接时 -30
+"威望":
+  id: 99
+  name: "prestige"
+  type: "number"
+# 天神宫侵攻度（0-10000，只读显示；写入点被错放进 FLAG:101，见头注）
+"天神宫侵攻度":
+  id: 101
+  name: "shrine_invasion"
+  type: "number"
+# 天神宫征服阶段（≥1 可巡视、≥4 已征服；写点唯一）
+"天神宫阶段":
+  id: 102
+  name: "shrine_stage"
+  type: "number"
+# 嘉德口上会话开关（EVENTTRAIN #PRI 置 1、EVENTEND #LATER 清 0）
+"嘉德口上会话":
+  id: 103
+  name: "kojo_gade_session"
+  type: "number"
+# 菲娅口上会话开关（同型）
+"菲娅口上会话":
+  id: 104
+  name: "kojo_fia_session"
+  type: "number"
+# [ARCHIVED] 原版丽塔废案保留占位防重号（无运行时写入点）
+"丽塔口上会话":
+  id: 223
+  name: "kojo_rita_session"
+  type: "number"
+# 非作弊资金记账：moneysys 与 MONEY 同步增减（初值 1234）；
+# ENDCHECKMAIN 以 MONEY > 本值 + 8766 判资金作弊
+"非作弊资金":
+  id: 4444
+  name: "legit_money"
+  type: "number"
+# 一周目主线判定（ENDCHECKMAIN：DAY:0 == 500 且未进线 → 99，触发 ENDING_N）
+"一周目主线":
+  id: 2801
+  name: "first_run_deadline"
+  type: "number"
+# 资金作弊结局标记（MONEY 超过非作弊资金 + 8766 → 10）
+"资金作弊结局":
+  id: 2802
+  name: "money_cheat_ending"
+  type: "number"
+# 魔力失控的奴隶角色号（CFLAG:x:9 ≥ 5000 时记录 x，ENDCHECKMAIN）
+"失控奴隶号":
+  id: 2803
+  name: "runaway_slave_id"
+  type: "number"
+# 魔王魔力失控结局标记（CFLAG:0:9 ≥ 1500 → 10，GAMEOVER 线）
+"魔王失控结局":
+  id: 2804
+  name: "maou_runaway_ending"
+  type: "number"
+# 角色线结局进度（2805-2815，值十位=结局分派段、个位=推进段；不在队
+# （GETCHARA < 0）时 ENDCHECKCHARA 归零重走。角色号见各条注释）
+# 角色号 17【玛奥】（玛奥）
+"玛奥线":
+  id: 2805
+  name: "route_17"
+  type: "number"
+# 角色号 24【莉莉】
+"莉莉线":
+  id: 2806
+  name: "route_24"
+  type: "number"
+# 角色号 35【菲娅】——ENDING_1 演出里 ADDCHARA 35 入队的对象
+"菲娅线":
+  id: 2807
+  name: "route_35"
+  type: "number"
+# 角色号 31【琼】
+"琼线":
+  id: 2808
+  name: "route_31"
+  type: "number"
+# 角色号 32【普林希斯】
+"普林希斯线":
+  id: 2809
+  name: "route_32"
+  type: "number"
+# 角色号 33【嘉德】
+"嘉德线":
+  id: 2810
+  name: "route_33"
+  type: "number"
+# 角色号 22【黑方片】
+"黑方片线":
+  id: 2811
+  name: "route_22"
+  type: "number"
+# 角色号 23【白梅花】
+"白梅花线":
+  id: 2812
+  name: "route_23"
+  type: "number"
+# 角色号 20【金红桃】
+"金红桃线":
+  id: 2813
+  name: "route_20"
+  type: "number"
+# 角色号 21【银黑桃】（与嘉德线共用阈值：2814 < 300/500 时 ENDCHECKCHARA
+# 不归零）
+"银黑桃线":
+  id: 2814
+  name: "route_21"
+  type: "number"
+# 角色号 34【葵希罗】——错写 FLAG:2815（见头注），EX_FLAG 侧被
+# ENDCHECK 的动态读（2800+LOCAL）触及
+"葵希罗线":
+  id: 2815
+  name: "route_34"
+  type: "number"
+# 反叛结局标记（威望 ≤ 0 → 10，ENDCHECKMAIN）——错写 FLAG:2816（见头注）
+"反叛结局":
+  id: 2816
+  name: "rebellion_ending"
+  type: "number"
+# 天界终章阶段（阶段旗，2026-10-20 立；见 page-invasion.js 的 invasion_check
+# 与 event/event-ending.js 的 heaven_rescue / ending_heaven_final）
+#   0 = 天神宫未打完（FLAG:101 / EX_FLAG:101 未满 10000）
+#   1 = 救援战已演完、等第 500 天的终章
+#   2 = 终章已播（一周目通关；二周目开局回 0）
+# 取 2817：2810-2816 是角色线区间，next free = 2817（`ns-claims` 与全库 grep 均已核）。
+"天界终章阶段":
+  id: 2817
+  name: "heaven_finale_stage"
+  type: "number"
+# —— C 区独占声线的存在闸门（2026-10-24）——
+# 琼（31）与普林希斯（32）各占一条独占声线（KOJO K901 / K902）。两人的
+# 口上编号由 kojo-system.js 的 get_kojo_num 无条件覆盖为 1001 / 1002，
+# 存在判定读下面这两格（**不是** 1001-900=101 / 1002-900=102：那两格是
+# 天神宫侵攻度与阶段，见头注 #102）。
+# 写点：各自的 kojo/kojo-k901-qiong.js 与 kojo-k902-princeth.js 在
+# EVENTTRAIN #PRI 置 1、EVENTEND #LATER 清 0（照嘉德 EX_FLAG:103 的先例）。
+# 琼口上会话开关
+"琼口上会话":
+  id: 2818
+  name: "kojo_qiong"
+  type: "number"
+# 普林希斯口上会话开关
+"普林希斯口上会话":
+  id: 2819
+  name: "kojo_princeth"
+  type: "number"
+# 露露姆（37，引导魅魔）独占声线 K905 的存在闸门（2026-10-25 立）
+"露露姆口上会话":
+  id: 2820
+  name: "kojo_lulum"
+  type: "number"
+# 角色号 37【露露姆】个人剧情线（族 21，2800+21=2821，2026-10-25 拍板 3A 立）
+"露露姆线":
+  id: 2821
+  name: "route_37"
+  type: "number"
+# 魔改开关位图（MOD_SWITCH.ERB:5-7 的位表，逐位对本作实况订正）
+#   bit0 魔界银行 —— MW 原义保留，但**本作无任何写入点**（全库只有
+#        page-config.js 与三处 `& 2` 的读），故 G4 的银行**不以它开门**
+#        （照抄 INTEREST.ERB:2-3 会让银行永久打不开），理由见
+#        system/bank-ptj.js 的偏离 1；
+#   bit1 铁石心肠 —— 本作在用（page-config.js 的 [26]、三处处刑门）；
+#   bit2 **本作改义：水晶球记录**（event-execution.js:132/347、
+#        event-execution-batch.js:530/553 的 `^= 4`）。MW 的同位是"打工"
+#        （MOD_SWITCH.ERB:7 / PTJ.ERB:2）⇒ **撞位**，G4 的打工同样不挂位；
+#   bit3 卖春积极性归入打工 —— MW 用它在 `EX_CFLAG:400 ↔ CFLAG:120`
+#        之间搬运（MOD_SWITCH.ERB:51-58）；本作没有 ex_cflag，G4 直接按
+#        "槽 400（风俗）= CFLAG:120" 取落点，不需要这一位；
+#   bit5/6 已废弃。
+"魔改开关位图":
+  id: 9000
+  name: "mod_switch_bits"
+  type: "number"
+# 魔界银行存款（存取自由）
+# G4 起有读者：system/bank-ptj.js 的 interest()/deposit_money()/withdraw_money()
+# （MW INTEREST.ERB:5 / MAKAI_BANK.ERB:16-53），页面 page/page-bank.js。
+"银行存款":
+  id: 9001
+  name: "bank_deposit"
+  type: "number"
+# 银行上次结息日（按日差计息）
+"银行计息日":
+  id: 9002
+  name: "bank_interest_day"
+  type: "number"
+# 银行欠款（贷款额 ×12/10）
+"银行欠款":
+  id: 9003
+  name: "bank_debt"
+  type: "number"
+# 银行有欠款标记（0/1）
+"银行欠款标记":
+  id: 9004
+  name: "bank_debt_flag"
+  type: "number"
+# 银行还款倒计时（无欠款重置 30 天，到期未清 GAMEOVER 线）
+"银行还款倒计时":
+  id: 9005
+  name: "bank_deadline"
+  type: "number"
+# 处刑水晶球库存（处刑录制入库；侵略流程投放）
+"水晶球库存":
+  id: 9010
+  name: "crystal_ball_stock"
+  type: "number"
+# 已投放城内的水晶球数
+"水晶球投放数":
+  id: 9011
+  name: "crystal_ball_deployed"
+  type: "number"
+# 流行中的水晶球数（投放累加、按日 ×1.2 或 ×1.6 增长）
+"水晶球流行度":
+  id: 9012
+  name: "crystal_ball_popularity"
+  type: "number"
+# 水晶球过时倒计时（投放累加、按日递减）
+"水晶球过时倒计时":
+  id: 9013
+  name: "crystal_ball_expire"
+  type: "number"
+# ——— 打工职种积极性（P1 · 职种丙，2026-10-20 操作者批准 9014-9022）———
+# 源：`MOD/PartTimeJob/PTJ.ERB:12-18` 扫的 `EX_CFLAG:ARG:400-449`。
+# 本作无 ex_cflag 表：槽 400（风俗）走 CFLAG:120（既有的卖春积极性），
+# 401-409 由这 9 槽承接，读写器见 era/era-utils/era-exflag.js 的
+# job_level()/set_job_level()（**全局槽、不分角色**，P1 拍板接受的简化）。
+# 值域 0-5（0 = 没有/领不到工），乘区见 system/bank-ptj.js 的 PTJ_JOB_RATE。
+# 槽 401 斗姬
+"打工-斗姬积极性":
+  id: 9014
+  name: "job_level_401"
+  type: "number"
+# 槽 402 演艺
+"打工-演艺积极性":
+  id: 9015
+  name: "job_level_402"
+  type: "number"
+# 槽 403 女仆
+"打工-女仆积极性":
+  id: 9016
+  name: "job_level_403"
+  type: "number"
+# 槽 404 教师
+"打工-教师积极性":
+  id: 9017
+  name: "job_level_404"
+  type: "number"
+# 槽 405 驯兽师
+"打工-驯兽师积极性":
+  id: 9018
+  name: "job_level_405"
+  type: "number"
+# 槽 406 狱卒
+"打工-狱卒积极性":
+  id: 9019
+  name: "job_level_406"
+  type: "number"
+# 槽 407 图书管理员
+"打工-图书管理员积极性":
+  id: 9020
+  name: "job_level_407"
+  type: "number"
+# 槽 408 宗教
+"打工-宗教积极性":
+  id: 9021
+  name: "job_level_408"
+  type: "number"
+# 槽 409 研究
+"打工-研究积极性":
+  id: 9022
+  name: "job_level_409"
+  type: "number"
+# 打工默认派遣天数（0 或 3 = 3 天；可设 1 / 3 / 7）
+"打工-默认派遣天数":
+  id: 9023
+  name: "ptj_default_days"
+  type: "number"
+# 打工自动机策略掩码（bit0=自动拉满积极性 / bit1=保护调教对象与助手 / bit2=到期无缝自动续派 / bit3=已初始化标记）
+"打工-自动机策略掩码":
+  id: 9024
+  name: "ptj_auto_policy"
+  type: "number"
+# —— 四界总督府与界域治理（WO-G1，id 9025-9030）——
+# 四界稳定度（0..100，1=人间/2=精灵/3=龙脉/4=天界）
+"治理-人间界稳定度":
+  id: 9025
+  name: "gov_stab_1"
+  type: "number"
+"治理-精灵界稳定度":
+  id: 9026
+  name: "gov_stab_2"
+  type: "number"
+"治理-龙脉界稳定度":
+  id: 9027
+  name: "gov_stab_3"
+  type: "number"
+"治理-天界稳定度":
+  id: 9028
+  name: "gov_stab_4"
+  type: "number"
+# 四界法令位域（每界 2-bit：0=休养生息 / 1=高压征发 / 2=王道教化）
+"治理-四界法令位域":
+  id: 9029
+  name: "gov_decree_bits"
+  type: "number"
+# 四界治理状态掩码（bit0..3已初始化 / bit4..7动荡叛乱预警 / bit8龙族4件套已献礼 / bit9首次总督府引导 / bit10首次叛乱急报 / bit11万界归心贺报）
+"治理-状态掩码":
+  id: 9030
+  name: "gov_status_mask"
+  type: "number"
+# —— v1.2.0 三档难度、随行军师、四门驻守与围城削甲（id 9031-9037）——
+# 三档难度（0/2=标准，1=沙盒，3=硬核）
+"游戏难度模式":
+  id: 9031
+  name: "game_mode"
+  type: "number"
+# 当前随行军师远征首领 cid
+"随行军师首领":
+  id: 9032
+  name: "war_advisor_cid"
+  type: "number"
+# 东门黑方片堡垒镇守将领 cid
+"东门堡垒镇守":
+  id: 9033
+  name: "fort_garrison_east"
+  type: "number"
+# 南门银黑桃堡垒镇守将领 cid
+"南门堡垒镇守":
+  id: 9034
+  name: "fort_garrison_south"
+  type: "number"
+# 西门白梅花堡垒镇守将领 cid
+"西门堡垒镇守":
+  id: 9035
+  name: "fort_garrison_west"
+  type: "number"
+# 北门金红桃堡垒镇守将领 cid
+"北门堡垒镇守":
+  id: 9036
+  name: "fort_garrison_north"
+  type: "number"
+# 四界+天神宫 99.99% 溢出围城削甲位打包
+"围城削甲位域":
+  id: 9037
+  name: "realm_siege_shred_bits"
+  type: "number"

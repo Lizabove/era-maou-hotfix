@@ -1,0 +1,5 @@
+# 水晶录像书架：`#DIMS SAVEDATA SUISEI_STR, 20000` 的 EraElectron 落点。
+#
+# 空表即够用：文件名令引擎注册扩展普通表 `videoarchive`，数字下标
+# 0..19999 直接寻址；不声明条目，避免字符串槽被 fillData 预填成数字 0。
+# saveData/resetData 会随普通表整存整清，与 SAVEDATA 生命周期一致。

@@ -1,0 +1,7 @@
+{
+  "manifestUrls": [
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/main/update-manifest.json",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@main/update-manifest.json"
+  ],
+  "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest"
+}

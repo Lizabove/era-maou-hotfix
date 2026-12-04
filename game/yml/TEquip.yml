@@ -1,0 +1,15 @@
+# 本文件为人工产出：TEQUIP 没有名字表（游戏侧一律用数字下标）。
+#
+# 内容：调教中的装备状态（下标 = 装备编号，如 35/36 避孕套、45 口塞、46 灌肠+肛塞、53 录像摄影/水晶球、55 死斗场、89 兽奸、90 触手）。下标全是数字。
+#
+# 它的存在只有一个目的：让引擎装载循环建出 `staticData.tequip`。引擎的
+# 三段寻址在 `data[表][角色]` 存在、而 `staticData[表]` 缺位时**直接抛错**
+# （app.asar 的 setVar 回落分支 `u = i(this.staticData[a][u], u)`，无检查）——
+# 调教域的表由 beginTrain/addCharacter 按角色开桶，所以桶一定在、崩就崩在
+# 名字表这一侧。实机撞见：调教开始时写 `stain:31:2` 报
+# `Cannot read properties of undefined (reading '2')`。
+#
+# 空表即够用：下标是数字，引擎的 safeUndefinedCheck 在名字表查不到时原样
+# 回落到该数字。将来若要按名寻址，在此补「名称: 序号」条目即可——但注意
+# 登记进名字表的下标会被 addCharacter 的 initCharaTable 预置为 0，行为随之
+# 改变，补之前先确认那是想要的。

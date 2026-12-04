@@ -1,0 +1,106 @@
+# 全局变量表：global 表是公共存档 global.sav 的主体，引擎每次执行脚本前自动
+# 加载、伴随特定存档自动保存（dev-guides/11-saves.md）。
+#
+# 字段形状与引擎自带转换器的产出一致（issue #13）：
+#   键    = 中文显示名（#5 决议三层命名的第一层）
+#   name  = 英文 snake_case 标识符（JS 侧访问器名）
+#   id    = 数字下标，沿用旧引擎的原下标（底层寻址一律用它，#5 决议）
+#
+# 本表为人工产出（issue #18）：没有可直接转换的全局表来源，变量逐个登记。
+# id 分配依据（issue #18 记录）：
+#   命名变量在引擎侧按「名字」存取——旧版随包公共存档实证存的是「是否启用
+#   标题音乐」=1、「标题音乐音量」=66、「冒險者性別」无值，都没有序号。故
+#   0/1 是 ere 侧给命名变量分配的落表序号（取空闲低端，自洽即可，旧存档
+#   兼容 out of scope）；100 的通信勇者记录是字符串一族合并落表（见该条目
+#   前注）。曾经的 98/99（标题画面联系方式/名单开关）已随该画面两段删除。
+# 冒險者性別（原文用字）随 #547 收录为「冒险者性别」（id 3，
+# 键名按 #60 简体化）：GLOBAL SAVEDATA，EVENTFIRST 每次开局重置为 -1，设置页 [27] 六档循环。
+#   id 2（音频默认值已落盘）是 ere 侧机制槽（issue #69），非游戏变量：发行包
+#   的 global.sav 预置 是否启用标题音乐=1、标题音乐音量=66，而 ere 引擎全新
+#   global.sav 把声明槽位一律置 0（app.asar loadGlobal：缺失/为假的声明槽补
+#   0）——发行态默认值只能由代码一次性播种。该槽即播种标记：1=已按默认值
+#   落盘过，此后不再播种（用户经设定界面关掉标题音乐后不被覆盖）。
+#
+# 包装层产物：ere/era-utils/era-global.js（tools/gen-wrapper.js 生成初稿）。
+# 各变量的语义与来源见该文件手写区补注。
+"是否启用标题音乐":
+  id: 0
+  name: "title_music_enabled"
+  type: "number"
+"标题音乐音量":
+  id: 1
+  name: "title_music_volume"
+  type: "number"
+"音频默认值已落盘":
+  id: 2
+  name: "audio_defaults_seeded"
+  type: "number"
+"冒险者性别":
+  id: 3
+  name: "adventurer_gender"
+  type: "number"
+"通信勇者记录":
+  id: 100
+  name: "communication_roster"
+  type: "string"
+
+# 场景BGM的跨存档偏好，由scene-music.js一次性初始化。
+"是否启用场景音乐":
+  id: 4
+  name: "scene_music_enabled"
+  type: "number"
+"场景音乐偏好已初始化":
+  id: 5
+  name: "scene_music_initialized"
+  type: "number"
+
+
+# 【功勋录 2026-10-24】魔玉余额与买断位桶（era 侧以字面键 global:medal /
+# global:merit_own 存取；merit_own 是对象桶——三段键 global:merit_own:{key}
+# 的读写前提，见 system/merit-rules.js）。loadGlobal 的 0 播种对两者无害：
+# medal 缺省即 0；merit_own 为 0（falsy）时建桶逻辑照常触发。
+#
+# 【2026-10-25 序号订正】这两条原先与「是否启用场景音乐」(4) /「场景音乐偏好
+# 已初始化」(5) 撞号，引擎每次装载都打两条警告并把它们**自动改判为 6 / 7**
+# （日志原文：「变量 魔玉 的序号 4 已被分配给 是否启用场景音乐! 序号重置为 6」）。
+# 因为代码一律按**名字**取用（`global:medal` / `global:merit_own`），功能一直
+# 是对的，所以这个撞号没暴露；但由 yml 生成的下标访问器、以及对 id 的外部
+# 假设会读错格。现按引擎的实际判决把 id 写死成 6 / 7，警告随之消失。
+# ⚠ 不要再把这两条改回 4 / 5：那会重新进入「自动改判」路径，且 4 / 5 是
+# 场景音乐开关的正式格（`page/components/scene-music.js` 直接写 global:4/5）。
+"魔玉":
+  id: 6
+  name: "medal"
+  type: "number"
+"功勋买断位":
+  id: 7
+  name: "merit_own"
+  type: "number"
+# 【0.5.0 商店五级解锁】累计消费（跨存档/跨周目）。级别由它**算**出来
+# （`system/shop-unlock.js` 的 unlocked_level），不另存位图；退款记负数。
+"商店累计消费":
+  id: 8
+  name: "shop_spend"
+  type: "number"
+# 【0.5.0 首访引导】界面首访位图（位号见 system/first-visit.js；一名一界面，
+# 跨周目记住）。**位号一经发布不许改**——改了会串档（老档亮错界面）。
+"界面首访掩码":
+  id: 9
+  name: "first_visit_mask"
+  type: "number"
+# 【异界勇者名册】自然来袭混入概率（0/15/30/50/100，默认 0 关闭；跨存档公共配置）
+"异界勇者混入概率":
+  id: 10
+  name: "isekai_spawn_rate"
+  type: "number"
+# 【异界勇者名册】已启用的 IP 预设包列表（逗号分隔 pack_id，如 "touhou"，空串=未启用）
+"异界勇者启用包":
+  id: 11
+  name: "isekai_enabled_packs"
+  type: "string"
+
+# 【异界勇者名册】全员处女模式开关（0=遵从三作原设定共识，1=登场强制处女；跨存档公共配置）
+"异界勇者全员处女":
+  id: 12
+  name: "isekai_all_virgin"
+  type: "number"

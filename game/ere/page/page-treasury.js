@@ -1,0 +1,1725 @@
+/**
+ * @file 魔城综合宝库与道具消耗中枢（page-treasury.js，v0.7.4 新增）。
+ *
+ * 解决痛点：
+ *   1. 原本 `[500] 物品/技能` 仅展示调教道具(0..58)与戒指(300..339)，导致炼金素材、
+ *      军械库武器(340..359)、战斗防具(360..369)、能力种子与秘药(400..423)分散在各处无法统一查看；
+ *   2. 原本 `力之种子(404)`、`守之种子(405)`、`命之种子(407)`、`心之种子(408)`、`健体手册残页(423)` 等
+ *      只能塞进角色随身 5 格行囊等下迷宫触发，无法在据点内直接给角色服用；
+ *   3. 原本调教单场累计绝顶 ≥3 次产出的高阶资源【🔮淫魔精粹】(`cflag:0:9430`) 缺乏库存显示与花费出口。
+ *
+ * 入口：
+ *   - 主菜单 `[500] 物品/技能`（内嵌渲染并接管交互按钮）
+ *   - `[111] 设施·设备` -> `[500] 🎒 进入【魔城综合宝库】`
+ *   - `[888] 魔城炼金工坊` -> `[500] 🎒 打开【魔城综合宝库】`（同时工坊内直接共享 `[701]~[704]` 精粹花费按钮）
+ */
+
+'use strict';
+
+const era = require('#/era-electron');
+const era_flag = require('#/era-utils/era-flag');
+const era_exflag = require('#/era-utils/era-exflag');
+const { change_screen } = require('#/page/components/screen-change');
+const { chara } = require('#/facade/chara');
+const { chara_callname } = require('#/utils/callname-utils');
+const { weapon_restore } = require('#/system/equip/weapon-restore');
+const { EQUIP_DATABASE } = require('#/data/equip-database');
+const { item_help } = require('#/utils/hover-help');
+const { print_button_grid } = require('#/utils/button-grid');
+const {
+  CFLAG_CORE_LV,
+  CFLAG_ACTIVE_RECIPE,
+  CFLAG_MASTERY_EXP,
+  ALCHEMY_MATERIALS,
+  ALCHEMY_RECIPES,
+  ensure_atelier_init,
+  get_atelier_material,
+  add_atelier_material,
+  evaluate_supervisor_bonus,
+  count_dungeon_workshops,
+} = require('#/system/atelier-homestead');
+const { log_caught_error } = require('#/utils/safe-catch');
+
+function apply_battle_exp_and_lvup(cid, gain) {
+  era.set(`exp:${cid}:80`, (era.get(`exp:${cid}:80`) || 0) + gain);
+  const { get_current_stage_lv_cap, lvup } = require('#/dungeon/dungeon-lvup');
+  const before_lv = era.get(`cflag:${cid}:9`) || 0;
+  const gained_lv = lvup(cid);
+  const after_lv = era.get(`cflag:${cid}:9`) || 0;
+  if (gained_lv > 0) {
+    weapon_restore(cid);
+    return `（等级提升：Lv.${before_lv} → Lv.${after_lv}！）`;
+  }
+  const cap_info = get_current_stage_lv_cap(cid);
+  if (after_lv >= cap_info.cap) {
+    return `（已达当前阶段等级上限 Lv.${cap_info.cap}，溢出经验已暂存，突破上限后将自动结算）`;
+  }
+  return `（当前 Lv.${after_lv}，剩余升级经验 ${era.get(`exp:${cid}:80`) || 0}）`;
+}
+
+function clean_treasury_parens(text) {
+  return String(text || '')
+    .replace(/\s*[（(]\s*([^）)]*)\s*[）)]/g, (_, inner) => (inner ? ` / ${inner}` : ''))
+    .replace(/\s+\/\s+([，。；：｜])/g, '$1');
+}
+
+/** 调教高阶资源【🔮淫魔精粹】存储位（与 juel-check.js 写入位 cflag:0:9430 严格一致） */
+const CFLAG_SUCCUBUS_ESSENCE = 9430;
+const ITEM_FIRST_SLOT = 560;
+const ITEM_SLOT_COUNT = 5;
+
+/**
+ * 【2026-11-06 补】0..58 段里**有结算本体**、且必须「对着某个人用」的调教道具。
+ *
+ * 与 `[107] 购物` 的 `USE_ITEMS`（`page-item-shop.js:657` = `[29,30,31,33,40,41,45]`）
+ * 是同一张表：那批道具在商店是「买下当场选人使用」，**买完就把 `item:${id}` 归零**，
+ * 所以库存里从来留不住。而炼金工房的大成功池会直接把同一批道具写进 `item:${id}`
+ * （`game/ere/system/atelier-homestead.js:189` 的 `pool_great: [40, 46, 30, 31, 420]`
+ * 等），于是出现「炼金产出的排卵诱发剂看得见、用不掉」的死库存 —— 全库只有
+ * `event_buy()` 一条 `use_item()` 消费点（`:793`），宝库的 400..423 也不含这一段。
+ *
+ * 这里补的是**使用入口**，结算仍调 `page-item-shop.js` 的 `apply_use_effect()` 本体
+ * （延迟 require，避免与商店页互相加载），不复制任何效果逻辑。
+ */
+const TRAIN_ITEM_IDS = [29, 30, 31, 33, 40, 41, 45];
+
+/** 宝库里「调教道具」按钮的输入码基址（`900 + item_id`，900..958 段） */
+const TRAIN_ITEM_CODE_BASE = 900;
+
+function get_succubus_essence() {
+  return era.get(`cflag:0:${CFLAG_SUCCUBUS_ESSENCE}`) || 0;
+}
+
+function add_succubus_essence(delta) {
+  const cur = get_succubus_essence();
+  const next = Math.max(0, cur + delta);
+  era.set(`cflag:0:${CFLAG_SUCCUBUS_ESSENCE}`, next);
+  return next;
+}
+
+/**
+ * 获取城内可受赐服用丹药/种子的角色列表（含 0 魔王本人及在城部下，排除入侵勇者 cflag:1===2 与拐走人员 cflag:1===5）。
+ */
+function get_castle_targets(include_maou = true) {
+  const added = era.getAddedCharacters ? era.getAddedCharacters() : [];
+  return added.filter((cid) => {
+    if (cid < 0) return false;
+    if (
+      cid >= 200 &&
+      !(cid >= 201 && cid <= 210) &&
+      (era.get(`talent:${cid}:220`) || 0) === 0 &&
+      (era.get(`cflag:${cid}:9387`) || 0) === 0
+    ) {
+      return false;
+    }
+    if (cid === 0) return include_maou;
+    const st = era.get(`cflag:${cid}:1`) ?? 0;
+    // 严格排除：-1(除名) / 1(阵亡) / 2(敌军侵攻中) / 8(广场便器示众) / 9(被狂王军掳走) / 12(外派远征出击中)
+    if (st === -1 || st === 1 || st === 2 || st === 8 || st === 9 || st === 12) return false;
+    return true;
+  });
+}
+
+/**
+ * 400..423 道具在据点直接服用/赐予的即时效果配置表。
+ */
+const CONSUMABLE_DIRECT_EFFECTS = {
+  400: {
+    tag: '体力恢复',
+    summary: '恢复体力 +500（满体时最大体力 +5）',
+    apply(cid, count) {
+      const max_hp = era.get(`maxbase:${cid}:0`) || 1000;
+      const cur_hp = era.get(`base:${cid}:0`) || 0;
+      const heal = 500 * count;
+      if (cur_hp + heal > max_hp) {
+        era.set(`maxbase:${cid}:0`, max_hp + 5 * count);
+        era.set(`base:${cid}:0`, max_hp + 5 * count);
+        return `体力完全回满，且药力滋养使最大体力上限永久 +${5 * count}！`;
+      }
+      era.set(`base:${cid}:0`, cur_hp + heal);
+      return `体力恢复了 +${heal} 点！`;
+    },
+  },
+  401: {
+    tag: '气力恢复',
+    summary: '恢复气力 +500（满气时最大气力 +5）',
+    apply(cid, count) {
+      const max_mp = era.get(`maxbase:${cid}:1`) || 1000;
+      const cur_mp = era.get(`base:${cid}:1`) || 0;
+      const heal = 500 * count;
+      if (cur_mp + heal > max_mp) {
+        era.set(`maxbase:${cid}:1`, max_mp + 5 * count);
+        era.set(`base:${cid}:1`, max_mp + 5 * count);
+        return `气力完全回满，且魔力浸润使最大气力上限永久 +${5 * count}！`;
+      }
+      era.set(`base:${cid}:1`, cur_mp + heal);
+      return `气力恢复了 +${heal} 点！`;
+    },
+  },
+  402: {
+    tag: '杖力愈合',
+    summary: '恢复体力 +600，最大体力永久 +10',
+    apply(cid, count) {
+      const max_hp = (era.get(`maxbase:${cid}:0`) || 1000) + 10 * count;
+      era.set(`maxbase:${cid}:0`, max_hp);
+      era.set(`base:${cid}:0`, Math.min(max_hp, (era.get(`base:${cid}:0`) || 0) + 600 * count));
+      return `恢复体力 +${600 * count}，且最大体力上限永久 +${10 * count}！`;
+    },
+  },
+  403: {
+    tag: '精神共鸣',
+    summary: '恢复气力 +600，最大气力永久 +10',
+    apply(cid, count) {
+      const max_mp = (era.get(`maxbase:${cid}:1`) || 1000) + 10 * count;
+      era.set(`maxbase:${cid}:1`, max_mp);
+      era.set(`base:${cid}:1`, Math.min(max_mp, (era.get(`base:${cid}:1`) || 0) + 600 * count));
+      return `恢复气力 +${600 * count}，且最大气力上限永久 +${10 * count}！`;
+    },
+  },
+  404: {
+    tag: '永久加攻',
+    summary: '永久提升基础攻击力 ATK +1',
+    apply(cid, count) {
+      const gain = 1 * count;
+      era.set(`cflag:${cid}:13`, (era.get(`cflag:${cid}:13`) || 0) + gain);
+      weapon_restore(cid);
+      return `永久基础攻击力提升了 +${gain} 点（当前实战攻击力：${chara(cid).dungeon.攻击力 || 0}）！`;
+    },
+  },
+  405: {
+    tag: '永久加防',
+    summary: '永久提升基础防御力 DEF +1',
+    apply(cid, count) {
+      const gain = 1 * count;
+      era.set(`cflag:${cid}:14`, (era.get(`cflag:${cid}:14`) || 0) + gain);
+      weapon_restore(cid);
+      return `永久基础防御力提升了 +${gain} 点（当前实战防御力：${chara(cid).dungeon.防御力 || 0}）！`;
+    },
+  },
+  406: {
+    tag: '实战历练',
+    summary: '立即获得升级经验 EXP +50 并结算升级',
+    apply(cid, count) {
+      const gain = 50 * count;
+      const lv_note = apply_battle_exp_and_lvup(cid, gain);
+      return `战斗经验（升级经验）增加了 +${gain} 点${lv_note}`;
+    },
+  },
+  407: {
+    tag: '永久加血',
+    summary: '永久提升最大体力上限 MAXHP +10',
+    apply(cid, count) {
+      const gain = 10 * count;
+      const next_max = (era.get(`maxbase:${cid}:0`) || 1000) + gain;
+      era.set(`maxbase:${cid}:0`, next_max);
+      era.set(`base:${cid}:0`, Math.min(next_max, (era.get(`base:${cid}:0`) || 0) + gain));
+      return `永久最大体力上限提升了 +${gain} 点（当前上限：${next_max}）！`;
+    },
+  },
+  408: {
+    tag: '永久加魔',
+    summary: '永久提升最大气力上限 MAXMP +5',
+    apply(cid, count) {
+      const gain = 5 * count;
+      const next_max = (era.get(`maxbase:${cid}:1`) || 1000) + gain;
+      era.set(`maxbase:${cid}:1`, next_max);
+      era.set(`base:${cid}:1`, Math.min(next_max, (era.get(`base:${cid}:1`) || 0) + gain));
+      return `永久最大气力上限提升了 +${gain} 点（当前上限：${next_max}）！`;
+    },
+  },
+  409: {
+    tag: '高阶历练',
+    summary: '立即获得升级经验 EXP +150 并结算升级',
+    apply(cid, count) {
+      const gain = 150 * count;
+      const lv_note = apply_battle_exp_and_lvup(cid, gain);
+      return `战斗经验（升级经验）大幅增加了 +${gain} 点${lv_note}`;
+    },
+  },
+  410: {
+    tag: '圣水洗礼',
+    summary: '净化寄生虫、恢复气力 +400，永久攻防 +1',
+    apply(cid, count) {
+      era.set(`cflag:${cid}:38`, 0);
+      const max_mp = era.get(`maxbase:${cid}:1`) || 1000;
+      era.set(`base:${cid}:1`, Math.min(max_mp, (era.get(`base:${cid}:1`) || 0) + 400 * count));
+      era.set(`cflag:${cid}:13`, (era.get(`cflag:${cid}:13`) || 0) + count);
+      era.set(`cflag:${cid}:14`, (era.get(`cflag:${cid}:14`) || 0) + count);
+      weapon_restore(cid);
+      return `体内异常已净化，恢复气力 +${400 * count}，且圣水淬体使永久基础攻防各 +${count}！`;
+    },
+  },
+  411: {
+    tag: '秘宝折现',
+    summary: '开启获得 +1,000G 军费，并赋予角色屈服宝珠 +500、好感 +100',
+    apply(cid, count) {
+      const gold = 1000 * count;
+      era_flag.money += gold;
+      era_exflag.legit_money += gold;
+      if (cid > 0) {
+        era.set(`juel:${cid}:6`, (era.get(`juel:${cid}:6`) || 0) + 500 * count);
+        era.set(`cflag:${cid}:2`, (era.get(`cflag:${cid}:2`) || 0) + 100 * count);
+      }
+      return `开启宝石箱获得军费 +${gold} G${cid > 0 ? `，且【${chara_callname(cid)}】屈服宝珠 +${500 * count}、好感度 +${100 * count}` : ''}！`;
+    },
+  },
+  412: {
+    tag: '暗影淬体',
+    summary: '炼化永久提升基础攻防各 +1、最大气力 +15',
+    apply(cid, count) {
+      era.set(`cflag:${cid}:13`, (era.get(`cflag:${cid}:13`) || 0) + count);
+      era.set(`cflag:${cid}:14`, (era.get(`cflag:${cid}:14`) || 0) + count);
+      era.set(`maxbase:${cid}:1`, (era.get(`maxbase:${cid}:1`) || 1000) + 15 * count);
+      weapon_restore(cid);
+      return `炼化药力，永久提升基础攻击力 +${count}、基础防御力 +${count}、最大气力 +${15 * count}！`;
+    },
+  },
+  413: {
+    tag: '英雄觉醒',
+    summary: '炼化永久提升基础攻击力 +2、基础防御力 +2',
+    apply(cid, count) {
+      const gain = 2 * count;
+      era.set(`cflag:${cid}:13`, (era.get(`cflag:${cid}:13`) || 0) + gain);
+      era.set(`cflag:${cid}:14`, (era.get(`cflag:${cid}:14`) || 0) + gain);
+      weapon_restore(cid);
+      return `英雄药力融入血脉，永久基础攻击力 +${gain}、基础防御力 +${gain}！`;
+    },
+  },
+  414: {
+    tag: '圣疗强体',
+    summary: '体力 100% 回满，且永久提升最大体力 MAXHP +25',
+    apply(cid, count) {
+      const gain = 25 * count;
+      const next_max = (era.get(`maxbase:${cid}:0`) || 1000) + gain;
+      era.set(`maxbase:${cid}:0`, next_max);
+      era.set(`base:${cid}:0`, next_max);
+      return `体力瞬间 100% 完全回满，且最大体力上限永久提升 +${gain}（当前上限：${next_max}）！`;
+    },
+  },
+  415: {
+    tag: '高阶复原',
+    summary: '体力气力双双 +800，净化寄生虫，并消减 1 级反抗刻印',
+    apply(cid, count) {
+      era.set(`cflag:${cid}:38`, 0);
+      const max_hp = era.get(`maxbase:${cid}:0`) || 1000;
+      const max_mp = era.get(`maxbase:${cid}:1`) || 1000;
+      era.set(`base:${cid}:0`, Math.min(max_hp, (era.get(`base:${cid}:0`) || 0) + 800 * count));
+      era.set(`base:${cid}:1`, Math.min(max_mp, (era.get(`base:${cid}:1`) || 0) + 800 * count));
+      let rebel_msg = '';
+      if (cid > 0) {
+        const cur_rebel = era.get(`mark:${cid}:3`) || 0;
+        if (cur_rebel > 0) {
+          const next_rebel = Math.max(0, cur_rebel - count);
+          era.set(`mark:${cid}:3`, next_rebel);
+          rebel_msg = `，反抗刻印消减至 Lv.${next_rebel}`;
+        }
+      }
+      return `体力与气力各恢复 +${800 * count}${rebel_msg}！`;
+    },
+  },
+  416: {
+    tag: '巨人蛮力',
+    summary: '炼化永久提升基础攻击力 ATK +2、最大体力 +20',
+    apply(cid, count) {
+      era.set(`cflag:${cid}:13`, (era.get(`cflag:${cid}:13`) || 0) + 2 * count);
+      era.set(`maxbase:${cid}:0`, (era.get(`maxbase:${cid}:0`) || 1000) + 20 * count);
+      weapon_restore(cid);
+      return `巨人之力淬炼筋骨，永久基础攻击力 +${2 * count}、最大体力 +${20 * count}！`;
+    },
+  },
+  417: {
+    tag: '疾风刻印',
+    summary: '永久提升基础攻击力 +2、防御力 +1，并获升级经验 +120 且结算升级',
+    apply(cid, count) {
+      era.set(`cflag:${cid}:13`, (era.get(`cflag:${cid}:13`) || 0) + 2 * count);
+      era.set(`cflag:${cid}:14`, (era.get(`cflag:${cid}:14`) || 0) + count);
+      const lv_note = apply_battle_exp_and_lvup(cid, 120 * count);
+      weapon_restore(cid);
+      return `疾风魔力灌体，永久攻击力 +${2 * count}、防御力 +${count}，战斗经验 +${120 * count}${lv_note}`;
+    },
+  },
+  418: {
+    tag: '古币传承',
+    summary: '立即获得升级经验 EXP +500 并结算升级，另折算古币津贴 +800G',
+    apply(cid, count) {
+      const exp_gain = 500 * count;
+      const gold_gain = 800 * count;
+      const lv_note = apply_battle_exp_and_lvup(cid, exp_gain);
+      era_flag.money += gold_gain;
+      era_exflag.legit_money += gold_gain;
+      return `吸收古币魔力获得战斗经验 +${exp_gain}，并回收古币金砂 +${gold_gain} G${lv_note}`;
+    },
+  },
+  419: {
+    tag: '圣佑坚甲',
+    summary: '永久提升基础防御力 DEF +2、最大体力 +25',
+    apply(cid, count) {
+      era.set(`cflag:${cid}:14`, (era.get(`cflag:${cid}:14`) || 0) + 2 * count);
+      era.set(`maxbase:${cid}:0`, (era.get(`maxbase:${cid}:0`) || 1000) + 25 * count);
+      weapon_restore(cid);
+      return `护符圣光融入体表，永久基础防御力 +${2 * count}、最大体力 +${25 * count}！`;
+    },
+  },
+  420: {
+    tag: '魅魔熏香',
+    summary: '部下欲情宝珠 +500、恭顺宝珠 +300、好感 +120（魔王用回气力 +400）',
+    apply(cid, count) {
+      if (cid === 0) {
+        const max_mp = era.get('maxbase:0:1') || 1000;
+        const cur_mp = chara(0).dungeon.气力;
+        if (cur_mp < max_mp) {
+          chara(0).dungeon.气力 = Math.min(max_mp, cur_mp + 400 * count);
+        }
+        return `魔王吸入魅魔迷情香，气力恢复 +${400 * count}！`;
+      }
+      era.set(`juel:${cid}:5`, (era.get(`juel:${cid}:5`) || 0) + 500 * count);
+      era.set(`juel:${cid}:4`, (era.get(`juel:${cid}:4`) || 0) + 300 * count);
+      era.set(`cflag:${cid}:2`, (era.get(`cflag:${cid}:2`) || 0) + 120 * count);
+      return `甜腻熏香沁入心脾，欲情宝珠 +${500 * count}、恭顺宝珠 +${300 * count}、好感度 +${120 * count}！`;
+    },
+  },
+  421: {
+    tag: '信仰圣盾',
+    summary: '永久提升基础防御力 DEF +2、最大气力 +20',
+    apply(cid, count) {
+      era.set(`cflag:${cid}:14`, (era.get(`cflag:${cid}:14`) || 0) + 2 * count);
+      era.set(`maxbase:${cid}:1`, (era.get(`maxbase:${cid}:1`) || 1000) + 20 * count);
+      weapon_restore(cid);
+      return `信仰护盾铭刻全身，永久基础防御力 +${2 * count}、最大气力 +${20 * count}！`;
+    },
+  },
+  422: {
+    tag: '幻影潜能',
+    summary: '永久提升基础攻击力 +2、基础防御力 +1、最大气力 +15',
+    apply(cid, count) {
+      era.set(`cflag:${cid}:13`, (era.get(`cflag:${cid}:13`) || 0) + 2 * count);
+      era.set(`cflag:${cid}:14`, (era.get(`cflag:${cid}:14`) || 0) + count);
+      era.set(`maxbase:${cid}:1`, (era.get(`maxbase:${cid}:1`) || 1000) + 15 * count);
+      weapon_restore(cid);
+      return `幻影药力觉醒，永久基础攻击力 +${2 * count}、防御力 +${count}、最大气力 +${15 * count}！`;
+    },
+  },
+  423: {
+    tag: '深渊秘典',
+    summary: '永久提升基础攻击力 +3、基础防御力 +3、最大体力 +30',
+    apply(cid, count) {
+      const gain = 3 * count;
+      era.set(`cflag:${cid}:13`, (era.get(`cflag:${cid}:13`) || 0) + gain);
+      era.set(`cflag:${cid}:14`, (era.get(`cflag:${cid}:14`) || 0) + gain);
+      era.set(`maxbase:${cid}:0`, (era.get(`maxbase:${cid}:0`) || 1000) + 30 * count);
+      weapon_restore(cid);
+      return `研读健体手册残页，永久基础攻击力 +${gain}、基础防御力 +${gain}、最大体力 +${30 * count}！`;
+    },
+  },
+};
+
+/**
+ * 统计城内待机人员（不含魔王）随身 5 格行囊中可收缴的 EX 战利品数量。
+ */
+function count_captive_bag_items() {
+  const added = era.getAddedCharacters ? era.getAddedCharacters() : [];
+  let total = 0;
+  for (const cid of added) {
+    if (cid <= 0) continue;
+    if ((era.get(`cflag:${cid}:1`) || 0) !== 0) continue;
+    if ((era.get(`cflag:${cid}:9438`) || 0) === 1) continue;
+    for (let i = 0; i < ITEM_SLOT_COUNT; i += 1) {
+      const slot = ITEM_FIRST_SLOT + i;
+      const val = era.get(`cflag:${cid}:${slot}`) || 0;
+      if (val > 0) {
+        const actual_id = val > 1000 ? val - 1000 : val;
+        if (actual_id >= 400 && actual_id <= 423) {
+          total += 1;
+        } else {
+          era.set(`cflag:${cid}:${slot}`, 0);
+        }
+      }
+    }
+  }
+  return total;
+}
+
+/**
+ * 一键收缴城内所有未锁定行囊的待机战俘随身 5 格行囊里的 400..423 道具入库并免费鉴定。
+ */
+async function sweep_captive_bags() {
+  const added = era.getAddedCharacters ? era.getAddedCharacters() : [];
+  let collected = 0;
+  const names = [];
+  for (const cid of added) {
+    if (cid <= 0) continue;
+    if ((era.get(`cflag:${cid}:1`) || 0) !== 0) continue;
+    if ((era.get(`cflag:${cid}:9438`) || 0) === 1) continue;
+    for (let i = 0; i < ITEM_SLOT_COUNT; i += 1) {
+      const slot = ITEM_FIRST_SLOT + i;
+      const val = era.get(`cflag:${cid}:${slot}`) || 0;
+      if (val > 0) {
+        const actual_id = val > 1000 ? val - 1000 : val;
+        if (actual_id >= 400 && actual_id <= 423) {
+          const cur = era.get(`item:${actual_id}`) || 0;
+          era.set(`item:${actual_id}`, Math.min(99, cur + 1));
+          names.push(era.get(`itemname:${actual_id}`) || `道具${actual_id}`);
+          collected += 1;
+        }
+        era.set(`cflag:${cid}:${slot}`, 0);
+      }
+    }
+  }
+  if (collected > 0) {
+    era.set('cflag:0:9425', (era.get('cflag:0:9425') || 0) + 1);
+    try {
+      await require('#/system/quest-bus').quest_report('seize_loot');
+    } catch (_) {
+      log_caught_error('page/page-treasury:sweep_captive_bags', _);
+    }
+    await era.printAndWait(
+      `★ 已从城内待机人员随身行囊中收缴并免费鉴定了 ${collected} 件战利品（${names.slice(0, 6).join('、')}${names.length > 6 ? ' 等' : ''}）存入宝库，并从随身家书与军令中搜获了 1 份【敌情弱点密函】（当前持有：${era.get('cflag:0:9425')} 份）！`,
+    );
+  } else {
+    await era.printAndWait('当前城内待机人员的随身行囊中没有可收缴的道具。');
+  }
+}
+
+/**
+ * 渲染【🔮淫魔精粹】四大花费按钮区块（供 [500] 宝库与 [888] 炼金工坊共用）。
+ */
+function draw_succubus_essence_section() {
+  const essence = get_succubus_essence();
+  era.print([
+    {
+      content: `【调教高阶结晶 / 淫魔精粹】持有 ${essence} 枚`,
+      color: '#ff99ff',
+      fontWeight: 'bold',
+    },
+    {
+      content: '　- 绝顶 ≥3 次调教结算凝练 1~3 枚，3A 天赋额外 +1 / 不占时段 / 悬停查看批量效果',
+      color: '#cccccc',
+    },
+  ]);
+  print_button_grid(
+    [
+      [
+        701,
+        '汲取精粹/魔力超载 / 耗1枚',
+        {
+          disabled: essence < 1,
+          title: '每 1 枚【淫魔精粹】为魔王恢复 500 点气力（可超载至上限 150%）与 300 点体力，并永久提升最大气力上限 +15；持有 ≥2 枚时支持批量或一键全部使用。',
+        },
+      ],
+      [
+        702,
+        '精粹灌注/魅魔洗礼 / 耗2枚',
+        {
+          disabled: essence < 2,
+          title: '每 2 枚【淫魔精粹】任选一名城内角色灌注：欲情宝珠 +600、恭顺宝珠 +600、好感 +150、永久攻防各 +2、最大体力 +40，并消减 1 级反抗刻印；持有 ≥4 枚时支持批量灌注。',
+        },
+      ],
+      [
+        703,
+        '精粹催化/必大成功 / 耗2枚',
+        {
+          disabled: essence < 2,
+          title: '每 2 枚【淫魔精粹】代替常规素材，立即催动炼金大釜额外完成 1 炉当前主配方的必定【大成功】炼成，获秘宝/种子/神装 + 1.5倍金币 + 熟练度EXP +30，支持批量连炼。',
+        },
+      ],
+      [
+        704,
+        '精粹凝晶/点化灵材 / 耗3枚',
+        {
+          disabled: essence < 3,
+          title: '每 3 枚【淫魔精粹】直接点化为星辉以太核×1、黄金树液×2、秘银矿簇×2，以及可当场服用的【力之种子】×1 与【守之种子】×1，支持批量点化。',
+        },
+      ],
+    ].map(([acc, label, cfg]) => [acc, label, { ...cfg, title: clean_treasury_parens(cfg.title) }]),
+    2,
+  );
+}
+
+/**
+ * 当持有精粹数足够执行 2 次及以上时，弹出批量档位（1 / 5 / 10 / 全部 / 自定义）选择；
+ * 仅够 1 次时直接返回 1（免多余点击）。
+ *
+ * @param {string} action_label
+ * @param {number} unit_cost 单次消耗精粹枚数
+ * @param {number} total_essence 当前总持有枚数
+ * @returns {Promise<number>} 实际执行次数（0 表示取消）
+ */
+async function prompt_essence_batch_count(action_label, unit_cost, total_essence) {
+  const max_batches = Math.floor(total_essence / unit_cost);
+  if (max_batches <= 0) return 0;
+  if (max_batches === 1) return 1;
+
+  era.drawLine();
+  era.print(
+    `请选择【${action_label}】的执行次数（当前持有 ${total_essence} 枚精粹，单次消耗 ${unit_cost} 枚，最多可执行 ${max_batches} 次）：`,
+  );
+  era.printButton(`使用 1 次（消耗 ${unit_cost} 枚精粹）`, 1);
+  if (max_batches >= 5 && max_batches !== 5) {
+    era.printButton(`批量 5 次（消耗 ${5 * unit_cost} 枚精粹）`, 5);
+  }
+  if (max_batches >= 10 && max_batches !== 10) {
+    era.printButton(`批量 10 次（消耗 ${10 * unit_cost} 枚精粹）`, 10);
+  }
+  era.printButton(
+    `一键全部投入（共 ${max_batches} 次，消耗 ${max_batches * unit_cost} 枚精粹）`,
+    max_batches,
+  );
+  era.printButton(`自定义输入次数（1 ~ ${max_batches} 次）`, 888);
+  era.printButton('取消返回', 999);
+
+  const sel = Number(await era.input());
+  if (sel === 999) return 0;
+  if (sel === 888) {
+    era.print(`请输入要执行的次数（1 ~ ${max_batches}，输入 0 取消）：`);
+    const custom = Number(await era.input({ useRule: false }));
+    if (!Number.isFinite(custom) || custom <= 0) return 0;
+    return Math.min(max_batches, Math.max(1, Math.floor(custom)));
+  }
+  if (!Number.isFinite(sel) || sel <= 0) {
+    return 1;
+  }
+  return Math.min(max_batches, Math.max(1, Math.floor(sel)));
+}
+
+/**
+ * 处理【🔮淫魔精粹】701..704 花费逻辑（供 [500] 宝库与 [888] 炼金工坊共用，支持批量使用）。
+ * @param {number} sel
+ * @returns {Promise<boolean>} 是否命中并处理了 701..704
+ */
+async function spend_succubus_essence(sel) {
+  const essence = get_succubus_essence();
+  if (sel === 701) {
+    if (essence < 1) {
+      await era.printAndWait('【淫魔精粹】不足 1 枚（调教中令目标单场累计绝顶 ≥3 次即可产出）！');
+      return true;
+    }
+    const batches = await prompt_essence_batch_count('汲取精粹/魔力超载沸腾', 1, essence);
+    if (batches <= 0) return true;
+    add_succubus_essence(-1 * batches);
+    const prev_max_mp = era.get('maxbase:0:1') || 1000;
+    const raw_base_mp = era.get('base:0:1') || 0;
+    const prev_over_mp = era.get('cflag:0:9431') || 0;
+    const cur_mp =
+      raw_base_mp > prev_max_mp
+        ? raw_base_mp
+        : raw_base_mp + (raw_base_mp >= prev_max_mp ? prev_over_mp : 0);
+    const mp_cap_gain = 15 * batches;
+    const next_max_mp = prev_max_mp + mp_cap_gain;
+    era.set('maxbase:0:1', next_max_mp);
+    const cap_mp = Math.floor(next_max_mp * 1.5);
+    const next_mp = Math.min(cap_mp, cur_mp + 500 * batches);
+    era.set('base:0:1', next_mp);
+    era.set('cflag:0:9431', next_mp > next_max_mp ? next_mp - next_max_mp : 0);
+    const max_hp = era.get('maxbase:0:0') || 1000;
+    const next_hp = Math.min(max_hp, (era.get('base:0:0') || 0) + 300 * batches);
+    era.set('base:0:0', next_hp);
+    await era.printAndWait(
+      `魔王捏碎 ${batches} 枚【淫魔精粹】尽数吸入体内！精纯魔力在经脉中轰鸣沸腾——气力恢复至 ${next_mp}/${next_max_mp}（永久气力上限 +${mp_cap_gain}），体力恢复至 ${next_hp}/${max_hp}！`,
+    );
+    return true;
+  }
+
+  if (sel === 702) {
+    if (essence < 2) {
+      await era.printAndWait('【淫魔精粹】不足 2 枚！');
+      return true;
+    }
+    const targets = get_castle_targets(false);
+    if (targets.length === 0) {
+      await era.printAndWait('当前城内没有可灌注的部下或俘虏。');
+      return true;
+    }
+    await change_screen();
+    era.print('请选择要接受【淫魔精粹/魅魔洗礼】的角色（单次消耗 2 枚淫魔精粹，支持批量灌注）：');
+    era.drawLine();
+    for (const cid of targets) {
+      const cname = chara_callname(cid);
+      const lv = era.get(`cflag:${cid}:9`) || 1;
+      const fav = era.get(`cflag:${cid}:2`) || 0;
+      const rebel = era.get(`mark:${cid}:3`) || 0;
+      const atk = chara(cid).dungeon.攻击力 || 0;
+      const def = chara(cid).dungeon.防御力 || 0;
+      era.printButton(
+        `${cname}（Lv.${lv}|好感：${fav}|攻/防：${atk}/${def}${rebel > 0 ? `|反抗刻印Lv.${rebel}` : ''}）`,
+        cid,
+      );
+    }
+    era.drawLine();
+    era.printButton('取消返回', 999);
+    const picked = await era.input();
+    if (picked === 999 || !targets.includes(picked)) return true;
+
+    const batches = await prompt_essence_batch_count(
+      `对【${chara_callname(picked)}】执行眷属魅魔洗礼`,
+      2,
+      essence,
+    );
+    if (batches <= 0) return true;
+
+    add_succubus_essence(-2 * batches);
+    era.set(`juel:${picked}:5`, (era.get(`juel:${picked}:5`) || 0) + 600 * batches);
+    era.set(`juel:${picked}:4`, (era.get(`juel:${picked}:4`) || 0) + 600 * batches);
+    era.set(`cflag:${picked}:2`, (era.get(`cflag:${picked}:2`) || 0) + 150 * batches);
+    era.set(`cflag:${picked}:13`, (era.get(`cflag:${picked}:13`) || 0) + 2 * batches);
+    era.set(`cflag:${picked}:14`, (era.get(`cflag:${picked}:14`) || 0) + 2 * batches);
+    const next_max_hp = (era.get(`maxbase:${picked}:0`) || 1000) + 40 * batches;
+    era.set(`maxbase:${picked}:0`, next_max_hp);
+    era.set(`base:${picked}:0`, Math.min(next_max_hp, (era.get(`base:${picked}:0`) || 0) + 400 * batches));
+    let rebel_str = '';
+    const cur_rebel = era.get(`mark:${picked}:3`) || 0;
+    if (cur_rebel > 0) {
+      const next_rebel = Math.max(0, cur_rebel - batches);
+      era.set(`mark:${picked}:3`, next_rebel);
+      rebel_str = `，反抗刻印消融至 Lv.${next_rebel}`;
+    }
+    weapon_restore(picked);
+    await era.printAndWait(
+      `${2 * batches} 枚【淫魔精粹】（共 ${batches} 次洗礼）化作绯红魔纹没入【${chara_callname(picked)}】体内！欲情宝珠 +${600 * batches}、恭顺宝珠 +${600 * batches}、好感度 +${150 * batches}，且永久基础攻击力 +${2 * batches}、防御力 +${2 * batches}、最大体力 +${40 * batches}${rebel_str}！`,
+    );
+    if (picked > 0) {
+      try {
+        const { check_sellassiable } = require('#/system/stronghold/sale');
+        const { check_specialskil } = require('#/event/get-specialtalent');
+        await check_sellassiable(picked);
+        await check_specialskil(picked);
+      } catch (_) {
+        log_caught_error('page/page-treasury:spend_succubus_essence_702', _);
+      }
+    }
+    return true;
+  }
+
+  if (sel === 703) {
+    if (essence < 2) {
+      await era.printAndWait('【淫魔精粹】不足 2 枚！');
+      return true;
+    }
+    const batches = await prompt_essence_batch_count('精粹催化/大釜必定大成功加炼', 2, essence);
+    if (batches <= 0) return true;
+    ensure_atelier_init();
+    add_succubus_essence(-2 * batches);
+    const active_id = era.get(`cflag:0:${CFLAG_ACTIVE_RECIPE}`) || 1;
+    const recipe = ALCHEMY_RECIPES.find((r) => r.id === active_id) || ALCHEMY_RECIPES[0];
+    const sup_id = era.get('cflag:0:9361') || 0;
+    const sup = evaluate_supervisor_bonus(sup_id);
+    const ws_cnt = count_dungeon_workshops();
+    const total_mult = 1 + (sup.yield_pct + ws_cnt * 15) / 100;
+    const gold_gain = Math.floor(recipe.base_gold * total_mult * 1.5) * batches;
+    era_flag.money += gold_gain;
+    era_exflag.legit_money += gold_gain;
+    era.set(
+      `cflag:0:${CFLAG_MASTERY_EXP}`,
+      (era.get(`cflag:0:${CFLAG_MASTERY_EXP}`) || 0) + 30 * batches,
+    );
+
+    const pool = recipe.pool_great || recipe.item_pool || [404, 405];
+    const drop_counts = new Map();
+    for (let b = 0; b < batches; b += 1) {
+      const drop_1 = pool[Math.floor(Math.random() * pool.length)];
+      const drop_2 = pool[Math.floor(Math.random() * pool.length)];
+      era.set(`item:${drop_1}`, Math.min(99, (era.get(`item:${drop_1}`) || 0) + 1));
+      era.set(`item:${drop_2}`, Math.min(99, (era.get(`item:${drop_2}`) || 0) + 1));
+      drop_counts.set(drop_1, (drop_counts.get(drop_1) || 0) + 1);
+      drop_counts.set(drop_2, (drop_counts.get(drop_2) || 0) + 1);
+    }
+    const drop_summary = [...drop_counts.entries()]
+      .map(([id, cnt]) => `【${era.get(`itemname:${id}`) || `道具${id}`}】×${cnt}`)
+      .join(' 与 ');
+    await era.printAndWait(
+      `投入 ${2 * batches} 枚【淫魔精粹】连续引爆炼金大釜 ${batches} 炉！【${recipe.name}】触发必定【大成功】——当场获得炼金收益 +${gold_gain} G、炼金熟练度 EXP +${30 * batches}，并炼出 ${drop_summary}（已存入宝库）！`,
+    );
+    return true;
+  }
+
+  if (sel === 704) {
+    if (essence < 3) {
+      await era.printAndWait('【淫魔精粹】不足 3 枚！');
+      return true;
+    }
+    const batches = await prompt_essence_batch_count('精粹凝晶/点化高阶灵材与双种子', 3, essence);
+    if (batches <= 0) return true;
+    ensure_atelier_init();
+    add_succubus_essence(-3 * batches);
+    add_atelier_material(5, 1 * batches); // 星辉以太核 ×1
+    add_atelier_material(4, 2 * batches); // 黄金树液 ×2
+    add_atelier_material(3, 2 * batches); // 秘银矿簇 ×2
+    era.set('item:404', Math.min(99, (era.get('item:404') || 0) + 1 * batches));
+    era.set('item:405', Math.min(99, (era.get('item:405') || 0) + 1 * batches));
+    await era.printAndWait(
+      `${3 * batches} 枚【淫魔精粹】（共 ${batches} 组）凝晶点化完成！已入库：星辉以太核×${batches}、黄金树液×${2 * batches}、秘银矿簇×${2 * batches}，以及【力之种子】×${batches}、【守之种子】×${batches}！`,
+    );
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * 在 `[500] 物品/技能` 面板下方绘制【魔城综合宝库】三大扩展总览与交互按钮：
+ *   1. 🧪 魔城炼金素材库（6种素材）+ 🔮 淫魔精粹（cflag:0:9430）及 [701]~[704] 花费入口
+ *   2. 🌱 能力种子、秘药与行囊消耗品（item:400..423）—— 点击直接选人服用（支持单次/全部服用）+ [801] 一键收缴待机俘虏行囊
+ *   2·补 💊 调教道具库存（item:29/30/31/33/40/41/45，炼金工房产出的当场使用型）—— 点击选人使用，
+ *        结算复用 `page-item-shop.js` 的 `apply_use_effect()`（见 TRAIN_ITEM_IDS 注释）
+ *   3. ⚔️ 魔城军械库（库存武器 340..359、战斗防具 360..369、持有陷阱 59..89）+ [800] 进入角色装备穿戴/铁匠铺锻造
+ */
+function draw_treasury_sections() {
+  ensure_atelier_init();
+  era.drawLine();
+
+  // ── 一、炼金工坊六大素材与【🔮淫魔精粹】总览与花费 ──
+  era.print([
+    {
+      content: '　▌魔城炼金素材与【淫魔精粹】储备 / 不占半日时段',
+      color: '#ffd700',
+      fontWeight: 'bold',
+    },
+  ]);
+  const all_mats = ALCHEMY_MATERIALS.map(
+    (m) => `${m.name} ${get_atelier_material(m.idx)}`,
+  ).join(' ｜ ');
+  era.print(`　${all_mats}`);
+  draw_succubus_essence_section();
+  era.drawLine();
+
+  const intel_cnt = era.get('cflag:0:9425') || 0;
+  const weak_charges = era.get('cflag:0:9424') || 0;
+  const war_supply_cnt = era.get('cflag:0:9436') || 0;
+  const has_love_meter = (era.get('item:37') || 0) > 0;
+  era.print([
+    {
+      content: `　▌暗部密函 ${intel_cnt} 份 / 敌防弱点识破 ${weak_charges} 场 / 深渊魔导齐射 ${war_supply_cnt} 次`,
+      color: '#88ddff',
+      fontWeight: 'bold',
+    },
+    {
+      content: ' / 悬停按钮查看费用与详细效果',
+      color: '#cccccc',
+    },
+  ]);
+  const hub_actions = [
+    [
+      888,
+      '前往魔城炼金工坊',
+      {
+        title: '进入魔城领地炼金工坊与魔导采集园，调配自动炼金阵、扩建大釜采集园或折现冗余素材。',
+      },
+    ],
+    [
+      705,
+      '暗部搜集密函 / 2500G',
+      {
+        disabled: era_flag.money < 2500,
+        title: '不消耗半日时段；花费 2,500 G 令魔城暗部搜集 1 份【敌情弱点密函】入库，可用于 [115] 地牢审讯攻心免金或战前识破敌方弱点。',
+      },
+    ],
+    [
+      706,
+      `部署弱点识破 / 备${weak_charges}场`,
+      {
+        disabled: intel_cnt < 1,
+        title: '消耗 1 份【敌情弱点密函】看破敌方防线破绽，令下场战斗敌伤 -15%、我伤 +15%，可多次叠加生效场次。',
+      },
+    ],
+    [
+      709,
+      `深渊魔导齐射 / 备${war_supply_cnt}次 / 25,000 G`,
+      {
+        disabled: era_flag.money < 25000,
+        title: '不消耗半日时段；消耗 25,000 G 补充 2 次出征齐射，令接下来 2 次在 [109] 发起的出征总战斗力提升 25%。',
+      },
+    ],
+    [
+      710,
+      '深渊神格灌顶 / 200,000 G',
+      {
+        disabled: era_flag.money < 200000,
+        title: '终盘千万级资金战略出口：每阶消耗 200,000 G 为选定角色突破 +25 级个人等级上限（满 10 阶推至 Lv.750），永久攻防各 +25、体气 +600、经验 +5,000，支持 1/5/10 连灌。',
+      },
+    ],
+    [
+      711,
+      `御赐部下勋章 / 魔王余${era.get('exp:0:81') || 0}枚`,
+      {
+        disabled: (era.get('exp:0:81') || 0) < 1,
+        title: '将魔王持有的勋章 1:1 御赐给指定部下（用于凑齐 10 枚上位职门槛及叠加上位/恶堕职攻防加成），支持批量转授。',
+      },
+    ],
+  ];
+  if (has_love_meter) {
+    hub_actions.push([
+      708,
+      '好感测定仪 / 全员总表',
+      {
+        title: '不消耗半日时段；一键列出城内全员好感度、调教次数、顺从欲望等级与陷落推进条件。',
+      },
+    ]);
+  }
+  print_button_grid(
+    hub_actions.map(([acc, lbl, cfg]) => [
+      acc,
+      lbl,
+      { ...cfg, title: clean_treasury_parens(cfg.title) },
+    ]),
+    2,
+  );
+  era.drawLine();
+
+  // ── 二、能力种子、秘药与行囊消耗品（item:400..423，点击直接选人服用） ──
+  era.print([
+    {
+      content: '　▌能力种子、秘药与战利品库存 / 点击选人服用 / 悬停查看效果',
+      color: '#88ff88',
+      fontWeight: 'bold',
+    },
+  ]);
+  const consumable_grid = [];
+  for (let id = 400; id <= 423; id += 1) {
+    const cnt = era.get(`item:${id}`) || 0;
+    if (cnt <= 0) continue;
+    const name = era.get(`itemname:${id}`) || `道具${id}`;
+    const eff = CONSUMABLE_DIRECT_EFFECTS[id];
+    const desc = eff ? eff.summary : '点击选人使用';
+    consumable_grid.push([
+      id,
+      `${name} ×${cnt}`,
+      {
+        title: clean_treasury_parens(`${name} / 库存 ${cnt}|效果：${item_help(id) || desc}`),
+      },
+    ]);
+  }
+  if (consumable_grid.length > 0) {
+    print_button_grid(consumable_grid, 3);
+  } else {
+    era.print('　暂无能力种子或秘药库存，可通过炼金工坊自动炼成，收缴俘虏行囊或军需补给获取。');
+  }
+
+  // ── 二·补：调教道具（0..58 段，炼金工房产出）直接选人使用 ──
+  let train_use_text = {};
+  try {
+    train_use_text = require('#/page/page-item-shop').USE_EFFECTS || {};
+  } catch (_) {
+    train_use_text = {};
+  }
+  const train_items_held = TRAIN_ITEM_IDS.filter(
+    (id) => (era.get(`item:${id}`) || 0) > 0,
+  );
+  if (train_items_held.length > 0) {
+    const train_grid = train_items_held.map((id) => {
+      const cnt = era.get(`item:${id}`) || 0;
+      const tname = era.get(`itemname:${id}`) || `道具${id}`;
+      const eff_desc = train_use_text[id] || '点击选人使用';
+      return [
+        TRAIN_ITEM_CODE_BASE + id,
+        `${tname} ×${cnt}`,
+        {
+          title: clean_treasury_parens(`对角色使用【${tname}】 / 库存 ${cnt}|效果：${item_help(id) || eff_desc}`),
+        },
+      ];
+    });
+    print_button_grid(train_grid, 3);
+  }
+  era.drawLine();
+
+  // ── 三、魔城军械库（武器 340..359、防具 360..369、陷阱 59..89） ──
+  const ALL_WEAPON_IDS = [
+    ...Array.from({ length: 20 }, (_, i) => 340 + i),
+    ...Array.from({ length: 7 }, (_, i) => 370 + i),
+    ...Array.from({ length: 14 }, (_, i) => 610 + i),
+  ];
+  const ALL_ARMOR_IDS = [
+    ...Array.from({ length: 10 }, (_, i) => 360 + i),
+    ...Array.from({ length: 7 }, (_, i) => 380 + i),
+    ...Array.from({ length: 12 }, (_, i) => 630 + i),
+  ];
+  const weapon_list = [];
+  for (const id of ALL_WEAPON_IDS) {
+    const cnt = era.get(`item:${id}`) || 0;
+    if (cnt > 0) {
+      const w_name = era.get(`itemname:${id}`) || `武器${id}`;
+      const d = EQUIP_DATABASE[id - 300] || {};
+      const atk_part = d.攻击力 ? ` / ATK+${d.攻击力}` : '';
+      weapon_list.push(`${w_name}×${cnt}${atk_part}${d.伤害强化 ? ` / 伤${d.伤害强化}%` : ''}`);
+    }
+  }
+  const armor_list = [];
+  for (const id of ALL_ARMOR_IDS) {
+    const cnt = era.get(`item:${id}`) || 0;
+    if (cnt > 0) {
+      const a_name = era.get(`itemname:${id}`) || `防具${id}`;
+      const d = EQUIP_DATABASE[id - 300] || {};
+      armor_list.push(`${a_name}×${cnt} / DEF+${d.防御力 || 10}`);
+    }
+  }
+  const itemKeys = new Set(era.get('itemkeys') || []);
+  const trap_list = [];
+  for (let id = 59; id <= 89; id += 1) {
+    if (!itemKeys.has(id)) continue;
+    const cnt = era.get(`item:${id}`) || 0;
+    if (cnt > 0) {
+      trap_list.push(`${era.get(`itemname:${id}`) || `陷阱${id}`}×${cnt}`);
+    }
+  }
+  if ((era.get('item:90') || 0) > 0) {
+    trap_list.unshift(`触手生物×${era.get('item:90')}[已培育]`);
+  }
+  const siege_list = [];
+  for (let id = 92; id <= 95; id += 1) {
+    const cnt = era.get(`item:${id}`) || 0;
+    if (cnt > 0) {
+      siege_list.push(`${era.get(`itemname:${id}`) || `器械${id}`}×${cnt}`);
+    }
+  }
+  era.print([
+    {
+      content: '　▌魔城军械库 / 闲置武器、防具、陷阱与攻城器械',
+      color: '#88ddff',
+      fontWeight: 'bold',
+    },
+  ]);
+  era.print(
+    `　武器：${weapon_list.length > 0 ? weapon_list.join('、') : '暂无闲置'}　|　防具：${armor_list.length > 0 ? armor_list.join('、') : '暂无闲置'}`,
+  );
+  era.print([
+    {
+      content: `　陷阱：${trap_list.length > 0 ? trap_list.join('、') : '暂无'}　|　攻城器械：${siege_list.length > 0 ? siege_list.join('、') : '暂未建造'}`,
+      title:
+        '四大重型魔导攻城器械（破城冲车、魔导投石机、弑神破界弩、次元远征飞艇）建造后永久驻扎军械库，侵攻推进与战前火力为带兵出征专属（飞艇远征独立生效），第 4 图首领薇薇安陷落后全器械效果 ×1.5。',
+    },
+  ]);
+  const bag_loot_cnt = count_captive_bag_items();
+  print_button_grid(
+    [
+      [
+        801,
+        `一键收缴俘虏行囊 / 可收${bag_loot_cnt}件`,
+        {
+          title: '扫描城内所有待机人员随身 5 格行囊中的 400~423 道具，包含力之种子、回复药水、宝石箱等，一键免费鉴定并收入宝库。',
+        },
+      ],
+      [
+        800,
+        '选择角色配装与铁匠铺',
+        {
+          title: '任选魔王或一名城内部下，直接穿戴库存武器防具，在铁匠铺锻造新装备，强化戒指或配置随身战斗行囊。',
+        },
+      ],
+    ],
+    2,
+  );
+}
+
+/**
+ * 选人服用/使用 400..423 宝库消耗品（支持单次服用或一键全部服用）。
+ * @param {number} item_id 400..423
+ */
+async function use_consumable_from_treasury(item_id) {
+  const held = era.get(`item:${item_id}`) || 0;
+  if (held <= 0) return;
+  const item_name = era.get(`itemname:${item_id}`) || `道具${item_id}`;
+  const eff = CONSUMABLE_DIRECT_EFFECTS[item_id];
+  if (!eff) return;
+
+  const targets = get_castle_targets(true);
+  await change_screen();
+  era.print(`服用/使用【${item_name}】（当前宝库持有：${held} 个）`);
+  era.print(` 效果说明：${eff.summary}`);
+  era.drawLine();
+  era.print(' 请选择要服用/使用该道具的目标角色：');
+  for (const cid of targets) {
+    weapon_restore(cid);
+    const cname = cid === 0 ? `【魔王】${chara_callname(0)}` : chara_callname(cid);
+    const lv = era.get(`cflag:${cid}:9`) || 1;
+    const hp = era.get(`base:${cid}:0`) || 0;
+    const max_hp = era.get(`maxbase:${cid}:0`) || 1000;
+    const mp = era.get(`base:${cid}:1`) || 0;
+    const max_mp = era.get(`maxbase:${cid}:1`) || 1000;
+    const atk = chara(cid).dungeon.攻击力 || 0;
+    const def = chara(cid).dungeon.防御力 || 0;
+    era.printButton(
+      `${cname}（Lv.${lv}｜HP ${hp}/${max_hp}|气力 ${mp}/${max_mp}|攻/防 ${atk}/${def}）`,
+      cid + 1000,
+    );
+  }
+  era.drawLine();
+  era.printButton('取消返回', 999);
+
+  const pick_raw = await era.input();
+  if (pick_raw === 999) return;
+  const cid = pick_raw - 1000;
+  if (!targets.includes(cid)) return;
+
+  let use_count = 1;
+  if (held > 1) {
+    era.drawLine();
+    era.print(` 请选择对【${chara_callname(cid)}】使用【${item_name}】的数量（持有 ${held} 个）：`);
+    era.printButton('服用 1 个', 1);
+    if (held >= 5 && held !== 5) {
+      era.printButton('批量服用 5 个', 5);
+    }
+    if (held >= 10 && held !== 10) {
+      era.printButton('批量服用 10 个', 10);
+    }
+    era.printButton(`一键全部服用（×${held} 个）`, held);
+    era.printButton(`自定义输入数量（1 ~ ${held} 个）`, 888);
+    era.printButton('取消', 0);
+    const cnt_sel = Number(await era.input());
+    if (!Number.isFinite(cnt_sel) || cnt_sel <= 0) return;
+    if (cnt_sel === 888) {
+      era.print(`请输入要服用的数量（1 ~ ${held}，输入 0 取消）：`);
+      const custom_cnt = Number(await era.input({ useRule: false }));
+      if (!Number.isFinite(custom_cnt) || custom_cnt <= 0) return;
+      use_count = Math.min(held, Math.max(1, Math.floor(custom_cnt)));
+    } else {
+      use_count = Math.min(held, Math.max(1, Math.floor(cnt_sel)));
+    }
+  }
+
+  era.set(`item:${item_id}`, Math.max(0, held - use_count));
+  const result_msg = eff.apply(cid, use_count);
+  try {
+    for (let u = 0; u < use_count; u += 1) {
+      await require('#/system/quest-bus').quest_report('item_use');
+    }
+  } catch (_) {
+    log_caught_error('page/page-treasury:use_consumable_from_treasury', _);
+  }
+  await era.printAndWait(
+    `★ 【${chara_callname(cid)}】使用了【${item_name}】×${use_count}！${result_msg}`,
+  );
+}
+
+/**
+ * 选人使用一件「当场使用型」调教道具（`TRAIN_ITEM_IDS`，即 0..58 段）。
+ *
+ * 与 `use_consumable_from_treasury()` 的区别：这一段的效果全部写在
+ * `page-item-shop.js` 的 `apply_use_effect()` 里（含淫纹刻绘的 `can_engrave` 前置校验），
+ * 这里只负责「选人 → 扣库存 → 调结算 → 报任务」，**不复制效果**、也不做退款
+ * （宝库里的道具不是刚买的，没有 `money/legit` 配平问题）。
+ *
+ * @param {number} item_id `TRAIN_ITEM_IDS` 成员
+ */
+async function use_train_item_from_treasury(item_id) {
+  if (!TRAIN_ITEM_IDS.includes(item_id)) return;
+  const held = era.get(`item:${item_id}`) || 0;
+  if (held <= 0) return;
+  const item_name = era.get(`itemname:${item_id}`) || `道具${item_id}`;
+  const shop = require('#/page/page-item-shop');
+  const effect_text = (shop.USE_EFFECTS || {})[item_id] || '点击选人使用';
+
+  const targets = get_castle_targets(true);
+  await change_screen();
+  era.print(`对角色使用【${item_name}】（当前宝库持有：${held} 个）`);
+  era.print(` 效果说明：${effect_text}`);
+  era.drawLine();
+  era.print(' 请选择要使用该道具的目标角色：');
+  for (const cid of targets) {
+    weapon_restore(cid);
+    const cname = cid === 0 ? `【魔王】${chara_callname(0)}` : chara_callname(cid);
+    const lv = era.get(`cflag:${cid}:9`) || 1;
+    const hp = era.get(`base:${cid}:0`) || 0;
+    const max_hp = era.get(`maxbase:${cid}:0`) || 1000;
+    era.printButton(`${cname}（Lv.${lv}｜HP ${hp}/${max_hp}）`, cid + 1000);
+  }
+  era.drawLine();
+  era.printButton('取消返回', 999);
+
+  const pick_raw = await era.input();
+  if (pick_raw === 999) return;
+  const cid = pick_raw - 1000;
+  if (!targets.includes(cid)) return;
+
+  // —— 逐条的前置条件（与 `[107] 购物` 的 use_item() 同口径，见 page-item-shop.js:1279-1327）——
+  const fail = (msg) => {
+    era.print(msg);
+    return true;
+  };
+  let bad = false;
+  if (item_id === 30) {
+    bad =
+      (era.get(`base:${cid}:0`) || 0) >= (era.get(`maxbase:${cid}:0`) || 0) &&
+      fail(`${chara_callname(cid)}的体力已经达到了最大值`);
+  } else if (item_id === 31) {
+    bad =
+      (era.get(`juel:${cid}:100`) || 0) < 1 &&
+      fail(
+        `${chara_callname(cid)}的${era.get('palamname:100') ?? ''}宝珠已经不能再减少了`,
+      );
+  } else if (item_id === 33) {
+    bad =
+      ((era.get(`base:${cid}:10`) || 0) === 0 ||
+        (era.get(`talent:${cid}:85`) || 0) === 0) &&
+      fail(`${chara_callname(cid)}已经不受寿命限制了`);
+  } else if (item_id === 40) {
+    if (era.get(`talent:${cid}:153`) || 0) {
+      bad = fail(`怀孕中的${chara_callname(cid)}不能使用${item_name}`);
+    } else if (era.get(`talent:${cid}:154`) || 0) {
+      bad = fail(`育儿中的${chara_callname(cid)}不能使用${item_name}`);
+    }
+  }
+  if (bad) {
+    await era.waitAnyKey();
+    return;
+  }
+
+  era.set(`item:${item_id}`, Math.max(0, held - 1));
+  const applied = await shop.apply_use_effect(item_id, cid);
+  if (applied !== false) {
+    try {
+      await require('#/system/quest-bus').quest_report('item_use');
+    } catch (_) {
+      log_caught_error('page/page-treasury:use_train_item_from_treasury', _);
+    }
+  } else {
+    // 结算自己拒绝（如淫纹已满级）⇒ 把库存还回去，别白吃
+    era.set(`item:${item_id}`, held);
+  }
+  await era.waitAnyKey();
+}
+
+/**
+ * 从宝库选择角色进入【装备穿戴 / 铁匠铺锻造 / 专属衣橱】界面。
+ */
+async function pick_chara_for_armory() {
+  const targets = get_castle_targets(true);
+  await change_screen();
+  era.print('请选择要整备武器、防具、戒指或随身行囊的角色：');
+  era.drawLine();
+  for (const cid of targets) {
+    weapon_restore(cid);
+    const cname = cid === 0 ? `【魔王】${chara_callname(0)}` : chara_callname(cid);
+    const lv = era.get(`cflag:${cid}:9`) || 1;
+    const atk = chara(cid).dungeon.攻击力 || 0;
+    const def = chara(cid).dungeon.防御力 || 0;
+    era.printButton(`${cname}（Lv.${lv}|实战攻击力：${atk} / 防御力：${def}）`, cid + 1000);
+  }
+  era.drawLine();
+  era.printButton('取消返回宝库', 999);
+  const sel = await era.input();
+  if (sel === 999) return;
+  const cid = sel - 1000;
+  if (!targets.includes(cid)) return;
+  const { chara_wardrobe_equip_menu } = require('#/page/page-chara-wardrobe-equip');
+  await chara_wardrobe_equip_menu(cid);
+}
+
+/**
+ * 处理 `[500] 物品/技能` 综合宝库页的交互输入。
+ * @param {number} result
+ * @returns {Promise<boolean>}
+ */
+async function handle_treasury_input(result) {
+  if (result >= 701 && result <= 704) {
+    return spend_succubus_essence(result);
+  }
+  if (result === 705) {
+    if (era_flag.money < 2500) {
+      await era.printAndWait('军费不足 2,500 G，无法派遣暗部斥候搜集密函！');
+      return true;
+    }
+    era_flag.money -= 2500;
+    era_exflag.legit_money -= 2500;
+    const next_cnt = (era.get('cflag:0:9425') || 0) + 1;
+    era.set('cflag:0:9425', next_cnt);
+    await era.printAndWait(
+      `拨付 2,500 G 军费，魔城暗鸦斥候已搜集整理 1 份【敌情弱点密函】存入宝库（当前持有：${next_cnt} 份）！`,
+    );
+    return true;
+  }
+  if (result === 709) {
+    if (era_flag.money < 25000) {
+      await era.printAndWait('持有资金不足 25,000 G！');
+      return true;
+    }
+    era_flag.money -= 25000;
+    era_exflag.legit_money -= 25000;
+    const next_cnt = (era.get('cflag:0:9436') || 0) + 2;
+    era.set('cflag:0:9436', next_cnt);
+    await era.printAndWait(
+      `已拨付 25,000 G 军费完成【深渊魔导齐射】装填！接下来 ${next_cnt} 次在 [109] 发起的四界侵攻总战斗力将获得 ×1.25 倍率加成！`,
+    );
+    return true;
+  }
+  if (result === 710) {
+    const UNIT_COST = 200000;
+    if (era_flag.money < UNIT_COST) {
+      await era.printAndWait(`持有资金不足 ${UNIT_COST} G！`);
+      return true;
+    }
+    const { get_current_stage_lv_cap, lvup } = require('#/dungeon/dungeon-lvup');
+    const targets = get_castle_targets(true);
+    await change_screen();
+    era.drawLine();
+    era.print(
+      `【深渊神格灌顶 / 威权破限仪式】（当前资金：${era_flag.money} G | 单阶消耗：200,000 G | 每阶突破个人等级锁 +25 级、永久攻防 +25、体力/气力 +600、战斗经验 +5,000）：`,
+    );
+    era.drawLine();
+    for (const cid of targets) {
+      const tier = era.get(`cflag:${cid}:9439`) || 0;
+      const lv = era.get(`cflag:${cid}:9`) || 1;
+      const cap_info = get_current_stage_lv_cap(cid);
+      const cname = cid === 0 ? `【魔王】${chara_callname(0)}` : chara_callname(cid);
+      const atk = chara(cid).dungeon.攻击力 || 0;
+      const def = chara(cid).dungeon.防御力 || 0;
+      era.printButton(
+        `${cname}（当前 Lv.${lv}/${cap_info.cap} | 神格破限：${tier}/10 阶[+${tier * 25}级上限] | 攻${atk}/防${def}）`,
+        1000 + cid,
+        { disabled: tier >= 10 },
+      );
+    }
+    era.drawLine();
+    era.printButton('取消返回', 999);
+    const pick_raw = await era.input();
+    if (pick_raw === 999) return true;
+    const picked = pick_raw - 1000;
+    if (!targets.includes(picked)) return true;
+    const cur_tier = era.get(`cflag:${picked}:9439`) || 0;
+    const remain_tiers = Math.max(0, 10 - cur_tier);
+    if (remain_tiers <= 0) {
+      await era.printAndWait('该角色已完成全部 10 阶神格破限灌顶！');
+      return true;
+    }
+    const max_afford = Math.min(remain_tiers, Math.floor(era_flag.money / UNIT_COST));
+    let batches = 1;
+    if (max_afford > 1 && ((era.version && era.version.engine !== undefined) || (era.print && era.print._s))) {
+      era.drawLine();
+      era.print(
+        `请选择为【${chara_callname(picked)}】灌顶的阶数（当前 ${cur_tier}/10 阶，最多可灌注 ${max_afford} 阶）：`,
+      );
+      era.printButton('灌顶 1 阶（200,000 G ➔ 等级上限+25、攻防+25）', 1);
+      if (max_afford >= 5 && max_afford !== 5) {
+        era.printButton('连灌 5 阶（1,000,000 G ➔ 等级上限+125、攻防+125）', 5);
+      }
+      era.printButton(
+        `一键满额灌注 ${max_afford} 阶（${max_afford * UNIT_COST} G ➔ 等级上限+${max_afford * 25}、攻防+${max_afford * 25}）`,
+        max_afford,
+      );
+      era.printButton('取消返回', 999);
+      const b_sel = Number(await era.input());
+      if (b_sel === 999 || !Number.isFinite(b_sel) || b_sel <= 0) return true;
+      batches = Math.min(max_afford, Math.max(1, Math.floor(b_sel)));
+    }
+    const total_cost = batches * UNIT_COST;
+    era_flag.money -= total_cost;
+    era_exflag.legit_money -= total_cost;
+    const new_tier = cur_tier + batches;
+    era.set(`cflag:${picked}:9439`, new_tier);
+    era.set(`cflag:${picked}:13`, (era.get(`cflag:${picked}:13`) || 0) + 25 * batches);
+    era.set(`cflag:${picked}:14`, (era.get(`cflag:${picked}:14`) || 0) + 25 * batches);
+    const next_hp = (era.get(`maxbase:${picked}:0`) || 1500) + 600 * batches;
+    const next_mp = (era.get(`maxbase:${picked}:1`) || 1000) + 600 * batches;
+    era.set(`maxbase:${picked}:0`, next_hp);
+    era.set(`maxbase:${picked}:1`, next_mp);
+    era.set(`base:${picked}:0`, next_hp);
+    era.set(`base:${picked}:1`, next_mp);
+    era.add(`exp:${picked}:80`, 5000 * batches);
+    await lvup(picked);
+    weapon_restore(picked);
+    const new_cap = get_current_stage_lv_cap(picked).cap;
+    await era.printAndWait(
+      `耗资 ${total_cost} G 为【${chara_callname(picked)}】完成 ${batches} 阶【深渊神格灌顶】（当前 ${new_tier}/10 阶）！个人等级锁上限突破至 Lv.${new_cap}，永久基础攻防各 +${25 * batches}、最大体力/气力各 +${600 * batches}、战斗经验 +${5000 * batches}（当前 Lv.${era.get(`cflag:${picked}:9`)}）！`,
+    );
+    return true;
+  }
+  if (result === 711) {
+    const master_medals = era.get('exp:0:81') || 0;
+    if (master_medals < 1) {
+      await era.printAndWait('魔王当前没有可转授的勋章（可通过悬赏、放逐、处刑等途径获取）。');
+      return true;
+    }
+    const targets = get_castle_targets(false);
+    if (targets.length === 0) {
+      await era.printAndWait('城内当前没有可受勋的部下。');
+      return true;
+    }
+    await change_screen();
+    era.drawLine();
+    era.print(`【御赐部下勋章】（当前魔王持有：${master_medals} 枚｜1:1 转授，不消耗半日）`);
+    era.drawLine();
+    print_button_grid(
+      targets.map((cid) => [
+        cid,
+        `${chara_callname(cid)}（当前勋章 ${era.get(`exp:${cid}:81`) || 0} 枚）`,
+        {
+          title: `将魔王持有的勋章御赐给 ${chara_callname(cid)}（满 10 枚可转职魔界将军/魔导神官，上位/恶堕阶职每枚永久叠加攻防）。`,
+        },
+      ]),
+      { columns: 2, buttonWidth: 18 },
+    );
+    era.drawLine();
+    era.printButton('取消', 999);
+    const picked = Number(await era.input());
+    if (!targets.includes(picked)) return true;
+
+    let grant_cnt = 1;
+    if (master_medals > 1) {
+      era.print(`要赐予【${chara_callname(picked)}】几枚勋章？（魔王当前持有 ${master_medals} 枚）`);
+      era.printButton('赐予 1 枚', 1);
+      if (master_medals >= 5) era.printButton('赐予 5 枚', 5);
+      if (master_medals >= 10) era.printButton('赐予 10 枚', 10);
+      era.printButton(`全部赐予（${master_medals} 枚）`, master_medals);
+      era.printButton('取消', 0);
+      const sel_cnt = Number(await era.input());
+      if (!Number.isFinite(sel_cnt) || sel_cnt <= 0) return true;
+      grant_cnt = Math.min(master_medals, Math.floor(sel_cnt));
+    }
+    era.set('exp:0:81', master_medals - grant_cnt);
+    const next_medals = (era.get(`exp:${picked}:81`) || 0) + grant_cnt;
+    era.set(`exp:${picked}:81`, next_medals);
+    weapon_restore(picked);
+    const unlock_hint =
+      next_medals >= 10 ? '（已达 10 枚上位职转职门槛！）' : `（距 10 枚上位职门槛还差 ${10 - next_medals} 枚）`;
+    await era.printAndWait(
+      `已将 ${grant_cnt} 枚勋章御赐给【${chara_callname(picked)}】！当前持有 ${next_medals} 枚${unlock_hint}`,
+    );
+    return true;
+  }
+  if (result === 706) {
+    const cur_intel = era.get('cflag:0:9425') || 0;
+    if (cur_intel < 1) {
+      await era.printAndWait('当前未持有【敌情弱点密函】！');
+      return true;
+    }
+    era.set('cflag:0:9425', cur_intel - 1);
+    const next_charges = (era.get('cflag:0:9424') || 0) + 1;
+    era.set('cflag:0:9424', next_charges);
+    await era.printAndWait(
+      `已消耗 1 份【敌情弱点密函】完成战前情报部署！接下来 ${next_charges} 场战斗已激活【敌军防线弱点识破】（敌方全员伤害 -15%，我方对敌伤害 +15%）！`,
+    );
+    return true;
+  }
+  if (result === 708 && (era.get('item:37') || 0) > 0) {
+    const targets = get_castle_targets(false);
+    await change_screen();
+    era.print('【好感测定仪 / 城内全员好感度与陷落条件透视总表】');
+    era.print('　口径说明：好感度满 1,000 点即对应角色状态栏 [498] 的 100% 契合度；未陷落角色下方自动列出距离觉醒【爱慕】或【淫乱】的精确差额。');
+    era.drawLine();
+    if (targets.length === 0) {
+      era.print('　（当前城内暂无部下或俘虏）');
+    } else {
+      for (const cid of targets) {
+        const cname = chara_callname(cid);
+        const fav = era.get(`cflag:${cid}:2`) || 0;
+        const fav_pct = Math.trunc(fav / 10);
+        const t_cnt = era.get(`cflag:${cid}:10`) || 0;
+        const obey = era.get(`abl:${cid}:10`) || 0;
+        const lust = era.get(`abl:${cid}:11`) || 0;
+        const serv_abl = era.get(`abl:${cid}:16`) || 0;
+        const serv_exp = era.get(`exp:${cid}:21`) || 0;
+        const abn_exp = era.get(`exp:${cid}:50`) || 0;
+        const sense_sum =
+          (era.get(`abl:${cid}:0`) || 0) +
+          (era.get(`abl:${cid}:1`) || 0) +
+          (era.get(`abl:${cid}:2`) || 0) +
+          (era.get(`abl:${cid}:3`) || 0);
+        const mark1 = era.get(`mark:${cid}:1`) || 0;
+        const mark2 = era.get(`mark:${cid}:2`) || 0;
+        const mark3 = era.get(`mark:${cid}:3`) || 0;
+        const is_love = (era.get(`talent:${cid}:85`) || 0) === 1;
+        const is_lewd = (era.get(`talent:${cid}:76`) || 0) === 1;
+        const st_str = is_love ? '【爱慕】' : is_lewd ? '【淫乱】' : '【未沦陷】';
+        era.print(
+          `　- ${cname} ${st_str} —— 好感度：${fav}点（契合度 ${fav_pct}%） | 调教：${t_cnt}次 | 顺从 Lv.${obey} / 欲望 Lv.${lust}`,
+        );
+        if (!is_love && !is_lewd) {
+          const c_m3 = `${mark3 === 0 ? '✔' : '✘'}反抗刻印：${mark3}/0`;
+          const c_fav = `${fav >= 1000 ? '✔' : '✘'}好感：${fav}/1000`;
+          const c_ob = `${obey >= 3 ? '✔' : '✘'}顺从：${obey}/3`;
+          const c_sa = `${serv_abl >= 3 ? '✔' : '✘'}侍奉精神：${serv_abl}/3`;
+          const c_se = `${serv_exp >= 200 ? '✔' : '✘'}侍奉快乐经验：${serv_exp}/200`;
+          const c_m2 = `${mark2 >= 3 ? '✔' : '✘'}屈服刻印：${mark2}/3`;
+          era.print(
+            `　　└ [爱慕条件] ${c_m3} ｜ ${c_fav} ｜ ${c_ob} ｜ ${c_sa} ｜ ${c_se} ｜ ${c_m2}`,
+          );
+          const l_lu = `${lust >= 3 ? '✔' : '✘'}欲望：${lust}/3`;
+          const l_sn = `${sense_sum >= 10 ? '✔' : '✘'}四围感觉合计：${sense_sum}/10`;
+          const l_ab = `${abn_exp >= 3 ? '✔' : '✘'}异常经验：${abn_exp}/3`;
+          const l_m1 = `${mark1 >= 3 ? '✔' : '✘'}快乐刻印：${mark1}/3`;
+          const l_m2 = `${mark2 >= 2 ? '✔' : '✘'}屈服刻印：${mark2}/2`;
+          era.print(
+            `　　└ [淫乱条件] ${l_lu} ｜ ${l_sn} ｜ ${l_ab} ｜ ${l_m1} ｜ ${l_m2}`,
+          );
+        }
+      }
+    }
+    era.drawLine();
+    if ((era.version && era.version.engine !== undefined) || (era.print && era.print._s)) {
+      era.printButton('返回魔王城宝库', 999);
+      await era.input();
+    } else {
+      await era.printAndWait('（查阅完毕，点击任意处返回宝库）');
+    }
+    return true;
+  }
+  if (result >= 400 && result <= 423) {
+    if ((era.get(`item:${result}`) || 0) > 0) {
+      await use_consumable_from_treasury(result);
+      return true;
+    }
+  }
+  // 【2026-11-06】调教道具（0..58 段，炼金产出的排卵诱发剂/筋弛缓剂等）：900 + item_id
+  if (result >= TRAIN_ITEM_CODE_BASE && result <= TRAIN_ITEM_CODE_BASE + 58) {
+    const item_id = result - TRAIN_ITEM_CODE_BASE;
+    if (TRAIN_ITEM_IDS.includes(item_id) && (era.get(`item:${item_id}`) || 0) > 0) {
+      await use_train_item_from_treasury(item_id);
+      return true;
+    }
+  }
+  if (result === 801) {
+    await sweep_captive_bags();
+    return true;
+  }
+  if (result === 800) {
+    await pick_chara_for_armory();
+    return true;
+  }
+  if (result === 888) {
+    await require('#/system/event-bus-lite').call_handler('page:atelier');
+    return true;
+  }
+  return false;
+}
+
+
+/**
+ * 构建魔城宝库现代舞台（TreasuryStage.vue）payload。
+ */
+function build_treasury_stage_payload() {
+  ensure_atelier_init();
+  const essence = get_succubus_essence();
+  const intelCount = era.get('cflag:0:9425') || 0;
+  const weakCharges = era.get('cflag:0:9424') || 0;
+  const warSupplyCount = era.get('cflag:0:9436') || 0;
+  const hasLoveMeter = (era.get('item:37') || 0) > 0;
+
+  const materials = ALCHEMY_MATERIALS.map((m) => ({
+    idx: m.idx,
+    name: m.name,
+    count: get_atelier_material(m.idx),
+  }));
+
+  const essenceActions = [
+    {
+      acc: 701,
+      label: '汲取精粹 / 魔力超载',
+      costText: '耗 1 枚',
+      summary: '恢复魔王气力 500、体力 300，永久最大气力 +15',
+      disabled: essence < 1,
+      tooltip: clean_treasury_parens(
+        '每 1 枚淫魔精粹为魔王恢复 500 点气力与 300 点体力，并永久提升最大气力上限 +15；持有 2 枚以上支持批量使用。',
+      ),
+    },
+    {
+      acc: 702,
+      label: '精粹灌注 / 魅魔洗礼',
+      costText: '耗 2 枚',
+      summary: '选人加欲情/恭顺宝珠 +600、好感 +150、攻防 +2、消反抗刻印',
+      disabled: essence < 2,
+      tooltip: clean_treasury_parens(
+        '每 2 枚淫魔精粹任选一名城内角色灌注：欲情宝珠 +600、恭顺宝珠 +600、好感 +150、永久攻防各 +2、最大体力 +40，并消减 1 级反抗刻印。',
+      ),
+    },
+    {
+      acc: 703,
+      label: '精粹催化 / 必大成功',
+      costText: '耗 2 枚',
+      summary: '代替常规素材，立即催动大釜完成 1 炉必定大成功炼成',
+      disabled: essence < 2,
+      tooltip: clean_treasury_parens(
+        '每 2 枚淫魔精粹代替常规素材，立即催动炼金大釜额外完成 1 炉当前主配方的必定大成功炼成，获秘宝/种子/神装 + 1.5倍金币 + 熟练度 EXP +30。',
+      ),
+    },
+    {
+      acc: 704,
+      label: '精粹凝晶 / 点化灵材',
+      costText: '耗 3 枚',
+      summary: '点化为以太核×1、黄金树液×2、秘银矿簇×2 及力/守种子各 1',
+      disabled: essence < 3,
+      tooltip: clean_treasury_parens(
+        '每 3 枚淫魔精粹直接点化为星辉以太核×1、黄金树液×2、秘银矿簇×2，以及可当场服用的力之种子×1 与守之种子×1。',
+      ),
+    },
+  ];
+
+  const hubActions = [
+    {
+      acc: 888,
+      label: '前往魔城炼金工坊',
+      badge: '工坊',
+      summary: '调配自动炼金阵、扩建大釜采集园或折现冗余素材',
+      disabled: false,
+      tooltip: '进入魔城领地炼金工坊与魔导采集园，调配自动炼金阵、扩建大釜采集园或折现冗余素材。',
+    },
+    {
+      acc: 705,
+      label: '暗部搜集密函',
+      badge: '2,500 G',
+      summary: `当前持有 ${intelCount} 份，可用于审讯免金或战前识破敌军弱点`,
+      disabled: era_flag.money < 2500,
+      tooltip: '不消耗半日时段；花费 2,500 G 令魔城暗部搜集 1 份敌情弱点密函入库。',
+    },
+    {
+      acc: 706,
+      label: '部署弱点识破',
+      badge: `备 ${weakCharges} 场`,
+      summary: '消耗 1 份密函，下场战斗敌伤 -15%、我伤 +15%',
+      disabled: intelCount < 1,
+      tooltip: '消耗 1 份敌情弱点密函看破敌方防线破绽，令下场战斗敌伤 -15%、我伤 +15%，可叠加生效场次。',
+    },
+    {
+      acc: 709,
+      label: '深渊魔导齐射',
+      badge: `备 ${warSupplyCount} 次 / 25,000 G`,
+      summary: '补充 2 次出征齐射，出征总战力提升 25%',
+      disabled: era_flag.money < 25000,
+      tooltip: '不消耗半日时段；消耗 25,000 G 补充 2 次出征齐射，令接下来 2 次侵略出征总战斗力提升 25%。',
+    },
+    {
+      acc: 710,
+      label: '深渊神格灌顶',
+      badge: '200,000 G',
+      summary: '每阶突破等级上限 +25、永久攻防 +25、体气 +600、经验 +5000',
+      disabled: era_flag.money < 200000,
+      tooltip: '每阶消耗 200,000 G 为选定角色突破 +25 级个人等级上限，永久攻防各 +25、体气 +600、经验 +5,000，支持 1/5/10 连灌。',
+    },
+    {
+      acc: 711,
+      label: '御赐部下勋章',
+      badge: `魔王余 ${era.get('exp:0:81') || 0} 枚`,
+      summary: '将魔王持有的勋章 1:1 转授给指定部下，加速上位转职与攻防叠加',
+      disabled: (era.get('exp:0:81') || 0) < 1,
+      tooltip: '将魔王持有的勋章 1:1 御赐给指定部下（用于解锁 10 枚上位职门槛及魔界将军/魔导神官/恶堕阶职永久攻防加成）。',
+    },
+  ];
+  if (hasLoveMeter) {
+    hubActions.push({
+      acc: 708,
+      label: '好感测定仪全员总表',
+      badge: '透视',
+      summary: '一键列出城内全员好感度、调教次数与陷落推进差额',
+      disabled: false,
+      tooltip: '不消耗半日时段；一键列出城内全员好感度、调教次数、顺从欲望等级与陷落推进条件。',
+    });
+  }
+
+  const consumables = [];
+  for (let id = 400; id <= 423; id += 1) {
+    const cnt = era.get(`item:${id}`) || 0;
+    if (cnt <= 0) continue;
+    const name = era.get(`itemname:${id}`) || `道具${id}`;
+    const eff = CONSUMABLE_DIRECT_EFFECTS[id];
+    const desc = eff ? eff.summary : '点击选人使用';
+    consumables.push({
+      acc: id,
+      id,
+      name,
+      count: cnt,
+      summary: clean_treasury_parens(desc),
+      tooltip: clean_treasury_parens(`${name} / 库存 ${cnt} | 效果：${item_help(id) || desc}`),
+    });
+  }
+
+  let trainUseText = {};
+  try {
+    trainUseText = require('#/page/page-item-shop').USE_EFFECTS || {};
+  } catch (_) {
+    trainUseText = {};
+  }
+  const trainItems = [];
+  for (const id of TRAIN_ITEM_IDS) {
+    const cnt = era.get(`item:${id}`) || 0;
+    if (cnt <= 0) continue;
+    const name = era.get(`itemname:${id}`) || `道具${id}`;
+    const effDesc = trainUseText[id] || '点击选人使用';
+    trainItems.push({
+      acc: TRAIN_ITEM_CODE_BASE + id,
+      id,
+      name,
+      count: cnt,
+      summary: clean_treasury_parens(effDesc),
+      tooltip: clean_treasury_parens(`对角色使用 ${name} / 库存 ${cnt} | 效果：${item_help(id) || effDesc}`),
+    });
+  }
+
+  const ALL_WEAPON_IDS_UI = [
+    ...Array.from({ length: 20 }, (_, i) => 340 + i),
+    ...Array.from({ length: 7 }, (_, i) => 370 + i),
+    ...Array.from({ length: 14 }, (_, i) => 610 + i),
+  ];
+  const ALL_ARMOR_IDS_UI = [
+    ...Array.from({ length: 10 }, (_, i) => 360 + i),
+    ...Array.from({ length: 7 }, (_, i) => 380 + i),
+    ...Array.from({ length: 12 }, (_, i) => 630 + i),
+  ];
+  const weapons = [];
+  for (const id of ALL_WEAPON_IDS_UI) {
+    const cnt = era.get(`item:${id}`) || 0;
+    if (cnt > 0) {
+      const wName = era.get(`itemname:${id}`) || `武器${id}`;
+      const d = EQUIP_DATABASE[id - 300] || {};
+      const atkPart = d.攻击力 ? ` / ATK+${d.攻击力}` : '';
+      weapons.push({
+        label: `${wName} ×${cnt}${atkPart}${d.伤害强化 ? ` / 伤${d.伤害强化}%` : ''}`,
+      });
+    }
+  }
+  const armors = [];
+  for (const id of ALL_ARMOR_IDS_UI) {
+    const cnt = era.get(`item:${id}`) || 0;
+    if (cnt > 0) {
+      const aName = era.get(`itemname:${id}`) || `防具${id}`;
+      const d = EQUIP_DATABASE[id - 300] || {};
+      armors.push({
+        label: `${aName} ×${cnt} / DEF+${d.防御力 || 10}`,
+      });
+    }
+  }
+  const itemKeys = new Set(era.get('itemkeys') || []);
+  const traps = [];
+  if ((era.get('item:90') || 0) > 0) {
+    traps.push({ label: `触手生物 ×${era.get('item:90')} 已培育` });
+  }
+  for (let id = 59; id <= 89; id += 1) {
+    if (!itemKeys.has(id)) continue;
+    const cnt = era.get(`item:${id}`) || 0;
+    if (cnt > 0) {
+      traps.push({ label: `${era.get(`itemname:${id}`) || `陷阱${id}`} ×${cnt}` });
+    }
+  }
+  const siege = [];
+  for (let id = 92; id <= 95; id += 1) {
+    const cnt = era.get(`item:${id}`) || 0;
+    if (cnt > 0) {
+      siege.push({
+        label: `${era.get(`itemname:${id}`) || `器械${id}`} ×${cnt}`,
+        tooltip: '建造后永久驻扎军械库，在侵略与远征中自动生效。',
+      });
+    }
+  }
+
+  return {
+    essence,
+    intelCount,
+    weakCharges,
+    warSupplyCount,
+    materials,
+    essenceActions,
+    hubActions,
+    consumables,
+    trainItems,
+    armory: { weapons, armors, traps, siege },
+    bagLootCount: count_captive_bag_items(),
+  };
+}
+
+module.exports = {
+  build_treasury_stage_payload,
+  get_castle_targets,
+  CFLAG_SUCCUBUS_ESSENCE,
+  get_succubus_essence,
+  add_succubus_essence,
+  draw_succubus_essence_section,
+  spend_succubus_essence,
+  count_captive_bag_items,
+  draw_treasury_sections,
+  handle_treasury_input,
+};

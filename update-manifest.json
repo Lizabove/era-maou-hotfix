@@ -3,15 +3,15 @@
   "version": 1002002,
   "patchRev": 0,
   "versionName": "1.2.2",
-  "minAllowVersion": 1000,
+  "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-04T13:27:40.867Z",
+  "publishedAt": "2026-12-04T13:33:36.569Z",
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/ad23dbd5f018a3c24fb69bb7851c15b9f6c3aa0e/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@ad23dbd5f018a3c24fb69bb7851c15b9f6c3aa0e/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/339e7c011cfc3a9811eefa65dcdba894fadd7683/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@339e7c011cfc3a9811eefa65dcdba894fadd7683/game"
   ],
   "gameUpdateZip": {
-    "sha256": "03ad33dc86220171b603c6acd20d4cc9513f97b609071c372c1e00b7bdfc23b6",
+    "sha256": "30d00d62889a9b99af78b88f822ee5546b858faa772241ac444342587500a2fa",
     "size": 10472695,
     "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.2/maou-redux-game-update.zip"
   },

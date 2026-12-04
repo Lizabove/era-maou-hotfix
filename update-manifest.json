@@ -1,0 +1,2835 @@
+{
+  "schema": 1,
+  "version": 1002002,
+  "patchRev": 0,
+  "versionName": "1.2.2",
+  "minAllowVersion": 1000,
+  "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
+  "publishedAt": "2026-12-04T13:27:40.867Z",
+  "fileBaseUrls": [
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/ad23dbd5f018a3c24fb69bb7851c15b9f6c3aa0e/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@ad23dbd5f018a3c24fb69bb7851c15b9f6c3aa0e/game"
+  ],
+  "gameUpdateZip": {
+    "sha256": "03ad33dc86220171b603c6acd20d4cc9513f97b609071c372c1e00b7bdfc23b6",
+    "size": 10472695,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.2/maou-redux-game-update.zip"
+  },
+  "engineAsar": {
+    "sha256": "e1cf7a9fa4beebe01fd483dd1a9dfd77306900182ee6ee5439fb987e01873760",
+    "size": 60696209,
+    "urls": [
+      "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.2/app.asar"
+    ]
+  },
+  "files": {
+    "ere/chara/char-make.js": {
+      "sha256": "ff75775a5ff9217c2b9f08bbcc97098e5d2612ac1e317e6b68f533c2299a1154",
+      "size": 3174
+    },
+    "ere/chara/chara-and-hair.js": {
+      "sha256": "618f8a682dec0674b944872aeadfc28e585a938dd8eaf4b6f4d1be9bea206349",
+      "size": 9590
+    },
+    "ere/chara/chara-body.js": {
+      "sha256": "24e8ffaaccd19e5aa77a863f002136de685f84220d7a4685fcd0bce5b26dd338",
+      "size": 25743
+    },
+    "ere/chara/chara-category.js": {
+      "sha256": "0c99d8427be0bb12d3548b82447502c7fa29f95c39032fd646750fe2202a4067",
+      "size": 148086
+    },
+    "ere/chara/chara-custom.js": {
+      "sha256": "454e475acb17fbfb7bdb7af39f87b6d96c30ff1a567f816af38b697a745c962d",
+      "size": 15582
+    },
+    "ere/chara/chara-custom2.js": {
+      "sha256": "32606c6566ad0db27deb821cb3273a709a9f147815786e0b6768354d3f7c413a",
+      "size": 41832
+    },
+    "ere/chara/chara-custom3.js": {
+      "sha256": "5fa62ca77d3e157d66dc29a18a5e8d63f96d27de74e9f53c7e0d75eb2a131ffe",
+      "size": 16320
+    },
+    "ere/chara/chara-ex.js": {
+      "sha256": "804a7bb8bd82cd5a2d783666dd3f0c3bd29963937f9369d043d97cedacfaa971",
+      "size": 9389
+    },
+    "ere/chara/chara-family.js": {
+      "sha256": "807c7716b66f6a70240bea3571a4a2e600e1423c8ac6f76b817e0ce4b07356fb",
+      "size": 27237
+    },
+    "ere/chara/chara-first-exp.js": {
+      "sha256": "7e191b0a00ea230c8b9b1209026ba7ce01b73ddd89339ba8e6a1e02666778e8e",
+      "size": 18851
+    },
+    "ere/chara/chara-info-actions.js": {
+      "sha256": "75c0bde2c427324adb310a48ddd7e080a7db9da4243af730ed1994d9e4796b4e",
+      "size": 9238
+    },
+    "ere/chara/chara-init.js": {
+      "sha256": "2df1ac6f8db03e9760e1f2328b9b464918e89e09b64572c6cea80b51bb3daeae",
+      "size": 4995
+    },
+    "ere/chara/chara-interrogate.js": {
+      "sha256": "ffd43103c6039cad08cd00e789fb03211811acd95a37a04ef04c17f874e60373",
+      "size": 65095
+    },
+    "ere/chara/chara-isekai.js": {
+      "sha256": "0902a30bb4dd7a882192d82dd4d8ebe0e703f826de97b8ffc5047107b9010efb",
+      "size": 16593
+    },
+    "ere/chara/chara-job-change.js": {
+      "sha256": "5068286c4184ac102e0950388ca254e099615d2127730b5a9998ee3d304fe469",
+      "size": 49392
+    },
+    "ere/chara/chara-make-inherit.js": {
+      "sha256": "1a7c8aecfcea2be91594f2b0128420eb514f57d7957d752f10f30659754a392e",
+      "size": 22458
+    },
+    "ere/chara/chara-make-inport.js": {
+      "sha256": "ffe17e0f5d7743d2fb759a5f71a7f104a23e40c8a4a3bfcc6acabfb299e44470",
+      "size": 7740
+    },
+    "ere/chara/chara-make.js": {
+      "sha256": "c3293105a51aaeed56542805c3d5ff18a03b1da0d40faf388f24a7bc2ac1ab87",
+      "size": 96109
+    },
+    "ere/chara/chara-marriage.js": {
+      "sha256": "d31560d300b412d4e7c7a942c86b5d929083f80b6797da6bc701245b83e56b81",
+      "size": 58104
+    },
+    "ere/chara/chara-name-edit.js": {
+      "sha256": "3384127ad5bdc6da223c51eb67b70f3df1cf4aca5aaad412b70e8dfc78b2716c",
+      "size": 7726
+    },
+    "ere/chara/chara-name-list.js": {
+      "sha256": "76a28a447200069dc886ac88cc286bc2f0a919881672a9d2ee74c746321176fc",
+      "size": 9943
+    },
+    "ere/chara/chara-name.js": {
+      "sha256": "fb5e0662e16f186993161e079505c6e05550658da967c0454cf9d7439fbe7a98",
+      "size": 20668
+    },
+    "ere/chara/chara-portcflag.js": {
+      "sha256": "9e0b69a7ae6ea941ca7c1f2d930f696ee0029d735b2700a22575737b73c23036",
+      "size": 4280
+    },
+    "ere/chara/chara-pregnancy.js": {
+      "sha256": "1917551d87813e10923bc4b911a3d2a46c204380b87b0ac75fbafa04c8393d7d",
+      "size": 30356
+    },
+    "ere/chara/chara-self-call.js": {
+      "sha256": "44efc437d2318eda198571d6371e28c244c67d65631b70330bd85b52afa694c9",
+      "size": 20672
+    },
+    "ere/chara/chara-soul-transfer.js": {
+      "sha256": "7857af8e771c93cb98d2d93fcdf7fb3ecf64be6503964cebca095948a424666b",
+      "size": 12107
+    },
+    "ere/chara/chara-stats.js": {
+      "sha256": "271c7343024b8c49d42e1cf1b41157a6759e58fc95308e056ccbd847720847aa",
+      "size": 3016
+    },
+    "ere/chara/chara-temptation.js": {
+      "sha256": "2aaf3331b2b944286cbb8ab8d79cfbb956b6fc57fec8433654d0059a9587a916",
+      "size": 19332
+    },
+    "ere/chara/combat-aura-summary.js": {
+      "sha256": "09c430d380ec72b215816c8b1ab954138eb5b3c2729af57ea52db14ec9f0bce7",
+      "size": 27854
+    },
+    "ere/chara/look-info.js": {
+      "sha256": "1562af31ff19dec0c0724cba19e84b8f14953528aed3ded523383486d46f85e8",
+      "size": 32432
+    },
+    "ere/chara/look.js": {
+      "sha256": "e733d6f4cb6039a1ea3c21a55aa37f5bb14f5a7369037a96474d0f6820415cd1",
+      "size": 88860
+    },
+    "ere/chara/lulum-repair.js": {
+      "sha256": "d66f041cf665ce8c3c819a9c73faf9a43d4e59d226ae664883513cf634ca6377",
+      "size": 1384
+    },
+    "ere/chara/maou-sovereign-talent.js": {
+      "sha256": "14ba19f1c6d3c0d39859dd52d337f6313313b690c26c066e57df59ce792f92f6",
+      "size": 44344
+    },
+    "ere/chara/offspring-dynasty.js": {
+      "sha256": "36aa1707824aca442152d0b03f3707b48fdcf4ec2a1c580e7fe06589d6c95fe0",
+      "size": 34378
+    },
+    "ere/chara/preset-stats.js": {
+      "sha256": "d105072b87c0e06468677b73667191758a330ad8338f217e376228adf3adac26",
+      "size": 10737
+    },
+    "ere/data/achievement-catalog.js": {
+      "sha256": "2e6b42bf8cbc71ff0489583eb94c7395c5147c6ce6748fa5f029c4ca8504ca47",
+      "size": 12922
+    },
+    "ere/data/advice-rules.js": {
+      "sha256": "136d18d01ba34abec565cad160c6a0fdc7f3e06130b979ebbe50be8804f578b6",
+      "size": 10024
+    },
+    "ere/data/assi-job-text.js": {
+      "sha256": "f7e2c47e3de7837e64feef47466e1b28b9080ea8a8cc87549f94d41ed4f4a8e9",
+      "size": 10786
+    },
+    "ere/data/cloth-flavor.js": {
+      "sha256": "c4314d0f216b65dc71634fb3ab9a6648e6b4ba362705a6e7027a15dd76fb7562",
+      "size": 41879
+    },
+    "ere/data/ending-lines/12.js": {
+      "sha256": "bd0142131686c3540cdede6a7e8d9bf8aa9ec178ceb25e1e8a8af6cf1aa667a3",
+      "size": 20250
+    },
+    "ere/data/ending-lines/13.js": {
+      "sha256": "07659ac204c006bae9c125d190199c24fb3035199b7fb0ed6de63a3489473f5c",
+      "size": 16217
+    },
+    "ere/data/ending-lines/21.js": {
+      "sha256": "cff860df6b2f5806b341e7b7c5e8b464eed38d2f37f14d73f5eb2dfabf313108",
+      "size": 13492
+    },
+    "ere/data/ending-lines/5.js": {
+      "sha256": "9e2ac018fd9251e2f4f1f410407e20a540a28a0daa9584e30a642d7d696208d9",
+      "size": 13931
+    },
+    "ere/data/ending-lines/6.js": {
+      "sha256": "899080a8df7dd75600a9a988784cf975079484a5d4c5902dbccc30ad30f8cf57",
+      "size": 14660
+    },
+    "ere/data/ending-lines/8.js": {
+      "sha256": "8bde9bf4d389fc75f2665f9af6545923674da1d9ea5d2a80115df2421c1e5936",
+      "size": 11529
+    },
+    "ere/data/ending-lines/9.js": {
+      "sha256": "c8d1a11a704bc1ea5fb36345633a1187963328f11cbd7bcfc970ed29dbab91c7",
+      "size": 9638
+    },
+    "ere/data/ending-scripts.js": {
+      "sha256": "99b41d63eab5127396a983ae155d2baeff9472653a328968bcddbbf53006d3d1",
+      "size": 172351
+    },
+    "ere/data/equip-database.js": {
+      "sha256": "eea19f8977e7315cba2c4ac87f0d91fe634091110251075edf72d114a9b096c3",
+      "size": 28583
+    },
+    "ere/data/help-topic-catalog.js": {
+      "sha256": "251decd305da1edcdfd87e6dbaaa1408124e07b11652691382e96fcb1c1cb916",
+      "size": 27341
+    },
+    "ere/data/hover-descriptions.js": {
+      "sha256": "1dc3989ace08163042181b19f239ef1aa619455a62676baa2b3291f4b6eedf79",
+      "size": 36093
+    },
+    "ere/data/isekai-rosters/index.js": {
+      "sha256": "6b6206402ae10a7eccee318200e504da7c55e4836f4ff6969ce6c01460602522",
+      "size": 2186
+    },
+    "ere/data/isekai-rosters/pack-01-touhou.js": {
+      "sha256": "928161578462d5d7dc0f935de8e7756f9ce541f22e636f7a1e52462989426759",
+      "size": 98839
+    },
+    "ere/data/isekai-rosters/schema.js": {
+      "sha256": "33d271882a22b7763e519a9e3184556985f3f9353b101f67524a1659d8498370",
+      "size": 11699
+    },
+    "ere/data/menu-sections.js": {
+      "sha256": "b9b784df52a0fe8ed2034c2bbbb035f01081cb0001bf8572a0146be2491ab25b",
+      "size": 4069
+    },
+    "ere/data/monster-database.js": {
+      "sha256": "d2df882e6c6e8900d70462c1bf0bfe6cc63c73fdbc9e364d6acb5f5314424d6e",
+      "size": 12910
+    },
+    "ere/data/orange-easter-egg-roster.js": {
+      "sha256": "7ba315222b82de5345398bee7b5215f7dbcf8aa05c6cdcf818f9c333afec636e",
+      "size": 19525
+    },
+    "ere/data/pushdown-lines.js": {
+      "sha256": "e36ff7843819d0cc35a38c59b475844bdaee79ed170f7ea1991a2bf2b07d6553",
+      "size": 49715
+    },
+    "ere/data/quest-catalog.js": {
+      "sha256": "5cbb70f3bda2ac7dd1e51c427538910d981987e8a648d298a9c59defc4926f69",
+      "size": 45616
+    },
+    "ere/data/shop-tiers.js": {
+      "sha256": "6d7fd4f148d363f33dc9e0cce543924f6feffc21b09734317e88fa13947e0022",
+      "size": 3515
+    },
+    "ere/data/stature-flavor-extra.js": {
+      "sha256": "643db88e00853aa145b724673a3d5cc43de9df332fd31bac27723e626aa398b2",
+      "size": 54133
+    },
+    "ere/data/stature-flavor-lines.js": {
+      "sha256": "30be0c0d41403fac14d5c4324c7640e56f6662d050f3c4d1deddd033fe3af2da",
+      "size": 72517
+    },
+    "ere/data/swap-text.js": {
+      "sha256": "0cc1108c48756864bc96dc52ff3cd70b49686eb4e31c839afd570592f29b5e15",
+      "size": 1231
+    },
+    "ere/data/talent-help.js": {
+      "sha256": "5ee88fe9d0012ee6fbbda836f18dd255a2c64d08064b5ef2618adab3f3af6bae",
+      "size": 50125
+    },
+    "ere/data/tutorial-expand.js": {
+      "sha256": "1ee90534addf1d584bf8d9ca8113d9da6e64641c34ced4e4b657cb41b6cd7f8e",
+      "size": 1990
+    },
+    "ere/data/tutorial/expand-a.js": {
+      "sha256": "4cfcb8aaba3807a50ac87f48b7764d31841d784e639c777a9ff00a7a02c699a3",
+      "size": 219
+    },
+    "ere/data/tutorial/expand-b.js": {
+      "sha256": "f1094b09a20d33c92fd26d18b7493c56958a4cce13b093b6ae3fba8f89434cca",
+      "size": 220
+    },
+    "ere/data/tutorial/expand-c.js": {
+      "sha256": "9fb646649ef122fd415762d9c750636486d1f7935470c2b3197be86a62f730c6",
+      "size": 221
+    },
+    "ere/data/tutorial/tutorial-hover.js": {
+      "sha256": "b01ffa1abd65a4a2b3372a116cfac045036b84db2cd8da98ab405bc0de6d2f3c",
+      "size": 11947
+    },
+    "ere/dungeon/battle-flavor.js": {
+      "sha256": "cbb7e7e47af38ea4eea51e6940fdac618fa9e7cbc1eef27118af1e660e68676f",
+      "size": 25000
+    },
+    "ere/dungeon/battle-hud.js": {
+      "sha256": "e0e1331b268460ae544aba35cc0a64c27ba942ee834a0565da44c66c1458e9a6",
+      "size": 56407
+    },
+    "ere/dungeon/combat-skills.js": {
+      "sha256": "dfe43bd00ec0b8df8ec9b56aa63fc4bbbe92b8e2d053d4c2dc15ab37d91bf115",
+      "size": 33627
+    },
+    "ere/dungeon/dungeon-after.js": {
+      "sha256": "95f1f55f5ce86b287b59f047b1321aae815f060d5a0615426dffa607295253ca",
+      "size": 35674
+    },
+    "ere/dungeon/dungeon-battle.js": {
+      "sha256": "33ebb9a3e9bd555c3b498f5546853b12fbd66954cea62c180f554c09a73b4de2",
+      "size": 82710
+    },
+    "ere/dungeon/dungeon-battle2.js": {
+      "sha256": "d342dd57c49688b2a49a9e0878928c0a776b8959001270339a059b37c2a3860a",
+      "size": 73870
+    },
+    "ere/dungeon/dungeon-captive-scenes.js": {
+      "sha256": "a7a16f3349d4a999af177718dd52e7866db9d5e48c13870df0951be47d8c12d9",
+      "size": 10878
+    },
+    "ere/dungeon/dungeon-digest.js": {
+      "sha256": "00993b2226f4115e76af758aa8549c8c808a040c0dac8bbe16e70430ac4b6854",
+      "size": 10393
+    },
+    "ere/dungeon/dungeon-lovers.js": {
+      "sha256": "b24370e21ab017787e2dbe3936ca387d8befa186017e0b57b2073c3c2b9d765b",
+      "size": 52777
+    },
+    "ere/dungeon/dungeon-lvup.js": {
+      "sha256": "b5b3266c3db9665f10a842a400bb23d37d679456ec7ffd279e6c349b107f46c6",
+      "size": 19061
+    },
+    "ere/dungeon/dungeon-party.js": {
+      "sha256": "1d265037acc0668c0bd2d4320067248fc69c66e16c3cfcd6385882fbda80840f",
+      "size": 12822
+    },
+    "ere/dungeon/dungeon-quest.js": {
+      "sha256": "eedeab70950d0ab272bdd2716cbad977b32eb26a0919d891b2caef38db01722a",
+      "size": 38981
+    },
+    "ere/dungeon/dungeon-room.js": {
+      "sha256": "b3f4582f47193b473433a04be7e5d8f48473aaf02d5c8615d5405e27647a1ab9",
+      "size": 77323
+    },
+    "ere/dungeon/dungeon-town.js": {
+      "sha256": "b040a3e85b04f69262246784d54f50824f811d2ac92ee41ebcb67d154a6c88ef",
+      "size": 36124
+    },
+    "ere/dungeon/dungeon-trap.js": {
+      "sha256": "bf70dc69bdb038d688425632e968e35f6c344941ae94887926144762a2df7f21",
+      "size": 80345
+    },
+    "ere/dungeon/dungeon.js": {
+      "sha256": "45d5d2c3db4d793d606e8ad7ff669a05a0aafbb81a87baa595b9b3b6b08a17cd",
+      "size": 73799
+    },
+    "ere/dungeon/ex-item.js": {
+      "sha256": "1cb64432abde1b54e7f39facdb0e552893bae18dc5c67997338650e2b4321926",
+      "size": 24048
+    },
+    "ere/dungeon/flavor/drama-events.js": {
+      "sha256": "e277ce0e3fb4eddb58f3c941d78179fa60a6583470f1dc13b948a8e5de663066",
+      "size": 8699
+    },
+    "ere/dungeon/flavor/duel-pairs.js": {
+      "sha256": "015c46afb7653193ed29c2e05608b96fb035dd04ce2b417f664e94c10826db82",
+      "size": 13419
+    },
+    "ere/dungeon/flavor/interleave-beats.js": {
+      "sha256": "d4211521eaf331738a409713a1c7729cd953801e8aa6409a4a6c064d9d7f0e62",
+      "size": 12751
+    },
+    "ere/dungeon/flavor/monster-pairs.js": {
+      "sha256": "36f88b9bc190408caca8ef88126c46b00e6ffa9cd47a1a57bd4587709a9f72c3",
+      "size": 16279
+    },
+    "ere/dungeon/magic.js": {
+      "sha256": "11ea163dd689fb9f0c5616312caa30c7af11914329ae65bcd46c56cec169e93a",
+      "size": 29881
+    },
+    "ere/dungeon/marriage-day.js": {
+      "sha256": "64983f16ef2247f25ce95e78bc6b3fa1eecc0c2315eb08bc33a0372638b20d0f",
+      "size": 227283
+    },
+    "ere/dungeon/monster-data.js": {
+      "sha256": "1a08c907a19f9ed307f8e09405bed8705cd4badd2dbf800b820c163afd565b5c",
+      "size": 21850
+    },
+    "ere/dungeon/monster-play.js": {
+      "sha256": "9961431a6903a178ef60bf4020a4bf944fef3ae363914ace11f2d5d41f8bcfb3",
+      "size": 20354
+    },
+    "ere/dungeon/monster-skill.js": {
+      "sha256": "f021fa8c883a3a9c9d1bdb479a8b0d54bd7be4b9b780c843137c887e67ccf162",
+      "size": 14510
+    },
+    "ere/dungeon/monster-summon.js": {
+      "sha256": "6b785ff34aef668489dcfc3f8a1493ab60d9601d56b6557c7aefbcea7427efe6",
+      "size": 6386
+    },
+    "ere/era-electron.js": {
+      "sha256": "f38158c0d1035d5f73157bda0ecde3bc28d9be804d85e28d4aa686bd1a588431",
+      "size": 24245
+    },
+    "ere/era-utils/era-audio.js": {
+      "sha256": "0a45109abd278743666b0f2badbc2a674b58b97a9df7b51c97c27f09e225eb9a",
+      "size": 2073
+    },
+    "ere/era-utils/era-exflag.js": {
+      "sha256": "66e54309a0b026d01f10bfc9745e6a9548fbc75553cbd8b576ad7ed51939f322",
+      "size": 16695
+    },
+    "ere/era-utils/era-flag.js": {
+      "sha256": "e0224d626508668f4a9892ef361720943d319e25c6059ac234e1cb36727f461e",
+      "size": 32489
+    },
+    "ere/era-utils/era-global.js": {
+      "sha256": "c43a851c3cf74780670c440fedfcc37ed4551674edb35071ec458ce16635ee93",
+      "size": 8007
+    },
+    "ere/era-utils/era-modsave.js": {
+      "sha256": "1868e010e439687cc52032fb10a9bc847b7bb976d35f44fd5e5f6ce2e0f9c35c",
+      "size": 3033
+    },
+    "ere/era-utils/exp-level.js": {
+      "sha256": "31d148b4b8b9a33b0a4484cfe6179f5c2eb20b7d5a5217e2decffeb9e72014c9",
+      "size": 452
+    },
+    "ere/era-utils/palam-level.js": {
+      "sha256": "9d868ca0bef227a757eed17d16639f4c4050ccee7919ec4980616b1cc4da24b4",
+      "size": 3807
+    },
+    "ere/event/daily-campaign-bosses-castle.js": {
+      "sha256": "da89981386cdad2e8d3eaab701477b9255080ef29aaf26494366170e80b7f58c",
+      "size": 71709
+    },
+    "ere/event/daily-club-castle.js": {
+      "sha256": "b96b21a88b31928d4362823cfcf2fa9d18958b70620bfefea4d6529ed92405fd",
+      "size": 38462
+    },
+    "ere/event/daily-diamond-castle.js": {
+      "sha256": "4482796a5152e588ff34e5c6a5c53eb63d90ef68a8261a2862eac52f63041022",
+      "size": 36501
+    },
+    "ere/event/daily-fia-castle.js": {
+      "sha256": "aef84491bdfcba360d5e0c802eb182c7ac8f640244852fdc7f8f9cd82e4b7da9",
+      "size": 39001
+    },
+    "ere/event/daily-garde-castle.js": {
+      "sha256": "8cd83b16ec3c3f886dc61cccbbb580a74cf791ce406617b0e10e69a728feba1e",
+      "size": 31273
+    },
+    "ere/event/daily-group-bonds.js": {
+      "sha256": "f2f733d3e3fc39689950a65218827873965179b2c0d9e4ba4680fe3e96829107",
+      "size": 41175
+    },
+    "ere/event/daily-heart-castle.js": {
+      "sha256": "43efdb4800ed228a8eb02a21ded4be29ceb70c9eedd8e1788e8b4267313c8fee",
+      "size": 38828
+    },
+    "ere/event/daily-interactive-juels.js": {
+      "sha256": "4bd520206170b3bd80a77da9cc5219e0ccf5397c4474b6dcae17f677b91d76bb",
+      "size": 101187
+    },
+    "ere/event/daily-kuixiluo-castle.js": {
+      "sha256": "ca1c2cc1d7625b428e8c9ae466678f162465767fc8cc308d2229773b22e01d1d",
+      "size": 35709
+    },
+    "ere/event/daily-lily-castle.js": {
+      "sha256": "e1e44149b71be35410e5749b090c2b32bf4666d1191ff8433a80fef1b194e93b",
+      "size": 37054
+    },
+    "ere/event/daily-living-scenes.js": {
+      "sha256": "6960b201704a32c089f8b165d5735d8801c891169357754d48e95a9c3a70180f",
+      "size": 80681
+    },
+    "ere/event/daily-lulum-castle.js": {
+      "sha256": "62d7533a0819875c5efbbfd18069a03692ded87873d683afac69e1c849ab8bc1",
+      "size": 37282
+    },
+    "ere/event/daily-mao-castle.js": {
+      "sha256": "50565be043c4dada0d7c84e91c7766d5eef38f0ab11783816f024bf84a2bd57d",
+      "size": 27747
+    },
+    "ere/event/daily-milestone-scenes.js": {
+      "sha256": "df75d660ba49a6145f50c8ca14e08b30a51f07691595c130a222568b78eddc84",
+      "size": 16825
+    },
+    "ere/event/daily-pregnancy-scenes.js": {
+      "sha256": "bd8bc27190a422544400575bd3e4676cfdf9c003b19d2d1590078ca2191f3608",
+      "size": 8510
+    },
+    "ere/event/daily-princeth-castle.js": {
+      "sha256": "1c0d8439b3c4b206d1722d742eb860d66ef5bcde24114ba1490cb3f7cae947c0",
+      "size": 24506
+    },
+    "ere/event/daily-qiong-castle.js": {
+      "sha256": "af726c621f3651f662b96ed88440cd238a685076208397f0a80567c892ce2559",
+      "size": 28653
+    },
+    "ere/event/daily-scenes.js": {
+      "sha256": "e81426a422918064d53e9f66a877f10787d047666f66fabda87981235c743f0d",
+      "size": 11044
+    },
+    "ere/event/daily-spade-castle.js": {
+      "sha256": "76eb7d75684bf71764a437e839d802398ac999c6b5531ec147dfefe9c3f20381",
+      "size": 35428
+    },
+    "ere/event/ending-family.js": {
+      "sha256": "98707bd40c4615da37cda25d20d4adca475d0ee63df367a8996aac6a6a2c9da7",
+      "size": 15654
+    },
+    "ere/event/enter-enemy.js": {
+      "sha256": "6c309d41f4e873c5818b60908533394e39782090ad273a0f39b1caa76bde332c",
+      "size": 25439
+    },
+    "ere/event/event-addict.js": {
+      "sha256": "783f532e3a373816674f4ca121d4f3096943b2815b641c6c199674473327d5db",
+      "size": 18342
+    },
+    "ere/event/event-aftertrain.js": {
+      "sha256": "cd0e673666dff2ce3a3c111a3256afec77a40e7938ac4f20740ffa907ccbebfc",
+      "size": 37232
+    },
+    "ere/event/event-autotrain.js": {
+      "sha256": "223c75f64ad326b7467d15855bfa52cf91cf543887758e0a47bf731750d65c3a",
+      "size": 18347
+    },
+    "ere/event/event-banishment-fate.js": {
+      "sha256": "0c37ec2dd353811e07c6732df78572278c855604242504cd5fef5bb59c9f1e8d",
+      "size": 4377
+    },
+    "ere/event/event-banishment.js": {
+      "sha256": "691fee0be505a15bee205278ca7d2fc92b57533c93f662228d8fe774385b7a2b",
+      "size": 34043
+    },
+    "ere/event/event-beforetrain.js": {
+      "sha256": "23f67de6c6596bb8e870e09368fc7674bcbe15e6770ed57341cd8bdf7e248ccc",
+      "size": 21049
+    },
+    "ere/event/event-chara-leave.js": {
+      "sha256": "b31c8c35dc7dbd29e72777499877931a4d1bddc45ea17679d7e74ebf5f57abbe",
+      "size": 12697
+    },
+    "ere/event/event-com.js": {
+      "sha256": "00752df29ebb3a9e1e09bc033e5c395a737ef5ed83eed0018e313bf90a6104d3",
+      "size": 780
+    },
+    "ere/event/event-comend-normal.js": {
+      "sha256": "4633b2eab8ff9afdb71855e58529ae232cd8574f80cf2e2c6e044528f27f3c25",
+      "size": 2503
+    },
+    "ere/event/event-comend.js": {
+      "sha256": "e66a7eb978983db3701c197b8ef41597bdce598a8e38766a31ad149771f35a74",
+      "size": 3803
+    },
+    "ere/event/event-end.js": {
+      "sha256": "b335eb041157501edd476919e2f6a987ba9e5ff6fdcafd95294dd3778c801f68",
+      "size": 11666
+    },
+    "ere/event/event-endcheck.js": {
+      "sha256": "af0d90f3945ac7f1ddda5d4ef5fa5e2c11d113ef2ed09632bbeec50993345ed4",
+      "size": 44841
+    },
+    "ere/event/event-ending.js": {
+      "sha256": "18d1449ea97744f906364d783f841d89741a2eb8b5d878988aeec41ee6775122",
+      "size": 64589
+    },
+    "ere/event/event-execution-batch.js": {
+      "sha256": "1e815820b83c57cc8d00613bd3c65ae32ff8c094da7985b329555ec107d8947e",
+      "size": 42660
+    },
+    "ere/event/event-execution-common.js": {
+      "sha256": "00889dd295b89520eda088239ac49f7578e876dbd627df10e1a79e253707bb29",
+      "size": 10718
+    },
+    "ere/event/event-first.js": {
+      "sha256": "12ba7b04989058d0078daa9bbd43d2ce6d03f8685e702eddb50d9d5ed8f67e43",
+      "size": 33833
+    },
+    "ere/event/event-grotesque.js": {
+      "sha256": "3ca24fa7627b074a2c7587f60af935ae40e3b934cc05cf14f14fe5e574688150",
+      "size": 9578
+    },
+    "ere/event/event-k34.js": {
+      "sha256": "dbf7ebc678956ad8936b99bb01ed439a8977192a383d26ac1193f1de5f0927de",
+      "size": 4359
+    },
+    "ere/event/event-kyouou.js": {
+      "sha256": "43422b5aa4dbead4fd47a56dfceb70d48b40291e34c97113a57353890dba8483",
+      "size": 14470
+    },
+    "ere/event/event-load.js": {
+      "sha256": "fdaac1babbe63a0989124d2c1acbde6ecffd1f10dc983206d901462fa13b3e74",
+      "size": 9246
+    },
+    "ere/event/event-museum.js": {
+      "sha256": "187f2383e5b6dcee1cb796015f568d0939fcb63ea7a689efaaeb71f466773d55",
+      "size": 68333
+    },
+    "ere/event/event-nextday-pillory.js": {
+      "sha256": "cb97affcfdb51ed1d65c2553736a7f6b1182477ab76e8833e8dbcf899131f265",
+      "size": 28614
+    },
+    "ere/event/event-nextday.js": {
+      "sha256": "0332f6daa62c3e56905b0439f96dc1fbe261926924682e635318d91af713c796",
+      "size": 79725
+    },
+    "ere/event/event-nextmonth.js": {
+      "sha256": "68288869eefa18b21d64c0ead221e63a78fd630161bc638b9c42492db1929683",
+      "size": 3439
+    },
+    "ere/event/event-pregnancy.js": {
+      "sha256": "8152fa6afb343caad92c4b628e70a56bccab1795b6e1a1a981bad16218c1e1c1",
+      "size": 17051
+    },
+    "ere/event/event-public-execution.js": {
+      "sha256": "75de747fa0d53542084150824c1e9f997a46b4192a75c2cd812c6869c60539ea",
+      "size": 8815
+    },
+    "ere/event/event-sabbath.js": {
+      "sha256": "3ad3f6321965a295fcbd1ce33f611f2a1db44f6f8e079d3730f7a795fa8f01b0",
+      "size": 13492
+    },
+    "ere/event/event-train-normal.js": {
+      "sha256": "32938afc1d16f3e164507533868ac8379e8bb7ac71fc736b1331983176baa47c",
+      "size": 7791
+    },
+    "ere/event/event-train.js": {
+      "sha256": "db5a385ea232b907708a4796251ee53b07be4b742c2d44f600aaa2e2a9176b73",
+      "size": 5059
+    },
+    "ere/event/event-turnend-later.js": {
+      "sha256": "08399863b02e8a5a9004d6643454f651c17d560445bfdcc162d3b4681f405c15",
+      "size": 844
+    },
+    "ere/event/event-turnend.js": {
+      "sha256": "8493c9ee766b9d40eb1f91741f923d74cbcfbfb9c8b8a8de7b0efb50c4ced8a3",
+      "size": 5249
+    },
+    "ere/event/execution-persona-theater.js": {
+      "sha256": "d95b442ab4f9566b7a25f739ffff7c5d3162478b1c22490205f0037d7d4f73f6",
+      "size": 52136
+    },
+    "ere/event/first-setting.js": {
+      "sha256": "a6619c49d5813ffd6afe6c16c927529e063a8fd0b9d4413e497d0dfcb2dab0d9",
+      "size": 10360
+    },
+    "ere/event/get-specialtalent.js": {
+      "sha256": "67b96d49340d1c0f2b808857be4a964908d200c4dfe4b16fa2406063a103af5a",
+      "size": 51604
+    },
+    "ere/event/governance-scenes.js": {
+      "sha256": "e5c5b0225eaf3ef45b7d13151a286da05431246970f4f79d4ab5332ca2966884",
+      "size": 42821
+    },
+    "ere/event/line-club.js": {
+      "sha256": "5b885f67f049d8728a0fbdabf9d1ffecb6f62058503ec0dc0521aa0726a48100",
+      "size": 9876
+    },
+    "ere/event/line-common.js": {
+      "sha256": "df508ec6908b3606e77b0217b1d81b5088a42628476055d7df88d140c10efcc5",
+      "size": 3865
+    },
+    "ere/event/line-heart.js": {
+      "sha256": "389d41f1cade68aeb17c43ffa3ff1213099e56d0e6191f4985534ceac3ba86cf",
+      "size": 8372
+    },
+    "ere/event/line-lily.js": {
+      "sha256": "4b7b7f1b8d1bb37024328c675824aeaa5fd57cc6b77f0fe8cd606be6eae3d6b9",
+      "size": 12941
+    },
+    "ere/event/line-lulum.js": {
+      "sha256": "d44cef0cca36b4f9443d4496a044c0ab0a190536f4dbaa31a9ba744166f4f71b",
+      "size": 4466
+    },
+    "ere/event/line-mao.js": {
+      "sha256": "9e55c15000685e83fbf009fde02f2b5959c42b345ecf4abc835ba3c197bab41f",
+      "size": 8606
+    },
+    "ere/event/line-princeth.js": {
+      "sha256": "8660621b8401ec05bf62f2f9719ff286e64bd18d1736933f420b1bdc0f59029a",
+      "size": 7500
+    },
+    "ere/event/line-qiong.js": {
+      "sha256": "db75169c8b872ab51ae9e55e7b7180b9b484b1de9e1d0c86e76152fc38e8ef3b",
+      "size": 8016
+    },
+    "ere/event/source-check.js": {
+      "sha256": "d9cdecd31162fc956b5ea4b7b58f40797dc70c2d40cfae2e0f6a3eb5489b1045",
+      "size": 175771
+    },
+    "ere/event/unique-awakening-events.js": {
+      "sha256": "926e9aea62a924841726a97fa47fbdb7cc3be71c809f81663aebef802986ff0a",
+      "size": 34183
+    },
+    "ere/facade/chara-chara.js": {
+      "sha256": "3e5748fce8559b95ea45efffe1e86cedea68a1a506dd77a350d9093893da4ae5",
+      "size": 46080
+    },
+    "ere/facade/chara-dungeon.js": {
+      "sha256": "7a2e92412c6c9f262a5eeaf474d1811d696a427ef2f665a412279e2a04627382",
+      "size": 19600
+    },
+    "ere/facade/chara-event.js": {
+      "sha256": "e5053c3590b872d271cabb9d03f3db6e0e43040ebee78fe3db0cd087b39d362a",
+      "size": 13665
+    },
+    "ere/facade/chara-invasion.js": {
+      "sha256": "ac5cc96bf83c53a1cc156977fb41e4b7c22facbcc1e88305f31d381b2b6d18cd",
+      "size": 1729
+    },
+    "ere/facade/chara-kojo.js": {
+      "sha256": "a79a99ceecfbbe28492b4bbff5740b8b1dc9beb898cf357f16a156734d2e2e1f",
+      "size": 32192
+    },
+    "ere/facade/chara-patch.js": {
+      "sha256": "004dcf326719c874921596aed4ed49c79a96d17d0893428c9c7eecccb4a12cc0",
+      "size": 1710
+    },
+    "ere/facade/chara-stronghold.js": {
+      "sha256": "d4fe2aeed8638fead512d69824699b0641253f00661e6613a7d27c863208782c",
+      "size": 13349
+    },
+    "ere/facade/chara-system.js": {
+      "sha256": "f07df7b3d9d37d18a736a0a6b9c462a8d15942ec3d0bf1976c7731c3f326825f",
+      "size": 9896
+    },
+    "ere/facade/chara-train.js": {
+      "sha256": "6d59d0745307afb4042699fd1ca8b330c2f6df1e76d621fa6c1679763b8f175e",
+      "size": 32737
+    },
+    "ere/facade/chara.js": {
+      "sha256": "87fd3a139abb2b787eb4a4bf0fe708986fe2008857a0fc0f03b9c6790405199e",
+      "size": 1515
+    },
+    "ere/facade/game-chara.js": {
+      "sha256": "2353c2a78147dabd1340d071c38b43c20d71de1a1257f006f6f09e5cde047080",
+      "size": 1542
+    },
+    "ere/facade/game-dungeon.js": {
+      "sha256": "4e559e1279650c443a95bea2a2049b08498484486da97b0b03b5a0f96a657d31",
+      "size": 2173
+    },
+    "ere/facade/game-event.js": {
+      "sha256": "071d84f7827e77af8ecd7ddca676e476fab676b09bc6f6f9269e3df41bd84fd6",
+      "size": 11336
+    },
+    "ere/facade/game-invasion.js": {
+      "sha256": "14584271b9a11102714778c7302e51f378c0f45d33aed387d11a17cbe19d98b7",
+      "size": 1548
+    },
+    "ere/facade/game-kojo.js": {
+      "sha256": "7fc5b9b5fae34e6b06b3b4167bb98dd634fc7cc583ff8229384ffa299c95971d",
+      "size": 6531
+    },
+    "ere/facade/game-stronghold.js": {
+      "sha256": "95b1dba70135f0d80807d1dbf350bb9221aa07350b13e5561529325579888120",
+      "size": 2837
+    },
+    "ere/facade/game-system.js": {
+      "sha256": "63c6714d4cf89cf95f3f1a95e2d40fb097719dde88ea2db73525eaef002a6ea4",
+      "size": 5973
+    },
+    "ere/facade/game-train.js": {
+      "sha256": "ef951270b73d94d6b182d6d9b8b4803792f3c7d22ea17c983849fcad826d400b",
+      "size": 24947
+    },
+    "ere/facade/game.js": {
+      "sha256": "3b444fff96d064bee063b84d6c667d32f1bf33d9bff840cfe6ea933725a15c07",
+      "size": 912
+    },
+    "ere/invasion/invasion-arcana-battle.js": {
+      "sha256": "d24a1a9a4a3b9fa910dd8f7d23d84d063a00f0cec83fae07086f845dec6e29f6",
+      "size": 13550
+    },
+    "ere/invasion/invasion-arcana-fort.js": {
+      "sha256": "228d311f93e8a42292e413cf16ef406d399bb91d438571f6f7aca490169e346f",
+      "size": 37929
+    },
+    "ere/invasion/invasion-bait.js": {
+      "sha256": "30ea952b4fb4d141030e82624aae1152eb5d7bb0ed6e642f46c75b3d2157d1bf",
+      "size": 23448
+    },
+    "ere/invasion/invasion-ravish.js": {
+      "sha256": "dc6abb46befa92ce2a096d971cd428963adcb1a732463698c4a054fb9319a818",
+      "size": 41999
+    },
+    "ere/jsconfig.json": {
+      "sha256": "fb48484378fecf3d9f36ef96b2aedd9adee2698f7d86180905e66cb407ff63db",
+      "size": 91
+    },
+    "ere/kojo/dog-ref.js": {
+      "sha256": "80dd2b66bea946076669936ebfb622a0827c866bb49489bbc31b42753c70a764",
+      "size": 3396
+    },
+    "ere/kojo/kojo-dungeon-after.js": {
+      "sha256": "fb51530b4cb4d9fb223920dc338bedf4f94532c8b5ec24178b1aa8ee2daf4229",
+      "size": 8384
+    },
+    "ere/kojo/kojo-dungeon-bitch-log.js": {
+      "sha256": "887fcde1ea04acfdd80c5df90d18022ce6d1e3106be3e16afd2e5d88a2824d92",
+      "size": 54798
+    },
+    "ere/kojo/kojo-dungeon-bitch.js": {
+      "sha256": "f84f894301f6a7137594ea322f6257d0330e999e2c7ae582ce6030a300782c58",
+      "size": 60589
+    },
+    "ere/kojo/kojo-dungeon-ravish-man.js": {
+      "sha256": "f6b974cfe56ef393e8b730fcf157c926f75e237a2dee7c9abbaab26aa9ca8e68",
+      "size": 67998
+    },
+    "ere/kojo/kojo-dungeon-ravish.js": {
+      "sha256": "37f0f4e9db182ba6f31be3a17a96ab50ee2802a9f5c78df55059edcbd4545251",
+      "size": 185670
+    },
+    "ere/kojo/kojo-fallen.js": {
+      "sha256": "f781081dcbf0eb0c58cc250f4cd6fcbd5acf8ce005f1af803ab074c99f5544c3",
+      "size": 1573
+    },
+    "ere/kojo/kojo-forced-payment.js": {
+      "sha256": "09d782d555b53c64c0114f13e647b476af470a83e219738a8320172be69f2521",
+      "size": 12426
+    },
+    "ere/kojo/kojo-k0-tender.js": {
+      "sha256": "baca2b0114967d0c552ccfc1a38cb12533a9d64ae0d4978495eb30ade290be46",
+      "size": 697350
+    },
+    "ere/kojo/kojo-k0-thicken.js": {
+      "sha256": "231fee041e69aee32ada849a20a35dc09e3a0824639e8f79bbb5e7280b2aba4b",
+      "size": 173482
+    },
+    "ere/kojo/kojo-k1-confident.js": {
+      "sha256": "53426644018ae6e34fd6a7496313fab3c38cae76eac6cdd674757cedd1002674",
+      "size": 708783
+    },
+    "ere/kojo/kojo-k1-thicken.js": {
+      "sha256": "790cf1f90cab2f36fd7e13c9635605974500bd5ac66ec9fcf6cd9b3cb1f82b9e",
+      "size": 173115
+    },
+    "ere/kojo/kojo-k10-club.js": {
+      "sha256": "a41ede45de2c1f74e38f81e95e9dfa45cf0c5c50028774db997f4b0c083c27d5",
+      "size": 703815
+    },
+    "ere/kojo/kojo-k10-setpieces.js": {
+      "sha256": "2568d5794d3522a885b91054bf3f71d524f85bf4931c3e2d05a83567bef72bc5",
+      "size": 10469
+    },
+    "ere/kojo/kojo-k10-thicken.js": {
+      "sha256": "cd5f58a5a9a94f7d93921e0dd613253ecd6ab355eeb5147ccf0f5d3ba2581525",
+      "size": 187583
+    },
+    "ere/kojo/kojo-k11-lily.js": {
+      "sha256": "8f3137928f3f5b87c1be86c9ed61e9f3ac86ab922988bd14b1941bdba8ebb65e",
+      "size": 1360194
+    },
+    "ere/kojo/kojo-k11-setpieces.js": {
+      "sha256": "971281a6745d41ab48088b3d26264a38c2bffa8c30b4865753ead8479c574d4a",
+      "size": 9491
+    },
+    "ere/kojo/kojo-k11-thicken.js": {
+      "sha256": "3e063d1d9ec31232a1abdf067f824169b384dfc3c0f22fc4c503fce4086293be",
+      "size": 195741
+    },
+    "ere/kojo/kojo-k12-intellectual.js": {
+      "sha256": "37da84e448e1af0054468f66513d91becd26615afb00e604fe78b504bde0952f",
+      "size": 429007
+    },
+    "ere/kojo/kojo-k12-thicken.js": {
+      "sha256": "758afa65d497bcec7574c94eda9bd3f07af2e21e7b166997fbd4998cbce1d2e4",
+      "size": 194566
+    },
+    "ere/kojo/kojo-k13-protector.js": {
+      "sha256": "5df99b237eb911015bf45d34d150293771596e41060a078fd7cbaee5d82cf47c",
+      "size": 394134
+    },
+    "ere/kojo/kojo-k13-thicken.js": {
+      "sha256": "0d73ca15f6b424ba47401b54bd3323845698e80298282c16202e26754bd58519",
+      "size": 148218
+    },
+    "ere/kojo/kojo-k14-nobleman.js": {
+      "sha256": "c84251e984c23220396e18715c7aea9b2ed3e06098a0d2f3f8add196f95c4dae",
+      "size": 396967
+    },
+    "ere/kojo/kojo-k14-thicken.js": {
+      "sha256": "ce916dcabb44dc8d85e2599e0737481b3c566e28e14e5f4c69582ab12788b35d",
+      "size": 189547
+    },
+    "ere/kojo/kojo-k15-clever.js": {
+      "sha256": "ce50feb14b7ba1a3791d0895ec4a8826b85d68aff946f20d29173b4ceba564ef",
+      "size": 447986
+    },
+    "ere/kojo/kojo-k15-thicken.js": {
+      "sha256": "5e47fa1f4addd404860b82f71eb725c2404cd73f088d9fdf629913b5b957a3ae",
+      "size": 170726
+    },
+    "ere/kojo/kojo-k16-pious.js": {
+      "sha256": "bf489bbd84e13a8222127df1fac311d99222778e3e657432db56cda313ab19c5",
+      "size": 517872
+    },
+    "ere/kojo/kojo-k16-thicken.js": {
+      "sha256": "8fd0285641493a8f0cac089457f1a7d1ccb725cb6fc540fa93f66428e799cc44",
+      "size": 168277
+    },
+    "ere/kojo/kojo-k17-haughty.js": {
+      "sha256": "3af5606ae09a27dfa9815bd77d657b22135d684b0cfc7ddfa2610cae64a2904f",
+      "size": 488411
+    },
+    "ere/kojo/kojo-k17-thicken.js": {
+      "sha256": "e62e980db532e83fe9f125e13d1f6ce788ed969c774f7c99a5085099a011a543",
+      "size": 164846
+    },
+    "ere/kojo/kojo-k18-obsessed.js": {
+      "sha256": "7105e51dee18f33b578512b4cc976505b96db6f22641eaa14e6188952e2db1fe",
+      "size": 567380
+    },
+    "ere/kojo/kojo-k18-thicken.js": {
+      "sha256": "15e3a17c04159d2ceb540c7796380c85dbc363f1df89610479f376e08ff6d4fc",
+      "size": 172094
+    },
+    "ere/kojo/kojo-k19-fia.js": {
+      "sha256": "d2a81b31f667f27426d5d60fd69dc1572725741cc00379434f6c6a821a170a73",
+      "size": 520411
+    },
+    "ere/kojo/kojo-k19-thicken.js": {
+      "sha256": "5e528319cc67e9cc5ec8051f191d01463edf64cce4fb9ce865af71358647265d",
+      "size": 186584
+    },
+    "ere/kojo/kojo-k2-thicken.js": {
+      "sha256": "8c4dd7cc95d7ee8e16b8eeae6fdd24af83620e09e51cf2d6b039e023ea5eda20",
+      "size": 191389
+    },
+    "ere/kojo/kojo-k2-timid.js": {
+      "sha256": "5971e702be36f5ff6b00e61e03def67ceb7d65c3cc6196c0f26c9dc3dae017fc",
+      "size": 624562
+    },
+    "ere/kojo/kojo-k20-tsundere.js": {
+      "sha256": "bdd9505b101fa478ccbd8da637189cc2abfff51670f1545b70a5b1cfab73c6d4",
+      "size": 333279
+    },
+    "ere/kojo/kojo-k21-kuudere.js": {
+      "sha256": "dc1e4e95d159de2b987bb770f76bacad0e7126e60278689241860b88f05eb09a",
+      "size": 498621
+    },
+    "ere/kojo/kojo-k22-genki.js": {
+      "sha256": "9068fc86b6a793ebf616bb7fd57817c4accf12aa67a651b8406cfc294f0a1b0f",
+      "size": 388779
+    },
+    "ere/kojo/kojo-k23-lazy.js": {
+      "sha256": "4cd08a491ac82647aad5737c7dfa14d21b2a882ef50ba00d11e4cd018d4bc0f9",
+      "size": 404459
+    },
+    "ere/kojo/kojo-k3-noble.js": {
+      "sha256": "a5e3369070459329c196a0c008612fff9975266b1fffcf4b97d13f6fd013bedd",
+      "size": 697417
+    },
+    "ere/kojo/kojo-k3-thicken.js": {
+      "sha256": "e031234bd9e4a92304f7041092714e189c82743f41874a5060bd659e34bdc49d",
+      "size": 151379
+    },
+    "ere/kojo/kojo-k34-double.js": {
+      "sha256": "e83f0de56141e76a033b7e32d898948d9c4b19d5b3c755d308936047e23e40d9",
+      "size": 490197
+    },
+    "ere/kojo/kojo-k34-setpieces.js": {
+      "sha256": "edd43482da2352e826fcdf3d11c128dc40579abd34821a466257379f03e77ade",
+      "size": 11889
+    },
+    "ere/kojo/kojo-k34-thicken.js": {
+      "sha256": "9e58d706d4d72dd537d110b19f76ad86d5bcc672f9a74334a7ed134b4e7f8a61",
+      "size": 200012
+    },
+    "ere/kojo/kojo-k4-stoic.js": {
+      "sha256": "9bd86a2c691d2e0af8daf16b49aff2e2e60be63eee73d23032af2dd41da84d5e",
+      "size": 395327
+    },
+    "ere/kojo/kojo-k4-thicken.js": {
+      "sha256": "cc71aa45e452d8a785f1c4706121e3654a6a86345f625f3763f4a5d12f6ab337",
+      "size": 182274
+    },
+    "ere/kojo/kojo-k5-mao.js": {
+      "sha256": "10397ea65850c656c55670f89c80cd54c585650dadd690319af73c6fd82492ac",
+      "size": 639295
+    },
+    "ere/kojo/kojo-k5-setpieces.js": {
+      "sha256": "3d69b8c650fbc26e63397d4a9eb3b5e5fb03758c890e70f9fbb8b577eeaf20b4",
+      "size": 6998
+    },
+    "ere/kojo/kojo-k5-thicken.js": {
+      "sha256": "487d94d09c4422c022748d8b4fe9ca06357e3ba7e44e4d127d7e5f04a0758a03",
+      "size": 237302
+    },
+    "ere/kojo/kojo-k6-thicken.js": {
+      "sha256": "aca5e919092db4c8677a10fb5a2e1129f2d52be0e6147a9612519e1982c5d47a",
+      "size": 163061
+    },
+    "ere/kojo/kojo-k6-wicked.js": {
+      "sha256": "997b22c052a7fd9cba9ca9892b558250511fc4260c3a853707970acea1a9cc4a",
+      "size": 736248
+    },
+    "ere/kojo/kojo-k7-heart.js": {
+      "sha256": "46f8f57ce5462f631bf3d9d3ae0f95fe9599042f9b852bf711f82f7cbe747fe1",
+      "size": 856879
+    },
+    "ere/kojo/kojo-k7-setpieces.js": {
+      "sha256": "05d0c5db1a2c69905ae682349b69ad5e657bba81ad9b18907d05c297bf93e94e",
+      "size": 9982
+    },
+    "ere/kojo/kojo-k7-thicken.js": {
+      "sha256": "a77593063ccb15b4c0fc9c6d2683fa49c893292dae53ba7afcb5af69e73606b0",
+      "size": 182800
+    },
+    "ere/kojo/kojo-k8-setpieces.js": {
+      "sha256": "43ad9119a821c4198ef94052cac0f699bb19f3c93359f03c89a28ca6788003f5",
+      "size": 10221
+    },
+    "ere/kojo/kojo-k8-spade.js": {
+      "sha256": "e73e55e859ab5deaa19d9f2d21b15d038319b289f3f15a0b35499d2504a86606",
+      "size": 767851
+    },
+    "ere/kojo/kojo-k8-thicken.js": {
+      "sha256": "2eb9b77183259fb44cc3c4194ba308fdefd23ebc5588937ee3ae04536002c9f9",
+      "size": 186821
+    },
+    "ere/kojo/kojo-k9-diamond.js": {
+      "sha256": "da660547e6ee3f6eba27ab5a21b095ef3701214495f75a01b7b97a13177fcfdb",
+      "size": 735710
+    },
+    "ere/kojo/kojo-k9-setpieces.js": {
+      "sha256": "a623c903a28a9418c1fa1a459991225a05488432581ddfaa13773c20babef7e8",
+      "size": 10436
+    },
+    "ere/kojo/kojo-k9-thicken.js": {
+      "sha256": "d510c690b14f9646d276110f247acbbe3f9c2c3bb07cb10ac47e50d5b006b900",
+      "size": 183084
+    },
+    "ere/kojo/kojo-k901-qiong.js": {
+      "sha256": "66c5efadf2c9d46c791e84470c71118a2ccf97e4a778449ee939561e077dfc60",
+      "size": 516104
+    },
+    "ere/kojo/kojo-k901-setpieces.js": {
+      "sha256": "902d47b3fc43d1bfd4c381b10a8675a1e3314ffbf0f33e98b56cf6e754ba63cb",
+      "size": 10994
+    },
+    "ere/kojo/kojo-k901-thicken.js": {
+      "sha256": "78470569f78ff9fc72a1a94d799b2cb7384fafce3558a7c306f8bb31867a996a",
+      "size": 204524
+    },
+    "ere/kojo/kojo-k902-princeth.js": {
+      "sha256": "d0d4754097f381f21d9cd3bac6cae64a84aa8a5fd1f3a8514a81cdacaceadd54",
+      "size": 612594
+    },
+    "ere/kojo/kojo-k902-setpieces.js": {
+      "sha256": "69a4e5370cbc229c4d26c830370f4d7b611aa6e9beec85ad13332ea985d45ad6",
+      "size": 11665
+    },
+    "ere/kojo/kojo-k902-thicken.js": {
+      "sha256": "b0e13ce1d5c1d01691f962547bef02f9bb2e21a846eb9958508b0168df7617e1",
+      "size": 233269
+    },
+    "ere/kojo/kojo-k903-garde.js": {
+      "sha256": "d6a35d6846d67609ed7ddd6ecf48eb5cdcc66b4a54816fb9246914ca512ee6fd",
+      "size": 457273
+    },
+    "ere/kojo/kojo-k903-setpieces.js": {
+      "sha256": "c834e8937aaa46eb0d0b4ae4b29ecd416bd6b916656a12fd745beacf63bbd6e8",
+      "size": 11129
+    },
+    "ere/kojo/kojo-k903-thicken.js": {
+      "sha256": "a7ed6eaa3ba794dd70909d4fb759e22134181f349abc7c8276d5125784253c3e",
+      "size": 173029
+    },
+    "ere/kojo/kojo-k904-fia.js": {
+      "sha256": "3a47880991958f3df37f161be237d2b7bd2841698a561e3111d49d211544bde5",
+      "size": 519670
+    },
+    "ere/kojo/kojo-k904-setpieces.js": {
+      "sha256": "6902db1264f95d51ff77cd444768df6cc542165c85cd511c5128999ebac05b58",
+      "size": 9256
+    },
+    "ere/kojo/kojo-k904-thicken.js": {
+      "sha256": "8c14822f3dbe02c9e454c795a5e83e2912b5a5c9370cf0b2eb536892d26a6d4d",
+      "size": 3014
+    },
+    "ere/kojo/kojo-k905-lulum.js": {
+      "sha256": "40b72ca6df1d40a5c385e383d24896757c60bdb4e45ef68c8db8e8a91356c20f",
+      "size": 687494
+    },
+    "ere/kojo/kojo-k905-setpieces.js": {
+      "sha256": "6f208b7651ea956868530b29f04f6a982a2096110bc54f3e0ae5ce8d06a0691c",
+      "size": 7518
+    },
+    "ere/kojo/kojo-k905-thicken.js": {
+      "sha256": "8377dcb1ade72bc5225d5dbe85375d7a7d23bf949a4891abdc71f8ef7c372984",
+      "size": 221253
+    },
+    "ere/kojo/kojo-monster-follower.js": {
+      "sha256": "a34d8350f7ee932d85fce7d3ca372262dd2ebcf87b3c26dce358c7d5ef9e18f9",
+      "size": 82847
+    },
+    "ere/kojo/kojo-newplay-k0.js": {
+      "sha256": "e2e5ae7b23343ecb6c6ae751a1e4e51f816e75f4e6f2c967942201a489cf79f1",
+      "size": 108262
+    },
+    "ere/kojo/kojo-newplay-k1.js": {
+      "sha256": "3312a426118f4c7cac10a205252006debd672a1fea3e2f14afd840d824b169d5",
+      "size": 115888
+    },
+    "ere/kojo/kojo-newplay-k10.js": {
+      "sha256": "904998b751fbfb812b25f7b1bbab4403c9a3402efdf2d77329ee1be1c837f890",
+      "size": 146873
+    },
+    "ere/kojo/kojo-newplay-k11.js": {
+      "sha256": "5cbc0f2bc5762751f52abe2688c0eaca023cd979483a29c1b24a0958d7f3db96",
+      "size": 137076
+    },
+    "ere/kojo/kojo-newplay-k12.js": {
+      "sha256": "662a958e971bb55ea9e53244e5013e610d8d2a41fa69b94a44a7d2682469f9d4",
+      "size": 63039
+    },
+    "ere/kojo/kojo-newplay-k13.js": {
+      "sha256": "6a643dadcde8c27a1e0bcd4dd13e6deb88edd09a631bc334bc8c9f1b8ad9bf13",
+      "size": 71274
+    },
+    "ere/kojo/kojo-newplay-k14.js": {
+      "sha256": "aefe0674c150f92a72814f5944ffb82cd655d6e5bbffdb623c88f3ae71485113",
+      "size": 68034
+    },
+    "ere/kojo/kojo-newplay-k15.js": {
+      "sha256": "f6de3fcb5270f3e3b7b75286b724dd4023c0919cabd7ec5985a2d3f2ba99b52d",
+      "size": 66761
+    },
+    "ere/kojo/kojo-newplay-k19.js": {
+      "sha256": "947dac913d5c0d43dc0b904a3b1a6381553383d2455d3c9396877e536e25478a",
+      "size": 96441
+    },
+    "ere/kojo/kojo-newplay-k2.js": {
+      "sha256": "59027ebdb50fef0328c790d603022a3f2b3c5cbd1c6af260b3aa9da728da740e",
+      "size": 101163
+    },
+    "ere/kojo/kojo-newplay-k3.js": {
+      "sha256": "bc0f790d266b382e791374c009b87b96883b7a69cf3a82899f0db132e2bc9963",
+      "size": 115453
+    },
+    "ere/kojo/kojo-newplay-k4.js": {
+      "sha256": "236d0d5be6c1d8509d6b717b2a6f1a68ebaf1d5869298a6608bb386384cfd2b0",
+      "size": 38831
+    },
+    "ere/kojo/kojo-newplay-k5.js": {
+      "sha256": "432e49d10f0a1ec2bfa3f7fdba9a886c446ad3171c019f44d47698ddb806185e",
+      "size": 83246
+    },
+    "ere/kojo/kojo-newplay-k6.js": {
+      "sha256": "2dbba24024149e14faafb93e90614793a3270ca1a3505e4c33d50da2918073c1",
+      "size": 93687
+    },
+    "ere/kojo/kojo-newplay-k7.js": {
+      "sha256": "9529bb19f185a96e9921c2db154b70760453684c03cad2eef62a8c992978f856",
+      "size": 158585
+    },
+    "ere/kojo/kojo-newplay-k8.js": {
+      "sha256": "f14592aa4378cfade6c167754e7cbf74fc31744e06ccd94f128c6e4ea2ba71be",
+      "size": 127459
+    },
+    "ere/kojo/kojo-newplay-k9.js": {
+      "sha256": "cf2d2edeb65b9dde5c01caa71f627eba2b736add43cae22692523049045bd2dc",
+      "size": 152583
+    },
+    "ere/kojo/kojo-newplay-k903.js": {
+      "sha256": "52812fa39260f1caf136d0ddbbfe64a5a0a257f8b3087e0015aa22259e498a09",
+      "size": 83766
+    },
+    "ere/kojo/kojo-newplay-k904.js": {
+      "sha256": "8abaa23d57823971cf76ce425d3eeaca353e2574255a00d430142e2561bcbde5",
+      "size": 4707
+    },
+    "ere/kojo/kojo-system.js": {
+      "sha256": "517290fd04ae5e98d9d13e7fc99eb357aaa19eb35c5c39b11b6c7a603230df0a",
+      "size": 52133
+    },
+    "ere/kojo/kojo-text.js": {
+      "sha256": "a93264daf1d67dba881ec23b1c0af893a018b167da3c76c4e832328c5aa94d48",
+      "size": 15205
+    },
+    "ere/kojo/kojo-urethra-unequip.js": {
+      "sha256": "58e6f49f56e2e6c964deebd00da63795180303bb4bdce6c0266cbcfafdd2f40a",
+      "size": 7225
+    },
+    "ere/kojo/openers.js": {
+      "sha256": "e246ea9fe458e8e6d5fc1819be2b735c7e395539634bbba596f148657873ebdc",
+      "size": 8561
+    },
+    "ere/kojo/player-anatomy.js": {
+      "sha256": "074438b902620cf0965fd3c3e29f20060b0efb8392daaa307cc048c475afe0be",
+      "size": 1913
+    },
+    "ere/kojo/unequip/index.js": {
+      "sha256": "b7584d7ba047b67d43147f5dfb21aca5c09c7d527d6ceac2d9e9643672ec7c1f",
+      "size": 3873
+    },
+    "ere/kojo/unequip/unequip-batch-1.js": {
+      "sha256": "2e25eee6aa9ef5e3b8fba53402158fd98eff236a72f6ae9d944405b80bf27b9c",
+      "size": 41986
+    },
+    "ere/kojo/unequip/unequip-batch-2.js": {
+      "sha256": "d84ef8b60af45d4b90002e01ecc67448b07c43c97759798c52dff3f3eee1b1cd",
+      "size": 42416
+    },
+    "ere/kojo/unequip/unequip-batch-3.js": {
+      "sha256": "8735a46ffb3dc76511f23a12f5079a56c695d4a273592d61fc690c024bba683b",
+      "size": 31768
+    },
+    "ere/kojo/unequip/unequip-batch-4.js": {
+      "sha256": "242208bfcc7c1e64fe5bd0593d3c409a9b3fba5e814e6fb15f52daf17d5bce93",
+      "size": 29516
+    },
+    "ere/kojo/unequip/unequip-batch-5.js": {
+      "sha256": "d8a4cb7f216363dc8926fff3fbd6c1df26ecdd41c518eefd8bc9e0ad798c4a51",
+      "size": 61444
+    },
+    "ere/kojo/unequip/unequip-batch-6a.js": {
+      "sha256": "ce3441d0d420b541d1bf94811171258623a872a22eabad728d76625d05c88fbb",
+      "size": 35219
+    },
+    "ere/kojo/unequip/unequip-batch-6b.js": {
+      "sha256": "9780b83f003c4a4b0525ccd25231fc15dcccda6b6b3795f8d901954c0045e2c1",
+      "size": 40445
+    },
+    "ere/kojo/unequip/unequip-batch-7.js": {
+      "sha256": "38d8f6b60d123fb9ec3087ee4d74367a56333b1999ffd3b907059ae56456944a",
+      "size": 55780
+    },
+    "ere/kojo/unequip/unequip-batch-8.js": {
+      "sha256": "68a985d19b14b50684deac7c0242a370cd7ad5e2e23c8c7b0665ed04dc6fe681",
+      "size": 35236
+    },
+    "ere/main.js": {
+      "sha256": "85a62b00d39a069755edac83241901bd907b0e6f272c36145752036e55a4b147",
+      "size": 1517
+    },
+    "ere/page/components/chara-appearance.js": {
+      "sha256": "f4f2c2878778833fc0d7a7bf65cbfbca3de7d34a6eb2af11ae3c70e701bdae90",
+      "size": 9446
+    },
+    "ere/page/components/chara-bars.js": {
+      "sha256": "06503a132e3a0c8b6cb21017ca6a227c1b3a70e8cd683b596e3a2a4ce8ff031e",
+      "size": 5835
+    },
+    "ere/page/components/chara-data.js": {
+      "sha256": "1afbdb550692910bd8dcd81854535cfdba63c2c08ed80713dd221ce2a3560fa5",
+      "size": 7495
+    },
+    "ere/page/components/chara-equip-status.js": {
+      "sha256": "2b87f4295b3507c9c1f2f5f5693a06631767f0a011c025d509091ab55f33f3a4",
+      "size": 8609
+    },
+    "ere/page/components/chara-info-abl-mark.js": {
+      "sha256": "ca67c70d8efcd120b9e9cabfd5b8e17d68185afd8629be362cd7395b5549ab7c",
+      "size": 6587
+    },
+    "ere/page/components/chara-info-title.js": {
+      "sha256": "d702d5595bf3cbcac6ba37c56650e23ecc12bc7ad4d26d7e1f757f9e0b5fbc29",
+      "size": 17595
+    },
+    "ere/page/components/chara-talents.js": {
+      "sha256": "5e9bef65ff5838afb61da5a81d5f4f0e8513d7ca836d6582b7879383904fdbb2",
+      "size": 16280
+    },
+    "ere/page/components/character-portrait.js": {
+      "sha256": "72fc5358e6f63ec26076c8c34e4a63a3a2bb9f634b8af09925a768aae08246b6",
+      "size": 12439
+    },
+    "ere/page/components/menu-button.js": {
+      "sha256": "6270a916c281653c1a27df66534b999acfddab60f6e671bde8def701090fca1b",
+      "size": 4793
+    },
+    "ere/page/components/music-tracks.js": {
+      "sha256": "7abf843cfd84f6ecd77d3922bce40edea8541c478fa10b941ecd36bf7cef37e6",
+      "size": 6259
+    },
+    "ere/page/components/scene-background.js": {
+      "sha256": "f5ce25df8e35ff4278c3bd89f90412d27616bdb3b775563e7247c11c077f1050",
+      "size": 6927
+    },
+    "ere/page/components/scene-music.js": {
+      "sha256": "dfb3b17eba4ff4ad84d9d4c32a615acb4c104d66aade2ce24048e9396a03e2f3",
+      "size": 4986
+    },
+    "ere/page/components/screen-change.js": {
+      "sha256": "27a3ef4bf8cf9fb92676d2f0bc9c23d5590f37ccdddb970291ddca67fa0d9e51",
+      "size": 2305
+    },
+    "ere/page/components/stain-info.js": {
+      "sha256": "8a58c255a1f3e4552c8edad5a741c7bbefd6cd25b11f133aef58d4807b0e6782",
+      "size": 3573
+    },
+    "ere/page/page-ability-up.js": {
+      "sha256": "92c30438c9f0eb455223170786674b65f075952fb65c8c96e410f14d979fa533",
+      "size": 17028
+    },
+    "ere/page/page-ablup.js": {
+      "sha256": "e3043357ec69bd3ff5ef81f033d8dfc5e5b0c56463a0809e248e06c5fe716c6c",
+      "size": 7287
+    },
+    "ere/page/page-achievement.js": {
+      "sha256": "f0930531bf99414cf1918a0467f9d247e9488f209e29ae6f4c155e8e0af0a3bc",
+      "size": 6085
+    },
+    "ere/page/page-atelier.js": {
+      "sha256": "b77b3d6b9f294eaa495ca3db3ec537a3d052720c2fa80836b601792a12fc353d",
+      "size": 30796
+    },
+    "ere/page/page-bank.js": {
+      "sha256": "b207b12b0b4aca3da0b86cec711f5da0eefbb3768ec7ce930b09b063f51b8b75",
+      "size": 48258
+    },
+    "ere/page/page-bgm.js": {
+      "sha256": "381d5b60518439b7cf9a839cade8bcb84a299849179e11e8d0ea85249e18a166",
+      "size": 4435
+    },
+    "ere/page/page-campaign-1.js": {
+      "sha256": "84899fd4a150bca9a2c5918b53d274f2aed35f3997b2a3a69d6493b152cf48df",
+      "size": 14578
+    },
+    "ere/page/page-campaign-10.js": {
+      "sha256": "25710af8b803e3ac35af62c42698bd4abd061b2e750884ab4d4ffe95e1a58b1a",
+      "size": 10108
+    },
+    "ere/page/page-campaign-2.js": {
+      "sha256": "13d31b8a582cceca45f0e8c6e2b209fe8efa462dbc7e39b617e9a8090123c82a",
+      "size": 9946
+    },
+    "ere/page/page-campaign-3.js": {
+      "sha256": "95bb72991532384a819159eb11370607733def149f6804e0ce8c407a77ca29c6",
+      "size": 9664
+    },
+    "ere/page/page-campaign-4.js": {
+      "sha256": "e89820e41872d17906728979b08e5393e57c519d7a1a7decf4e9a6dc48220578",
+      "size": 9955
+    },
+    "ere/page/page-campaign-5.js": {
+      "sha256": "5e474197405ea6296764bd5484a1e501c2197a350b278258d64bc76fa832b08a",
+      "size": 10108
+    },
+    "ere/page/page-campaign-6.js": {
+      "sha256": "cdfe1ffecc5c301a8b91806a29d43c9031309a507b9d13c5330c9a7028ab664a",
+      "size": 10159
+    },
+    "ere/page/page-campaign-7.js": {
+      "sha256": "b10fce1a5baec60648bedd977250279fe443b63a5a11343e62af9ae6e5640690",
+      "size": 10131
+    },
+    "ere/page/page-campaign-8.js": {
+      "sha256": "3abe81f266c4fa1b91b254fd1fd434d6f3cdd66a46624ea5e6a8ae3707930cf2",
+      "size": 10139
+    },
+    "ere/page/page-campaign-9.js": {
+      "sha256": "168f1a274c3236b3a0b3bd1ea982d7e36f57df3d13a135930e8220eec37987fd",
+      "size": 10341
+    },
+    "ere/page/page-campaign.js": {
+      "sha256": "2c13df2dd9a9b53614a71970ba42baadb9ae7431422773262e3504c8b2753f9e",
+      "size": 92531
+    },
+    "ere/page/page-chara-info-show.js": {
+      "sha256": "086e51bb2be3625507be284bb57c899534477cd18e4b442e0d9e09afc4dc09a7",
+      "size": 67556
+    },
+    "ere/page/page-chara-info.js": {
+      "sha256": "c19eb6250129312363f9cf24843d834bb48732fcae6ac859701bb23e887920a4",
+      "size": 59786
+    },
+    "ere/page/page-chara-number-swap.js": {
+      "sha256": "5f72a36aa835edb55a9b4300913c204eea031ddafe87e868664d8e84ed2dbc62",
+      "size": 12650
+    },
+    "ere/page/page-chara-talent-condition.js": {
+      "sha256": "d6c6493473db10a2ff34a1c6148e4b181016a0ac059e3c2a8a6d6dc8bf381983",
+      "size": 22247
+    },
+    "ere/page/page-chara-wardrobe-equip.js": {
+      "sha256": "a4730eb9b5d6046a0c108f2f004f755babf77232f4e49c82642d386b5952bdb8",
+      "size": 66648
+    },
+    "ere/page/page-chronicle.js": {
+      "sha256": "53e8fa46f991830901ee96955840cc0be9822fa415958f100b883700ccdc647f",
+      "size": 21153
+    },
+    "ere/page/page-clothtype.js": {
+      "sha256": "6c5daf017c563c2b0821a84c7ed53fb71976338cd8946d1b98097eed338dcaeb",
+      "size": 10917
+    },
+    "ere/page/page-config-age.js": {
+      "sha256": "a4e9d243107eeef55e0e2f095d1426a4fa517e0557284bf1c1bf8ab5c2f609ad",
+      "size": 19885
+    },
+    "ere/page/page-config.js": {
+      "sha256": "8e628554919c2e36c8981b78fbcb4146dc5f1a0616bcc9c3276662ff0362d054",
+      "size": 22983
+    },
+    "ere/page/page-dungeon-daily.js": {
+      "sha256": "1428db44c9c5847c9492d30dc2f91d72fa4739740e4e6493acbb2997cf864650",
+      "size": 22851
+    },
+    "ere/page/page-dungeon-info2.js": {
+      "sha256": "848ec644c7043e0240ee951f832f55d7af6d526e2f18bb36b3e8061702819eac",
+      "size": 53004
+    },
+    "ere/page/page-governance.js": {
+      "sha256": "d1405d5c625d0e14ad72d69b4f1829b0f23b9130727bf4555bb7e9ca47446e0a",
+      "size": 16912
+    },
+    "ere/page/page-halfday-hub.js": {
+      "sha256": "0d34140f87ca537143fc32b83f2155bebfbb25bbffad8cae1ccc15481d58fd97",
+      "size": 21134
+    },
+    "ere/page/page-info-exp.js": {
+      "sha256": "0d1e531ccc01684b7306a9a1606162dd30d986beae0ea9bbec57c664021afe4a",
+      "size": 6731
+    },
+    "ere/page/page-infrastructure.js": {
+      "sha256": "d32660a90999c422f8a8c882570ff02cc7b53bed2e9ee300ba87323d50b8ab5e",
+      "size": 21964
+    },
+    "ere/page/page-intercept.js": {
+      "sha256": "9c91a3c5002bf6456e3b24544a324657d9344c556c20db55ad523909ec3a5203",
+      "size": 17641
+    },
+    "ere/page/page-invasion.js": {
+      "sha256": "ec3151b90de872f38f9c05873597ed8c2583d4e3aa48f570d52ce7f9cc869cf6",
+      "size": 239521
+    },
+    "ere/page/page-isekai-roster.js": {
+      "sha256": "71fdc91a66870e300e9b3b5cb7951ee87fae4d60353b303b988dc8858918016a",
+      "size": 12290
+    },
+    "ere/page/page-item-shop.js": {
+      "sha256": "5b2c4b3aa08c58d51be68c35d0b7c2461673b02aae4da4e889e167d08b4b83f6",
+      "size": 68018
+    },
+    "ere/page/page-life-list.js": {
+      "sha256": "4592986fd0f99f9310b679a7face3e0372145dae7bbc7d4c4ec9737be21f47c0",
+      "size": 21954
+    },
+    "ere/page/page-main-menu.js": {
+      "sha256": "553bc356def18018f5398c0ce0f8fc39bd4e2e8049c2790a085d0076a95825f7",
+      "size": 47241
+    },
+    "ere/page/page-merit-shop.js": {
+      "sha256": "4788fc6f499ca1c8af963eec30524e7099073621edd3222dd793f7b43c21441a",
+      "size": 30568
+    },
+    "ere/page/page-monster-shop.js": {
+      "sha256": "1e97bfffd3a901d5044a810b8f0a21f53bfe41e15f924d6c825204b8dd8f2cb3",
+      "size": 32927
+    },
+    "ere/page/page-newgame-plus.js": {
+      "sha256": "ffcfb1cc4cb231c1bbbb7b2706911a7436777acb6d204cbc99f9f1753e631d99",
+      "size": 20963
+    },
+    "ere/page/page-quest.js": {
+      "sha256": "568ed8e0b9319e66bb11c0d494d1c7dba1b3ecce5676980f99f1d2ef18a0073f",
+      "size": 12002
+    },
+    "ere/page/page-save-load.js": {
+      "sha256": "866fb6ec453b51d2832ae51383f55871f6c9e54f761c1ce6c2bf3f30e4a3a4bf",
+      "size": 29904
+    },
+    "ere/page/page-select-target.js": {
+      "sha256": "5a78cb4739e2431a1d2acd6192e4b209f8b2946e7601a99d4d5b7652726aca7e",
+      "size": 15847
+    },
+    "ere/page/page-shop-labo.js": {
+      "sha256": "c407c5f7cc7d4eb06d4149adb61dc270dda2e743b3d89222cc0c16f30a86ec81",
+      "size": 119188
+    },
+    "ere/page/page-shop-siege.js": {
+      "sha256": "393918a0e4f6cafef75865d209a42cf7295af5894185ae44f3eb174d94026e02",
+      "size": 14537
+    },
+    "ere/page/page-shop-trap.js": {
+      "sha256": "b2bf4396d0f54608aa4dd38a55c400e3efe482858397dfce352e7cbc5569d81c",
+      "size": 10340
+    },
+    "ere/page/page-shop.js": {
+      "sha256": "29d40973b189dde77d6dedac4ee09b15ac7b71c138232bb5c6b3b3897ef26a6b",
+      "size": 45955
+    },
+    "ere/page/page-tailor.js": {
+      "sha256": "7999cf5126d3a01d0e890251715a7ab0b1b31e3111c260f426c8077c1c15652f",
+      "size": 52632
+    },
+    "ere/page/page-title.js": {
+      "sha256": "cdfe38b8cb442a01de3e80d937b483cd09f77385e56e011df028d337cf0ac7ba",
+      "size": 12731
+    },
+    "ere/page/page-train.js": {
+      "sha256": "df2e0d4e412236a389ade4239be36a463e9442f45a8ba5d6ff39628fbde4c280",
+      "size": 21950
+    },
+    "ere/page/page-treasury.js": {
+      "sha256": "bb81a2d8a6cfb6f7894d305b1c78766014cbf429202563c5e07466ba0b8c44f4",
+      "size": 71276
+    },
+    "ere/page/page-tutorial.js": {
+      "sha256": "691d282733698362a842a740bb4f267c96c70f3be329e745e5af2f3d0cb850b0",
+      "size": 6088
+    },
+    "ere/page/page-uniform-bitch-level.js": {
+      "sha256": "737d204a1d30de1952c2688dd08b9b9acdfe04d2dc6ad3a367ae4a3a900da6f6",
+      "size": 3890
+    },
+    "ere/page/page-usercom.js": {
+      "sha256": "929ff01524d314c8b51b8f6873f2bb61aac662bf420c0a6c55b9470dbd46ef3c",
+      "size": 46375
+    },
+    "ere/page/page-war-prep.js": {
+      "sha256": "e0d34812c91a6983cac59466ae21c5641f6dada8923ce938c9fd87246c2148fb",
+      "size": 20887
+    },
+    "ere/system/achievement-bus.js": {
+      "sha256": "468d064ec41cf9b80d4e2852ed03e12d835a69d8ae8d82be0e7a4691a3636739",
+      "size": 20328
+    },
+    "ere/system/atelier-homestead.js": {
+      "sha256": "c7555a85e25a8a75a83af33a2a2dc155e3c164a83af036fc40c63db426177bec",
+      "size": 33265
+    },
+    "ere/system/bank-philosophy.js": {
+      "sha256": "009b92d77e4b0e20d04427c56de713ee4a3f1dbc97b18b556d13c4c6525c095e",
+      "size": 15787
+    },
+    "ere/system/bank-ptj.js": {
+      "sha256": "b3bdb18d5abffd3615c48de00f202fdb6d8749fee4aefd32d0434d2d5b4d9d08",
+      "size": 56461
+    },
+    "ere/system/campaign-roguelike.js": {
+      "sha256": "517605b70640f8ca26d8f5cfa51b6165d4b279ad1e6a2f0ad1e6f3bf75b2302d",
+      "size": 29578
+    },
+    "ere/system/cloth-lookup.js": {
+      "sha256": "409ec90167b02ba28b72b63f609cda16e81a792a48a82886931ec384f7b687a5",
+      "size": 7202
+    },
+    "ere/system/cloth/cloth-condition.js": {
+      "sha256": "d5d3117daac7f3013bfe6c11ed72a7789c3dec12f6e7f46e59d76934b38fa50d",
+      "size": 3533
+    },
+    "ere/system/cloth/cloth-query.js": {
+      "sha256": "8481726f298b4403096e5ba5e25ff74804e4050ec52529be6e943c62e46fcbe5",
+      "size": 6914
+    },
+    "ere/system/cloth/cloth-slots.js": {
+      "sha256": "8841d04089cac2102cd68c534ce67e04b560fe01a1079a3bcbbdad85b7b465a4",
+      "size": 8780
+    },
+    "ere/system/cloth/cloth-tags.js": {
+      "sha256": "5f52733f4c92f34eed9c1771a6f5d2d4fce9a152aa0fb6a1943861029f6097d2",
+      "size": 10626
+    },
+    "ere/system/cross-save-sharing.js": {
+      "sha256": "a5f43bc068b7a7f2274f7cca82c063f52259a87abe282277f47276def4b77b87",
+      "size": 11418
+    },
+    "ere/system/dispatch/dispatch-family.js": {
+      "sha256": "06381c94cadd4abccae61f54a0bb8daf6aec12127f63b298be5a0c3917d6ea20",
+      "size": 5808
+    },
+    "ere/system/equip/equip-check.js": {
+      "sha256": "13f5118582651daed506855cd0c9087da9cb6bbe586d710a09f814467adcb701",
+      "size": 4449
+    },
+    "ere/system/equip/equip-curse.js": {
+      "sha256": "60224dac53f4c413425c4ef82492d2dc166ed4a10f12e29817ed49994abbbff3",
+      "size": 4838
+    },
+    "ere/system/equip/equip-lookup.js": {
+      "sha256": "23c809cd07f35f3aab1fa8db1f30944fdde2aa6ba774f77e449065688f328313",
+      "size": 5724
+    },
+    "ere/system/equip/equip-print.js": {
+      "sha256": "3bb1dce27740022aa1c6a14ca1d9238d2439b6d61bd26d0f08a3b3286a11e694",
+      "size": 5460
+    },
+    "ere/system/equip/equip-select.js": {
+      "sha256": "1e350d8f02bd8748210ee1d7502b619c6383033ad93708f89421168753ac36fd",
+      "size": 4996
+    },
+    "ere/system/equip/equip-show.js": {
+      "sha256": "162a3af212b67867c0c860d39f15fb1a2e35542cff6c72ad133dd5feafbd4be0",
+      "size": 6042
+    },
+    "ere/system/equip/equip-usable.js": {
+      "sha256": "4ba2ce2db48a8a9d6abaf78361f0ba4691143227c92cdef2b2912d76a7eb13b6",
+      "size": 2483
+    },
+    "ere/system/equip/item-detox.js": {
+      "sha256": "13a2f4d6557fbb11689cd14c5babc0bf2000385a39819876bcb7f1bc0d0db701",
+      "size": 814
+    },
+    "ere/system/equip/weapon-restore.js": {
+      "sha256": "2ca2873c8c3d7da47f05cd07a5567cd9c36860c1e6405dfa562a119f196af46a",
+      "size": 7987
+    },
+    "ere/system/event-bus-lite.js": {
+      "sha256": "416b2371efb1addf73d7eecd47375d0980aa821f357733307b77862e6c8c2af1",
+      "size": 5598
+    },
+    "ere/system/event/registry.js": {
+      "sha256": "68d38f33482de21cf6303a1fd091c0df13ba2186f951c07a1bcc83b47f305e66",
+      "size": 4058
+    },
+    "ere/system/expedition-boss-perks.js": {
+      "sha256": "ae1c599d9b2dca8d3d90997908137df6be0b3068f218c0762f2cce9d0abd68ae",
+      "size": 9652
+    },
+    "ere/system/first-visit.js": {
+      "sha256": "3c559b3b2aeef3f4564a4f092885af909d2bcdaff3222b11f055533b5ec61d09",
+      "size": 18656
+    },
+    "ere/system/flow/begin-signal.js": {
+      "sha256": "1955d9fa4e2e4a20edac57755d1e40d503d4bc60aacc83c6e4d0f855d7fc0c84",
+      "size": 4150
+    },
+    "ere/system/flow/main-loop.js": {
+      "sha256": "aba1586d567c6457c57219066745b09edf171b48d764aebb94e1df9590e2b026",
+      "size": 6986
+    },
+    "ere/system/guide-main.js": {
+      "sha256": "6bf5ef02b476ebc0cbd4844f23bafb80e307a7344c03298b87a152157ff73070",
+      "size": 16722
+    },
+    "ere/system/labo-modern.js": {
+      "sha256": "5a0d6502fdf715e8dc9bec4f3dd429bda1797cd260dca5ad99a5a4efe3e8a4bb",
+      "size": 89267
+    },
+    "ere/system/lulum-advice.js": {
+      "sha256": "2a79a7a90439463c6633c9e1ae5b0dc32b23347bd358927a816bd17419d96a66",
+      "size": 8085
+    },
+    "ere/system/mentor-patrol-sim.js": {
+      "sha256": "3379e6e5cb168b73d33f87338a4227e1269a89bd159456bfd2330ef77134f726",
+      "size": 36273
+    },
+    "ere/system/merit-rules.js": {
+      "sha256": "e5029c2f7ad3db5f6ae9c9a712ac6238423183dc1ac11aff704950bf5f84cf33",
+      "size": 6516
+    },
+    "ere/system/ntr.js": {
+      "sha256": "1c5914a6fab65cf26408e0ca63b5f72f0188ae1bc49182af2b5a847a241bcd0c",
+      "size": 20134
+    },
+    "ere/system/quest-bus.js": {
+      "sha256": "cdf97072520b40e81ca87322f9a422ef8e698095bf016a0cc32a405f2f7dcb1a",
+      "size": 38893
+    },
+    "ere/system/shop-unlock.js": {
+      "sha256": "9bb2cfbe1aaaaa4caeb13ead53da1426376c423f0ea0368a94dc1f4c52f47d03",
+      "size": 2738
+    },
+    "ere/system/stronghold/gohoubi-request.js": {
+      "sha256": "353d69d1f3a7d02b870e023bcc4d190961365bd7009b58cee06005ff28ee5aef",
+      "size": 3565
+    },
+    "ere/system/stronghold/realm-governance.js": {
+      "sha256": "f7c3dc0f5abb6a1125c4a4ddd8dda87a723dd9903e5aafee39ea714593aa1241",
+      "size": 28843
+    },
+    "ere/system/stronghold/sale.js": {
+      "sha256": "1bbc7a61de48421e2c76d6a277beca9fe16955df6cf41c272eed34826b522415",
+      "size": 29348
+    },
+    "ere/system/stronghold/sell-maturo-k0.js": {
+      "sha256": "ef9471f14d7af27b81b1536fcc49108513445e97169fa4416e8da5522fa01274",
+      "size": 136646
+    },
+    "ere/system/stronghold/sell-maturo.js": {
+      "sha256": "7ba9860d7e78282a161db50769489e554dd2f61148626f156586a04ebf225fd8",
+      "size": 95852
+    },
+    "ere/system/stronghold/sell-video.js": {
+      "sha256": "a4f980e09fb9226ea2990511353d1c71377a7239f9e684393d11baf13d502b9a",
+      "size": 19318
+    },
+    "ere/system/stronghold/tax.js": {
+      "sha256": "2288e17e0600a760ada1867a0ffe1545fc461baf76295cc3b39fd2ea4198229f",
+      "size": 15286
+    },
+    "ere/system/train-accelerator.js": {
+      "sha256": "e242dd540beaabac97cd13262f611719591bf0f815706bc3442a0f1235583e12",
+      "size": 66523
+    },
+    "ere/system/train/ability-check.js": {
+      "sha256": "8ff144751987121186ba19d8ec99d7fc376c568c157b782b7db86e0a8da1fc42",
+      "size": 2724
+    },
+    "ere/system/train/able-reason.js": {
+      "sha256": "cda1ff7a66407a62cb6c682a06288a009f1f34f733ec6b069247284249f41a7f",
+      "size": 3103
+    },
+    "ere/system/train/ablup.js": {
+      "sha256": "e06ae5089a04eeda85512e516a17b50f6c05042a0a44ac028b2a8ae1290bf0ef",
+      "size": 216144
+    },
+    "ere/system/train/active-command-state.js": {
+      "sha256": "e27291a58bf1b0272b12902889aa98b06379fcdef4f0a4dd630458133134efba",
+      "size": 2301
+    },
+    "ere/system/train/assi-job.js": {
+      "sha256": "32d73f5eacde807aea8ab079387250c3ae37e4d65226abfb66d8fa769be01375",
+      "size": 11591
+    },
+    "ere/system/train/benki.js": {
+      "sha256": "be0a965f43909217e8a2aa93b5a6463ebd7b7735c07a1624d9a6462028597e13",
+      "size": 46754
+    },
+    "ere/system/train/calc-ejaculation.js": {
+      "sha256": "45a71bb1b5fa3b2c03e6e6a68ec6433dfcfbce8a88bb073f83713ee582246326",
+      "size": 2534
+    },
+    "ere/system/train/climax-quest.js": {
+      "sha256": "f55b4bf5376b01e4eb136c3bcdbab221d9e06dc4b33e7cd631d21c0c50ca1019",
+      "size": 1652
+    },
+    "ere/system/train/cloth.js": {
+      "sha256": "02648b3c193d5df055ffbee95077dc14c78a8407c4175b3b46abc016e972d4d9",
+      "size": 21244
+    },
+    "ere/system/train/com-adv.js": {
+      "sha256": "feae3368db843f4186dad5b7e50a69338cc50cc7d29e7219a5f8b83e029a1188",
+      "size": 4885
+    },
+    "ere/system/train/com-advanced.js": {
+      "sha256": "4e459d92812234e6d640acfde7e6d6789ef3aa783128032e9866ed8e0f138587",
+      "size": 127849
+    },
+    "ere/system/train/com-analsex.js": {
+      "sha256": "1a46fc70df156bcefa4277fbc745e27b78d55c2a42eeb142a898895e1878d77d",
+      "size": 11311
+    },
+    "ere/system/train/com-assistant.js": {
+      "sha256": "a12e89c812960d80d457d8a81fa773e651bf207dfaa15c0a64c75ba31b39f4ea",
+      "size": 102823
+    },
+    "ere/system/train/com-bath.js": {
+      "sha256": "bca5682ff4b13c0e4cf9c663a1222bbac1a58a640425669ecec951c81b12a6dc",
+      "size": 75618
+    },
+    "ere/system/train/com-caress.js": {
+      "sha256": "c774d0c11fb399cd4fd1eeddeffad4a8446d19fbe9cc4c8ad86fe27bc8418f60",
+      "size": 155801
+    },
+    "ere/system/train/com-cloth.js": {
+      "sha256": "a906e66f70706475605adf3ceee7673936b7a56730c1dd344c9377bd18ab6ca2",
+      "size": 33063
+    },
+    "ere/system/train/com-colosseum.js": {
+      "sha256": "d208c1a9665dcc7abc354cf4d9baffbfe89d678012d892e86a8ed6fca3e491c1",
+      "size": 40438
+    },
+    "ere/system/train/com-condom.js": {
+      "sha256": "c73b683fcde5a799a4c3e13b7ca27ab3987fa2e23adcee13d081f34398de1788",
+      "size": 8848
+    },
+    "ere/system/train/com-explain.js": {
+      "sha256": "d51b21042693cc2d3a7dcde3b4760c5a34b489c3b90f0fde0d49365417284ce8",
+      "size": 6890
+    },
+    "ere/system/train/com-family.js": {
+      "sha256": "a81cc2431fb5f10e4427972de7efbb1f881bfdcaf2830a27b6b4521d1f4a6c09",
+      "size": 14652
+    },
+    "ere/system/train/com-hardcore.js": {
+      "sha256": "5bfb63053832e0cbe73947e7bc24f93ca82591b90e7f7fda390b82d7a8b22b18",
+      "size": 95075
+    },
+    "ere/system/train/com-index.js": {
+      "sha256": "9b0a71e546217a410d1a3788f12d1cc701e177e39b59ae681ecade2d4841f388",
+      "size": 3971
+    },
+    "ere/system/train/com-order-com.js": {
+      "sha256": "207f870c4eb3fbbcff0e0db8b8132acdf7a2c799f43ff838388ade80b8d25256",
+      "size": 34923
+    },
+    "ere/system/train/com-order-stain.js": {
+      "sha256": "441698003cca52815f55d202a8bc0247a4e6c546a0df4cf5985dda9098b06dbf",
+      "size": 11079
+    },
+    "ere/system/train/com-order.js": {
+      "sha256": "4ca9d8e15dfc4ec251bfce471f5b2117ec2e26f03f786ece040a0b08462dfade",
+      "size": 12544
+    },
+    "ere/system/train/com-pushdown.js": {
+      "sha256": "8b99436aee54fde4c19e08fe1203f132ae20ed45047d0fc50e1ef33ad26233a4",
+      "size": 26985
+    },
+    "ere/system/train/com-register.js": {
+      "sha256": "ce7b3c324347450441c7d9c5fa2774fbfdbf5e3fa1ff995894803f7c18eeea47",
+      "size": 16379
+    },
+    "ere/system/train/com-service.js": {
+      "sha256": "366dde9216c7c77f23420f55e670b1f898997ce939cc9fd557312d6a66896171",
+      "size": 112483
+    },
+    "ere/system/train/com-sex.js": {
+      "sha256": "79ab7d39af7c3be22a90e974aae8b91cbb79543075acebf6785fefa219adbfa0",
+      "size": 146994
+    },
+    "ere/system/train/com-sm.js": {
+      "sha256": "ad7591886a2624d5d53aed91bba02d7d259f81a15e35a7147368c1066e40f508",
+      "size": 144171
+    },
+    "ere/system/train/com-special.js": {
+      "sha256": "c2947a7d89ef919e080d3fe66956277f475f7aa00ccfbea384e1f876af258b9a",
+      "size": 43646
+    },
+    "ere/system/train/com-tentacle.js": {
+      "sha256": "51a55a4121bdb6666b446563b4395c494e2519aec4d1714863dbd2de48e621ad",
+      "size": 25490
+    },
+    "ere/system/train/com-toy.js": {
+      "sha256": "b79b23304aa99e7603e4232f1e191245cd52453473c30da70dcdc8f1e1bcb34b",
+      "size": 56587
+    },
+    "ere/system/train/com-urethra.js": {
+      "sha256": "919a4b4a388f2c32aba83383e4222b1cd1c07ba8ca9a581a3d77d2eee467ef90",
+      "size": 134283
+    },
+    "ere/system/train/com-vaginasex.js": {
+      "sha256": "1db7bc7f614233d17acbbc3f8533e91dd69c29d38e57082120fa19401b8ae38c",
+      "size": 28940
+    },
+    "ere/system/train/equip-unequip-state.js": {
+      "sha256": "820ddea8a4b5105e3c22206f32e1603e1623167dd25cffc42d5a6b3e1a9b3d6a",
+      "size": 1229
+    },
+    "ere/system/train/exec-gate.js": {
+      "sha256": "3c0202d7072f08606a191c746f28c9bdfd6f04cbf0f666f5219bf4aea883e81d",
+      "size": 7527
+    },
+    "ere/system/train/exec-value-extra.js": {
+      "sha256": "da31b9690c5f98f5b0dc600b6250d31eb1cc8a880c752b2cef26568ec22e05b2",
+      "size": 12118
+    },
+    "ere/system/train/filter-genre.js": {
+      "sha256": "d2bc3779d5a69dc56f81eb6664d36716f5e64554095736feee0f14056fa6b052",
+      "size": 16107
+    },
+    "ere/system/train/incest.js": {
+      "sha256": "5be3f260a69880e40dcfb5a2492025dfcd06f55005a103f4f9acec828b404722",
+      "size": 1809
+    },
+    "ere/system/train/insertion-liquid.js": {
+      "sha256": "7701735661d0243a46cdd473b7768403e7ef8f597f40773e2779571cd1180f3a",
+      "size": 2081
+    },
+    "ere/system/train/juel-check.js": {
+      "sha256": "0efec03e209ead2592f7de0d267ba3fe601726c465f4a991fec765525c8f54af",
+      "size": 27990
+    },
+    "ere/system/train/passout-state.js": {
+      "sha256": "133a4921c7d4be24e19c5e957f6e82eebda9a2af763a6c694408b081b20cd7f2",
+      "size": 3619
+    },
+    "ere/system/train/passout.js": {
+      "sha256": "1db3f421f2bf43ef6ba24d118c078d7730613d7319965a8fce0f357b3c56d413",
+      "size": 29095
+    },
+    "ere/system/train/piercing-state.js": {
+      "sha256": "c4807c526cec4c7efffbf589e6c3efc139bf1a7e3fea95cd6ee749dfc611234c",
+      "size": 253
+    },
+    "ere/system/train/play-limit.js": {
+      "sha256": "ec57e40f7a2ff93e1d748c1bcd1632e6d85297f140f794ae6f43a1fb956f970e",
+      "size": 8302
+    },
+    "ere/system/train/position-state.js": {
+      "sha256": "c64953d64fc96efce4fcfdefc72b4875e5d4238c37cfcbddc38fc950ab6053ad",
+      "size": 12318
+    },
+    "ere/system/train/pushdown-mode.js": {
+      "sha256": "6677027ae6ea431962dca6801ca9b8cbab7560c01b6f18456e699169ddf9f387",
+      "size": 14088
+    },
+    "ere/system/train/restraint.js": {
+      "sha256": "c59175e4d042ac8f9599fb06684e81ea21dcc95e8beb6566e754ff6d5ccbcb70",
+      "size": 30071
+    },
+    "ere/system/train/seedbed.js": {
+      "sha256": "954095e6fa73872f9dc5085c1b5d27dd3aa12962ae8b226d572eb7f32fbf7b8e",
+      "size": 4478
+    },
+    "ere/system/train/seiin.js": {
+      "sha256": "ebccd5a447e23c5c0471fb226f333b040c6a037986548221583b03941fde01d1",
+      "size": 7513
+    },
+    "ere/system/train/source-oral.js": {
+      "sha256": "1db8ea78cabad05c95de42c46b417dd429985251ed000b16caf692d7bd2e7926",
+      "size": 6590
+    },
+    "ere/system/train/stature-gate.js": {
+      "sha256": "7e0fd8255b0fbe04038429fad547bdc8239799e8e055c5b5f68c63e45d8c32f6",
+      "size": 9208
+    },
+    "ere/system/train/target-swap.js": {
+      "sha256": "063b9496508e9d99063afabebd583cf29a22fa790cc181a4edce2653c077b791",
+      "size": 9975
+    },
+    "ere/system/train/train-end.js": {
+      "sha256": "d7aee7ef0a20f38af514551c831cea056e8c3a0d7ef86571740fc09f155b0922",
+      "size": 6149
+    },
+    "ere/system/train/train-loop.js": {
+      "sha256": "2a08593e57a54b8736c071ab6a897ed7f1fc9f1a9117d505c40fb1b121b3a2d4",
+      "size": 39161
+    },
+    "ere/system/train/train-menu-order.js": {
+      "sha256": "a2380051d7798fcefdc00f5cc0c5fc6c7263a9a6dfc1633678e21c9f97aa053d",
+      "size": 4450
+    },
+    "ere/system/train/train-message.js": {
+      "sha256": "841648cd7a7ae47744b1a1d52b82f4b09943def8eb34602aea1e22e6ff08f063",
+      "size": 48807
+    },
+    "ere/system/train/train-name.js": {
+      "sha256": "eea1eab962567b9c81197360f6be8aef72323370c499bed0647c223e7c803014",
+      "size": 12797
+    },
+    "ere/system/train/train-ui-state.js": {
+      "sha256": "f514c938487673f68a72516f93a4475d713901c8fc07bfe4d6686aa18c4b0999",
+      "size": 5117
+    },
+    "ere/system/train/urethra-state.js": {
+      "sha256": "621d7edc0652395f8bccbb65484c93d62a83207b24aadaeaf3231f1d0d162a48",
+      "size": 1501
+    },
+    "ere/system/train/v-able.js": {
+      "sha256": "868e4889450f78a7081a83cf3ae907b95c70c8606c9d050eba2de2c67a1e1073",
+      "size": 1654
+    },
+    "ere/system/train/video-slots.js": {
+      "sha256": "b3168f9673e923bc5c7c07da91e4c9498338aa1a9ef0789d6c4b21f63b6de4a2",
+      "size": 3015
+    },
+    "ere/system/train/well-used-talents.js": {
+      "sha256": "1858943d5b42790ab38ccdef0f127eaf7f9170e73acd05d580aa5f3c7344ee27",
+      "size": 8292
+    },
+    "ere/system/train/wish-mark.js": {
+      "sha256": "6e9a8b53f6ec3579b95b9ffa831a6388706c80dd84b1537b6d3a4ac669083539",
+      "size": 12347
+    },
+    "ere/system/turnend-settle.js": {
+      "sha256": "5be155b86963433345a1580fc1a3647b1ae081b3d47d7fed3e966652827d891a",
+      "size": 32956
+    },
+    "ere/system/wardrobe.js": {
+      "sha256": "f579f0dd6892124513acad46ea4d91fdaf863e500c3fab31f7a1bfe896c77c5b",
+      "size": 10866
+    },
+    "ere/utils/achievement-ui-payload.js": {
+      "sha256": "a17461d2fb6b4a0fa92cfd10197d343acb46c796e1b75d529cc224eb13c3d732",
+      "size": 16612
+    },
+    "ere/utils/button-grid.js": {
+      "sha256": "6813e59ef99fe1a0e015268278be3f72f1b17e7a2f69f238a888b48e3ea8d81a",
+      "size": 2277
+    },
+    "ere/utils/callname-utils.js": {
+      "sha256": "fc6df6b0ae880cdd239b14bf9fd9594a8d88e953b081b47feadf15b1ad373e7f",
+      "size": 1274
+    },
+    "ere/utils/chara-snapshot.js": {
+      "sha256": "4acd3085634e8fb2bef4ef858c51ecb814a4a7e6b22eed844946306d8fe49621",
+      "size": 3293
+    },
+    "ere/utils/display-width.js": {
+      "sha256": "de0435b5d364e48564635ded82a6a2489c65d75ff3420db07e7215bc1ff2ffb6",
+      "size": 4103
+    },
+    "ere/utils/hero-rarity.js": {
+      "sha256": "c344a3dc5bab5541dda23a67cee82b6bdb86af31a209f4bb4936fbb429780eb1",
+      "size": 3582
+    },
+    "ere/utils/hover-decorate.js": {
+      "sha256": "bc311ee06ee87ff3566404d644407a4c630928c965c184bcc84258765596dca8",
+      "size": 3458
+    },
+    "ere/utils/hover-help.js": {
+      "sha256": "71d8253fdf96354310b97a66737458379c8a41e486e3d003562053a1c65dba19",
+      "size": 9817
+    },
+    "ere/utils/hub-ui-payload.js": {
+      "sha256": "34ba6ee4b627356e0f4754dc3fb607d0709a21f11692800d3d4e29a5f35d1cdc",
+      "size": 24399
+    },
+    "ere/utils/input-text.js": {
+      "sha256": "f35b857a8fef8235098727a7d02ee1433dd87665d1d3fd2dc96688bb659cc1ce",
+      "size": 3007
+    },
+    "ere/utils/safe-catch.js": {
+      "sha256": "1e946eb65f4c4c695128ac10a360a16376673344c0f599ea5c2ef2eeb069cf99",
+      "size": 2482
+    },
+    "ere/utils/subpage-ui-payload.js": {
+      "sha256": "934d5aac1c497fdbcc3ae014119f6aa277ba915372b218627f6a041f0fe31063",
+      "size": 31112
+    },
+    "ere/utils/text-audit.js": {
+      "sha256": "a86660537a873bd1efba4a99e2359396332ae42c902f004110bc6414dc53e6bf",
+      "size": 26969
+    },
+    "ere/utils/text-style.js": {
+      "sha256": "fda7549f45365bb472d187fd57093f2e74307df6c9ad46abeb97624a8d2921c9",
+      "size": 48470
+    },
+    "ere/utils/train-ui-payload.js": {
+      "sha256": "07ce1890aaf43dbe13ed3b6501c77dbbb591718ab94e7c5cff64bb522d8cc2b3",
+      "size": 16442
+    },
+    "ere/utils/ui-bridge.js": {
+      "sha256": "e5aa90b7d92d66dd54b12b3770aea9a0c70a74d08ff131db5e43d4a0f5dd32b0",
+      "size": 1294
+    },
+    "hot-update.json": {
+      "sha256": "b31118fd35d299a72a0871d88c6c01c19ae3ef5dea24ef8f75fa8fc3a73926dd",
+      "size": 301
+    },
+    "res/.gitkeep": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "res/COVER_WHITE.png": {
+      "sha256": "732d3af35087c161e44583d5e149acac786612f7c4d274af27a2365ef6a69e70",
+      "size": 17130
+    },
+    "res/HEART.png": {
+      "sha256": "1904287d876f9cbea6ea4a19d45d4594f9447fdfeec19c3939446a334774b6c6",
+      "size": 412
+    },
+    "res/HEART_B.png": {
+      "sha256": "7c74d21f51eb16abb331a03c4102e174282025f32ff6129a5ab54acea11913fa",
+      "size": 376
+    },
+    "res/HEART_R.png": {
+      "sha256": "770e6efdf03169726e88bf1cc6cf1dcd7737f96a4691a2710c0ef1de11230c72",
+      "size": 415
+    },
+    "res/TITLE.png": {
+      "sha256": "08f2be04548cc58e7d04facbdc4af8d0e545369b74ce0c69522a95eb37b0914e",
+      "size": 38590
+    },
+    "res/WHITE_L.png": {
+      "sha256": "65805a868b1643a0b4a9bb759ecdd297d0919680bf872312b9068afdcba1f055",
+      "size": 118
+    },
+    "res/background/background.csv": {
+      "sha256": "58784797f6449643d845a0f8e1d672eeae1f095ad60442899dbd6bb0ba151d2e",
+      "size": 584
+    },
+    "res/background/bg_atelier.png": {
+      "sha256": "073d2c86e6953eee38f6a276f3a00256ee885033609958c967086af1a9e380d6",
+      "size": 2028516
+    },
+    "res/background/bg_bank.png": {
+      "sha256": "43133049ad011e793e75aee4655bb1def3088d7fd3f191847e1c86f6920f38b8",
+      "size": 2064017
+    },
+    "res/background/bg_battle.png": {
+      "sha256": "a5cdc71472b32437486151e43ca8622dd732f85dd3c96ffdb77b0af1e5ecbe73",
+      "size": 2037258
+    },
+    "res/background/bg_castle.png": {
+      "sha256": "517505ceac96523ecf19289011133e61a35aa1d694645adb52f35f1a52c3b607",
+      "size": 2086840
+    },
+    "res/background/bg_dungeon.png": {
+      "sha256": "59fc5732bb7de4d4427d39bfb1da7466c18e4ce30d977de2e3d175c00ca3be51",
+      "size": 1892745
+    },
+    "res/background/bg_expedition.png": {
+      "sha256": "ac042d8b8102ee8b763adc515e66047a19cf4c68e65c35ee14c42efe3416e93c",
+      "size": 2005630
+    },
+    "res/background/bg_guild.png": {
+      "sha256": "3d20a91b4dc25477c7af4b913ccf911a3c213be050e86be678466b89219946b6",
+      "size": 2006751
+    },
+    "res/background/bg_harem.png": {
+      "sha256": "48b243d1b669fb52934dd5ad5fe2de9c004f7e96ad57ef8881124d6f71f2f21a",
+      "size": 2245591
+    },
+    "res/background/bg_interrogate.png": {
+      "sha256": "88277dee1d4f76c080ba9249ca8a3f84496e3f8ef7f1b4156878da754341cb38",
+      "size": 2200044
+    },
+    "res/background/bg_invasion.png": {
+      "sha256": "4adaccab1d143f16f3a24671315c9cd5fb66d9649799ea16b8b4cc268ca6db94",
+      "size": 2081107
+    },
+    "res/background/bg_lab.png": {
+      "sha256": "06529007e4f04f1a2bef86518a50fbadaf2120659aa2229ecc8f5000b07ed3c9",
+      "size": 2320905
+    },
+    "res/background/bg_library.png": {
+      "sha256": "f6fef6fd6c4eafabbf59c001fbb44dfd6944460a157eed0579fe34543898f679",
+      "size": 2158394
+    },
+    "res/background/bg_main.png": {
+      "sha256": "e230f7e4ec262132730e2e8669c733d24b04b1886f89589c24eec95a268e9d26",
+      "size": 1833556
+    },
+    "res/background/bg_quest.png": {
+      "sha256": "a7cefa24279437f17e4caace56dad0a233d81fe683f3382c5c2e42a747dde1ef",
+      "size": 2095724
+    },
+    "res/background/bg_shop.png": {
+      "sha256": "af29d351071d48984288ce48d376c06ff989a97645d464b706e6e7b38433f1ff",
+      "size": 2242712
+    },
+    "res/background/bg_summon.png": {
+      "sha256": "8b89e9e37936c209d1d427387f79b823252a8c4a4fb5c671710017f5526162c1",
+      "size": 2002266
+    },
+    "res/background/bg_training.png": {
+      "sha256": "ddf1f706d8a41f1502285da316b5332e98b22be2361ab3df34dcbef934e66d1b",
+      "size": 2081947
+    },
+    "res/background/bg_training_love.png": {
+      "sha256": "3bffaf9272832ccc5ee312bfe33ee559cf599cf9c01583ef4422d27d6e07eac8",
+      "size": 1863559
+    },
+    "res/background/bg_training_lust.png": {
+      "sha256": "44c13249602ebc30ee785885eb15d8bdd80a269ab33c92816c3ec605230306a7",
+      "size": 2126377
+    },
+    "res/img.csv": {
+      "sha256": "899b6d0099d2a9dbcc8d1f2d5b288fa87da4c0fdb2a0eff9206092edf033d391",
+      "size": 822
+    },
+    "res/sound/MUSIC_CREDITS.txt": {
+      "sha256": "d9bb4cac8f7dc6f6d74d6b27e97123d9297a7b04eed986f794929a655f68f247",
+      "size": 7114
+    },
+    "res/sound/TFM-003A_17.mp3": {
+      "sha256": "718549f5fa8de56ffaa4a40bb61d20a719cb57e33510ed4e3bd887355d530411",
+      "size": 3661784
+    },
+    "res/sound/great-library.mp3": {
+      "sha256": "b5d28759651408164529f864fbe3a4e7521d66cc0a6f56953aeca096b4945e93",
+      "size": 2947205
+    },
+    "res/sound/maoudamashii-dungeon16.mp3": {
+      "sha256": "a78eaeda5f3c4cd045218a054af1c47d46f2a630d981b27e67473a270f20a4c7",
+      "size": 2333779
+    },
+    "res/sound/maoudamashii-fantasy01-loop.mp3": {
+      "sha256": "3b3c5de27398611668ee2b93445d09131474464648ed6689221ce0aefe44bcc2",
+      "size": 2433115
+    },
+    "res/sound/maoudamashii-fantasy03-loop.mp3": {
+      "sha256": "695e228f10fef754d7a6b86b458e268d47eabb4de1fd42c64b606f6ea71b8a5e",
+      "size": 2695681
+    },
+    "res/sound/maoudamashii-fantasy05-loop.mp3": {
+      "sha256": "814a8ca12754f6d788297abef31488316631f7e274cc81c493bc23b503aa91dc",
+      "size": 2399185
+    },
+    "res/sound/maoudamashii-fantasy06.mp3": {
+      "sha256": "035ca43e93f6444c3a317967282690495ced12b9102ffdb8d856026e66383b39",
+      "size": 1991952
+    },
+    "res/sound/maoudamashii-fantasy07-loop.mp3": {
+      "sha256": "82a783d390c79276affc0ddff75d71b04d4b6a435d49f5be49429d0ce1d57f90",
+      "size": 1270621
+    },
+    "res/sound/maoudamashii-fantasy08-loop.mp3": {
+      "sha256": "a4ab2edc04ca7ee029d6125634411a7464a3c09043943be38faa193ed4306db4",
+      "size": 2520289
+    },
+    "res/sound/maoudamashii-fantasy09-loop.mp3": {
+      "sha256": "a6989bf1590307682df16da718b73d5c53c53473672deab47db6e36c7b09b085",
+      "size": 2095308
+    },
+    "res/sound/maoudamashii-fantasy10-loop.mp3": {
+      "sha256": "e2bbb42a007a607fb3c0bf0aa0aa453a809d508d6f1a36a84eae4c597845e828",
+      "size": 2643930
+    },
+    "res/sound/maoudamashii-fantasy11-loop.mp3": {
+      "sha256": "2e1dba6fdf3a5f734b2adc6c9aee806b0dfbce48e758535894b9d58013381b1b",
+      "size": 3411865
+    },
+    "res/sound/maoudamashii-fantasy12-loop.mp3": {
+      "sha256": "5a275a88892fe77340ca0cbd5f315e8eeb91f329b95c64b15f0a626d637e7946",
+      "size": 2159587
+    },
+    "res/sound/maoudamashii-fantasy13-loop.mp3": {
+      "sha256": "3fe520bbefdc016050245a7a5c3a1ea2804419f96bb8a7f9477d435623f08f81",
+      "size": 2559439
+    },
+    "res/sound/maoudamashii-fantasy14.mp3": {
+      "sha256": "ae30f19e46ea4e981a457c66e828bffc54609fca804b2d73d03fbc202c62a30f",
+      "size": 2079648
+    },
+    "res/sound/maoudamashii-fantasy15-loop.mp3": {
+      "sha256": "f6ed2c8285fa971f24c10c948d71905b82e0c837761b8ec51863aca40609f6a0",
+      "size": 2239453
+    },
+    "res/sound/maoudamashii-healing17.mp3": {
+      "sha256": "1f7c87dea627124d2fb772b85ec5b0759379a3cd5a8e13029030408321b77471",
+      "size": 3552210
+    },
+    "res/sound/maoudamashii-orchestra15.mp3": {
+      "sha256": "000ebb96b658c7e469a33739a57eebf9f7ed06761f2448bd6f9f3f5125634855",
+      "size": 2391282
+    },
+    "res/sound/music-sources.json": {
+      "sha256": "b0469d50c08b17a894fcf15ae3fe060ffad07435da6b3a5b52ae97c8bdd5fda5",
+      "size": 9234
+    },
+    "res/sound/peritune-backstreet-swing.mp3": {
+      "sha256": "f5025bd4b512babdb2f3fdc6f1f5ce96581403d157ad4128836f956e18b981cd",
+      "size": 6199264
+    },
+    "res/sound/peritune-black-crystal.mp3": {
+      "sha256": "924ac77aed18559e0baba6ffff57f8ea45bac31b8bd93ca75bd2ebee7fcedccc",
+      "size": 4664518
+    },
+    "res/sound/peritune-cackle-cauldro.mp3": {
+      "sha256": "2d469ee090632c3a935086bb27394064423441d626b79bd16f47c4a51f452e58",
+      "size": 5151857
+    },
+    "res/sound/peritune-cerebral-maze.mp3": {
+      "sha256": "295dc728d6b84c1f0fdb84d5248ff9989d6d9fa25bbd1e6b951ac4ba3263ec2f",
+      "size": 2219454
+    },
+    "res/sound/peritune-clay-and-spice.mp3": {
+      "sha256": "fb95420fc3e17bcb551c606ecd1888273d38549d22973b105064886f389140f1",
+      "size": 8813179
+    },
+    "res/sound/peritune-creep.mp3": {
+      "sha256": "99341d1bf2ea805d4d8cb737dfba155ab7edc12eb7696569e17baca28a4f2a90",
+      "size": 3112845
+    },
+    "res/sound/peritune-crimson-moon.mp3": {
+      "sha256": "5946d07e9a4ab9dfbcf1c7ea40ee3d31ed3d3ba92a2a9d32be1c4fd1a136cf3f",
+      "size": 4453240
+    },
+    "res/sound/peritune-cryptic-canvas.mp3": {
+      "sha256": "4fe992e77c0a288ae693bec865b54f07d19faac55b75d68de0114761b2243b2f",
+      "size": 3738530
+    },
+    "res/sound/peritune-dark-moon.mp3": {
+      "sha256": "14a46de0e1ad4dcf932418cc3c96b9dea50b6f25d36e3e35c1e740c5b4e85026",
+      "size": 5004319
+    },
+    "res/sound/peritune-dual-illusions.mp3": {
+      "sha256": "56d48fb7a494f3f6e4627a9f44f15df02efdbadd2d73f2f804373c9260b18c7b",
+      "size": 5294591
+    },
+    "res/sound/peritune-echoed-art.mp3": {
+      "sha256": "469210e620533ea69db3ea1d6680e29f503f878a72a435b5eb8ceced86893f77",
+      "size": 2361772
+    },
+    "res/sound/peritune-foreboding.mp3": {
+      "sha256": "7f72ca54da57001d2f24518c86646cf91091ee7bc89601d4ad2df5292054c215",
+      "size": 6337818
+    },
+    "res/sound/peritune-gentle-brew.mp3": {
+      "sha256": "adab03351484712411460b02f6e84c95bf99057f32900da5c8848a890537e4d8",
+      "size": 4650705
+    },
+    "res/sound/peritune-gilded-bazaar.mp3": {
+      "sha256": "5debf6cd7f069e859d0e405df5f8284e45378fbd2b20ccdd79043b580d7add4e",
+      "size": 4107794
+    },
+    "res/sound/peritune-grief2-musicbox.mp3": {
+      "sha256": "498da24e6c3416956578d4cc05783f7eb2fd4ebf5226051946c956e23858f27e",
+      "size": 4767552
+    },
+    "res/sound/peritune-midnight-masquerade.mp3": {
+      "sha256": "af40199cfe367df53d101a293db8c563657a87bef336aa27d6a6cd889fcf7894",
+      "size": 3552329
+    },
+    "res/sound/peritune-nook-nights.mp3": {
+      "sha256": "e7a97e12fd263b8c250f84cd677cbf099cbb2e52317a606da149418e38ad16ea",
+      "size": 4429416
+    },
+    "res/sound/peritune-obsession.mp3": {
+      "sha256": "38f9258ef3dcc6e93ed60325bdf81a67c6d2f129a3cf9f019ee70c92b437d4b6",
+      "size": 4539130
+    },
+    "res/sound/peritune-recollection.mp3": {
+      "sha256": "b3862efb676d84a748ee1f37e587791133e0343ad88ed1014288d0d83e2a52fd",
+      "size": 5177981
+    },
+    "res/sound/peritune-tender-gaze.mp3": {
+      "sha256": "56da8bb1bbb1748d61bce169c39627887899c49da57ffaca514726d3d13be152",
+      "size": 2400642
+    },
+    "res/sound/sound.csv": {
+      "sha256": "fc991fb51ba70bf2bd762944bdd573d48c43b77c41c56fc783d3ab9e0a4a5dfc",
+      "size": 2242
+    },
+    "res/sound/stronghold-2.mp3": {
+      "sha256": "853e4e3a9992311f19a92cd9f0a8e4f2a0ffc942a43248183b4a4a9130e5d18c",
+      "size": 907389
+    },
+    "yml/Abl.yml": {
+      "sha256": "7b6baadb21ae12f9776cb3ef6ac0e5721b7950288f8bcc7efa8f0d3e63d202d0",
+      "size": 1039
+    },
+    "yml/Audio.yml": {
+      "sha256": "62087596ec377cf2758617d9bf6d648af90a9d10cac7f632fccbb630462a2066",
+      "size": 1462
+    },
+    "yml/Base.yml": {
+      "sha256": "518daddaf40d969ec18f05f93c6efde48dc958d99131a9a26ce66a79000cc96e",
+      "size": 4130
+    },
+    "yml/CFlag.yml": {
+      "sha256": "6cbe68d62e46d840f0d4f67e0696e0911c7f684db558baedcce772d79a1c9b25",
+      "size": 1628
+    },
+    "yml/CStr.yml": {
+      "sha256": "4e712522523c4cc046003e4aff77a09e5b7af7919cd9221d56d14548b1683699",
+      "size": 1127
+    },
+    "yml/C_Relation.yml": {
+      "sha256": "e95e5e21ac02e798a417e7fa632f7020e034264d5c4f39c53997c2f48192f4a1",
+      "size": 158
+    },
+    "yml/C_Relation_Sub.yml": {
+      "sha256": "8abfd28d9274a9ff864adb0f072d11330a3f6f1e7022fd26633f313347049484",
+      "size": 234
+    },
+    "yml/Chara0.yml": {
+      "sha256": "37ee5299a5cabb4a38263b2e5d5207ffa034ebd158877ced506e25bbbff39b3a",
+      "size": 150
+    },
+    "yml/Chara1.yml": {
+      "sha256": "bb7c35ac26e732e8d7347231b4b5ab81a53696730241c16302ed7bb22a11e675",
+      "size": 168
+    },
+    "yml/Chara10.yml": {
+      "sha256": "59d874b675906065e80186d578981e327f3b5168e71554cbfff6033c5ab36619",
+      "size": 178
+    },
+    "yml/Chara100.yml": {
+      "sha256": "a157c8023c1f2d7d705a9bdc60248d96a6c602b50a2fb1fd18143b5815d4e9a6",
+      "size": 186
+    },
+    "yml/Chara11.yml": {
+      "sha256": "e70218e43a50dde3b0dfa55cc6b567527e7557c7da9f5008ea7beeb0745fc914",
+      "size": 169
+    },
+    "yml/Chara12.yml": {
+      "sha256": "6a070d83c7aa7e64b2ebe6727ae2570996331aea362af1779e877092dc15139c",
+      "size": 169
+    },
+    "yml/Chara13.yml": {
+      "sha256": "0616424f86dc78fbb2fc60e2b2bb587623df9b15e27275ddef168f80480b4492",
+      "size": 175
+    },
+    "yml/Chara14.yml": {
+      "sha256": "fc5ff3096f7a505d3a65297698d0707c80968c26dbcf174390991deca3f13f19",
+      "size": 178
+    },
+    "yml/Chara15.yml": {
+      "sha256": "99be9655506390dec957d9cadb02ebeaaf9ec5a7deac8417bcdf2c9e0dbe4ac3",
+      "size": 169
+    },
+    "yml/Chara16.yml": {
+      "sha256": "776a403ef7158061b570e79d1342492a6c6140fc6ff5154342ffe74679d9c10c",
+      "size": 169
+    },
+    "yml/Chara17.yml": {
+      "sha256": "2087c6f038b822ce964fdcf75013bd60f0db9078d5888603c7bc0bb0498b4fb8",
+      "size": 1259
+    },
+    "yml/Chara18.yml": {
+      "sha256": "1de5d08d45b7d6d588d1c322ee04613a189ed291e19b5c1831b566a6d70d23de",
+      "size": 198
+    },
+    "yml/Chara19.yml": {
+      "sha256": "d3249265cbc2c63e6463844ddefad2fa2993ba9b9c948178192a3190caf6e7a5",
+      "size": 198
+    },
+    "yml/Chara2.yml": {
+      "sha256": "419b999514af22eee437876ca221d70f575a64df39dc53aa1896d83d82a8fd87",
+      "size": 174
+    },
+    "yml/Chara20.yml": {
+      "sha256": "88ba44d6761c23663f460b646608f851b62e207e8d56115958c710180dec26cd",
+      "size": 619
+    },
+    "yml/Chara201.yml": {
+      "sha256": "7b47783d86ec08d0a29ea3815c8356c725e17962b81e174b53a67e3797e9f937",
+      "size": 183
+    },
+    "yml/Chara202.yml": {
+      "sha256": "9548fcc5651ce95881743a07d749eedd90c505d464976a4b4af7cb5439a00b93",
+      "size": 194
+    },
+    "yml/Chara203.yml": {
+      "sha256": "f9ae3918e5940bd1c2472a11a9ef1460c109c0ec58b9bf1638ff01f14eff9dfd",
+      "size": 177
+    },
+    "yml/Chara204.yml": {
+      "sha256": "5f687f1efb23dfc2049ef942d5b4009c82605e6587862809d9f9715ee8beba2d",
+      "size": 177
+    },
+    "yml/Chara205.yml": {
+      "sha256": "106b50d7e418fab9da8818e1512c8241d751bd4a64b3933532f8b07ba24ce7eb",
+      "size": 176
+    },
+    "yml/Chara206.yml": {
+      "sha256": "33aaafbd3e50916141bc22da6d3a27e44b84078aacc003ecc6745e7d350c9665",
+      "size": 183
+    },
+    "yml/Chara207.yml": {
+      "sha256": "8f7e640eba42c913dec21882a8132c553900df98dd1b5e61e8ad45b0b92211d8",
+      "size": 177
+    },
+    "yml/Chara208.yml": {
+      "sha256": "8fb4e76286da870dc3b61e406fc813773c9e370c6973f8cb9a6f84b6c8faf332",
+      "size": 177
+    },
+    "yml/Chara209.yml": {
+      "sha256": "2beaaa082ffb69d61b926bd44eba7c09c01017843b42f6531924f2382f405814",
+      "size": 177
+    },
+    "yml/Chara21.yml": {
+      "sha256": "780bb06c207ef967105534a920807cb046ad1e96abdeeb6408586994dc73d93c",
+      "size": 677
+    },
+    "yml/Chara210.yml": {
+      "sha256": "28db3b50c387e48798e6f4bf0db7dc6f80905d9fb46a8283e6eb7c83bcf20f24",
+      "size": 178
+    },
+    "yml/Chara211.yml": {
+      "sha256": "9d08d91e24d9b66da872e718634abf103d273a839f7b03d111ea1a6a32ec165a",
+      "size": 445
+    },
+    "yml/Chara22.yml": {
+      "sha256": "84d95150a8fbfd5f68af8f8427c273346155b5c0e71891b0d045c41662084d99",
+      "size": 663
+    },
+    "yml/Chara23.yml": {
+      "sha256": "4c3a390d271314e3cb9b1299fdc5f9307c4d0c7d2136c343051d58354cf81dd8",
+      "size": 697
+    },
+    "yml/Chara24.yml": {
+      "sha256": "f4f30fc3fa7900f4b57890f2cae422cc02e7e8cebb5c28b247c4bc8188ab2758",
+      "size": 627
+    },
+    "yml/Chara3.yml": {
+      "sha256": "9b0b3aba8c47cb65af104c84af85c7c7f607646ad1cdda819072e20435c69998",
+      "size": 177
+    },
+    "yml/Chara31.yml": {
+      "sha256": "cfc54876c2bbe4c0790684b812a6471f63a188fb9ce81918ece8edd8090a3453",
+      "size": 777
+    },
+    "yml/Chara32.yml": {
+      "sha256": "735baaf5cbf88d7784756eed81376ee107726df31a563c9459ef2bb3d7a7d436",
+      "size": 853
+    },
+    "yml/Chara33.yml": {
+      "sha256": "199baa619c80080835908fda36ab09db450ee480e563c3164dfd9e14b8c5db6b",
+      "size": 964
+    },
+    "yml/Chara34.yml": {
+      "sha256": "52919285d9827da4eab7c104015f37d703ce202fb9fb77c4eecb65456a5cf7d3",
+      "size": 1107
+    },
+    "yml/Chara35.yml": {
+      "sha256": "cc0b448ee4d89a9763f9141a22ddd51c20cbd7764a81613f696a688ca1b817fb",
+      "size": 834
+    },
+    "yml/Chara36.yml": {
+      "sha256": "6a96c34627cfc9e989eea5fc722638dfb15fcc94640d6e5cd91b970fe46c219f",
+      "size": 1380
+    },
+    "yml/Chara37.yml": {
+      "sha256": "44aef489a1d3c62fe57efb945fdfd882d0493dfbf8314920b65fe7396fd33b28",
+      "size": 2810
+    },
+    "yml/Chara4.yml": {
+      "sha256": "bc71e40e8061942c971253d83dfb17ea352f71dd7b17425f81181b1c82a4ebb3",
+      "size": 168
+    },
+    "yml/Chara41.yml": {
+      "sha256": "40b84b14d3849f9cd172208b31fb3463c20e597f2760aaeb1a5d317025e9ebab",
+      "size": 169
+    },
+    "yml/Chara42.yml": {
+      "sha256": "aaf39eb4b50cd410a89bb960875e10a97a3120a81ec6fb0ffafeeebd5d7f9ed0",
+      "size": 175
+    },
+    "yml/Chara43.yml": {
+      "sha256": "d79233f504b281ae359f3c62a7b528bb2bcb8a2948199eddad1334e7afc3899f",
+      "size": 178
+    },
+    "yml/Chara44.yml": {
+      "sha256": "280e3b25ec72dc5c4a35c166b5e783ed32359401761ef9593dd4d444250f8909",
+      "size": 169
+    },
+    "yml/Chara45.yml": {
+      "sha256": "48e2f7d17510c1aa59734b9c50484399776df43c6eec785135ef3bdfac9a73a2",
+      "size": 169
+    },
+    "yml/Chara46.yml": {
+      "sha256": "c4b7dd145131c14267fc945e0e8a9343d2d0726d24252a04d6f748d7b4b44ba1",
+      "size": 178
+    },
+    "yml/Chara47.yml": {
+      "sha256": "6054ef5cf2f46984749427b67598679e94c462c63139c7ff53ba615511e0d08c",
+      "size": 169
+    },
+    "yml/Chara48.yml": {
+      "sha256": "d89a34bd78d74f5c2b0fda5308640e9bb6d2a876e94c7dbfd31dc011dd4f99da",
+      "size": 169
+    },
+    "yml/Chara49.yml": {
+      "sha256": "cf4b5fd02df1546fddfe49420d83c8db77415908e78ad738a4d1e17460d5f992",
+      "size": 175
+    },
+    "yml/Chara5.yml": {
+      "sha256": "4ba94cce4a734021a2be9222efcd2a38a29fc39392792c3d5552f75ea78e2ada",
+      "size": 168
+    },
+    "yml/Chara50.yml": {
+      "sha256": "3de036ac203d9576f8a15f3fdf766144c4b199d035c21889539629c0ea9a6c83",
+      "size": 178
+    },
+    "yml/Chara51.yml": {
+      "sha256": "aa11c5adda49b6c7e36060de93580403e6eae4034a9ad1f0a2443fec5c2d9951",
+      "size": 169
+    },
+    "yml/Chara52.yml": {
+      "sha256": "a977207c14fd61b4e2ad4a346936519a5e9cd7472020e976501e7a15aa4fa464",
+      "size": 169
+    },
+    "yml/Chara53.yml": {
+      "sha256": "5de6837be26d3c6614a5490221dff3726c38479fff6986fd193ffc8392f6ef99",
+      "size": 175
+    },
+    "yml/Chara54.yml": {
+      "sha256": "79b648eaf87d39f90a7e1eba0c1bed6846937bcb943a95be8b1ca842fc9050c6",
+      "size": 178
+    },
+    "yml/Chara55.yml": {
+      "sha256": "fe8ed04df99ffc8c8c4bed3501b64447235e45ad38c712d0622535f20d863216",
+      "size": 169
+    },
+    "yml/Chara56.yml": {
+      "sha256": "5b3f23b242760876f9e7ab19c2f469a98e69ddf9fa7902c492913b84bdf37d32",
+      "size": 169
+    },
+    "yml/Chara57.yml": {
+      "sha256": "f0db8ebca95080fc2fe889f3b1d06c61a09ef65eb5720fc8eebca67f098939d6",
+      "size": 169
+    },
+    "yml/Chara58.yml": {
+      "sha256": "31103ec80e44e6cfc4b45b279144e11831335a91df49e8e383a71602c2ebbfd2",
+      "size": 175
+    },
+    "yml/Chara59.yml": {
+      "sha256": "5b1d127854acc771b47a292108be1a18e3ba44491445b0914dece1a750fca0fd",
+      "size": 178
+    },
+    "yml/Chara6.yml": {
+      "sha256": "da07cd31665f3e25ecbc87c0c98167c5d5080accd3f8f7fc9e36dc23f03263dc",
+      "size": 177
+    },
+    "yml/Chara60.yml": {
+      "sha256": "2d2ea86f0dc0c907f6ce2e84cf6084c346f2df10c0cba8e51209662aa4fa6cde",
+      "size": 169
+    },
+    "yml/Chara61.yml": {
+      "sha256": "0daa46b8f5d0287bf9795d88297f12309df911b0a7139e2b5bd9e1301a5d13e3",
+      "size": 169
+    },
+    "yml/Chara62.yml": {
+      "sha256": "2cb9ce93c667fd405fec4cb79b4c1d84b3ae28c71c5e465b13b0cc141d008d80",
+      "size": 178
+    },
+    "yml/Chara63.yml": {
+      "sha256": "91c5bf8e65c43e0cfff95599337c0ae8187efa1a4f39ea8d33c3061605fb3a33",
+      "size": 169
+    },
+    "yml/Chara64.yml": {
+      "sha256": "ad4c399d1a2ba00d2b6f2a0ba62f4c4acd998eb76c6b5480eb558e2ec8fe7957",
+      "size": 169
+    },
+    "yml/Chara65.yml": {
+      "sha256": "868a00b52d7585c2657d5cb8f7f19f9e187f676421f3122b54f2757a15a017ca",
+      "size": 175
+    },
+    "yml/Chara66.yml": {
+      "sha256": "5f1163f4a1c4871341b8b5bcdd59bdbce979773f3ab93a637025452b336b77f1",
+      "size": 178
+    },
+    "yml/Chara67.yml": {
+      "sha256": "5dc7269e91185efec20174b729f1196a1dcb826d2a775547b6da5943e3a6e3c0",
+      "size": 169
+    },
+    "yml/Chara68.yml": {
+      "sha256": "6a92132d527b8462e317d262ae44e3962bdd2fa41e08e185ffe65f10049b4b00",
+      "size": 169
+    },
+    "yml/Chara69.yml": {
+      "sha256": "632bee5055101316e737f4c8ea49214840f21d966d0b3df4e585f74a5e68346b",
+      "size": 175
+    },
+    "yml/Chara7.yml": {
+      "sha256": "8c1f9dded628af67d422a6002960e485c2b14ff2fa6d8eac27b25ddfe729e2cd",
+      "size": 168
+    },
+    "yml/Chara70.yml": {
+      "sha256": "1ef59cab2bab3088ce69b17e086f987d1180e515d20ead66f87bc4557f663c52",
+      "size": 178
+    },
+    "yml/Chara71.yml": {
+      "sha256": "25ab1a7c5518e5f71e248c49fbae3e501c948399b5d6f53c45e03563cfc3c882",
+      "size": 169
+    },
+    "yml/Chara72.yml": {
+      "sha256": "870a48bbd7d0a754628c034e85027cbaa54c8e19b209cbc52361905b95f590e9",
+      "size": 169
+    },
+    "yml/Chara73.yml": {
+      "sha256": "3b4b3273e5eff409bb01a7a68040a89d7be3b1b584fb62cce9643550f0ef0d43",
+      "size": 169
+    },
+    "yml/Chara74.yml": {
+      "sha256": "1bf7bbfe4768ee0da333fd7fbc6b5e0806769f899c10f93f366ab6a4d5f9c6b2",
+      "size": 175
+    },
+    "yml/Chara75.yml": {
+      "sha256": "1fb83fefa5816e1a851636391e5d0c9983e9f7203f0a5462cfe273ffe2c5313c",
+      "size": 178
+    },
+    "yml/Chara76.yml": {
+      "sha256": "567f636b1366abdea02606d4c651c1438c58a2c462e03f3b96f53d7e6fe5b836",
+      "size": 169
+    },
+    "yml/Chara77.yml": {
+      "sha256": "c3c699a3b055b3197b181ff1cceb6c4f9db41d988e61dd3fa666bb9ad3b4ccbc",
+      "size": 169
+    },
+    "yml/Chara78.yml": {
+      "sha256": "aa6ff52aecdcd7dd05b9f291e442d21bbd6d0cce585ea582e1340013a5083914",
+      "size": 178
+    },
+    "yml/Chara79.yml": {
+      "sha256": "56b808cad83d3c349f877f06df0748f883c8b24d2dc6a6b8cedc34c351857091",
+      "size": 169
+    },
+    "yml/Chara8.yml": {
+      "sha256": "b414c1289bcd494f2b1a02bcd47f92df5ab8b5be27e6f51f076e8f6e984f26ab",
+      "size": 168
+    },
+    "yml/Chara80.yml": {
+      "sha256": "7d363e619f23b29ba5cdb3a8f09dc4bd00e2c171cb0adcd87fb0d06477bdb026",
+      "size": 169
+    },
+    "yml/Chara81.yml": {
+      "sha256": "97191d72fe5095ecadf7af5e137d00091dd6861db94f484b05d864b9aae4111a",
+      "size": 175
+    },
+    "yml/Chara82.yml": {
+      "sha256": "d0fa8918297b1b88242f1f394c506b8a3931347c659cd8055b71312f5815d3c0",
+      "size": 178
+    },
+    "yml/Chara83.yml": {
+      "sha256": "7e6b2a39211a9a76973fc2684e024b1a0e108ece8b0385c3a0fd5d83da507006",
+      "size": 169
+    },
+    "yml/Chara84.yml": {
+      "sha256": "800d5225f45209cb70fe622f6a7d971507fa3ad43aa61ab1394611029c8d2475",
+      "size": 169
+    },
+    "yml/Chara85.yml": {
+      "sha256": "6456f70acfaecd905d55ce9af65a40cd7d816ba87302c4cdbd169af739cef666",
+      "size": 175
+    },
+    "yml/Chara86.yml": {
+      "sha256": "3e6f8861b8ec7b370203fb676fbf87cf7c183eef906fe4f193c8e4c67d2440b1",
+      "size": 178
+    },
+    "yml/Chara87.yml": {
+      "sha256": "e6a94d6c648cfa77f887d9d06aef91a64b800f9b65e00b193facd3e0091ae80b",
+      "size": 169
+    },
+    "yml/Chara88.yml": {
+      "sha256": "d2a517d3c7a9ab28c3ec2fae838941b774518f45f16a197c977112d67b2be74f",
+      "size": 169
+    },
+    "yml/Chara9.yml": {
+      "sha256": "5a2fcc25086f637ed8685e5795834f2d7d5b21899332d9f821880ab19b8fae7f",
+      "size": 174
+    },
+    "yml/DA.yml": {
+      "sha256": "46ac742e25f8de3be6f7c284e8ff3ce9a6f08c61fc36b874d82ff5e68047c00d",
+      "size": 1326
+    },
+    "yml/DB.yml": {
+      "sha256": "b3b37573e862e9c06824ab45e8ebe029dbda381adc5977e238be53e009a85169",
+      "size": 1554
+    },
+    "yml/DC.yml": {
+      "sha256": "bf3f927a8d681038a4182d767bdd49e1bf5fc79255fbb17c8346ad569daa3564",
+      "size": 1117
+    },
+    "yml/E.yml": {
+      "sha256": "ce4b201a9658911ec91b778d32e3a0619f63ee20ae74396cdd662bc3a6dcbfc1",
+      "size": 3432
+    },
+    "yml/Equip.yml": {
+      "sha256": "40bc12409fc23fa82214887db88712c17ef9ac79455e07f82f1ee63543b1da00",
+      "size": 199
+    },
+    "yml/Ex.yml": {
+      "sha256": "411b309a693b0086eed34405f60994e47b8862b205633b311b48701de3c970b4",
+      "size": 454
+    },
+    "yml/ExFlag.yml": {
+      "sha256": "ef73dcf36ba8431020586cb82dd90050b84bcdd70660c380f4983c0a66155160",
+      "size": 13903
+    },
+    "yml/Ex_Talent.yml": {
+      "sha256": "61e330bb550c80ffebd4e945a0897988caf65452768ba943a6623c9468edec90",
+      "size": 2254
+    },
+    "yml/Exp.yml": {
+      "sha256": "fb6c00f666ff7bbcfdf44ad6b33842dde06663993c48b4b5308321b6eb0a1479",
+      "size": 4380
+    },
+    "yml/Flag.yml": {
+      "sha256": "425b9268575f446f1d9141a6cc27692562cb564fa9db4e8bddf1190336eff550",
+      "size": 23655
+    },
+    "yml/GameBase.yml": {
+      "sha256": "61d3d25e45d0b6f1cf79f37622e50854f740681fe65579819d37dabf71744007",
+      "size": 69078
+    },
+    "yml/Global.yml": {
+      "sha256": "8822cd47203597c3fca44fd5be976ebe257385f59e8a3d07095f8302891f1254",
+      "size": 5093
+    },
+    "yml/Item.yml": {
+      "sha256": "942118ea5a175bcb187ae613733989dd3e5c85e7a508612504d9e6965844dca9",
+      "size": 15531
+    },
+    "yml/Mark.yml": {
+      "sha256": "a246759359ebdf9e4b59baf1309467713426fbcec7636f451b2ecdc07d14130b",
+      "size": 477
+    },
+    "yml/ModSave.yml": {
+      "sha256": "456f5cb2c1a10ae56ba42116beb97d44a28c24b08771826d803f70ae2a08350b",
+      "size": 1902
+    },
+    "yml/NOITEM.yml": {
+      "sha256": "79d882116c7cf23cb27136531f47313b1583940433de657daaefb764c33e0e44",
+      "size": 884
+    },
+    "yml/NameList.yml": {
+      "sha256": "294c2a32e4dba9629d232aa450faa553e4cbc7b45a833256c018b00e4284627c",
+      "size": 97002
+    },
+    "yml/Palam.yml": {
+      "sha256": "3d312bd3311bf8b69852ae09bc6bbcb5c904c608a94d465ad249838436c95a63",
+      "size": 1888
+    },
+    "yml/PortCFlag.yml": {
+      "sha256": "7857a3d1fb0bbc77c11d40eb82d3cdd6ec79a3a7b58604b184d326c0e41202a8",
+      "size": 16114
+    },
+    "yml/Source.yml": {
+      "sha256": "5735e72118c16b7cf40dce6301a53d05f3cc91dee7cc321c6770c767ee3f7e74",
+      "size": 792
+    },
+    "yml/Stain.yml": {
+      "sha256": "8eef8937354b9ef13c25385bb88ce31f009ceb6eefcb6e957405e151f446a688",
+      "size": 2877
+    },
+    "yml/T.yml": {
+      "sha256": "6a90599b02caa137bc27bc19c56daf4bcea4acba8856eac53222877dc9655f2a",
+      "size": 836
+    },
+    "yml/TEquip.yml": {
+      "sha256": "4fbbb1b72179a55341f5958b7704e475ac1f6ffeed8a3a30400abe9d17bdf9bd",
+      "size": 1163
+    },
+    "yml/TFlag.yml": {
+      "sha256": "08b6d3717c7a21f3d27129a7f7fd2c2218c3ad7f9f88d8abec8a6e9fc995597b",
+      "size": 971
+    },
+    "yml/TStr.yml": {
+      "sha256": "77b32dac6ae73c178a18ca4d86aa8ef633600d9f35b73b62e6f4ae7d081ee21f",
+      "size": 2439
+    },
+    "yml/Talent.yml": {
+      "sha256": "8c2d8fa1becf244fcf354a3ee3bcd5cc666e60f2ec4cce1e6c677e30e654162a",
+      "size": 11082
+    },
+    "yml/TrainAlias.yml": {
+      "sha256": "3d0fffc3aed434227533c920e15ae87e3fda45c33757ffd10c9abff76deccdb2",
+      "size": 1721
+    },
+    "yml/TrainCommand.yml": {
+      "sha256": "d7d0e3e241403fec6c76df9a9ffdf4594b05213f43350566fa54733a0d671fb2",
+      "size": 7310
+    },
+    "yml/VideoArchive.yml": {
+      "sha256": "04fec10ee447980fc2b963f91bef5f5affb547a4415c6f85a710584bcce07938",
+      "size": 358
+    },
+    "yml/_config.json": {
+      "sha256": "c7a24a92537c2f2fd82d428a7908701db2be2a622229cc7c66504edf8b609d8f",
+      "size": 395
+    },
+    "yml/_fixed.json": {
+      "sha256": "4b17686186cf03d327ed41921f33c43a5a67506284e373783d7d466631eccf31",
+      "size": 159
+    }
+  }
+}

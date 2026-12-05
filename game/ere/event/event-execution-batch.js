@@ -89,7 +89,6 @@ const { get_job_name } = require('#/page/page-select-target');
 const { banishment } = require('#/event/event-banishment');
 const {
   apply_prestige,
-  archive_slot_of,
   dispose_character,
   get,
   is_pending_removal,
@@ -268,8 +267,7 @@ async function next_tagged(method) {
  * 进行处刑 的 4 号分支：做成肉便器。与旧 exucution 的同段
  * （event-execution.js 的 make_toilet）三处不同：本作改写版用 SHE(A) 代
  * 硬编码「她」、C 敏感段按扶她/男人分支阴茎文案、
- * SUISEI_STR:A 按书架槽位记标题（槽位 = 该角色在角色数组里的下标，
- * event-execution-common.js 的 archive_slot_of）。结尾接公共结算（装备
+ * SUISEI_STR 按水晶球录像开关统一由 video_maturo() 写入首个空槽。结尾接公共结算（装备
  * 回收 + 除名 + 经验），经验文案用本文件的写法。
  * @param {number} cid
  */
@@ -414,7 +412,6 @@ async function make_toilet(cid) {
   const title = `肉便器${name}`;
   if (family_id >= 0) era.set(`cstr:${family_id}:5`, title);
   era.set('tstr:30', title);
-  era.set(`videoarchive:${archive_slot_of(cid)}`, title); // SUISEI_STR:A
   video_maturo(cid);
   return dispose_character(cid, {
     experience_message: (experience) =>
@@ -444,7 +441,6 @@ async function keep_as_soldier(cid) {
   const title = `魔王傀儡${name}`;
   era.set(`cstr:${cid}:30`, title); // CSTR:30（无下标 = TARGET）
   era.set('tstr:30', title);
-  era.set(`videoarchive:${archive_slot_of(cid)}`, title); // SUISEI_STR:A
   chara(cid).patch.待处刑标签 = 0;
   video_maturo2(cid);
 }
@@ -469,7 +465,6 @@ async function keep_on_display(cid) {
   const title = `魔族公厕${name}`;
   era.set(`cstr:${cid}:30`, title);
   era.set('tstr:30', title);
-  era.set(`videoarchive:${archive_slot_of(cid)}`, title); // SUISEI_STR:A
   video_maturo2(cid);
 }
 

@@ -17,7 +17,7 @@ const {
   get_origin_faction,
 } = require('#/chara/chara-category');
 const { n_breast_grow } = require('#/chara/chara-pregnancy');
-const { archive_slot_of, she } = require('#/event/event-execution-common');
+const { she } = require('#/event/event-execution-common');
 const { video_maturo2 } = require('#/system/stronghold/sell-video');
 const { chara } = require('#/facade/chara');
 const { chara_callname } = require('#/utils/callname-utils');
@@ -584,7 +584,6 @@ async function run_living_modification_menu(cid, rand_n = default_rand) {
       const title = `魔界乳畜${name}`;
       era.set(`cstr:${cid}:30`, title);
       era.set('tstr:30', title);
-      era.set(`videoarchive:${archive_slot_of(cid)}`, title);
       video_maturo2(cid);
       try {
         const { call_handler } = require('#/system/event-bus-lite');
@@ -640,7 +639,6 @@ async function run_living_modification_menu(cid, rand_n = default_rand) {
       const title = `游街败犬${name}`;
       era.set(`cstr:${cid}:30`, title);
       era.set('tstr:30', title);
-      era.set(`videoarchive:${archive_slot_of(cid)}`, title);
       video_maturo2(cid);
       try {
         const { call_handler } = require('#/system/event-bus-lite');
@@ -687,7 +685,6 @@ async function run_living_modification_menu(cid, rand_n = default_rand) {
       const title = `匣中人彘${name}`;
       era.set(`cstr:${cid}:30`, title);
       era.set('tstr:30', title);
-      era.set(`videoarchive:${archive_slot_of(cid)}`, title);
       video_maturo2(cid);
       try {
         const { call_handler } = require('#/system/event-bus-lite');
@@ -729,7 +726,6 @@ async function run_living_modification_menu(cid, rand_n = default_rand) {
       const title = `淫纹苗床${name}`;
       era.set(`cstr:${cid}:30`, title);
       era.set('tstr:30', title);
-      era.set(`videoarchive:${archive_slot_of(cid)}`, title);
       video_maturo2(cid);
       try {
         const { call_handler } = require('#/system/event-bus-lite');

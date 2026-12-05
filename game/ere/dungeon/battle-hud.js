@@ -796,6 +796,7 @@ function create_tower_battle_session(opts = {}) {
   const enemy_class_tag = mode === 'duel' ? resolve_class_tag(enemy_cid) : 'generic';
   const flavor_director = create_flavor_director({
     mode,
+    is_expedition: is_expedition_party,
     leader_cid,
     enemy_cid,
     leader_class: leader_class_tag,

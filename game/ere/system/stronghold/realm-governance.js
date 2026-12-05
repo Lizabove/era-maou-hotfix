@@ -218,12 +218,7 @@ async function set_decree(realm, decree, opts = {}) {
       try {
         const scenes = require('#/event/governance-scenes');
         if (typeof scenes.on_governance_decree_harsh === 'function') {
-          await scenes.on_governance_decree_harsh(realm, {
-            prev_decree: prev,
-            old_stability: cur_stab,
-            stability: new_stab,
-            governor_cid: get_governor_cid(realm),
-          });
+          await scenes.on_governance_decree_harsh(realm, cur_stab, new_stab);
         }
       } catch (_) {}
     }
@@ -264,8 +259,8 @@ function is_native_governor(realm, cid = undefined) {
   const target_cid = cid === undefined ? get_governor_cid(realm) : cid;
   if (!target_cid || target_cid <= 0) return false;
   const native_no = REALMS[realm].native_no;
-  const chara_no = Number(era.get(`no:${target_cid}`) || target_cid);
-  return (target_cid === native_no || chara_no === native_no) && is_fallen(target_cid);
+  // ere 引擎中角色 cid 本身即为固定预设号，不存在 no:<cid> 表（era.get('no:N') 实际读取全局在籍数组下标 N）
+  return target_cid === native_no && is_fallen(target_cid);
 }
 
 function is_benevolent_active(realm) {
@@ -306,10 +301,11 @@ async function grant_dragon_regalia_if_eligible() {
   try {
     const scenes = require('#/event/governance-scenes');
     if (typeof scenes.on_dragon_regalia_tribute === 'function') {
-      await scenes.on_dragon_regalia_tribute({
-        items: DRAGON_REGALIA_ITEMS.slice(),
-        governor_cid: get_governor_cid(3),
-      });
+      const gov_cid = get_governor_cid(3);
+      await scenes.on_dragon_regalia_tribute(
+        gov_cid,
+        is_native_governor(3, gov_cid),
+      );
     }
   } catch (_) {}
   return true;
@@ -432,6 +428,27 @@ function recall_governor(realm) {
   return cur_cid;
 }
 
+async function recall_governor_with_scene(realm) {
+  const cur_cid = get_governor_cid(realm);
+  if (!cur_cid) return 0;
+  const is_native = is_native_governor(realm, cur_cid);
+  const days = era.get(`portcflag:${cur_cid}:${PORTCFLAG_GOV_DAYS}`) || 0;
+  const favor_gain = Math.min(200, Math.max(0, Math.floor(days * (is_native ? 3 : 2))));
+  era.set(`cflag:${cur_cid}:1`, 0);
+  era.set(`portcflag:${cur_cid}:${PORTCFLAG_GOV_REALM}`, 0);
+  era.set(`portcflag:${cur_cid}:${PORTCFLAG_GOV_DAYS}`, 0);
+  if (favor_gain > 0) {
+    era.add(`cflag:${cur_cid}:2`, favor_gain);
+  }
+  try {
+    const scenes = require('#/event/governance-scenes');
+    if (typeof scenes.on_governor_recall === 'function') {
+      await scenes.on_governor_recall(realm, cur_cid, is_native, days, favor_gain);
+    }
+  } catch (_) {}
+  return cur_cid;
+}
+
 async function appoint_governor(realm, cid) {
   if (!is_valid_realm(realm) || !is_realm_conquered(realm)) return false;
   if (!can_be_governor(cid)) return false;
@@ -440,13 +457,17 @@ async function appoint_governor(realm, cid) {
   era.set(`portcflag:${cid}:${PORTCFLAG_GOV_REALM}`, realm);
   if (era_flag.target === cid) era_flag.target = -1;
   if (era_flag.assi === cid) era_flag.assi = -1;
+  if ((era.get('flag:1') || 0) === cid) era.set('flag:1', -1);
+  if ((era.get('flag:2') || 0) === cid) era.set('flag:2', -1);
 
   try {
     const scenes = require('#/event/governance-scenes');
-    if (typeof scenes.on_governor_appoint === 'function') {
-      await scenes.on_governor_appoint(realm, cid, {
-        is_native: is_native_governor(realm, cid),
-      });
+    if (typeof scenes.on_governor_dispatch === 'function') {
+      await scenes.on_governor_dispatch(
+        realm,
+        cid,
+        is_native_governor(realm, cid),
+      );
     }
   } catch (_) {}
 
@@ -463,8 +484,8 @@ async function appoint_governor(realm, cid) {
     set_status_mask(mask | STATUS_BIT_FOUR_QUEENS);
     try {
       const scenes = require('#/event/governance-scenes');
-      if (typeof scenes.on_four_native_governors_united === 'function') {
-        await scenes.on_four_native_governors_united();
+      if (typeof scenes.on_all_four_native_harmony === 'function') {
+        await scenes.on_all_four_native_harmony();
       }
     } catch (_) {}
   }
@@ -526,14 +547,15 @@ async function execute_suppress(realm, sacrifice_cid = 0, rand = default_rand) {
   try {
     const scenes = require('#/event/governance-scenes');
     if (typeof scenes.on_governance_suppress === 'function') {
+      const gov_cid = get_governor_cid(realm);
       await scenes.on_governance_suppress(realm, {
-        old_stability: old_stab,
-        stability: new_stab,
-        mp_cost: cost.mp_cost,
-        monsters_cost: cost.monsters_cost,
-        sacrificed_name,
+        sacrifice_cid: use_sacrifice ? sacrifice_cid : 0,
+        sacrifice_name: sacrificed_name,
+        gov_cid,
+        is_native: is_native_governor(realm, gov_cid),
+        stab_gain: cost.stab_gain,
         prestige_gain: cost.prestige_gain,
-        loot_gold,
+        seized_gold: loot_gold,
       });
     }
   } catch (_) {}
@@ -577,13 +599,13 @@ async function execute_appease(realm) {
   try {
     const scenes = require('#/event/governance-scenes');
     if (typeof scenes.on_governance_appease === 'function') {
+      const gov_cid = get_governor_cid(realm);
       await scenes.on_governance_appease(realm, {
-        old_stability: old_stab,
-        stability: new_stab,
+        gov_cid,
+        is_native: is_native_governor(realm, gov_cid),
         gold_cost: cost.gold_cost,
-        discount_pct: cost.discount_pct,
+        stab_gain: cost.stab_gain,
         prestige_gain: cost.prestige_gain,
-        governor_cid: get_governor_cid(realm),
       });
     }
   } catch (_) {}
@@ -851,8 +873,8 @@ async function settle_ten_day_governance(rand = default_rand) {
     const rebel_realms = conquered.filter((r) => get_stability(r) <= 19);
     try {
       const scenes = require('#/event/governance-scenes');
-      if (typeof scenes.on_first_rebellion_alert === 'function') {
-        await scenes.on_first_rebellion_alert(rebel_realms);
+      if (typeof scenes.on_governance_rebellion_alert === 'function') {
+        await scenes.on_governance_rebellion_alert(rebel_realms);
       }
     } catch (_) {}
   }
@@ -922,6 +944,7 @@ module.exports = {
   get_sacrifice_candidates,
   appoint_governor,
   recall_governor,
+  recall_governor_with_scene,
   execute_suppress,
   execute_appease,
   tick_governor_daily,

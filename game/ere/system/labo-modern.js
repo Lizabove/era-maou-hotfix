@@ -375,6 +375,7 @@ function get_state_label(cid) {
     10: '育儿室',
     11: '召唤醉',
     12: '异界远征',
+    13: '界域总督',
   };
   return map[st] || `状态#${st}`;
 }
@@ -411,7 +412,7 @@ function build_gene_imprint_options(subject_cid) {
       id > 0 &&
       id !== subject_cid &&
       base(id, 0) >= 1 &&
-      cflag(id, 1) !== 2 &&
+      cflag(id, 1) === 0 &&
       (talent(id, 85) !== 0 || talent(id, 76) !== 0),
   );
   const money = era_flag.money;
@@ -509,7 +510,7 @@ function build_labo_ui_payload(subject_cid, last_notice = null) {
   const isMaster = cid === MASTER;
   const isMale = talent(cid, 122) !== 0;
   const isFuta = talent(cid, 121) !== 0;
-  const isEnemy = cflag(cid, 1) === 2;
+  const isEnemy = cflag(cid, 1) === 2 || cflag(cid, 1) === 13;
   const bw = isMaster
     ? { erosion: 0, stage: 0, label: '魔王本体', color: '#88ff88', desc: '魔王本人不受洗脑侵蚀。' }
     : get_brainwash_status(cid);
@@ -1492,6 +1493,9 @@ async function handle_labo_modern_action(acc, current_subject, rand, legacy_hand
     const isMale = talent(cid, 122) !== 0;
     const isFuta = talent(cid, 121) !== 0;
     const isEnemy = cflag(cid, 1) === 2;
+    if (!isMaster && cflag(cid, 1) === 13) {
+      return warn(`${name}正在界域总督府驻守，无法在秘密实验室进行操作。`);
+    }
     const discount = has_maou_talent('2B') ? 0.75 : 1.0;
 
     switch (code) {
@@ -1959,6 +1963,9 @@ async function handle_labo_modern_action(acc, current_subject, rand, legacy_hand
     const isMaster = cid === MASTER;
     const isMale = talent(cid, 122) !== 0;
     const isFuta = talent(cid, 121) !== 0;
+    if (!isMaster && cflag(cid, 1) === 13) {
+      return warn(`${name}正在界域总督府驻守，无法在秘密实验室进行操作。`);
+    }
     const isEnemy = cflag(cid, 1) === 2;
     const discount = has_maou_talent('2B') ? 0.75 : 1.0;
 
@@ -2171,7 +2178,7 @@ async function handle_labo_modern_action(acc, current_subject, rand, legacy_hand
               did > 0 &&
               did !== cid &&
               base(did, 0) >= 1 &&
-              cflag(did, 1) !== 2 &&
+              cflag(did, 1) === 0 &&
               (talent(did, 85) !== 0 || talent(did, 76) !== 0) &&
               talent(did, entry.id) !== 0,
           );

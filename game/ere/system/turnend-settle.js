@@ -249,7 +249,7 @@ on('EVENTTURNEND', async () => {
         chara(cid).dungeon.气力 = era.get(`maxbase:${cid}:1`) || 0;
       }
 
-      if (![2, 3, 7, 8, 9, 10, 11, 12].includes(chara(cid).invasion.状态)) {
+      if (![2, 3, 7, 8, 9, 10, 11, 12, 13].includes(chara(cid).invasion.状态)) {
         chara(cid).invasion.状态 = 0;
       }
 

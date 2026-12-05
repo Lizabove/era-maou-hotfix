@@ -160,10 +160,9 @@ function archive_slot_of(cid) {
 
 function archive_fate(cid, fate) {
   const title = `${fate}${chara_callname(cid)}`;
-  // TSTR:30 = VIDEO_MATURO 的一次性标题；SUISEI_STR 是录像书架，槽位取角色
-  // 在已加入列表中的位置（archive_slot_of 的注释）。
+  // TSTR:30 = VIDEO_MATURO 的一次性标题；写入录像书架与开启判定统一交给
+  // video_maturo(cid)（只在水晶球保存开关开启时写入首个空槽，避免双重写入与覆盖已有槽位）。
   era.set('tstr:30', title);
-  era.set(`videoarchive:${archive_slot_of(cid)}`, title);
   video_maturo(cid);
 }
 

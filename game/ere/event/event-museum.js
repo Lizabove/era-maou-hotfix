@@ -10,10 +10,7 @@ const { search_family } = require('#/chara/chara-family');
 const { template_no_of } = require('#/chara/chara-pregnancy');
 const { museum_koujo } = require('#/kojo/kojo-system');
 const { party_char_del } = require('#/dungeon/dungeon-party');
-const {
-  archive_slot_of,
-  remove_character_later,
-} = require('#/event/event-execution-common');
+const { remove_character_later } = require('#/event/event-execution-common');
 const { equip_get } = require('#/system/equip/equip-lookup');
 const { video_maturo } = require('#/system/stronghold/sell-video');
 const { chara } = require('#/facade/chara');
@@ -1475,10 +1472,8 @@ async function museum(a, rand_n = default_rand) {
   }
 
   const archive_title = `${maturo}${chara_callname(a)}`;
-  // TSTR:30 = VIDEO_MATURO 的一次性标题；SUISEI_STR 是录像书架，槽位取角色
-  // 在已加入列表中的位置（event-execution-common.js 的 archive_slot_of）。
+  // TSTR:30 = VIDEO_MATURO 的一次性标题；写入录像书架由 video_maturo 统一判定首个空槽。
   era.set('tstr:30', archive_title);
-  era.set(`videoarchive:${archive_slot_of(a)}`, archive_title);
   video_maturo(a);
 
   const target_chara = chara(a);

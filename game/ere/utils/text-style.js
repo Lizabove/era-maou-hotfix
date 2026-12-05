@@ -621,12 +621,12 @@ function install() {
       if (lineCount === undefined) {
         current_batch_button_ops = [];
         last_completed_button_ops = [];
+        active_skip_listener = null;
       } else if (Number(lineCount) <= 0) {
         return Promise.resolve(
           typeof era.getLineCount === 'function' ? era.getLineCount() : 0,
         );
       }
-      active_skip_listener = null;
       const run_one_clear = () => {
         real_input_depth += 1;
         let p;

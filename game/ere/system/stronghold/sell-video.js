@@ -449,7 +449,7 @@ function video_shelf(no_page, num_page, content_count) {
       });
       shown += 1;
     }
-    if (shown % 3 === 0 || (index === end - 1 && row.length > 0)) {
+    if ((row.length > 0 && shown % 3 === 0) || (index === end - 1 && row.length > 0)) {
       era.printMultiColumns(row);
       row = [];
     }

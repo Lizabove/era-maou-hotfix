@@ -92,6 +92,10 @@ async function marriage_day(cid, rand = default_rand, restart_turnend = true) {
   if (marriage_type === 902) {
     lover_type = view.dungeon.恋人;
     spouse_name = lover_display_name(lover_type);
+  } else if (marriage_type === 900) {
+    spouse_name = '野狗';
+  } else if (marriage_type === 901) {
+    spouse_name = '你';
   } else if ((marriage_partner_character(cid) || 0) > 0) {
     marriage_chara = search_family(cid, 'MARRIAGE');
     spouse_name = marriage_chara < 0 ? '奴隶' : name_of(marriage_chara);
@@ -99,10 +103,6 @@ async function marriage_day(cid, rand = default_rand, restart_turnend = true) {
     monster_data(marriage_type, 5, -1, -1, -1, rand);
     monster_kind = e_get(507);
     spouse_name = item_name(monster_id);
-  } else if (marriage_type === 900) {
-    spouse_name = '野狗';
-  } else if (marriage_type === 901) {
-    spouse_name = '你';
   } else {
     marriage_chara = search_family(cid, 'MARRIAGE');
     spouse_name = marriage_chara < 0 ? '奴隶' : name_of(marriage_chara);

@@ -104,6 +104,7 @@ const {
   resolve_modern_tab,
 } = require('#/utils/train-ui-payload');
 const { log_caught_error } = require('#/utils/safe-catch');
+const { chara_callname } = require('#/utils/callname-utils');
 
 /** MASTER：魔王主角，恒为角色 0（CONTEXT.md） */
 const MASTER = 0;

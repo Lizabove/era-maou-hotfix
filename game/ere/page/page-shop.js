@@ -57,6 +57,8 @@ const { dungeon_info2, enemy_exist2 } = require('#/page/page-dungeon-info2');
 const { with_style } = require('#/utils/text-style');
 const { infrastructure } = require('#/page/page-infrastructure');
 const { bank_page, bank_ptj_menu, ptj_page } = require('#/page/page-bank');
+const { run_lulum_ledger } = require('#/page/page-ledger');
+const { with_ledger_scope } = require('#/system/ledger');
 const { run_halfday_hub } = require('#/page/page-halfday-hub');
 const { item_shop_trap } = require('#/page/page-shop-trap');
 const { item_shop_siege, upgrade_siege_weapon } = require('#/page/page-shop-siege');
@@ -448,7 +450,9 @@ async function usershop(result) {
     // DUNGEON_INFO_MAP（DUNGEON_SETUP.ERB:8-11），本项目从未移植那个界面；
     // 模式封存后 102 恒走本界面，不再分流。按钮文案恒「地下城」
     // （page-main-menu.js 的 [102] 段）。
-    await with_scene(SCENE.DUNGEON, () => dungeon_info2());
+    await with_ledger_scope('shop_build', '地下城布防与修建', () =>
+      with_scene(SCENE.DUNGEON, () => dungeon_info2()),
+    );
   } else if (result === 103) {
     // 处刑：batch_execution()——#543 起真身（ere/event/
     // event-execution-batch.js，批量处刑；会话内自带调教窗口以提供口上
@@ -470,7 +474,9 @@ async function usershop(result) {
     await with_scene(SCENE.LIBRARY, () => ability_up());
   } else if (result === 106) {
     // 贩卖奴隶（#339 真身）
-    await with_scene(SCENE.SHOP, () => chara_sale());
+    await with_ledger_scope('sale', '贩卖奴隶', () =>
+      with_scene(SCENE.SHOP, () => chara_sale()),
+    );
   } else if (result === 107) {
     // 购物：BOUGHT = 1，下一轮 show_shop 据此跳道具商店（show_shop 的
     // 0-53 支，#399 起本体是真身 page/page-item-shop.js）
@@ -479,7 +485,9 @@ async function usershop(result) {
     // 换装：tailor_main()（#397 起真身，page/page-tailor.js）。买成后
     // tailor_core 把 TARGET 置 -1，故返回后把 TARGET 还原为「前回调教
     // 目标」（flag:1）
-    await with_scene(SCENE.SHOP, () => tailor_main());
+    await with_ledger_scope('shop_build', '换装与裁缝采购', () =>
+      with_scene(SCENE.SHOP, () => tailor_main()),
+    );
     const prev_target_108 = era.get('flag:1') || 0;
     era_flag.target =
       prev_target_108 > 0 && is_trainable(prev_target_108) === 0
@@ -489,7 +497,11 @@ async function usershop(result) {
     // 侵略：invasion()（#117 起真身：魔力出兵窄路径，ere/page/
     // page-invasion.js），返回 1 才 begin(STATE.TURNEND)（出口之一——
     // begin 上抛信号，由主循环接站）
-    if ((await invasion()) === 1) {
+    if (
+      (await with_ledger_scope('quest', '出征与远征战利品', () =>
+        invasion(),
+      )) === 1
+    ) {
       begin(STATE.TURNEND);
     }
   } else if (result === 110 && (era.get('talent:0:325') || 0) === 1) {
@@ -505,14 +517,24 @@ async function usershop(result) {
   } else if (result === 112) {
     await with_scene(SCENE.BANK, () => bank_ptj_menu());
   } else if (result === 113) {
-    await with_scene(SCENE.BANK, () => bank_page());
+    await with_ledger_scope('bank', '魔界银行存取', () =>
+      with_scene(SCENE.BANK, () => bank_page()),
+    );
   } else if (result === 114) {
-    await with_scene(SCENE.GUILD, () => ptj_page());
+    await with_ledger_scope('ptj', '外派打工', () =>
+      with_scene(SCENE.GUILD, () => ptj_page()),
+    );
   } else if (result === 115) {
     // [115] 审讯·内殿（费时）：集中处理牢房审讯、后宫剧场、孕育血脉、婚礼、远征督战与诱饵鸣钟
-    if ((await with_scene(SCENE.HAREM, () => run_halfday_hub())) === 1) {
+    if (
+      (await with_ledger_scope('dungeon_after', '审讯与内殿事务', () =>
+        with_scene(SCENE.HAREM, () => run_halfday_hub()),
+      )) === 1
+    ) {
       begin(STATE.TURNEND);
     }
+  } else if (result === 116) {
+    await with_scene(SCENE.CASTLE, () => run_lulum_ledger());
   } else if (result === 199) {
     // 休息（#395 起真身）：内联文本 + FLAG:9 += 5（发税日收入加成）+
     // begin(STATE.TURNEND)（出口之一——这张工单的到站标记：引擎里第一次

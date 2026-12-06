@@ -393,3 +393,8 @@
   id: 9037
   name: "realm_siege_shred_bits"
   type: "number"
+# 调教产出处置偏好：个位=录像(0问/1卖/2私藏)，十位=母乳(0问/1卖/2装瓶)
+"调教产出处置偏好":
+  id: 9038
+  name: "train_output_policy"
+  type: "number"

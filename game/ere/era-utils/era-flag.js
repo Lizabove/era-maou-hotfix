@@ -1481,9 +1481,11 @@ Object.defineProperty(era_flag, 'communication_hero_level_one', {
 // 但读侧必须走本包装层或有注释的直读（#13：未声明读值得 undefined）。
 
 
+const { record_money_delta } = require('#/system/ledger');
+
 Object.defineProperty(era_flag, 'money', {
   configurable: true,
-  /** 所持金（flag:10004），任何正向增加同步累加至 cflag:0:9500（累计获得总额 pts.） */
+  /** 所持金（flag:10004），任何正向增加同步累加至 cflag:0:9500，并同步记入露露姆的账本 */
   get() {
     return era.get('flag:10004') || 0;
   },
@@ -1491,8 +1493,17 @@ Object.defineProperty(era_flag, 'money', {
   set(v) {
     const prev = era.get('flag:10004') || 0;
     era.set('flag:10004', v);
-    if (typeof v === 'number' && Number.isFinite(v) && v > prev && prev >= 0) {
-      era.set('cflag:0:9500', (era.get('cflag:0:9500') || 0) + (v - prev));
+    if (typeof v === 'number' && Number.isFinite(v)) {
+      if (v > prev && prev >= 0) {
+        era.set('cflag:0:9500', (era.get('cflag:0:9500') || 0) + (v - prev));
+      }
+      if (v !== prev) {
+        try {
+          record_money_delta(v - prev);
+        } catch (_) {
+          // non-fatal ledger hook
+        }
+      }
     }
   },
 });

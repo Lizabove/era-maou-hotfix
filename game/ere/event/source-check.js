@@ -799,6 +799,33 @@ function source_check_up_c() {
   add_up(13, local2); // PALAM:抑鬱
 }
 
+/**
+ * 淫纹刻印（mark:5 >= 2）每回合被动脉动快 V：
+ * 仅对非男性生效；按等级基础值 × 欲情倍率 × 发情体质加成追加 source:1。
+ * 放在 lost_virgin_check 之后调用，绝不触发破处也不增加 V 经验。
+ * @param {{ emit_text?: boolean }} [opts]
+ */
+function apply_yin_mark_passive_v({ emit_text = false } = {}) {
+  if (tal(122)) return;
+  const lv = Math.min(5, Math.max(0, era.get(`mark:${cid}:5`) || 0));
+  if (lv < 2) return;
+  const base_table = [0, 0, 80, 180, 320, 500];
+  const lust_lv = Math.min(6, palam_level(palam(5)));
+  const lust_mult = 0.5 + 0.25 * lust_lv;
+  const estrus_mult = tal(350) ? 1.25 : 1;
+  const pulse = Math.floor(base_table[lv] * lust_mult * estrus_mult);
+  if (pulse <= 0) return;
+  const had_direct_v = src(1) > 0;
+  set_src(1, src(1) + pulse);
+  if (emit_text && !had_direct_v) {
+    const line =
+      lv >= 4
+        ? '烙印在小腹的深渊淫纹妖异地明灭脉动着，自发涌出的淫靡魔力令花穴不受控地痉挛收缩、渗出爱液……'
+        : '小腹上的淫纹微微发烫，即便未触碰私处，深处仍传来一阵细密的酥麻……';
+    era.print([{ content: line, color: '#d99bff' }]);
+  }
+}
+
 // source_check_up_v：爱抚不写 SOURCE:1，路径上照跑（乘算 0）
 function source_check_up_v() {
   if ((tal(103) || 0) & 1) {
@@ -3744,11 +3771,17 @@ function lubricant_growth(cid) {
 
   if (lust <= 0) return;
 
+  // —— 淫纹自发热维持欲情（mark:5 >= 2 且当前欲情 >= Lv3 时每回合补欲情）——
+  const yin_lv_lub = era.get(`mark:${cid}:5`) || 0;
+  if (yin_lv_lub >= 2 && palam_level(era.get(`palam:${cid}:5`) || 0) >= 3) {
+    era.add(`delta:${cid}:5`, yin_lv_lub * 40);
+  }
+
   // —— Ｖ潤（`:293-307`）——
   if (!(era.get(`talent:${cid}:122`) || 0) && (era.get(`palam:${cid}:20`) || 0) < 30000) {
     // `LOCAL = MIN(DOWN_PALAMLV(CUP:欲情, 2), 500) + MARK:淫紋*30`
     let local = Math.min(down_palam_lv(lust, 2), 500);
-    local += (era.get(`mark:${cid}:5`) || 0) * 30;
+    local += yin_lv_lub * 30;
     // `IF TALENT:容易濕` → `if >= 2` 再加 `×50`，然后 `UP_PALAMLV`
     const easy = era.get(`talent:${cid}:42`) || 0;
     if (easy) {
@@ -4533,6 +4566,9 @@ on('SOURCE_CHECK', async () => {
     era.print('初吻');
   }
 
+  // 淫纹刻印被动脉动快 V（位于 lost_virgin_check 之后，绝不误破处女膜）
+  apply_yin_mark_passive_v({ emit_text: true });
+
   // 【⑦ 第十八包 N8-008】AM `TRACHECK.ERB:87-157` 的「拘束による身体の感覚の補正」
   //   —— 按当前拘束族给 SOURCE 的**六轴乘率**（不是加算）。
   //   【2026-10-23 修】原先放在 SOURCE→UP 换算之后，乘率永远作用不到 UP 上
@@ -4902,6 +4938,9 @@ on('SOURCE_CHECK_AUTO', async () => {
   // 调教者能力检查
   player_skill_check();
   master_skill_check();
+
+  // 淫纹刻印被动脉动快 V（自动调教同步生效，静默不刷屏）
+  apply_yin_mark_passive_v({ emit_text: false });
 
   // N8-008 拘束乘率：必须作用在 SOURCE 上，放在换算之前（2026-10-23 与 manual 同步）。
   apply_restraint_source_rates(cid, src, set_src);

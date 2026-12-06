@@ -124,8 +124,24 @@ function put(row, content, color) {
   row.fragments.push(color === undefined ? { content } : { content, color });
 }
 
-/** 收行（每一处 `PRINTL`） */
-function end_row(row) {
+/**
+ * 收行（每一处 `PRINTL`）。
+ * 若 `unlocked === true`，保留行首素质标签的达成色，将其余条件片段统一置为暗灰并加
+ * CSS 删除线（`textDecoration: 'line-through'`），行尾追加 `[✓ 已解锁]`。
+ * @param {{fragments: Array}} row
+ * @param {boolean} [unlocked]
+ */
+function end_row(row, unlocked = false) {
+  if (unlocked && row.fragments.length > 0) {
+    for (let i = 1; i < row.fragments.length; i += 1) {
+      row.fragments[i] = {
+        ...row.fragments[i],
+        color: '#777777',
+        textDecoration: 'line-through',
+      };
+    }
+    row.fragments.push({ content: ' [✓ 已解锁]', color: '#66d98c' });
+  }
   era.print(row.fragments);
   row.fragments = [];
 }
@@ -354,15 +370,12 @@ function stc_seiin_check(cid) {
 }
 
 /**
- * 四枚「特殊性感素质」已得的行：这一分支不写条件，改为输出封面图。
- *
- * 行首标签先收成一行、图片另起一行——引擎的图片出口自带换行，接不回标签
- * 那一行（equip-print.js 的两种出口同一类取舍）。
+ * 已弃用旧版白条图片遮挡（COVER_WHITE），全部上位素质统一走 `end_row(row, true)`
+ * 删除线 + `[✓ 已解锁]` 展示。保留空壳避免外部误引用。
  * @param {{fragments: Array}} row 行缓冲
  */
 function cover_white(row) {
-  end_row(row);
-  era.printImage('COVER_WHITE');
+  end_row(row, true);
 }
 
 /**
@@ -440,32 +453,32 @@ function show_talent_condition(cid) {
     stc_say_abl(row, cid, 13, 5);
     stc_say_exp(row, cid, 22, 1000);
   }
-  end_row(row);
+  end_row(row, t(T_LICK) !== 0);
 
   // —— 四个特殊性癖 ——
   stc_lab_tal(row, cid, T_SADIST);
   stc_say_abl(row, cid, 20, 4);
   stc_say_abl(row, cid, 12, 4);
   stc_say_exp(row, cid, 33, 300);
-  end_row(row);
+  end_row(row, t(T_SADIST) !== 0);
 
   stc_lab_tal(row, cid, T_MASOCHIST);
   stc_say_abl(row, cid, 21, 4);
   stc_say_abl(row, cid, 17, 2);
   stc_say_exp(row, cid, 30, 300);
-  end_row(row);
+  end_row(row, t(T_MASOCHIST) !== 0);
 
   stc_lab_tal(row, cid, T_EXHIBITIONIST);
   stc_say_abl(row, cid, 17, 4);
   stc_say_abl(row, cid, 21, 2);
   stc_saysum_exp(row, cid, 200, 11, 31, 54);
-  end_row(row);
+  end_row(row, t(T_EXHIBITIONIST) !== 0);
 
   stc_lab_tal(row, cid, T_DOG);
   stc_say_abl(row, cid, 11, 5);
   stc_say_abl(row, cid, 39, 3);
   stc_say_exp(row, cid, 56, 300);
-  end_row(row);
+  end_row(row, t(T_DOG) !== 0);
 
   // —— 四个特殊性感素质 ——
   // SEXSKILL_COUNT = 74/75/77/78 的已得数，三档需求随它上浮
@@ -482,14 +495,17 @@ function show_talent_condition(cid) {
     stc_say_abl(row, cid, 0, 4);
     stc_say_exp(row, cid, 11, 100);
     stc_say_exp(row, cid, 2, 100);
-    end_row(row);
+    end_row(row, false);
   } else if (t(T_MASTURBATE) === 0) {
     stc_say_abl(row, cid, 0, 5);
     stc_say_exp(row, cid, 11, sexskill_1);
     stc_say_exp(row, cid, 2, sexskill_2);
-    end_row(row);
+    end_row(row, false);
   } else {
-    cover_white(row);
+    stc_say_abl(row, cid, 0, 4);
+    stc_say_exp(row, cid, 11, 100);
+    stc_say_exp(row, cid, 2, 100);
+    end_row(row, true);
   }
 
   stc_lab_tal(row, cid, T_BREAST_PLAY);
@@ -497,12 +513,12 @@ function show_talent_condition(cid) {
     stc_say_abl(row, cid, 1, 4);
     stc_say_exp(row, cid, 54, 100);
     stc_say_exp(row, cid, 2, 100);
-    end_row(row);
+    end_row(row, false);
   } else if (t(T_BREAST_PLAY) === 0 && sexskill_count > 0 && !man) {
     stc_say_abl(row, cid, 1, 5);
     stc_say_exp(row, cid, 54, sexskill_1);
     stc_say_exp(row, cid, 2, sexskill_2);
-    end_row(row);
+    end_row(row, false);
   } else if (man && sexskill_count === 0) {
     // 男体：乳房点数（JUEL:14）替代喷奶经验
     stc_say_abl(row, cid, 1, 4);
@@ -513,7 +529,7 @@ function show_talent_condition(cid) {
       juels >= sexskill_1 ? COLOR.true : COLOR.false,
     );
     stc_say_exp(row, cid, 2, 100);
-    end_row(row);
+    end_row(row, false);
   } else if (t(T_BREAST_PLAY) === 0 && sexskill_count > 0 && man) {
     // 男体且四枚已有得
     stc_say_abl(row, cid, 1, 5);
@@ -524,9 +540,16 @@ function show_talent_condition(cid) {
       juels >= sexskill_1 ? COLOR.true : COLOR.false,
     );
     stc_say_exp(row, cid, 2, sexskill_2);
-    end_row(row);
+    end_row(row, false);
   } else {
-    cover_white(row);
+    stc_say_abl(row, cid, 1, 4);
+    if (man) {
+      stc_printc(row, `[胸部宝珠${pad_left('100', 4)}]`, COLOR.true);
+    } else {
+      stc_say_exp(row, cid, 54, 100);
+    }
+    stc_say_exp(row, cid, 2, 100);
+    end_row(row, true);
   }
 
   stc_lab_tal(row, cid, T_SEX_ADDICT);
@@ -534,25 +557,28 @@ function show_talent_condition(cid) {
     stc_say_abl(row, cid, 2, 4);
     stc_say_exp(row, cid, 0, 300);
     stc_say_exp(row, cid, 2, 100);
-    end_row(row);
+    end_row(row, false);
   } else if (t(T_SEX_ADDICT) === 0 && sexskill_count > 0 && !man) {
     stc_say_abl(row, cid, 2, 5);
     stc_say_exp(row, cid, 0, sexskill_3);
     stc_say_exp(row, cid, 2, sexskill_2);
-    end_row(row);
+    end_row(row, false);
   } else if (man && sexskill_count === 0) {
     // 男体走阴茎侧（0 号能力、5 号经验）
     stc_say_abl(row, cid, 0, 4);
     stc_say_exp(row, cid, 5, 300);
     stc_say_exp(row, cid, 2, 100);
-    end_row(row);
+    end_row(row, false);
   } else if (man && t(T_SEX_ADDICT) === 0 && sexskill_count > 0) {
     stc_say_abl(row, cid, 0, 4);
     stc_say_exp(row, cid, 5, sexskill_3);
     stc_say_exp(row, cid, 2, sexskill_1);
-    end_row(row);
+    end_row(row, false);
   } else {
-    cover_white(row);
+    stc_say_abl(row, cid, man ? 0 : 2, 4);
+    stc_say_exp(row, cid, man ? 5 : 0, 300);
+    stc_say_exp(row, cid, 2, 100);
+    end_row(row, true);
   }
 
   stc_lab_tal(row, cid, T_ANAL_ADDICT);
@@ -560,14 +586,17 @@ function show_talent_condition(cid) {
     stc_say_abl(row, cid, 3, 4);
     stc_say_exp(row, cid, 32, 300);
     stc_say_exp(row, cid, 2, 100);
-    end_row(row);
+    end_row(row, false);
   } else if (t(T_ANAL_ADDICT) === 0) {
     stc_say_abl(row, cid, 3, 5);
     stc_say_exp(row, cid, 32, sexskill_3);
     stc_say_exp(row, cid, 2, sexskill_2);
-    end_row(row);
+    end_row(row, false);
   } else {
-    cover_white(row);
+    stc_say_abl(row, cid, 3, 4);
+    stc_say_exp(row, cid, 32, 300);
+    stc_say_exp(row, cid, 2, 100);
+    end_row(row, true);
   }
 
   // —— 四枚强化素质（FLAG:73 关闭时才有这一组）——
@@ -576,44 +605,44 @@ function show_talent_condition(cid) {
   stc_say_abl(row, cid, 6, 4);
   stc_say_exp(row, cid, 22, 20);
   stc_say_exp(row, cid, 2, 100);
-  end_row(row);
+  end_row(row, t(238) !== 0);
 
   stc_lab_tal(row, cid, 353);
   stc_say_abl(row, cid, 6, 5);
   stc_say_exp(row, cid, 22, 80);
-  end_row(row);
+  end_row(row, t(353) !== 0);
 
   if ((era.get('flag:73') || 0) <= 0) {
     stc_lab_tal(row, cid, T_SUPER_CLIT);
     stc_say_abl(row, cid, 0, 5);
     stc_say_exp(row, cid, 11, 100);
     stc_say_exp(row, cid, 2, 300);
-    end_row(row);
+    end_row(row, t(T_SUPER_CLIT) !== 0);
 
     stc_lab_tal(row, cid, T_SUPER_BREAST);
     stc_say_abl(row, cid, 1, 5);
     stc_say_exp(row, cid, 54, 100);
     stc_say_exp(row, cid, 2, 300);
-    end_row(row);
+    end_row(row, t(T_SUPER_BREAST) !== 0);
 
     stc_lab_tal(row, cid, T_SUPER_VAGINA);
     stc_say_abl(row, cid, 2, 5);
     stc_say_exp(row, cid, 0, 300);
     stc_say_exp(row, cid, 2, 300);
-    end_row(row);
+    end_row(row, t(T_SUPER_VAGINA) !== 0);
 
     stc_lab_tal(row, cid, T_SUPER_ANAL);
     stc_say_abl(row, cid, 3, 5);
     stc_say_exp(row, cid, 32, 300);
     stc_say_exp(row, cid, 2, 300);
-    end_row(row);
+    end_row(row, t(T_SUPER_ANAL) !== 0);
 
     stc_lab_tal(row, cid, T_SEX_MASTER);
     stc_say_tal(row, cid, T_SUPER_CLIT);
     stc_say_tal(row, cid, T_SUPER_BREAST);
     stc_say_tal(row, cid, T_SUPER_VAGINA);
     stc_say_tal(row, cid, T_SUPER_ANAL);
-    end_row(row);
+    end_row(row, t(T_SEX_MASTER) !== 0);
   }
 
   // —— 时常发情（FLAG:75 关闭时才有）——
@@ -629,7 +658,7 @@ function show_talent_condition(cid) {
       '[欲情积蓄2250]',
       (era.get(`cflag:${cid}:82`) || 0) >= 2250 ? COLOR.true : COLOR.false,
     );
-    end_row(row);
+    end_row(row, t(T_AROUSED_ALWAYS) !== 0);
   }
 
   // —— 喜欢精液（强制精饮绝顶的基准次数）——
@@ -639,7 +668,7 @@ function show_talent_condition(cid) {
     `[饮精绝顶${pad_left(String(stc_seiin_check(cid)), 4)}]`,
     t(T_LIKE_SPERM) !== 0 ? COLOR.true : COLOR.false,
   );
-  end_row(row); // PRINTFORML
+  end_row(row, t(T_LIKE_SPERM) !== 0); // PRINTFORML
 
   // —— 妓女 / 倾城 ——
   if (t(T_PROSTITUTE) === 0) {
@@ -655,13 +684,14 @@ function show_talent_condition(cid) {
       stc_say_exp(row, cid, 74, 100);
       stc_sayno_mark(row, cid, 3);
     }
+    end_row(row, false);
   } else {
     stc_lab_tal(row, cid, T_COURTESAN);
     stc_say_tal(row, cid, T_PROSTITUTE);
     stc_say_exp(row, cid, 74, t(T_EXPERIENCE) === 5 ? 160 : 200);
     stc_sayno_mark(row, cid, 3);
+    end_row(row, t(T_COURTESAN) !== 0);
   }
-  end_row(row); // PRINTL
 
   // —— 盲从（两段素质条件各用【】包起来）——
   stc_lab_tal(row, cid, T_OBEDIENT);
@@ -676,7 +706,7 @@ function show_talent_condition(cid) {
   stc_say_abl(row, cid, 10, 5);
   put(row, '】');
   stc_sayno_mark(row, cid, 3);
-  end_row(row); // PRINTL
+  end_row(row, t(T_OBEDIENT) !== 0); // PRINTL
 }
 
 module.exports = {

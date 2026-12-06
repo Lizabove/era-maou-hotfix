@@ -90,6 +90,24 @@ function get_succubus_essence() {
   return era.get(`cflag:0:${CFLAG_SUCCUBUS_ESSENCE}`) || 0;
 }
 
+/** 汇总所有角色名下自留装瓶的鲜榨魔乳库存（portcflag:cid:自留母乳瓶数） */
+function list_kept_milk_stocks() {
+  const added = era.getAddedCharacters ? era.getAddedCharacters() : [];
+  const rows = [];
+  for (const cid of added) {
+    if (cid <= 0) continue;
+    const cnt = era.get(`portcflag:${cid}:自留母乳瓶数`) || 0;
+    if (cnt > 0) {
+      rows.push({ cid, name: chara_callname(cid), count: cnt });
+    }
+  }
+  return rows;
+}
+
+function get_total_kept_milk_bottles() {
+  return list_kept_milk_stocks().reduce((sum, r) => sum + r.count, 0);
+}
+
 function add_succubus_essence(delta) {
   const cur = get_succubus_essence();
   const next = Math.max(0, cur + delta);
@@ -844,6 +862,14 @@ function draw_treasury_sections() {
         title: '将魔王持有的勋章 1:1 御赐给指定部下（用于凑齐 10 枚上位职门槛及叠加上位/恶堕职攻防加成），支持批量转授。',
       },
     ],
+    [
+      712,
+      `饮用鲜榨魔乳 / 库存${get_total_kept_milk_bottles()}瓶`,
+      {
+        disabled: get_total_kept_milk_bottles() < 1,
+        title: '不消耗半日时段；饮用调教后自留装瓶的鲜榨魔乳（魔王体力+600/气力+600；部下体力+800/气力+500/好感+20）。',
+      },
+    ],
   ];
   if (has_love_meter) {
     hub_actions.push([
@@ -1373,6 +1399,81 @@ async function handle_treasury_input(result) {
     );
     return true;
   }
+  if (result === 712) {
+    const stocks = list_kept_milk_stocks();
+    if (stocks.length === 0) {
+      await era.printAndWait('当前尚未储备任何自留鲜榨魔乳（调教榨乳结束后可选择装瓶自留）。');
+      return true;
+    }
+    await change_screen();
+    era.drawLine();
+    era.print('【自留鲜榨魔乳酒窖】（不消耗半日｜魔王饮用：体+600/气+600｜部下饮用：体+800/气+500/好感+20）');
+    era.drawLine();
+    print_button_grid(
+      stocks.map((s) => [
+        s.cid,
+        `${s.name}的鲜榨魔乳 ×${s.count}瓶`,
+        { title: `取出一瓶【${s.name}的鲜榨魔乳】供魔王或部下饮用。` },
+      ]),
+      { columns: 2, buttonWidth: 18 },
+    );
+    era.drawLine();
+    era.printButton('取消', 999);
+    const donor_cid = Number(await era.input());
+    const chosen = stocks.find((s) => s.cid === donor_cid);
+    if (!chosen) return true;
+
+    const drinkers = get_castle_targets(true);
+    await change_screen();
+    era.drawLine();
+    era.print(`要让谁饮用【${chosen.name}的鲜榨魔乳】？（当前余 ${chosen.count} 瓶）`);
+    era.drawLine();
+    print_button_grid(
+      drinkers.map((cid) => {
+        const hp = era.get(`base:${cid}:0`) || 0;
+        const mhp = era.get(`maxbase:${cid}:0`) || 1;
+        const mp = era.get(`base:${cid}:1`) || 0;
+        const mmp = era.get(`maxbase:${cid}:1`) || 1;
+        return [
+          cid,
+          `${cid === 0 ? '魔王本人' : chara_callname(cid)}（体${hp}/${mhp} 气${mp}/${mmp}）`,
+          { title: `饮用 1 瓶【${chosen.name}的鲜榨魔乳】恢复体力与气力。` },
+        ];
+      }),
+      { columns: 2, buttonWidth: 20 },
+    );
+    era.drawLine();
+    era.printButton('取消', 999);
+    const drinker = Number(await era.input());
+    if (!drinkers.includes(drinker)) return true;
+
+    era.set(`portcflag:${chosen.cid}:自留母乳瓶数`, Math.max(0, chosen.count - 1));
+    const max_hp = era.get(`maxbase:${drinker}:0`) || 1000;
+    const max_mp = era.get(`maxbase:${drinker}:1`) || 1000;
+    const cur_hp = era.get(`base:${drinker}:0`) || 0;
+    const cur_mp = era.get(`base:${drinker}:1`) || 0;
+    if (drinker === 0) {
+      const next_hp = Math.min(max_hp, cur_hp + 600);
+      const next_mp = Math.min(max_mp, cur_mp + 600);
+      era.set('base:0:0', next_hp);
+      era.set('base:0:1', next_mp);
+      await era.printAndWait(
+        `你拔开瓶塞，将温润甘甜的【${chosen.name}的鲜榨魔乳】一饮而尽，浑身疲惫顿消！魔王体力 +${next_hp - cur_hp}（${next_hp}/${max_hp}），气力 +${next_mp - cur_mp}（${next_mp}/${max_mp}）。`,
+      );
+    } else {
+      const next_hp = Math.min(max_hp, cur_hp + 800);
+      const next_mp = Math.min(max_mp, cur_mp + 500);
+      era.set(`base:${drinker}:0`, next_hp);
+      era.set(`base:${drinker}:1`, next_mp);
+      era.add(`cflag:${drinker}:2`, 20);
+      const drinker_name = chara_callname(drinker);
+      const self_note = drinker === chosen.cid ? '（喝下自己的乳汁令她耳根一阵发烫）' : '';
+      await era.printAndWait(
+        `你亲手将【${chosen.name}的鲜榨魔乳】喂给${drinker_name}饮下${self_note}！${drinker_name}体力 +${next_hp - cur_hp}（${next_hp}/${max_hp}），气力 +${next_mp - cur_mp}（${next_mp}/${max_mp}），好感度 +20。`,
+      );
+    }
+    return true;
+  }
   if (result === 706) {
     const cur_intel = era.get('cflag:0:9425') || 0;
     if (cur_intel < 1) {
@@ -1588,6 +1689,14 @@ function build_treasury_stage_payload() {
       summary: '将魔王持有的勋章 1:1 转授给指定部下，加速上位转职与攻防叠加',
       disabled: (era.get('exp:0:81') || 0) < 1,
       tooltip: '将魔王持有的勋章 1:1 御赐给指定部下（用于解锁 10 枚上位职门槛及魔界将军/魔导神官/恶堕阶职永久攻防加成）。',
+    },
+    {
+      acc: 712,
+      label: '饮用鲜榨魔乳',
+      badge: `库存 ${get_total_kept_milk_bottles()} 瓶`,
+      summary: '按角色饮用自留装瓶母乳，魔王体气各+600，部下体+800/气+500/好感+20',
+      disabled: get_total_kept_milk_bottles() < 1,
+      tooltip: '不消耗半日时段；饮用调教后自留装瓶的鲜榨魔乳恢复体力与气力。',
     },
   ];
   if (hasLoveMeter) {

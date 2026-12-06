@@ -322,7 +322,13 @@ async function running_cost() {
       // 文案 `…花了${A}……`——紧挨取值的 `$` 是字面量，JS 模板串要写 $$
       era.print(`调教中心的维持费和奴隶们的生活费花了$${cost}……`);
       era.drawLine();
-      era_flag.money -= cost; // MONEY -= A
+      require('#/system/ledger').with_ledger_scope(
+        'upkeep',
+        '魔城维持费与生活费',
+        () => {
+          era_flag.money -= cost; // MONEY -= A
+        },
+      );
       era_exflag.legit_money -= cost; // EX_FLAG:4444 -= A
     }
   }

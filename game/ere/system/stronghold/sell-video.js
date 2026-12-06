@@ -365,6 +365,158 @@ function make_video_title(cid, state) {
   return title;
 }
 
+const META_DELIM = '||v1|';
+
+/**
+ * 解析一条水晶球书架记录（兼容旧档纯片名与新档附带元标签格式）。
+ * 格式：`显示标题||v1|角色名|拍摄日|是否私藏(0/1)|是否初夜(0/1)|标签逗号串`
+ * @param {string} raw
+ */
+function parse_video_entry(raw) {
+  const s = String(raw || '');
+  const idx = s.indexOf(META_DELIM);
+  if (idx < 0) {
+    return {
+      raw: s,
+      title: s,
+      who: '',
+      day: 0,
+      is_private: s.startsWith('【私藏】') || s.startsWith('【初夜私藏】'),
+      is_virgin: s.includes('初夜') || s.includes('处女'),
+      tags: [],
+    };
+  }
+  const title = s.slice(0, idx);
+  const parts = s.slice(idx + META_DELIM.length).split('|');
+  return {
+    raw: s,
+    title,
+    who: parts[0] || '',
+    day: Number(parts[1]) || 0,
+    is_private: parts[2] === '1',
+    is_virgin: parts[3] === '1',
+    tags: (parts[4] || '').split(',').filter(Boolean),
+  };
+}
+
+/** 提炼本场录制的核心题材标签，供结算地文与书架重温共用。 */
+function collect_video_tags(state, is_virgin_loss, assi) {
+  const tags = [];
+  if (is_virgin_loss) tags.push('初夜破处');
+  if (state.extra[7] > 3) tags.push('野外露出');
+  if (state.extra[3] > 3) tags.push('紧缚调教');
+  if (state.extra[11] > 3) tags.push('魔兽交合');
+  if (state.extra[6] > 3) tags.push('多人乱交');
+  if (state.extra[9] > 3) tags.push('百合纠缠');
+  if (state.cbva[2] > 3) tags.push('深处开发');
+  else if (state.cbva[3] > 3) tags.push('后庭开发');
+  else if (state.cbva[1] > 6) tags.push('胸部开发');
+  else if (state.cbva[0] > 6) tags.push('敏感带蹂躏');
+  if (assi > 0) tags.push('助手协助');
+  return tags;
+}
+
+/** 构造结算时的 2~3 句即时地文。 */
+function print_video_settle_flavor(who, tags, { is_private, is_virgin_loss }) {
+  const scene_phrase =
+    tags.filter((t) => t !== '初夜破处' && t !== '助手协助').slice(0, 2).join('与') ||
+    '亲密调教';
+  if (is_private) {
+    if (is_virgin_loss) {
+      era.print(
+        `水晶球内还封存着${who}初尝禁果时泛红的眼角与微颤的睫毛，那份只属于这一刻的青涩与臣服被完整定格了下来。`,
+        { color: '#e6b8ff' },
+      );
+      era.print(
+        `你轻轻摩挲着尚带余温的晶面，并未将它交予黑市，而是亲手收入魔王寝宫最深处的专属暗格珍藏。`,
+        { color: '#e6b8ff' },
+      );
+    } else {
+      era.print(
+        `晶莹的球体里静静回荡着${who}在${scene_phrase}中失神喘息的画面，每一帧娇态都清晰得宛如近在眼前。`,
+        { color: '#d9b3ff' },
+      );
+      era.print(
+        `你不愿让外人窥见这副模样，随手施下私印封存，将这颗水晶球妥善收进了自己的私人收藏架。`,
+        { color: '#d9b3ff' },
+      );
+    }
+  } else {
+    era.print(
+      `刻录着${who}${is_virgin_loss ? '初夜献身与' : ''}${scene_phrase}画面的影像水晶球很快流入魔界暗市，引得一众好事贵族争相竞价。`,
+      { color: '#c8c8c8' },
+    );
+  }
+}
+
+/** 在水晶球棚点选某颗水晶球时播放 3~5 行重温地文（兼容旧档纯片名）。 */
+function render_video_replay(raw) {
+  const info = parse_video_entry(raw);
+  const title = info.title || '无名影像';
+  const subject = info.who || '画面中的人影';
+  const day_hint = info.day > 0 ? `第 ${info.day} 日录制的` : '尘封在架上的';
+  era.drawLine();
+  era.print(`【影像水晶球重温】《${title}》`, { color: '#ffd27d', fontWeight: 'bold' });
+  era.print(
+    `你向这颗${day_hint}水晶球注入一丝魔力，柔和的幽光随即在昏暗的棚内铺展开来。`,
+    { color: '#cccccc' },
+  );
+  if (info.is_virgin || title.includes('初夜')) {
+    era.print(
+      `浮现的影像里，${subject}初次被彻底占有时的羞耻与战栗历历在目，染红的床单与破碎的啜泣被魔导晶核忠实定格。`,
+      { color: '#f2b8ff' },
+    );
+  }
+  const has_bondage = info.tags.includes('紧缚调教') || title.includes('紧缚');
+  const has_outdoor = info.tags.includes('野外露出') || title.includes('野外');
+  const has_beast = info.tags.includes('魔兽交合') || title.includes('兽奸');
+  const has_anal = info.tags.includes('后庭开发') || title.includes('肛门');
+  const has_womb = info.tags.includes('深处开发') || title.includes('子宫');
+  if (has_bondage) {
+    era.print(
+      `麻绳勒进白皙肌肤的红痕清晰可见，${subject}在无法挣脱的束缚中仰起脖颈，任凭浪潮般的快感席卷全身。`,
+      { color: '#d9d9d9' },
+    );
+  } else if (has_outdoor) {
+    era.print(
+      `旷野的风声混着压抑不住的喘息从晶球里透出，暴露在外的羞耻感让${subject}的眼波愈发迷离水润。`,
+      { color: '#d9d9d9' },
+    );
+  } else if (has_beast) {
+    era.print(
+      `画面记录着异形魔兽与${subject}荒诞而炽热的纠缠，理智在超越常理的刺激中寸寸瓦解。`,
+      { color: '#d9d9d9' },
+    );
+  } else if (has_womb) {
+    era.print(
+      `镜头忠实捕捉了深处被反复顶开时${subject}失神翻白、小腹微颤的媚态，连细微的呜咽都纤毫毕现。`,
+      { color: '#d9d9d9' },
+    );
+  } else if (has_anal) {
+    era.print(
+      `被彻底开发的后庭随着每一次进出羞耻地收缩，${subject}在背德与快感的夹击下彻底放弃了抵抗。`,
+      { color: '#d9d9d9' },
+    );
+  } else {
+    era.print(
+      `光影流转间，${subject}在调教中逐渐卸下防备、染上情欲绯红的神情被一帧帧重现，余韵久久不散。`,
+      { color: '#d9d9d9' },
+    );
+  }
+  if (info.is_private) {
+    era.print(
+      `这颗水晶球打着魔王亲印，从未流出过魔城半步，只供你在闲暇时独自细细回味。`,
+      { color: '#b8e6c8' },
+    );
+  } else {
+    era.print(
+      `留档的母晶依旧光华流转，见证着魔城调教史上又一段令人难忘的征服记录。`,
+      { color: '#b8d4ff' },
+    );
+  }
+  era.drawLine();
+}
+
 /** @returns {string} */
 function archive_title(index) {
   return era.get(`videoarchive:${index}`) || '';
@@ -440,11 +592,12 @@ function video_shelf(no_page, num_page, content_count) {
   let shown = content_count;
   let row = [];
   for (let index = content_count; index < end; index += 1) {
-    const title = archive_title(index);
-    if (title !== '') {
+    const raw = archive_title(index);
+    if (raw !== '') {
+      const display_title = parse_video_entry(raw).title;
       row.push({
         type: 'text',
-        content: `《${title}》`,
+        content: `《${display_title}》`,
         config: { align: 'left', width: 8 },
       });
       shown += 1;
@@ -557,6 +710,7 @@ async function sell_video(cid = era_flag.target, assi = era_flag.assi) {
   }
 
   const title = make_video_title(cid, state);
+  const is_virgin_loss = (game.kojo.录像内容 & 1) !== 0;
   if (score > 0) {
     await era.printAndWait(`调教时的录像有着 ${score} G 的观赏价值。`);
     if (assi > 0 && (era.get(`abl:${assi}:15`) || 0) !== 0) {
@@ -568,15 +722,43 @@ async function sell_video(cid = era_flag.target, assi = era_flag.assi) {
       );
       score += edit_bonus;
     }
-    era.print(`卖录像的 ${score} G 到手了。`);
-    era_flag.money += score;
-    era_exflag.legit_money += score;
-    target.stronghold.录像价值 = score;
-    target.stronghold.录像标题 = title;
-    video_backup(cid);
-    target.stronghold.录像属性 = -1;
-    if (!era.get(`talent:${cid}:220`) && !era.get(`ex_talent:${cid}:1`)) {
-      era_exflag.crystal_ball_stock += 1;
+    const policy = era_exflag.get_video_policy();
+    let keep_private = policy === 2;
+    if (policy === 0) {
+      era.print(`要如何处置这颗记录着《${title}》的水晶球？`);
+      era.printButton(`售往魔界黑市（获得 ${score} G）`, 0);
+      era.printButton(
+        `私人珍藏（不出售，收入魔王私人书架${is_virgin_loss ? '，初夜纪念' : ''}）`,
+        1,
+      );
+      const choice = Number(await era.input());
+      keep_private = choice === 1;
+    }
+    const who = chara_callname(cid);
+    const day = (era.get('flag:10000') || 0) + 1;
+    const tags = collect_video_tags(state, is_virgin_loss, assi);
+    if (keep_private) {
+      const prefix = is_virgin_loss ? '【初夜私藏】' : '【私藏】';
+      const display_title = `${prefix}${title}`;
+      const encoded = `${display_title}${META_DELIM}${who}|${day}|1|${is_virgin_loss ? 1 : 0}|${tags.join(',')}`;
+      archive_first_empty(encoded);
+      print_video_settle_flavor(who, tags, { is_private: true, is_virgin_loss });
+      era.print(`《${display_title}》已收录至魔王私人书架（可在[设施]-[影像水晶球棚]随时重温）。`, {
+        color: '#b8e6c8',
+      });
+    } else {
+      print_video_settle_flavor(who, tags, { is_private: false, is_virgin_loss });
+      era.print(`卖录像的 ${score} G 到手了。`);
+      era_flag.money += score;
+      era_exflag.legit_money += score;
+      target.stronghold.录像价值 = score;
+      target.stronghold.录像标题 = title;
+      const encoded = `${title}${META_DELIM}${who}|${day}|0|${is_virgin_loss ? 1 : 0}|${tags.join(',')}`;
+      archive_first_empty(encoded);
+      target.stronghold.录像属性 = -1;
+      if (!era.get(`talent:${cid}:220`) && !era.get(`ex_talent:${cid}:1`)) {
+        era_exflag.crystal_ball_stock += 1;
+      }
     }
   } else {
     era.print('录制的录像没有成为有用的东西。');
@@ -626,7 +808,10 @@ async function event_video_day(cid) {
 }
 
 module.exports = {
+  archive_title,
   event_video_day,
+  parse_video_entry,
+  render_video_replay,
   sell_video,
   video_backup,
   video_check,

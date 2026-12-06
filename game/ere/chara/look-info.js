@@ -732,10 +732,10 @@ function get_look_info(cid, kind) {
       return EYES_MAP[talent(cid, T_目)] ?? (cid === 0 ? '三白眼' : ERROR);
     case KIND.EYE_COLOR:
       return (
-        EYE_COLOR_MAP[talent(cid, T_瞳色)] ?? (cid === 0 ? '深紫瞳' : ERROR)
+        EYE_COLOR_MAP[talent(cid, T_瞳色)] ?? (cid === 0 ? '深紫色' : ERROR)
       );
     case KIND.LIPS:
-      return LIPS_MAP[talent(cid, T_唇)] ?? (cid === 0 ? '薄唇' : ERROR);
+      return LIPS_MAP[talent(cid, T_唇)] ?? (cid === 0 ? '薄而冷峻的' : ERROR);
     case KIND.BODY: {
       const v = talent(cid, T_体型);
       if (v >= 1 && v <= BODY_SLIM_MAX) return '纤细';

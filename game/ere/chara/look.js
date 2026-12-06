@@ -1364,10 +1364,20 @@ async function look_info(cid) {
     const male = t(cid, T_男人) !== 0;
     if (kojo) {
       if (cid === 0) {
+        const cut = get_look_info(cid, '头发修剪方式');
         s.add('「平时留着').hl(get_look_info(cid, '头发长度')).add('发，');
-        s.hl(get_look_info(cid, '头发修剪方式')).add('式的造型');
+        if (cut === '自然披散') {
+          s.hl(cut).add('着');
+        } else {
+          s.hl(cut).add('的修剪造型');
+        }
         if (!male) {
-          s.add('，束成').hl(get_look_info(cid, '发型'));
+          const hs = get_look_info(cid, '发型');
+          if (hs === '自然') {
+            s.add('，任其').hl('自然披散');
+          } else {
+            s.add('，打理成').hl(hs);
+          }
         }
         s.add('，尽显魔界霸主的威仪」');
       } else {
@@ -1402,9 +1412,11 @@ async function look_info(cid) {
     const s = new Spans();
     if (kojo) {
       if (cid === 0) {
+        const lip = get_look_info(cid, '唇');
+        const lip_desc = lip === '标准' ? '标准的' : lip;
         s.add('「一双').hl(get_look_info(cid, '目')).add('中映着');
         s.hl(get_look_info(cid, '瞳色')).add('的魔光，');
-        s.hl(get_look_info(cid, '唇')).add('边常挂着俯瞰众生的冷笑」');
+        s.hl(lip_desc).add('唇边常挂着俯瞰众生的冷笑」');
       } else {
         s.add('「我的').hl(get_look_info(cid, '目')).add('是');
         s.hl(get_look_info(cid, '瞳色')).add('的，嘴唇是');

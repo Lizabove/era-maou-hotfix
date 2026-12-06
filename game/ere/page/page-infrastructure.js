@@ -20,7 +20,12 @@ const era = require('#/era-electron');
 const { emit_generic_subpage_ui, emit_infrastructure_stage_ui } = require('#/utils/subpage-ui-payload');
 const { change_screen } = require('#/page/components/screen-change');
 const { log_caught_error } = require('#/utils/safe-catch');
-const { video_check, video_shelf } = require('#/system/stronghold/sell-video');
+const {
+  archive_title,
+  parse_video_entry,
+  render_video_replay,
+  video_check,
+} = require('#/system/stronghold/sell-video');
 const { game } = require('#/facade/game');
 const {
   SCENE,
@@ -433,64 +438,61 @@ async function show_video_shelf() {
   } catch (err) {
     log_caught_error('page/page-infrastructure:show_video_shelf:ui', err);
   }
-  const stored_slots = video_check();
-  if (stored_slots === 0) {
+  const entries = [];
+  for (let i = 0; i < 20000; i += 1) {
+    const raw = archive_title(i);
+    if (raw !== '') entries.push(raw);
+  }
+  if (entries.length === 0) {
     await era.printAndWait('还没拍摄过任何影像。');
     return;
   }
-  const videos = Math.ceil(stored_slots / 3);
-  const max_page = Math.ceil(videos / NUM_PAGE) - 1;
-  let list_pos = 0;
-  let previous_page = 0;
-  let previous_list_pos = 0;
+  const per_page = 12;
+  const max_page = Math.max(0, Math.ceil(entries.length / per_page) - 1);
+  if (no_page > max_page) no_page = 0;
   let shelf_notice = '';
   for (;;) {
-    if (no_page === 0) {
-      list_pos = 0;
-      previous_page = 0;
-      previous_list_pos = 0;
-    } else if (no_page < previous_page) {
-      [list_pos, previous_list_pos] = [previous_list_pos, list_pos];
-    } else if (no_page === previous_page) {
-      list_pos = previous_list_pos;
-    } else {
-      previous_list_pos = list_pos;
-    }
-    const screen_anchor = era.getLineCount();
-    era.print(`总共拍摄了${video_check()}部水晶球。（第 ${no_page + 1}/${max_page + 1} 页）`);
+    await change_screen();
+    era.print(
+      `总共收藏与拍摄了 ${entries.length} 颗影像水晶球。（第 ${no_page + 1}/${max_page + 1} 页｜点击任意水晶球可重温影像）`,
+    );
     era.drawLine();
-    video_shelf(no_page, NUM_PAGE, list_pos);
-    const shelf_height = era.getLineCount() - screen_anchor;
-    for (let row = shelf_height; row < NUM_PAGE; row += 1) {
-      era.println();
-    }
+    const start = no_page * per_page;
+    const slice = entries.slice(start, start + per_page);
+    slice.forEach((raw, idx) => {
+      const info = parse_video_entry(raw);
+      era.printButton(`《${info.title}》`, idx + 1, {
+        title: info.is_private
+          ? '魔王私人珍藏水晶球，点击重温影像片段。'
+          : '点击注入魔力重温该影像水晶球。',
+      });
+    });
     era.drawLine();
     if (shelf_notice) {
       era.print([{ content: `▶ ${shelf_notice}`, color: '#ffcc66' }]);
       shelf_notice = '';
     }
-    // 的三项 → 按钮（PR #53 通则，#572）
     era.printButton('- 上一页', 1000, {
       title: '翻看上一页影像水晶球目录。',
-    }); // （`- ` 是按钮文案自带的前缀，照写）
+    });
     era.printButton('- 离  开', 999, {
       title: '合上影像棚目录并返回设施菜单。',
     });
     era.printButton('- 下一页', 1001, {
       title: '翻看下一页影像水晶球目录。',
     });
-    const result = await era.input();
+    const result = Number(await era.input());
     if (result === 999) return;
-    previous_page = no_page;
-    if (result === 1000 && no_page > 0) {
+    if (result >= 1 && result <= slice.length) {
+      await change_screen();
+      render_video_replay(slice[result - 1]);
+      await era.waitAnyKey();
+    } else if (result === 1000 && no_page > 0) {
       no_page -= 1;
-      await era.clear(era.getLineCount() - screen_anchor);
     } else if (result === 1001 && no_page < max_page) {
       no_page += 1;
-      await era.clear(era.getLineCount() - screen_anchor);
     } else if (result === 1000 || result === 1001) {
       shelf_notice = result === 1000 ? '已经是第一页了。' : '已经是最后一页了。';
-      await era.clear(era.getLineCount() - screen_anchor);
     }
   }
 }

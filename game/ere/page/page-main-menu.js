@@ -659,6 +659,9 @@ function draw_main_menu() {
     panel.push(dim_slot());
   }
 
+  // [116] 露露姆的账本 —— v1.2.4 每日流水与近7日收支明细（不占时段）
+  panel.push([116, '露露姆的账本']);
+
   // [120] 召唤 —— monster_shop()（#399 起真身，page/page-monster-shop.js）；
   // 无条件渲染。
   panel.push([120, '召唤', { helpKey: 'monsters' }]);

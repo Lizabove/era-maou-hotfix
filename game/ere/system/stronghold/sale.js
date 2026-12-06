@@ -729,10 +729,29 @@ async function sell_milk() {
     price = multiply_percent(price, 100 + value('abl', assi, 15) * 5);
   }
   price = Math.min(price, MAX_MILK_PRICE);
-  era.print(`${target_name}的母乳价值${price}点。`);
-  era_flag.money += price;
-  era_exflag.legit_money += price;
-  era.print(`所持金增加了${price}点。`);
+  const bottles = Math.max(1, Math.round(amount / 100));
+  era.print(`${target_name}的母乳价值 ${price} 点（可装瓶制成 ${bottles} 瓶鲜榨魔乳）。`);
+  const policy = era_exflag.get_milk_policy();
+  let keep_bottles = policy === 2;
+  if (policy === 0) {
+    era.print(`要如何处置榨出的${target_name}的母乳？`);
+    era.printButton(`出售换钱（获得 ${price} 点）`, 0);
+    era.printButton(`装瓶自留（制成 ${bottles} 瓶【${target_name}的鲜榨魔乳】）`, 1);
+    const choice = Number(await era.input());
+    keep_bottles = choice === 1;
+  }
+  if (keep_bottles) {
+    const next_bottles = (era.get(`portcflag:${target}:自留母乳瓶数`) || 0) + bottles;
+    era.set(`portcflag:${target}:自留母乳瓶数`, next_bottles);
+    era.print(
+      `你将温热甘甜的乳汁仔细封入魔导琉璃瓶，制成 ${bottles} 瓶【${target_name}的鲜榨魔乳】（当前库存 ${next_bottles} 瓶，可在[魔城综合宝库]随时饮用恢复体气）。`,
+      { color: '#b8e6c8' },
+    );
+  } else {
+    era_flag.money += price;
+    era_exflag.legit_money += price;
+    era.print(`所持金增加了${price}点。`);
+  }
   await era.waitAnyKey();
   return 0;
 }

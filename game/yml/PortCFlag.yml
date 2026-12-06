@@ -439,3 +439,8 @@
   id: 86
   name: "patrol_train_init_juel"
   type: "number"
+# 调教后自留装瓶的鲜榨魔乳瓶数（按角色分别存管）
+"自留母乳瓶数":
+  id: 87
+  name: "kept_milk_bottles"
+  type: "number"

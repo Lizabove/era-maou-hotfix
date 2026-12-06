@@ -239,13 +239,13 @@ const SOVEREIGN_TALENTS = [
     cost: 1,
     name: '销金魔窟',
     style_tag: '诱敌拔毛流',
-    short: '迷宫消费+25%/生擒搜刮翻倍',
-    desc: '地下城商店街、娼馆街、黄金赌场、魅魔温泉的勇者消费收益 +25%，且生擒勇者时搜刮其随身私房钱的比例翻倍。',
+    short: '迷宫消费+25%/生擒全额充公',
+    desc: '地下城商店街、娼馆街、黄金赌场、魅魔温泉的勇者消费收益 +25%，且生擒勇者时搜刮其随身现金与战利品的比例由 50% 提升至 100%（全额没收）。',
     color_parts: [
       { content: '地下城商业/娼馆/赌场/温泉消费收益 ', color: COLOR.gray },
       { content: '+25%', color: COLOR.green },
-      { content: '，生擒勇者搜刮私房钱比例 ', color: COLOR.gray },
-      { content: '×2.0（翻倍）', color: COLOR.green },
+      { content: '，生擒勇者充公随身财物比例 ', color: COLOR.gray },
+      { content: '100%（全额没收）', color: COLOR.green },
     ],
   },
   {

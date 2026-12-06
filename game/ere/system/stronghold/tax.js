@@ -399,7 +399,13 @@ async function tax_get() {
   }
   era.print(`合计税收 ${total}`); // PRINTFORMW
   await era.waitAnyKey();
-  era_flag.money += total; // MONEY += TAX:0
+  require('#/system/ledger').with_ledger_scope(
+    'tax',
+    '魔城治政税收与朝贡',
+    () => {
+      era_flag.money += total; // MONEY += TAX:0
+    },
+  );
   era_exflag.legit_money += total; // EX_FLAG:4444 += TAX:0
 
   return 0; // RETURN 0（两条出口同值）

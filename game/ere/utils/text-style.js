@@ -156,6 +156,8 @@ let raw_engine_waitAnyKey = null;
 let raw_engine_input = null;
 let raw_engine_delay = null;
 let turnend_fast_forward = false;
+let turnend_paused = false;
+const CAROUSEL_PAUSE_TOKEN = '__PAUSE_TOGGLE__';
 
 // 左栏（侧栏）实时同步：这里只留一个刷新钩子，实现体在 utils/hub-ui-payload.js，
 // 由它在模块加载时反向注册进来。若在本文件直接依赖 hub-ui-payload 的 payload 构建器，
@@ -177,6 +179,7 @@ function sync_sidebar_if_dirty() {
 }
 let active_skip_listener = null;
 let wake_active_delay = null;
+let pause_active_delay = null;
 let force_skip_listener_for_test = false;
 let battle_hud_scope_depth = 0;
 let deferred_flush_depth = 0;
@@ -781,6 +784,8 @@ function install() {
       sync_sidebar_if_dirty();
       real_input_depth += 1;
       try {
+        turnend_paused = false;
+        pause_active_delay = null;
         const res = await origin_input.call(era, effective_config);
         turnend_unpaced_prints = 0;
         turnend_fast_forward = false;
@@ -812,10 +817,21 @@ function install() {
             settled = true;
             if (timer !== null) clearTimeout(timer);
             if (wake_active_delay === finish) wake_active_delay = null;
+            if (pause_active_delay === pause_timer) pause_active_delay = null;
             resolve();
           };
+          const pause_timer = () => {
+            if (settled) return;
+            if (timer !== null) {
+              clearTimeout(timer);
+              timer = null;
+            }
+          };
           wake_active_delay = finish;
-          timer = setTimeout(finish, ms);
+          pause_active_delay = pause_timer;
+          if (!turnend_paused) {
+            timer = setTimeout(finish, ms);
+          }
         });
       }
       return raw_engine_delay.call(era, ms);
@@ -879,13 +895,35 @@ function ensure_turnend_skip_listener() {
         any: true,
         hideInput: true,
         useRule: false,
+        pauseCapable: true,
+        carouselPaused: turnend_paused,
       }),
     );
     active_skip_listener = p;
-    p.then(() => {
+    p.then((val) => {
       if (active_skip_listener === p) {
         active_skip_listener = null;
       }
+      if (
+        val === CAROUSEL_PAUSE_TOKEN &&
+        (turnend_auto_pace_depth > 0 || battle_hud_scope_depth > 0)
+      ) {
+        turnend_paused = !turnend_paused;
+        if (turnend_paused) {
+          if (typeof pause_active_delay === 'function') {
+            pause_active_delay();
+          }
+          ensure_turnend_skip_listener();
+        } else if (typeof wake_active_delay === 'function') {
+          const wake = wake_active_delay;
+          wake_active_delay = null;
+          pause_active_delay = null;
+          wake();
+        }
+        return;
+      }
+      turnend_paused = false;
+      pause_active_delay = null;
       if (turnend_auto_pace_depth > 0 || battle_hud_scope_depth > 0) {
         turnend_fast_forward = true;
       }
@@ -908,7 +946,13 @@ function is_turnend_fast_forwarding() {
   return Boolean(turnend_fast_forward);
 }
 
+function is_turnend_paused() {
+  return Boolean(turnend_paused);
+}
+
 function trigger_turnend_fast_forward() {
+  turnend_paused = false;
+  pause_active_delay = null;
   turnend_fast_forward = true;
   if (typeof wake_active_delay === 'function') {
     const wake = wake_active_delay;
@@ -918,6 +962,8 @@ function trigger_turnend_fast_forward() {
 }
 
 function reset_turnend_fast_forward() {
+  turnend_paused = false;
+  pause_active_delay = null;
   turnend_fast_forward = false;
   active_skip_listener = null;
   if (typeof wake_active_delay === 'function') {
@@ -932,6 +978,7 @@ function enter_battle_hud_scope() {
   battle_hud_scope_depth += 1;
   if (turnend_auto_pace_depth === 0 && battle_hud_scope_depth === 1) {
     turnend_fast_forward = false;
+    turnend_paused = false;
   }
 }
 
@@ -939,6 +986,8 @@ function exit_battle_hud_scope() {
   battle_hud_scope_depth = Math.max(0, battle_hud_scope_depth - 1);
   if (turnend_auto_pace_depth === 0 && battle_hud_scope_depth === 0) {
     turnend_fast_forward = false;
+    turnend_paused = false;
+    pause_active_delay = null;
     // 阶段结束后不留悬挂监听引用：它若仍在引擎里挂着，下一阶段还会被当成「已有一个」而不再新建，
     // 同时也会让 stale 监听在日后某次点击时误触发快进。
     active_skip_listener = null;
@@ -970,6 +1019,8 @@ async function with_turnend_auto_pace(fn, ms = 800) {
     if (turnend_auto_pace_depth === 0 && battle_hud_scope_depth === 0) {
       // 同上：换日链路收尾后不保留悬挂监听引用，避免它拦住下一轮快进监听或日后误触发。
       turnend_fast_forward = false;
+      turnend_paused = false;
+      pause_active_delay = null;
       active_skip_listener = null;
     }
   }
@@ -1003,6 +1054,8 @@ async function turnend_step_delay(ms = 800) {
 async function wait_turnend_final_click() {
   turnend_unpaced_prints = 0;
   turnend_fast_forward = false;
+  turnend_paused = false;
+  pause_active_delay = null;
   if (active_skip_listener !== null) {
     const pending = active_skip_listener;
     active_skip_listener = null;
@@ -1147,7 +1200,9 @@ module.exports = {
   reset_styles,
   enter_battle_hud_scope,
   exit_battle_hud_scope,
+  CAROUSEL_PAUSE_TOKEN,
   is_turnend_fast_forwarding,
+  is_turnend_paused,
   reset_turnend_fast_forward,
   set_force_skip_listener_for_test,
   set_force_reprint_buttons_for_test,

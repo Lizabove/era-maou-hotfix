@@ -1754,43 +1754,61 @@ async function get_down_enemy(arg0) {
     chara(arg0).chara.善恶值 <= -150 && chara(arg0).invasion.状态 === 2;
   const g_digest_on = is_digest_active();
   const g_mode = g_digest_on ? get_dungeon_report_mode() : 'full';
-  // MONEY += CFLAG:580 / 100（所持金的百分之一充公；EX_FLAG:4444
-  // 金钱增减镜像）
-  let div = 100;
+  // 充公随身所持金（CFLAG:580）+ 地下城未换金财物（CFLAG:581）：
+  // 默认没收 50%（total>=1 保底 1G），持有霸权天赋 5A【销金魔窟】时 100% 全额没收。
+  let full_loot = false;
   try {
     if (require('#/chara/maou-sovereign-talent').has_maou_talent('5A')) {
-      div = 50;
+      full_loot = true;
     }
   } catch (_) {
     log_caught_error('dungeon/dungeon:get_down_enemy', _);
   }
-  const gain = Math.floor(chara(arg0).dungeon.所持金 / div);
-  era_flag.money += gain;
-  era_exflag.legit_money += gain;
+  const cash = Math.max(0, chara(arg0).dungeon.所持金 || 0);
+  const junk = Math.max(0, era.get(`cflag:${arg0}:581`) || 0);
+  const total_assets = cash + junk;
+  const gain =
+    total_assets <= 0
+      ? 0
+      : full_loot
+        ? total_assets
+        : Math.max(1, Math.floor(total_assets * 0.5));
+  if (gain > 0) {
+    era_flag.money += gain;
+    era_exflag.legit_money += gain;
+  }
   if (!g_digest_on || g_mode === 'full') {
     if (is_defected) {
       era.print(`${name_of(arg0)}背叛了使命，向魔王军投诚了……`);
     } else {
       era.print(`${name_of(arg0)}被抓住了……`);
     }
-    era.print(`获得${gain}G！`);
+    if (gain > 0) {
+      era.print(`没收了其随身财物，获得${gain}G！`);
+    } else {
+      era.print('但从其身上没搜出任何值钱的财物。');
+    }
     if (era.version && era.version.engine !== undefined && typeof era.delay === 'function') { await era.delay(800); }
   } else if (g_mode === 'smart') {
+    const loot_str = gain > 0 ? `充公 ${gain}G！` : '身无分文。';
     era.print(
       is_defected
-        ? `【投诚】${name_of(arg0)}背叛了使命向魔王军投诚，充公 ${gain}G！`
-        : `【俘获】${name_of(arg0)}被生擒押入地牢，充公 ${gain}G！`,
+        ? `【投诚】${name_of(arg0)}背叛了使命向魔王军投诚，${loot_str}`
+        : `【俘获】${name_of(arg0)}被生擒押入地牢，${loot_str}`,
       { color: '#ff9966', fontWeight: 'bold' },
     );
   }
   record_digest(
     arg0,
     'capture',
-    is_defected ? `投诚魔王军(充公${gain}G)` : `被生擒(充公${gain}G)`,
+    is_defected
+      ? gain > 0 ? `投诚魔王军(充公${gain}G)` : '投诚魔王军(身无分文)'
+      : gain > 0 ? `被生擒(充公${gain}G)` : '被生擒(身无分文)',
     { highlight: true },
   );
-  // 资产复位与新人标志
+  // 资产双槽复位与新人标志
   chara(arg0).dungeon.所持金 = 0; // CFLAG:580 = 0
+  era.set(`cflag:${arg0}:581`, 0); // CFLAG:581 = 0
   chara(arg0).invasion.新人 = 1; // CFLAG:506 = 1
   chara(arg0).invasion.回城标志 = 0; // CFLAG:507 = 0
   return 0;

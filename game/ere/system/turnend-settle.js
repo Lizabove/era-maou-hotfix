@@ -35,6 +35,11 @@ const {
   ptj_dispatch_settle,
   ptj_dispatch_state,
 } = require('#/system/bank-ptj');
+const {
+  with_ledger_scope,
+  get_period_summary,
+  format_signed_gold,
+} = require('#/system/ledger');
 const { auto_execution } = require('#/event/event-execution-batch');
 const {
   begin_defer_window,
@@ -112,7 +117,9 @@ on('EVENTTURNEND', async () => {
       (era_flag.hero_campaign_active || 0) >= 1 &&
       !campaign_supervised_now
     ) {
-      await with_style('narrative', () => auto_advance_campaign_step());
+      await with_ledger_scope('quest', '十阶远征自动推进', () =>
+        with_style('narrative', () => auto_advance_campaign_step()),
+      );
     }
 
     // 开启本半日《地下城半日简报》收集会话（离线旧单测夹具保持原样直出）
@@ -133,7 +140,9 @@ on('EVENTTURNEND', async () => {
 
       const place = chara(cid).invasion.状态;
       if (place === 2 || place === 3) {
-        await with_style('narrative', () => run_dungeon(cid));
+        await with_ledger_scope('dungeon_loot', '地城侵攻与陷阱', () =>
+          with_style('narrative', () => run_dungeon(cid)),
+        );
       }
 
       // 升级结算（侵攻中的勇者与地牢未陷落俘虏除外）
@@ -173,7 +182,9 @@ on('EVENTTURNEND', async () => {
       }
 
       // 战果结算
-      await with_style('narrative', () => dungeon_after(cid));
+      await with_ledger_scope('dungeon_after', '地城迎击奖惩', () =>
+        with_style('narrative', () => dungeon_after(cid)),
+      );
 
       if (chara(cid).dungeon.体力 < 1) {
         chara(cid).dungeon.体力 = 1;
@@ -503,7 +514,9 @@ on('EVENTTURNEND', async () => {
       if (has_expedition_perk(2, true) && (era_flag.money || 0) > 0) {
         const interest = Math.min(8000, Math.floor((era_flag.money || 0) * 0.01));
         if (interest > 0) {
-          era_flag.money += interest;
+          with_ledger_scope('bank', '远征银行活期利息', () => {
+            era_flag.money += interest;
+          });
           era.set('exflag:4444', (era.get('exflag:4444') || 0) + interest);
           era.print(`【克拉拉·黄金买路令】暗网高利贷本半日入账利息 +${interest} G！`);
         }
@@ -613,7 +626,9 @@ on('EVENTTURNEND', async () => {
       }
       const ptj_state = ptj_dispatch_state(cid);
       if (ptj_state.active) {
-        const settled = await ptj_dispatch_settle(cid);
+        const settled = await with_ledger_scope('ptj', '外派打工结算', () =>
+          ptj_dispatch_settle(cid),
+        );
         if (settled.state === 'returned') {
           era.print(
             `${chara_callname(cid)}结束了「${PTJ_JOBS[settled.job] ?? ''}」的派遣（${settled.done} 班）`,
@@ -796,6 +811,20 @@ on('EVENTTURNEND', async () => {
     era.print(
       `  金库收支：${end_money} G（本轮 ${money_sign}） | 淫魔精粹：${end_essence} 份（${essence_sign}）`,
     );
+    try {
+      const pSum = get_period_summary();
+      if (pSum.topItems.length > 0) {
+        const parts = pSum.topItems.map(
+          (x) => `${x.label} ${format_signed_gold(x.delta)}`,
+        );
+        era.print(
+          `  本轮流水：${parts.join(' / ')}（详查据点 [116] 露露姆的账本）`,
+          { color: '#d9cbb6' },
+        );
+      }
+    } catch (_) {
+      /* non-fatal ledger summary */
+    }
     era.print(
       `  魔军兵力：在库总计 ${end_monsters} 体（本轮净变 ${monster_sign}） | 圣灵要塞：${forts_done}/4 座`,
     );

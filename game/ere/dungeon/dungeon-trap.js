@@ -450,7 +450,13 @@ async function dungeon_trap_body(a, tries, rand, ctx) {
           trap_id <= 89
         ) {
           era.set(`item:${trap_id}`, (era.get(`item:${trap_id}`) || 0) + 1);
-          era_flag.money -= price;
+          require('#/system/ledger').with_ledger_scope(
+            'trap_refill',
+            '自动补充陷阱',
+            () => {
+              era_flag.money -= price;
+            },
+          );
           era_exflag.legit_money -= price;
         }
       }

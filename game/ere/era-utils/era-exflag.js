@@ -729,4 +729,30 @@ Object.defineProperty(era_exflag, 'ptj_auto_policy', {
   enumerable: true,
 });
 
+// —— 调教产出（录像/母乳）处置偏好（exflag:9038）——
+// 个位：录像(0=每次询问, 1=总是出售, 2=总是私藏)
+// 十位：母乳(0=每次询问, 1=总是出售, 2=总是装瓶自留)
+Object.defineProperty(era_exflag, 'train_output_policy', {
+  get() {
+    return era_exflag.get(9038);
+  },
+  set(v) {
+    era_exflag.set(9038, v);
+  },
+  enumerable: true,
+});
+
+era_exflag.get_video_policy = () => Math.max(0, era_exflag.train_output_policy || 0) % 10;
+era_exflag.set_video_policy = (v) => {
+  const cur = Math.max(0, era_exflag.train_output_policy || 0);
+  const milk = Math.floor(cur / 10) % 10;
+  era_exflag.train_output_policy = milk * 10 + (v % 3);
+};
+era_exflag.get_milk_policy = () => Math.floor(Math.max(0, era_exflag.train_output_policy || 0) / 10) % 10;
+era_exflag.set_milk_policy = (v) => {
+  const cur = Math.max(0, era_exflag.train_output_policy || 0);
+  const video = cur % 10;
+  era_exflag.train_output_policy = (v % 3) * 10 + video;
+};
+
 module.exports = era_exflag;

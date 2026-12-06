@@ -52,8 +52,8 @@ const PF_YIN_LEVEL = '淫纹等级';
 /** `portcflag:{cid}:淫纹时计`（AM `MARK:淫紋時計`） */
 const PF_YIN_TIMER = '淫纹时计';
 
-/** AM `:909` 每次刻绘把時計重置为 7 */
-const TIMER_ON_ENGRAVE = 7;
+/** 每次刻绘把定型倒计时重置为 3 天（适配本作 100 日主线节奏） */
+const TIMER_ON_ENGRAVE = 3;
 
 /** 素质号（`yml/Talent.yml`）—— 已有 42/43/346，本次新建 348-351 */
 const T_EASY_WET = 42; // 容易湿（有等级）

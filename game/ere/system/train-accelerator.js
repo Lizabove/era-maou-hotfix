@@ -623,6 +623,26 @@ function calc_course_total_cost(course) {
  * 打开单个角色的【魔导洗脑手术 & 助手闭关代劳特训】总菜单。
  * @param {number} cid
  */
+/**
+ * 推送现代壳层通用子页顶栏，将返回/取消按钮统一提升至右上角。
+ * @param {string} title
+ * @param {string[]} chips
+ * @param {Array<{acc: number, label: string, isExit?: boolean}>} quickActions
+ */
+function emit_accel_subpage(title, chips, quickActions) {
+  try {
+    require('#/system/event-bus-lite').call_handler('ui:emit_generic_subpage', {
+      subpage: 'train-accelerator',
+      title,
+      includeGold: false,
+      chips,
+      quickActions,
+    });
+  } catch (_) {
+    /* 无头测试兼容 */
+  }
+}
+
 async function open_train_accelerator_menu(cid) {
   if (cid <= 0) {
     await era.printAndWait('魔王本人无需接受洗脑手术或闭关调教。');
@@ -637,6 +657,17 @@ async function open_train_accelerator_menu(cid) {
     const mark_reb = era.get(`mark:${cid}:3`) || 0;
     const unbrainwashable = (era.get(`talent:${cid}:152`) || 0) !== 0;
     const discount = has_maou_talent('2B') ? 0.75 : 1.0;
+
+    emit_accel_subpage(
+      `${name} / 魔导刻印手术与闭关特训`,
+      [
+        `所持资金：${era_flag.money} G`,
+        `魔王气力：${chara(0).dungeon.气力}/${era.get('maxbase:0:1') || 1000}`,
+        `反抗刻印：LV.${mark_reb}`,
+        `洗脑侵蚀度：${bw.erosion}%`,
+      ],
+      [{ acc: 99, label: '返回上一页', isExit: true }],
+    );
 
     era.drawLine({ isSolid: true });
     era.print([
@@ -797,14 +828,10 @@ async function open_train_accelerator_menu(cid) {
                 : '选派已陷落高技巧助手带入暗室闭关 3 天 / 极度施虐/女仆长缩至 2 天，耗 25,000~50,000 G + 媚药/润滑液，助手分润 30%。',
           },
         ],
-        [
-          99,
-          '返回上一页',
-          { title: '返回上一界面，不消耗半日时段。' },
-        ],
       ],
       2,
     );
+    era.printButton('返回上一页', 99, { title: '返回上一界面，不消耗半日时段。' });
 
     const choice = await era.input();
     if (choice === 99) return 0;
@@ -832,6 +859,11 @@ async function open_train_accelerator_menu(cid) {
 
     if (choice === 2 && active_resists.length > 0 && !unbrainwashable) {
       await change_screen();
+      emit_accel_subpage(
+        `${name} / 洗脑剥除反抗素质`,
+        [`所持资金：${era_flag.money} G`, `费用：${strip_cost} G/项`, `洗脑侵蚀度：${bw.erosion}%`],
+        [{ acc: 0, label: '返回', isExit: true }],
+      );
       era.print(`□ 选择要从【${name}】灵魂中强行剥除的反抗素质（每项 ${strip_cost} G / 洗脑侵蚀度+15%）`);
       era.drawLine();
       for (let i = 0; i < active_resists.length; i += 1) {
@@ -946,6 +978,11 @@ async function open_sensitivity_remodel_submenu(cid) {
 
     for (;;) {
     await change_screen();
+    emit_accel_subpage(
+      `${name} / 魔导神经敏化改造`,
+      [`所持资金：${era_flag.money} G`],
+      [{ acc: 0, label: '返回', isExit: true }],
+    );
     era.print(`□ 【魔导神经敏化改造】 目标：${name}　|　所持金：${era_flag.money} G`);
     era.print(' 提示：将对应部位感觉调教至 LV.2 以上 / 尿道为 LV.1 或经验 ≥ 10 / 即可催化为敏感体质并获 +1,500 宝珠。');
     era.drawLine();
@@ -1003,6 +1040,11 @@ async function open_accel_awaken_submenu(cid) {
 
   for (;;) {
     await change_screen();
+    emit_accel_subpage(
+      `${name} / 恶堕刻印素质催化`,
+      [`所持资金：${era_flag.money} G`],
+      [{ acc: 0, label: '返回', isExit: true }],
+    );
     era.print(`□ 【恶堕刻印灌注 / 调教素质催化】 目标：${name}　|　所持金：${era_flag.money} G`);
     era.print(' 提示：调教 1~3 天满足基础前置即可花费金币直接催化觉醒，不增加洗脑侵蚀度 / 悬停查看前置条件与效果。');
     era.drawLine();
@@ -1062,6 +1104,11 @@ async function open_mentor_retreat_submenu(cid) {
 
   if (retreat.active) {
     await change_screen();
+    emit_accel_subpage(
+      `${name} / 高阶素质闭关进度`,
+      [`剩余：${retreat.shifts_left} 半日`],
+      [{ acc: 0, label: '保持闭关并返回', isExit: true }],
+    );
     const partner_name = chara_callname(retreat.partner_id);
     const t_name =
       retreat.talent_id > 0
@@ -1100,6 +1147,11 @@ async function open_mentor_retreat_submenu(cid) {
 
   for (;;) {
     await change_screen();
+    emit_accel_subpage(
+      `${name} / 助手代劳高阶闭关`,
+      [`所持资金：${era_flag.money} G`],
+      [{ acc: 0, label: '返回', isExit: true }],
+    );
     era.print(`□ 【委托助手闭关代劳特训】 受训奴隶：${name}　|　所持金：${era_flag.money} G`);
     era.print(
       ' 机制：选派已陷落助手带奴隶入暗室闭关 3 天（持极度施虐或女仆长缩至 2 天）；学费 30% 入助手私房钱，悬停查看条件。',
@@ -1151,6 +1203,11 @@ async function open_mentor_retreat_submenu(cid) {
 
     // 选择具体哪位助手带训
     await change_screen();
+    emit_accel_subpage(
+      `${name} / 选择闭关导师`,
+      [`所持资金：${era_flag.money} G`, `总计：${cost_info.total_gold} G`],
+      [{ acc: 0, label: '取消', isExit: true }],
+    );
     era.print(`□ 选择负责调教【${name}】修习 ${course.tier_label} 的闭关导师`);
     era.print(` 费用明细：学费 ${cost_info.base_gold} G + 耗材补齐 ${cost_info.missing_item_gold} G = 总计 ${cost_info.total_gold} G（${ cost_info.item_summary }）`);
     era.drawLine();
@@ -1241,6 +1298,11 @@ async function open_mentor_patrol_submenu(cid) {
       return;
     }
     await change_screen();
+    emit_accel_subpage(
+      `${name} / 助手暗室托教进度`,
+      [`剩余：${retreat.shifts_left} 半日`],
+      [{ acc: 0, label: '保持特训并返回', isExit: true }],
+    );
     const partner_name = chara_callname(retreat.partner_id);
     era.print('□ 【助手暗室托教进行中】');
     era.print(
@@ -1285,6 +1347,11 @@ async function open_mentor_patrol_submenu(cid) {
 
   for (;;) {
     await change_screen();
+    emit_accel_subpage(
+      `${name} / 助手暗室托教`,
+      [`所持资金：${era_flag.money} G`],
+      [{ acc: 0, label: '返回', isExit: true }],
+    );
     const mentors = get_eligible_mentors(cid, null);
     era.print(`□ 【助手暗室托教（3日代训）】 受训对象：${name}　|　所持金：${era_flag.money} G`);
     era.print(
@@ -1355,6 +1422,11 @@ async function open_mentor_patrol_submenu(cid) {
     if (course.mode === 1 && love_locked) continue;
 
     await change_screen();
+    emit_accel_subpage(
+      `${name} / 选择暗室导师`,
+      [`所持资金：${era_flag.money} G`],
+      [{ acc: 0, label: '返回重选课题', isExit: true }],
+    );
     era.print(`□ 选择执教【${name} · ${course.name}】的暗室导师　|　所持金：${era_flag.money} G`);
     era.print(' 导师津贴挂钩其当前身价与练度（越强则每步指导产出越高），其中 30% 入导师私房钱。');
     era.drawLine();
@@ -1442,6 +1514,11 @@ async function open_mentor_patrol_submenu(cid) {
 async function open_labo_accelerator_hub() {
   for (;;) {
     await change_screen();
+    emit_accel_subpage(
+      '魔导刻印手术与闭关特训',
+      [`所持资金：${era_flag.money} G`],
+      [{ acc: 999, label: '返回实验室', isExit: true }],
+    );
     era.print('□ 【魔导洗脑手术 & 助手闭关代劳特训】 请选择目标奴隶');
     era.drawLine();
     const added = (era.getAddedCharacters && era.getAddedCharacters()) || [];

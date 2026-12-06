@@ -886,9 +886,15 @@ async function auto_execution_inner(rand_n = default_rand) {
 
     // —— 处置菜单（与手动同一套八项；[100] = 本轮先放过）——
     era.drawLine();
-    era.print(
-      `【自动处刑】${chara_callname(cid)} LV${get(`cflag:${cid}:9`)}`,
-    );
+    const hero_color = get_hero_name_color(cid);
+    era.print([
+      { content: '【自动处刑】', color: '#ffffff' },
+      {
+        content: chara_callname(cid),
+        ...(hero_color ? { color: hero_color } : {}),
+      },
+      { content: ` LV${get(`cflag:${cid}:9`)}`, color: '#ffffff' },
+    ]);
     // 实绩提示与手动处刑列表同一条（造型王：60 天内展品满 20）
     if (
       game.event.装饰品数 < 20 &&

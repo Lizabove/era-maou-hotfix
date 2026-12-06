@@ -2050,7 +2050,7 @@ async function def_down_trap(a, rand_n) {
   const diff = era.get('flag:85') || 0;
 
   if (show) {
-    era.print(`${name}被附上攻击效果上升的图腾……`);
+    era.print(`${name}被附上了防御弱化的图腾……`);
   }
 
   const dice = rand_n(diff + 1) + rand_n(20) + 1;
@@ -2076,7 +2076,7 @@ async function atk_down_trap(a, rand_n) {
   const diff = era.get('flag:85') || 0;
 
   if (show) {
-    era.print(`${name}被附上了防御效果上升的图腾……`);
+    era.print(`${name}被附上了攻击弱化的图腾……`);
   }
 
   const dice = rand_n(diff + 1) + rand_n(20) + 1;

@@ -5,19 +5,19 @@
   "versionName": "1.2.4",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-06T04:38:26.197Z",
+  "publishedAt": "2026-12-06T07:15:13.238Z",
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/e6083ad7d82810259eb30ff04ea43d7aa64323c9/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@e6083ad7d82810259eb30ff04ea43d7aa64323c9/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/e852d5751fa0b3f0698bc9b93c1f54735203d37e/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@e852d5751fa0b3f0698bc9b93c1f54735203d37e/game"
   ],
   "gameUpdateZip": {
-    "sha256": "6fd81fec4b2b702129c355e3fc8c056e40b59fc7a1b0959688d49a5aa0b83f35",
+    "sha256": "005a2e5d788f441979f0fcfe83fd0d4222cfa084fab688e009c17db9d31a1fd5",
     "size": 10489231,
     "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.4/maou-redux-game-update.zip"
   },
   "engineAsar": {
-    "sha256": "ae768a3714d79fbaf6167723f6d8dd6a5b8c56b9d281b351aec75be51252e34d",
-    "size": 60743486,
+    "sha256": "a24094874a3fb409b111e7eccf4c48819410bac277fc2a77251d3da4e978dc02",
+    "size": 60744844,
     "urls": [
       "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.4/app.asar"
     ]

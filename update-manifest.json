@@ -5,14 +5,14 @@
   "versionName": "1.2.4",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-06T04:21:41.991Z",
+  "publishedAt": "2026-12-06T04:38:26.197Z",
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/2de402974e5c74e7e631751a5330cf7d1c21b182/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@2de402974e5c74e7e631751a5330cf7d1c21b182/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/e6083ad7d82810259eb30ff04ea43d7aa64323c9/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@e6083ad7d82810259eb30ff04ea43d7aa64323c9/game"
   ],
   "gameUpdateZip": {
-    "sha256": "658612fa67022202cad6ee1bc71ef26ff1e56d1d552c74e23147bffd262b1574",
-    "size": 10489236,
+    "sha256": "6fd81fec4b2b702129c355e3fc8c056e40b59fc7a1b0959688d49a5aa0b83f35",
+    "size": 10489231,
     "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.4/maou-redux-game-update.zip"
   },
   "engineAsar": {
@@ -1744,8 +1744,8 @@
       "size": 4885
     },
     "ere/system/train/com-advanced.js": {
-      "sha256": "4e459d92812234e6d640acfde7e6d6789ef3aa783128032e9866ed8e0f138587",
-      "size": 127849
+      "sha256": "32ac411cf8bd49fbaf76bc583a0e22991c698b5e1e302046d4dd78c4c36b0c49",
+      "size": 127795
     },
     "ere/system/train/com-analsex.js": {
       "sha256": "1a46fc70df156bcefa4277fbc745e27b78d55c2a42eeb142a898895e1878d77d",
@@ -1812,12 +1812,12 @@
       "size": 16379
     },
     "ere/system/train/com-service.js": {
-      "sha256": "366dde9216c7c77f23420f55e670b1f898997ce939cc9fd557312d6a66896171",
-      "size": 112483
+      "sha256": "da26dff2022decde03cabb5a399ab7d16e74bc3098c23eb4962f7387bde8428a",
+      "size": 112480
     },
     "ere/system/train/com-sex.js": {
-      "sha256": "79ab7d39af7c3be22a90e974aae8b91cbb79543075acebf6785fefa219adbfa0",
-      "size": 146994
+      "sha256": "9b407e12b0f7e45296d597cf9de199bef26215b41d271029a2a0cbd07c35f67a",
+      "size": 146976
     },
     "ere/system/train/com-sm.js": {
       "sha256": "ad7591886a2624d5d53aed91bba02d7d259f81a15e35a7147368c1066e40f508",

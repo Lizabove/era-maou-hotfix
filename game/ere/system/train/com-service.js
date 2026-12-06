@@ -1020,7 +1020,7 @@ async function com34() {
   if ((await confirm_condom()) === 0) return 0;
   await train_message_b();
   era.set('tflag:19', 1);
-  if (era_flag.assiplay === 0 && target_exp(0) === 0 && !target_tequip(89))
+  if (era_flag.assiplay === 0 && target_talent(0) && !target_tequip(89))
     game.train.主人导致处女丧失 = 1;
   await com34_src();
   game.train.快乐经验 = 1;

@@ -735,7 +735,7 @@ async function com120() {
   await train_message_b();
   const cid = era_flag.target;
   game.train.伴V经验指令 = 1;
-  if (tal(cid, 85) && !era_flag.assiplay && exp(cid, 0) === 0) {
+  if (tal(cid, 85) && !era_flag.assiplay && tal(cid, 0)) {
     game.train.主人导致处女丧失 = 1;
   }
   await com_ejac_player_sex();
@@ -1064,7 +1064,7 @@ async function com121() {
   await train_message_b();
   const cid = era_flag.target;
   game.train.伴V经验指令 = 1;
-  if (tal(cid, 85) && !era_flag.assiplay && exp(cid, 0) === 0) {
+  if (tal(cid, 85) && !era_flag.assiplay && tal(cid, 0)) {
     game.train.主人导致处女丧失 = 1;
   }
   await com_ejac_player_sex();
@@ -2576,7 +2576,7 @@ async function com128() {
   await train_message_b();
   const cid = era_flag.target;
   game.train.伴V经验指令 = 1;
-  if (tal(cid, 85) && !era_flag.assiplay && exp(cid, 0) === 0) {
+  if (tal(cid, 85) && !era_flag.assiplay && tal(cid, 0)) {
     game.train.主人导致处女丧失 = 1;
   }
   await com_ejac_player_sex();
@@ -2728,7 +2728,7 @@ async function com129() {
   await train_message_b();
   const cid = era_flag.target;
   game.train.伴V经验指令 = 1;
-  if (tal(cid, 85) && !era_flag.assiplay && exp(cid, 0) === 0) {
+  if (tal(cid, 85) && !era_flag.assiplay && tal(cid, 0)) {
     game.train.主人导致处女丧失 = 1;
   }
   await com_ejac_player_sex();
@@ -2938,7 +2938,7 @@ async function com130() {
   await train_message_b();
   const cid = era_flag.target;
   game.train.伴V经验指令 = 1;
-  if (tal(cid, 85) && !era_flag.assiplay && exp(cid, 0) === 0) {
+  if (tal(cid, 85) && !era_flag.assiplay && tal(cid, 0)) {
     game.train.主人导致处女丧失 = 1;
   }
   await com_ejac_player_sex();
@@ -3096,7 +3096,7 @@ async function com131() {
   if (
     tal(cid, 85) &&
     !era_flag.assiplay &&
-    exp(cid, 0) === 0 &&
+    tal(cid, 0) &&
     !tequip(cid, 89)
   ) {
     game.train.主人导致处女丧失 = 1;
@@ -3271,7 +3271,7 @@ async function com132() {
   if (
     tal(cid, 85) &&
     !era_flag.assiplay &&
-    exp(cid, 0) === 0 &&
+    tal(cid, 0) &&
     !tequip(cid, 89)
   ) {
     game.train.主人导致处女丧失 = 1;
@@ -3461,7 +3461,7 @@ async function com133() {
   if (
     tal(cid, 85) &&
     !era_flag.assiplay &&
-    exp(cid, 0) === 0 &&
+    tal(cid, 0) &&
     !tequip(cid, 89)
   ) {
     game.train.主人导致处女丧失 = 1;
@@ -3689,7 +3689,7 @@ async function com134() {
   if (
     tal(cid, 85) &&
     !era_flag.assiplay &&
-    exp(cid, 0) === 0 &&
+    tal(cid, 0) &&
     !tequip(cid, 89)
   ) {
     game.train.主人导致处女丧失 = 1;

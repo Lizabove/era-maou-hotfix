@@ -1230,16 +1230,16 @@ async function com_vagina(id, label, calculate) {
   const cid = era_flag.target;
   set('tflag:19', 1);
   if (
-    (id === 20 && !era_flag.assiplay && exp(cid, 0) === 0 && !tq(cid, 89)) ||
+    (id === 20 && !era_flag.assiplay && tal(cid, 0) && !tq(cid, 89)) ||
     (id === 21 &&
       !era_flag.assiplay &&
-      exp(cid, 0) === 0 &&
+      tal(cid, 0) &&
       !tq(cid, 89) &&
       !tq(cid, 55)) ||
     ((id === 22 || id === 23) &&
       tal(cid, 85) &&
       !era_flag.assiplay &&
-      exp(cid, 0) === 0)
+      tal(cid, 0))
   ) {
     set('tflag:20', 1);
   }

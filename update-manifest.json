@@ -1,25 +1,25 @@
 {
   "schema": 1,
-  "version": 1002003,
+  "version": 1002004,
   "patchRev": 0,
-  "versionName": "1.2.3",
+  "versionName": "1.2.4",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-05T18:26:10.360Z",
+  "publishedAt": "2026-12-06T04:21:41.991Z",
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/79f6c69450b59695465dbb2d809c30cab66599c4/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@79f6c69450b59695465dbb2d809c30cab66599c4/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/2de402974e5c74e7e631751a5330cf7d1c21b182/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@2de402974e5c74e7e631751a5330cf7d1c21b182/game"
   ],
   "gameUpdateZip": {
-    "sha256": "44bbcf31f5ce99905076619b55934e7e2422b85a6c6758b998d3b3a9440e71c0",
-    "size": 10473000,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.3/maou-redux-game-update.zip"
+    "sha256": "658612fa67022202cad6ee1bc71ef26ff1e56d1d552c74e23147bffd262b1574",
+    "size": 10489236,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.4/maou-redux-game-update.zip"
   },
   "engineAsar": {
-    "sha256": "8ac65be0abc0c3cddaf61885ff8921934f22e5eaf29a40207fb897eb63f5483b",
-    "size": 60701499,
+    "sha256": "ae768a3714d79fbaf6167723f6d8dd6a5b8c56b9d281b351aec75be51252e34d",
+    "size": 60743486,
     "urls": [
-      "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.3/app.asar"
+      "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.4/app.asar"
     ]
   },
   "files": {
@@ -140,20 +140,20 @@
       "size": 27854
     },
     "ere/chara/look-info.js": {
-      "sha256": "1562af31ff19dec0c0724cba19e84b8f14953528aed3ded523383486d46f85e8",
-      "size": 32432
+      "sha256": "3240326b8fc3b80e7d4f2ad710417a0e0e966cdd3419c2a9e8086847b1634095",
+      "size": 32441
     },
     "ere/chara/look.js": {
-      "sha256": "e733d6f4cb6039a1ea3c21a55aa37f5bb14f5a7369037a96474d0f6820415cd1",
-      "size": 88860
+      "sha256": "ab1a2fb7c5ca22dee1677e2ab031260cefe3aa77b94d9602dcc41fc2a1dbbc8c",
+      "size": 89228
     },
     "ere/chara/lulum-repair.js": {
       "sha256": "d66f041cf665ce8c3c819a9c73faf9a43d4e59d226ae664883513cf634ca6377",
       "size": 1384
     },
     "ere/chara/maou-sovereign-talent.js": {
-      "sha256": "14ba19f1c6d3c0d39859dd52d337f6313313b690c26c066e57df59ce792f92f6",
-      "size": 44344
+      "sha256": "6e390dfba18cdb015941a83192a45e155806c994743ef99de8ed3a27cfab0dae",
+      "size": 44395
     },
     "ere/chara/offspring-dynasty.js": {
       "sha256": "36aa1707824aca442152d0b03f3707b48fdcf4ec2a1c580e7fe06589d6c95fe0",
@@ -236,8 +236,8 @@
       "size": 11699
     },
     "ere/data/menu-sections.js": {
-      "sha256": "b9b784df52a0fe8ed2034c2bbbb035f01081cb0001bf8572a0146be2491ab25b",
-      "size": 4069
+      "sha256": "9fd9132223b59186812b37b858ac1207aa19daeede4a43147e2396cfc6308975",
+      "size": 4158
     },
     "ere/data/monster-database.js": {
       "sha256": "d2df882e6c6e8900d70462c1bf0bfe6cc63c73fdbc9e364d6acb5f5314424d6e",
@@ -352,12 +352,12 @@
       "size": 36124
     },
     "ere/dungeon/dungeon-trap.js": {
-      "sha256": "bf70dc69bdb038d688425632e968e35f6c344941ae94887926144762a2df7f21",
-      "size": 80345
+      "sha256": "7f3f5b1232a5460297387b5baa19e76b60a91f5576a93c6ded2f20f6a2d9fb88",
+      "size": 80514
     },
     "ere/dungeon/dungeon.js": {
-      "sha256": "45d5d2c3db4d793d606e8ad7ff669a05a0aafbb81a87baa595b9b3b6b08a17cd",
-      "size": 73799
+      "sha256": "20adec852bd660e2b72ef7a9e8956f911f094079dc72c33b5fe9b7aad8225368",
+      "size": 74527
     },
     "ere/dungeon/ex-item.js": {
       "sha256": "1cb64432abde1b54e7f39facdb0e552893bae18dc5c67997338650e2b4321926",
@@ -412,12 +412,12 @@
       "size": 2073
     },
     "ere/era-utils/era-exflag.js": {
-      "sha256": "66e54309a0b026d01f10bfc9745e6a9548fbc75553cbd8b576ad7ed51939f322",
-      "size": 16695
+      "sha256": "42ddf40c8bcee0cff29ae99c2d0bdd8f8c47f5ce5a4ecfb2000c64242d33bf59",
+      "size": 17680
     },
     "ere/era-utils/era-flag.js": {
-      "sha256": "e0224d626508668f4a9892ef361720943d319e25c6059ac234e1cb36727f461e",
-      "size": 32489
+      "sha256": "f83ce336f76540d018bc3175753dff379b6851bdef535bed0ada50a37a4003a1",
+      "size": 32729
     },
     "ere/era-utils/era-global.js": {
       "sha256": "c43a851c3cf74780670c440fedfcc37ed4551674edb35071ec458ce16635ee93",
@@ -608,8 +608,8 @@
       "size": 28614
     },
     "ere/event/event-nextday.js": {
-      "sha256": "0332f6daa62c3e56905b0439f96dc1fbe261926924682e635318d91af713c796",
-      "size": 79725
+      "sha256": "4592b99f3ef5d09aaf981a23de7fb1a8797cd8659cf008e344f0e85ab7ce171e",
+      "size": 79874
     },
     "ere/event/event-nextmonth.js": {
       "sha256": "68288869eefa18b21d64c0ead221e63a78fd630161bc638b9c42492db1929683",
@@ -692,8 +692,8 @@
       "size": 8016
     },
     "ere/event/source-check.js": {
-      "sha256": "d9cdecd31162fc956b5ea4b7b58f40797dc70c2d40cfae2e0f6a3eb5489b1045",
-      "size": 175771
+      "sha256": "2ef3cd1217f3a02e58ba517eec5c0dd3bd77dd531c312b341294c80a4235555d",
+      "size": 177541
     },
     "ere/event/unique-awakening-events.js": {
       "sha256": "926e9aea62a924841726a97fa47fbdb7cc3be71c809f81663aebef802986ff0a",
@@ -1380,8 +1380,8 @@
       "size": 12650
     },
     "ere/page/page-chara-talent-condition.js": {
-      "sha256": "d6c6493473db10a2ff34a1c6148e4b181016a0ac059e3c2a8a6d6dc8bf381983",
-      "size": 22247
+      "sha256": "da48e9a2c6a4dac61fe8964cda76a6222e3f2dce64c4ebd58b4999e6132a7402",
+      "size": 23733
     },
     "ere/page/page-chara-wardrobe-equip.js": {
       "sha256": "a4730eb9b5d6046a0c108f2f004f755babf77232f4e49c82642d386b5952bdb8",
@@ -1400,8 +1400,8 @@
       "size": 19885
     },
     "ere/page/page-config.js": {
-      "sha256": "8e628554919c2e36c8981b78fbcb4146dc5f1a0616bcc9c3276662ff0362d054",
-      "size": 22983
+      "sha256": "342683b518e8ee701d989efda0e7b1730daaef69db68b08572c2529fce191527",
+      "size": 23798
     },
     "ere/page/page-dungeon-daily.js": {
       "sha256": "1428db44c9c5847c9492d30dc2f91d72fa4739740e4e6493acbb2997cf864650",
@@ -1424,8 +1424,8 @@
       "size": 6731
     },
     "ere/page/page-infrastructure.js": {
-      "sha256": "d32660a90999c422f8a8c882570ff02cc7b53bed2e9ee300ba87323d50b8ab5e",
-      "size": 21964
+      "sha256": "12f95515bb2ddc0e8f8b2dedf217a8963bd86c0e8a951ed9a89ad82b431746e8",
+      "size": 21857
     },
     "ere/page/page-intercept.js": {
       "sha256": "9c91a3c5002bf6456e3b24544a324657d9344c556c20db55ad523909ec3a5203",
@@ -1440,16 +1440,20 @@
       "size": 12290
     },
     "ere/page/page-item-shop.js": {
-      "sha256": "5b2c4b3aa08c58d51be68c35d0b7c2461673b02aae4da4e889e167d08b4b83f6",
-      "size": 68018
+      "sha256": "671bceae46f103b7fef2fd7fc287753009127d41e146b945d811a4e6ed81f831",
+      "size": 68052
+    },
+    "ere/page/page-ledger.js": {
+      "sha256": "a07e2f32ed302bd8bd210edb37218cbd3de2d22d7ac56b04060dfe451525c8ca",
+      "size": 4012
     },
     "ere/page/page-life-list.js": {
       "sha256": "4592986fd0f99f9310b679a7face3e0372145dae7bbc7d4c4ec9737be21f47c0",
       "size": 21954
     },
     "ere/page/page-main-menu.js": {
-      "sha256": "553bc356def18018f5398c0ce0f8fc39bd4e2e8049c2790a085d0076a95825f7",
-      "size": 47241
+      "sha256": "ee6a4e9243225de93f6bf056233b0c3dca01e665f7d70e69a6f3f4ec79c5d47a",
+      "size": 47382
     },
     "ere/page/page-merit-shop.js": {
       "sha256": "4788fc6f499ca1c8af963eec30524e7099073621edd3222dd793f7b43c21441a",
@@ -1488,8 +1492,8 @@
       "size": 10340
     },
     "ere/page/page-shop.js": {
-      "sha256": "29d40973b189dde77d6dedac4ee09b15ac7b71c138232bb5c6b3b3897ef26a6b",
-      "size": 45955
+      "sha256": "7d8932884445d0c6b08714e474dcc5a62be63c601dd9c5d8026fd041a429fb19",
+      "size": 46694
     },
     "ere/page/page-tailor.js": {
       "sha256": "7999cf5126d3a01d0e890251715a7ab0b1b31e3111c260f426c8077c1c15652f",
@@ -1504,8 +1508,8 @@
       "size": 21950
     },
     "ere/page/page-treasury.js": {
-      "sha256": "bb81a2d8a6cfb6f7894d305b1c78766014cbf429202563c5e07466ba0b8c44f4",
-      "size": 71276
+      "sha256": "b14d6d1024a2f5d0aa4442fce1cd7e6caeadf3bc2515ced92bc92a2a04b4ac15",
+      "size": 75956
     },
     "ere/page/page-tutorial.js": {
       "sha256": "691d282733698362a842a740bb4f267c96c70f3be329e745e5af2f3d0cb850b0",
@@ -1639,6 +1643,10 @@
       "sha256": "b224840656e38dbc936139f108c9fd3d0ddd8c205103012b7013322ab952d0e6",
       "size": 89615
     },
+    "ere/system/ledger.js": {
+      "sha256": "0a4f713d6d5a9a3dd7f80255a759f8c21cbbb7ea97e1ab119837c2defd371c8c",
+      "size": 12213
+    },
     "ere/system/lulum-advice.js": {
       "sha256": "2a79a7a90439463c6633c9e1ae5b0dc32b23347bd358927a816bd17419d96a66",
       "size": 8085
@@ -1672,8 +1680,8 @@
       "size": 29844
     },
     "ere/system/stronghold/sale.js": {
-      "sha256": "1bbc7a61de48421e2c76d6a277beca9fe16955df6cf41c272eed34826b522415",
-      "size": 29348
+      "sha256": "7c1113fdfd855c366e68a6b64192b37e07bac72f019cb16c46dd13978351ffc8",
+      "size": 30369
     },
     "ere/system/stronghold/sell-maturo-k0.js": {
       "sha256": "ef9471f14d7af27b81b1536fcc49108513445e97169fa4416e8da5522fa01274",
@@ -1684,12 +1692,12 @@
       "size": 95852
     },
     "ere/system/stronghold/sell-video.js": {
-      "sha256": "b5690546b76ab210e96c31e565c52d9d7da43fa32109f8d84efe6fa8164b5bb8",
-      "size": 19338
+      "sha256": "70b6f1ba93b77cf08b3a41186db5f408a3a207b9c4d27feccd316d15a5cb6d83",
+      "size": 27053
     },
     "ere/system/stronghold/tax.js": {
-      "sha256": "2288e17e0600a760ada1867a0ffe1545fc461baf76295cc3b39fd2ea4198229f",
-      "size": 15286
+      "sha256": "0c836d31e07faa2008306b4313704f5d050c78ffe8860dec2caa71f53d7e8503",
+      "size": 15408
     },
     "ere/system/train-accelerator.js": {
       "sha256": "e242dd540beaabac97cd13262f611719591bf0f815706bc3442a0f1235583e12",
@@ -1952,12 +1960,12 @@
       "size": 8292
     },
     "ere/system/train/wish-mark.js": {
-      "sha256": "6e9a8b53f6ec3579b95b9ffa831a6388706c80dd84b1537b6d3a4ac669083539",
-      "size": 12347
+      "sha256": "574704930d6e9fe115e31fecc264ca90d2d09a347c30bd88cce043134087a3a3",
+      "size": 12388
     },
     "ere/system/turnend-settle.js": {
-      "sha256": "07c3c27e7fb68140b4ae4b36890066e517d3b31f44cc0b7249200cbd48f80aac",
-      "size": 32960
+      "sha256": "d23e3d99dbf4b870ae5ddd306fb4fbb2179a08207987fab9430351570431f6a3",
+      "size": 33899
     },
     "ere/system/wardrobe.js": {
       "sha256": "f579f0dd6892124513acad46ea4d91fdaf863e500c3fab31f7a1bfe896c77c5b",
@@ -1996,8 +2004,8 @@
       "size": 9817
     },
     "ere/utils/hub-ui-payload.js": {
-      "sha256": "34ba6ee4b627356e0f4754dc3fb607d0709a21f11692800d3d4e29a5f35d1cdc",
-      "size": 24399
+      "sha256": "b6e49b1da6d380dbf17480b9f14577d59e93d822970205239df02a07c7d7f669",
+      "size": 24561
     },
     "ere/utils/input-text.js": {
       "sha256": "f35b857a8fef8235098727a7d02ee1433dd87665d1d3fd2dc96688bb659cc1ce",
@@ -2016,8 +2024,8 @@
       "size": 26969
     },
     "ere/utils/text-style.js": {
-      "sha256": "6b28cdfa1256f7c9f7e5938406ea382920e3e1fdcb6bc93448cb1b3c9a59bf92",
-      "size": 48472
+      "sha256": "01877d4c5aa829d005c444294b0645db1fb64cb8f0aa9cc85387f0b3540b16ab",
+      "size": 50150
     },
     "ere/utils/train-ui-payload.js": {
       "sha256": "07ce1890aaf43dbe13ed3b6501c77dbbb591718ab94e7c5cff64bb522d8cc2b3",
@@ -2732,8 +2740,8 @@
       "size": 454
     },
     "yml/ExFlag.yml": {
-      "sha256": "ef73dcf36ba8431020586cb82dd90050b84bcdd70660c380f4983c0a66155160",
-      "size": 13903
+      "sha256": "ab9bc46a5d243a200a301acaaf527db84d3edde40013667ac4da71e066c1ab4c",
+      "size": 14086
     },
     "yml/Ex_Talent.yml": {
       "sha256": "61e330bb550c80ffebd4e945a0897988caf65452768ba943a6623c9468edec90",
@@ -2748,8 +2756,8 @@
       "size": 23655
     },
     "yml/GameBase.yml": {
-      "sha256": "27f07063ae9d4572eec00c4a2d9ba6cc09e6ddac2933d454784683f1c9d4fec7",
-      "size": 69388
+      "sha256": "6a205dfe90e2642a43d1cf36c84e4f5c18fd5d7569cb346cac7dfd2efbd720e7",
+      "size": 69807
     },
     "yml/Global.yml": {
       "sha256": "8822cd47203597c3fca44fd5be976ebe257385f59e8a3d07095f8302891f1254",
@@ -2780,8 +2788,8 @@
       "size": 1888
     },
     "yml/PortCFlag.yml": {
-      "sha256": "7857a3d1fb0bbc77c11d40eb82d3cdd6ec79a3a7b58604b184d326c0e41202a8",
-      "size": 16114
+      "sha256": "7f473086fac6c2d6d7e65933a88d9315b1ace4ac95f3e3248f0e4e9c0c17cd60",
+      "size": 16262
     },
     "yml/Source.yml": {
       "sha256": "5735e72118c16b7cf40dce6301a53d05f3cc91dee7cc321c6770c767ee3f7e74",

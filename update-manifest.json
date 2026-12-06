@@ -1,25 +1,25 @@
 {
   "schema": 1,
-  "version": 1002005,
+  "version": 1002006,
   "patchRev": 0,
-  "versionName": "1.2.5",
+  "versionName": "1.2.6",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-06T08:41:09.143Z",
+  "publishedAt": "2026-12-06T15:45:42.326Z",
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/eeae0c750df515e4d283baead5abe5f6ff5014f3/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@eeae0c750df515e4d283baead5abe5f6ff5014f3/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/2cda089decc000f17b2ff4fe17cad9dc89cbeb8e/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@2cda089decc000f17b2ff4fe17cad9dc89cbeb8e/game"
   ],
   "gameUpdateZip": {
-    "sha256": "635e26113eaead01c59b7822da8a95649e1b232247ccda1d7080367b08c8e483",
-    "size": 10491444,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.5/maou-redux-game-update.zip"
+    "sha256": "b01c5faed4c2d7e98835d5b6c7dcefb26e9d7555b0c88d7e42cbb69103e85cd1",
+    "size": 10492192,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.6/maou-redux-game-update.zip"
   },
   "engineAsar": {
-    "sha256": "696c977a53ddb0196f72451010652af62bc8477130fd6ebc24aecd9ed7a4004b",
-    "size": 60747098,
+    "sha256": "90d62c8712c53e095110645e466d0f3cb1a336b104a399dbf3244af630693428",
+    "size": 60751857,
     "urls": [
-      "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.5/app.asar"
+      "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.6/app.asar"
     ]
   },
   "files": {
@@ -352,8 +352,8 @@
       "size": 36124
     },
     "ere/dungeon/dungeon-trap.js": {
-      "sha256": "7f3f5b1232a5460297387b5baa19e76b60a91f5576a93c6ded2f20f6a2d9fb88",
-      "size": 80514
+      "sha256": "aecad6f68978e822678abfc0d3805178ec27c633e976fdbc89efde5676b9ebd1",
+      "size": 80505
     },
     "ere/dungeon/dungeon.js": {
       "sha256": "20adec852bd660e2b72ef7a9e8956f911f094079dc72c33b5fe9b7aad8225368",
@@ -572,8 +572,8 @@
       "size": 64589
     },
     "ere/event/event-execution-batch.js": {
-      "sha256": "2a9c89305917895b3fe6cd5081a3763aaa1c735879f07619840f2ab322367827",
-      "size": 42357
+      "sha256": "f201df684d3aa2e989cdc70edc7b25f21d06c43c63c1e85cce492b9fd6b8a10b",
+      "size": 42567
     },
     "ere/event/event-execution-common.js": {
       "sha256": "4982184dda0df48228d0b6bc26a840b37d10400308c513705fecf9ef0b2036ae",
@@ -1700,8 +1700,8 @@
       "size": 15408
     },
     "ere/system/train-accelerator.js": {
-      "sha256": "e242dd540beaabac97cd13262f611719591bf0f815706bc3442a0f1235583e12",
-      "size": 66523
+      "sha256": "dca990c33a46e9477dd09cec5aa6239a95ac19d816e4f74b1aef45c3c2d41bf5",
+      "size": 69298
     },
     "ere/system/train/ability-check.js": {
       "sha256": "8ff144751987121186ba19d8ec99d7fc376c568c157b782b7db86e0a8da1fc42",
@@ -2756,15 +2756,15 @@
       "size": 23655
     },
     "yml/GameBase.yml": {
-      "sha256": "e9d7e07e1c609573742581914a6a90988190e5e9c23edcb9d8f48cfc67d8975f",
-      "size": 70161
+      "sha256": "2051b6f4e28b00a76182fcb17d39028b1115956cf9e00bc0230c01537f0b055d",
+      "size": 70554
     },
     "yml/Global.yml": {
       "sha256": "8c3a6a9cf0e09931b87e6d5e3b2b4104769d129dd16db182fda2135810f87fb0",
       "size": 5333
     },
     "yml/Item.yml": {
-      "sha256": "942118ea5a175bcb187ae613733989dd3e5c85e7a508612504d9e6965844dca9",
+      "sha256": "99e6f15cf1be4b9f7f52e3cdc6e6901d75303fc65537e87dbafb511a1c48811e",
       "size": 15531
     },
     "yml/Mark.yml": {

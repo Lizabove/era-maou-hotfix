@@ -108,15 +108,28 @@ function find_boss_cid_by_stage(stage) {
   // undefined（函数存在但 apis 未注入）⇒ 必须再兜一层 `|| []`，否则 for..of 直接抛
   // `added is not iterable`，把只读查询变成崩溃（_dev/probe-invasion-status 就是因此转红）。
   const added = (era.getAddedCharacters && era.getAddedCharacters()) || [];
+  // 首选：按权威标记 cflag:9387 匹配，且必须具备对应首领咒印或已首通生擒位掩码（防同名路人误触发，同时兼容真首领改爱称）
   for (const cid of added) {
     if (
       cid >= 38 &&
+      Number(era.get(`cflag:${cid}:9387`) || 0) === Number(stage) &&
       ((era.get(`talent:${cid}:${seal_slot}`) || 0) !== 0 ||
-        Number(era.get(`cflag:${cid}:9387`) || 0) === Number(stage)) &&
-      (era.get(`callname:${cid}:-1`) === meta.name ||
-        era.get(`callname:${cid}:-2`) === meta.name)
+        is_campaign_boss_captured(stage))
     ) {
       return cid;
+    }
+  }
+  // 兜底：仅兼容极旧存档漏写 cflag:9387 的真首领（须同时满足已生擒位掩码 + 首领咒印 + 真名）
+  if (is_campaign_boss_captured(stage)) {
+    for (const cid of added) {
+      if (
+        cid >= 38 &&
+        (era.get(`talent:${cid}:${seal_slot}`) || 0) !== 0 &&
+        (era.get(`callname:${cid}:-1`) === meta.name ||
+          era.get(`callname:${cid}:-2`) === meta.name)
+      ) {
+        return cid;
+      }
     }
   }
   return 0;

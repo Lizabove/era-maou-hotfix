@@ -626,7 +626,7 @@ function lost_virgin_check() {
 
   // 初体验相手记录（CFLAG:15 属主 train 直写；+1 存 character no，
   // 300+ 近亲代码——与 COM_AFTER_*_SEX 的表不同组，两处各表同构）
-  if ((era.get(`cflag:${cid}:15`) || 0) === 0) {
+  if ((era.get(`cflag:${cid}:15`) || 0) <= 0) {
     chara(cid).train.初体验对象 = era_flag.player + 1;
     chara(cid).train.初体验对象名 =
       era.get(`callname:${era_flag.player}:-1`) ?? '';

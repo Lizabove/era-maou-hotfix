@@ -468,6 +468,7 @@ async function k_34_crazylord(rand_n) {
   if (gender === 1) {
     chara(a).chara.扶她 = 0; // TALENT:A:121
     chara(a).chara.男人 = 0; // TALENT:A:122
+    chara(a).chara.阴茎的状态 = 0; // TALENT:A:318
   } else if (gender === 0 || gender === 2) {
     chara(a).chara.扶她 = 1;
     chara(a).chara.男人 = 0;

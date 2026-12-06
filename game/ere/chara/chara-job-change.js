@@ -695,7 +695,7 @@ function print_job_menu(arg) {
               align: 'left',
               width: 18,
               disabled: is_cur,
-              title: `晋升【${dj.name}】（攻${dj.stats[0]}/防${dj.stats[1]}｜体气${dj.max_hp}）：头衔〖${preview_title}〗｜${dj.passive_desc}`,
+              title: `晋升【${dj.name}】（攻${dj.stats[0]}/防${dj.stats[1]}｜体气保底${dj.max_hp}）：头衔〖${preview_title}〗｜${dj.passive_desc}`,
             },
           };
         }),
@@ -830,15 +830,17 @@ async function chara_info_job_change(arg) {
       chara(arg).dungeon.攻击力 = new_base_atk;
       chara(arg).dungeon.防御力 = new_base_def;
 
-      // 提升体力与气力上限（首次授勋回满，后续切换保持当前体力气力不免费回满）
+      // 提升体力与气力上限：各自独立与阶职保底取高（保底只升不降；首次授勋回满，后续切换保持当前体力气力不免费回满）
       const old_hp = era.get(`base:${arg}:0`) || 1;
       const old_mp = era.get(`base:${arg}:1`) || 0;
       const old_max_hp = era.get(`maxbase:${arg}:0`) || JOB_MAX_BASE;
+      const old_max_mp = era.get(`maxbase:${arg}:1`) || JOB_MAX_BASE;
       const new_max_hp = Math.max(old_max_hp, dj.max_hp);
+      const new_max_mp = Math.max(old_max_mp, dj.max_hp);
       chara(arg).dungeon.体力上限 = new_max_hp;
-      era.set(`maxbase:${arg}:1`, new_max_hp);
+      era.set(`maxbase:${arg}:1`, new_max_mp);
       chara(arg).dungeon.体力 = first_dark_promo ? new_max_hp : Math.min(new_max_hp, old_hp);
-      chara(arg).dungeon.气力 = first_dark_promo ? new_max_hp : Math.min(new_max_hp, old_mp);
+      chara(arg).dungeon.气力 = first_dark_promo ? new_max_mp : Math.min(new_max_mp, old_mp);
 
       // 若转职淫靡魔物使且尚无使役魔兽，允许立即契约一只魔兽
       const title_str = get_corrupted_title(arg);
@@ -849,7 +851,7 @@ async function chara_info_job_change(arg) {
         ` ★ ${chara_callname(arg)} 觉醒为恶堕专属阶职【${dj.name}】，获赐色气头衔 〖${title_str}〗！`,
       );
       era.print(
-        ` ★ 基础攻击提升至 ${new_base_atk}，基础防御提升至 ${new_base_def}，体力/气力上限提升至 ${new_max_hp}！`,
+        ` ★ 基础攻击提升至 ${new_base_atk}，基础防御提升至 ${new_base_def}，体力上限 ${new_max_hp} / 气力上限 ${new_max_mp}！`,
       );
       era.print(` ★ 激活专属被动：${dj.passive_desc}`);
 

@@ -104,3 +104,8 @@
   id: 12
   name: "isekai_all_virgin"
   type: "number"
+# 播报与滚动节奏：0=自动轮播·标准(0.8s) / 1=自动轮播·慢速(1.5s) / 2=自动轮播·快速(0.35s) / 3=手动逐行(侵略同款·右键快进)
+"轮播滚动节奏":
+  id: 13
+  name: "carousel_pace_mode"
+  type: "number"

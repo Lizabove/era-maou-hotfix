@@ -154,6 +154,7 @@ async function kyouou_castle(rand = default_rand) {
     if (gender === 1) {
       chara(CRAZYLORD).chara.扶她 = 0;
       chara(CRAZYLORD).chara.男人 = 0;
+      chara(CRAZYLORD).chara.阴茎的状态 = 0;
     } else {
       chara(CRAZYLORD).chara.扶她 = 1;
       chara(CRAZYLORD).chara.男人 = 0;
@@ -246,6 +247,12 @@ async function kyouou_castle(rand = default_rand) {
         try {
           const { wearing_cloth_able } = require('#/system/train/cloth');
           wearing_cloth_able(DOUBLE);
+        } catch (_) {
+          log_caught_error('event/event-kyouou:kyouou_castle', _);
+        }
+        try {
+          const { char_body_generate_wapped } = require('#/chara/chara-body');
+          char_body_generate_wapped(DOUBLE);
         } catch (_) {
           log_caught_error('event/event-kyouou:kyouou_castle', _);
         }

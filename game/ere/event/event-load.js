@@ -56,6 +56,17 @@ on(
       if (cid === 36 && (era.get(`talent:${cid}:2`) || 0) !== 0) {
         era.set(`talent:${cid}:2`, 0);
       }
+      // 读档自愈：清洗旧版按名字误打在同名普通 NPC 身上的 cflag:9387（无首领咒印且该图未生擒）
+      const loaded_boss_stage = Number(era.get(`cflag:${cid}:9387`) || 0);
+      if (cid >= 38 && loaded_boss_stage >= 1 && loaded_boss_stage <= 10) {
+        const seal_slot = 360 + loaded_boss_stage;
+        const has_seal = (era.get(`talent:${cid}:${seal_slot}`) || 0) !== 0;
+        const stage_captured =
+          ((era.get('cflag:0:9381') || 0) & (1 << loaded_boss_stage)) !== 0;
+        if (!has_seal && !stage_captured) {
+          era.set(`cflag:${cid}:9387`, 0);
+        }
+      }
       if (
         (era.get(`cflag:${cid}:9387`) || 0) > 0 &&
         (era.get(`talent:${cid}:152`) || 0) !== 0

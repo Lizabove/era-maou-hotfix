@@ -1023,12 +1023,20 @@ function find_captured_campaign_boss_cid(campaign_id) {
     if (is_pending_removal(cid) || (era.get(`cflag:${cid}:1`) || 0) === -1) continue;
     if ((era.get(`cflag:${cid}:9387`) || 0) === campaign_id) return cid;
   }
-  for (const cid of added) {
-    if (cid <= 0 || cid >= 200) continue;
-    if (is_pending_removal(cid) || (era.get(`cflag:${cid}:1`) || 0) === -1) continue;
-    if (chara_callname(cid) === cfg.name) {
-      era.set(`cflag:${cid}:9387`, campaign_id);
-      return cid;
+  // 仅允许对「已首通生擒且持有对应首领通行咒印」的旧档角色回填 cflag:9387，
+  // 彻底杜绝前期抓到的同名随机勇者/改名角色被误打首领钢印并提前激活权能 BUFF
+  const seal_slot = 360 + Number(campaign_id);
+  if (is_campaign_boss_captured(campaign_id)) {
+    for (const cid of added) {
+      if (cid <= 0 || cid >= 200) continue;
+      if (is_pending_removal(cid) || (era.get(`cflag:${cid}:1`) || 0) === -1) continue;
+      if (
+        (era.get(`talent:${cid}:${seal_slot}`) || 0) !== 0 &&
+        chara_callname(cid) === cfg.name
+      ) {
+        era.set(`cflag:${cid}:9387`, campaign_id);
+        return cid;
+      }
     }
   }
   return 0;

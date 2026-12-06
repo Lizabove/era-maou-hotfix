@@ -12801,11 +12801,11 @@ async function kojo_message_com_7(rand) {
           `「啊啊……啊唔……讨厌……感觉变得比平时更大了呢……嗯……啾……啊啊……好热……啾……嗯咕……」`,
         );
 
-        if (era0('flag:558') == 1) {
+        if (era0('flag:558') != 1) {
           await era.printAndWait(`（变得……比狂王大人那时更兴奋什么的……我……）`);
         }
       } else {
-        if (era0('flag:558') == 1) {
+        if (era0('flag:558') != 1) {
           await era.printAndWait(
             `「这样……奉仕狂王大人以外的人什么的……嗯啾啾……嗯……啾……」`,
           );
@@ -12860,7 +12860,7 @@ async function kojo_message_com_7(rand) {
           `「哈啊哈啊……嗯啾……啾……呵呵呵、一边被我的巨乳夹住一边被舔非常非常舒服吧？」`,
         );
 
-        if (era0('flag:558') == 1) {
+        if (era0('flag:558') != 1) {
           await era.printAndWait(
             `「呵呵呵、不用忍耐也没关系哦，这个奉仕连狂王大人也忍耐不了呢♪ 嗯啾啾……啾♪」`,
           );
@@ -16946,7 +16946,7 @@ async function ntr_koujo_k7(rand, P) {
       // 同一行输出：两条互斥的无后缀 PRINT（狂王的巨根 /
       // 特大号按摩棒）与 PRINTFORMW 收行段同属一行；FLAG:500
       // 的条件提到语句外取值（#621）
-      const king_penis_8361 = era0('flag:558') == 1;
+      const king_penis_8361 = era0('flag:558') != 1;
       await era.printAndWait(
         (king_penis_8361 ? `然后，狂王的巨根` : `然后，特大号按摩棒`) +
           `慢慢的插进了${target_name}的秘裂。在镜头里能看见${target_name}的蜜壶被深深的贯穿了。`,
@@ -16969,7 +16969,7 @@ async function ntr_koujo_k7(rand, P) {
         `「唔呵呵、那个魔王在考虑什么啊……啊嗯……把我的处女膜再生了……啊啊……再次被狂王大人夺走我的处女好幸福啊♪」`,
       );
       // 同型（两条互斥的性器名 + 收行；#621）
-      const king_penis_8374 = era0('flag:558') == 1;
+      const king_penis_8374 = era0('flag:558') != 1;
       await era.printAndWait(
         (king_penis_8374 ? `狂王的巨根` : `特大号按摩棒`) +
           `深深的插入了${target_name}的蜜壶、破瓜之血顺着大腿流了下来……`,
@@ -16985,7 +16985,7 @@ async function ntr_koujo_k7(rand, P) {
 
       if (era0(`abl:${target}:3`) >= 3) {
         // 同型（无后缀 PRINT 连写，末行 PRINTFORMW 收行）
-        const king_penis_8389 = era0('flag:558') == 1;
+        const king_penis_8389 = era0('flag:558') != 1;
         await era.printAndWait(
           `${target_name}被开发了的肛门轻易地吞下了` +
             (king_penis_8389 ? `狂王的巨根` : `特大号按摩棒`) +
@@ -16999,7 +16999,7 @@ async function ntr_koujo_k7(rand, P) {
         );
       } else {
         // 同型（PRINTFORMW 收行）
-        const king_penis_8399 = era0('flag:558') == 1;
+        const king_penis_8399 = era0('flag:558') != 1;
         await era.printAndWait(
           `${target_name}的肛门吞下了` +
             (king_penis_8399 ? `狂王的巨根` : `特大号按摩棒`) +
@@ -17015,7 +17015,7 @@ async function ntr_koujo_k7(rand, P) {
         `「呼哇啊啊啊……啊嗯……啊啊嗯……被狂王大人侵犯肛门好棒啊……♪」`,
       );
       // 同型（PRINTFORMW 收行）
-      const king_penis_8410 = era0('flag:558') == 1;
+      const king_penis_8410 = era0('flag:558') != 1;
       await era.printAndWait(
         (king_penis_8410 ? `狂王的巨根` : `特大号按摩棒`) +
           `插进了${target_name}的肛门、${target_name}发出娇喘取悦着狂王……`,
@@ -17058,7 +17058,7 @@ async function ntr_koujo_k7(rand, P) {
       );
       // 同一行输出：无后缀 PRINT 连写，末行
       // PRINTFORMW 收行（#621）
-      const king_penis_8438 = era0('flag:558') == 1;
+      const king_penis_8438 = era0('flag:558') != 1;
       await era.printAndWait(
         `虽然因为完全变成性爱狂的${target_name}而困惑着，但还是用` +
           (king_penis_8438 ? `他的巨根` : `特大号按摩棒`) +
@@ -17075,7 +17075,7 @@ async function ntr_koujo_k7(rand, P) {
         `「啊啊……嗯……哈啊……这么……温柔的抱我抱我什么的优……我……已经……啊……啊啊！」`,
       );
       // 同型（PRINTFORMW 收行）
-      const king_penis_8449 = era0('flag:558') == 1;
+      const king_penis_8449 = era0('flag:558') != 1;
       await era.printAndWait(
         (king_penis_8449 ? `狂王的巨根` : `特大号按摩棒`) +
           `不停的侵犯着${target_name}的蜜壶、${target_name}发出了甜美的呻吟。`,
@@ -17091,7 +17091,7 @@ async function ntr_koujo_k7(rand, P) {
         `「啊嗯啊……太、太激烈了啊、啊嗯啊……啊……呼哇啊啊啊……」`,
       );
       // 同型（PRINTFORMW 收行）
-      const king_penis_8459 = era0('flag:558') == 1;
+      const king_penis_8459 = era0('flag:558') != 1;
       await era.printAndWait(
         (king_penis_8459 ? `狂王的巨根` : `特大号按摩棒`) +
           `不停地侵犯着${target_name}的蜜穴、${target_name}呻吟着。`,

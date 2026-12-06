@@ -193,6 +193,21 @@ const era_global = {
   set isekai_all_virgin(v) {
     era.set('global:12', v);
   },
+  /**
+   * 轮播滚动节奏（global:13：0=标准800ms / 1=慢速1500ms / 2=快速350ms / 3=手动逐行）
+   * @returns {number}
+   */
+  get carousel_pace_mode() {
+    const v = Number(era.get('global:13') || 0);
+    return v >= 0 && v <= 3 ? Math.trunc(v) : 0;
+  },
+  /**
+   * @param {number} v
+   */
+  set carousel_pace_mode(v) {
+    const n = Number(v) || 0;
+    era.set('global:13', n >= 0 && n <= 3 ? Math.trunc(n) : 0);
+  },
 };
 // GENERATED END
 
@@ -213,6 +228,7 @@ const era_global = {
 //   isekai_spawn_rate       GLOBAL:10  异界勇者混入概率（0/15/30/50/100，默认 0 关闭，chara/chara-isekai.js）。
 //   isekai_enabled_packs    GLOBAL:11  异界勇者已启用 IP 包列表（逗号分隔 pack_id，默认空串，chara/chara-isekai.js）。
 //   isekai_all_virgin       GLOBAL:12  异界勇者全员处女开关（0=遵从原设共识，1=登场强制处女，chara/chara-isekai.js）。
+//   carousel_pace_mode      GLOBAL:13  播报与滚动节奏（0=自动标准800ms / 1=自动慢速1500ms / 2=自动快速350ms / 3=手动逐行，utils/text-style.js）。
 //   communication_roster    GLOBAL:100 通信勇者记录（system/cross-save-sharing.js）。
 //
 // 常见动态/命名全局键登记（不占编号槽，按名存取于 global.sav）：

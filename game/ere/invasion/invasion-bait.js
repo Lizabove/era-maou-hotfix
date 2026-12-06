@@ -336,7 +336,7 @@ function apply_bait_to_chara(cid, rand = default_rand, force = false) {
     }
     era.set(`talent:${cid}:157`, 0); // 非人妻
     era.set(`cflag:${cid}:601`, 0); // 未婚
-    era.set(`cflag:${cid}:15`, -1); // 初体验未经历
+    era.set(`cflag:${cid}:15`, 0); // 初体验未经历
     era.set(`cflag:${cid}:16`, -1); // 初吻未经历
     era.set(`cstr:${cid}:3`, '');
     era.set(`cstr:${cid}:4`, '');

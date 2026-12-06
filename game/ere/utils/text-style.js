@@ -158,6 +158,41 @@ let raw_engine_delay = null;
 let turnend_fast_forward = false;
 let turnend_paused = false;
 const CAROUSEL_PAUSE_TOKEN = '__PAUSE_TOGGLE__';
+const CAROUSEL_STEP_TOKEN = '__STEP_NEXT__';
+const CAROUSEL_SKIP_TOKEN = '__FAST_FORWARD__';
+
+/**
+ * 读取全局播报滚动模式（global:13）：
+ *   0 = 自动轮播·标准（800ms）
+ *   1 = 自动轮播·慢速（1500ms）
+ *   2 = 自动轮播·快速（350ms）
+ *   3 = 手动逐行（侵略同款：点一下出一行，长按右键快进）
+ * @returns {0|1|2|3}
+ */
+function get_carousel_pace_mode() {
+  try {
+    if (typeof era.get !== 'function') return 0;
+    const v = Number(era.get('global:13') || 0);
+    if (v === 1 || v === 2 || v === 3) return v;
+  } catch (_) {
+    // non-fatal fallback
+  }
+  return 0;
+}
+
+/**
+ * 按当前全局滚动档位缩放自动轮播延时（毫秒）
+ * @param {number} ms
+ * @returns {number}
+ */
+function scale_carousel_ms(ms) {
+  const base = Number(ms) || 0;
+  if (base <= 0) return 0;
+  const mode = get_carousel_pace_mode();
+  if (mode === 1) return Math.round(base * 1.875);
+  if (mode === 2) return Math.max(120, Math.round(base * 0.4375));
+  return base;
+}
 
 // 左栏（侧栏）实时同步：这里只留一个刷新钩子，实现体在 utils/hub-ui-payload.js，
 // 由它在模块加载时反向注册进来。若在本文件直接依赖 hub-ui-payload 的 payload 构建器，
@@ -688,6 +723,7 @@ function install() {
   const wrapped_paw = async function styled_printAndWait(raw_content, config) {
     if (
       turnend_auto_pace_depth > 0 &&
+      get_carousel_pace_mode() !== 3 &&
       era.version &&
       era.version.engine !== undefined &&
       typeof era.delay === 'function'
@@ -726,6 +762,7 @@ function install() {
     const wrapped_wait = async function styled_waitAnyKey(force) {
       if (
         turnend_auto_pace_depth > 0 &&
+        get_carousel_pace_mode() !== 3 &&
         era.version &&
         era.version.engine !== undefined &&
         typeof era.delay === 'function'
@@ -807,6 +844,26 @@ function install() {
         (turnend_auto_pace_depth > 0 || battle_hud_scope_depth > 0) &&
         (typeof era.raw === 'function' || force_skip_listener_for_test)
       ) {
+        // 手动逐行模式（global:13 === 3）：把自动延时转为原生按键推进（左键/回车单步，长按右键快进）
+        if (get_carousel_pace_mode() === 3) {
+          if (
+            typeof raw_engine_waitAnyKey === 'function' &&
+            (is_electron_gui() || force_skip_listener_for_test)
+          ) {
+            turnend_unpaced_prints = 0;
+            active_skip_listener = null;
+            consume_current_buttons();
+            sync_sidebar_if_dirty();
+            real_input_depth += 1;
+            try {
+              await raw_engine_waitAnyKey.call(era, true);
+            } finally {
+              real_input_depth -= 1;
+            }
+          }
+          return undefined;
+        }
+        const effective_ms = scale_carousel_ms(ms);
         ensure_turnend_skip_listener();
         if (turnend_fast_forward) return undefined;
         return new Promise((resolve) => {
@@ -830,7 +887,7 @@ function install() {
           wake_active_delay = finish;
           pause_active_delay = pause_timer;
           if (!turnend_paused) {
-            timer = setTimeout(finish, ms);
+            timer = setTimeout(finish, effective_ms);
           }
         });
       }
@@ -915,6 +972,19 @@ function ensure_turnend_skip_listener() {
           }
           ensure_turnend_skip_listener();
         } else if (typeof wake_active_delay === 'function') {
+          const wake = wake_active_delay;
+          wake_active_delay = null;
+          pause_active_delay = null;
+          wake();
+        }
+        return;
+      }
+      if (
+        val === CAROUSEL_STEP_TOKEN &&
+        (turnend_auto_pace_depth > 0 || battle_hud_scope_depth > 0)
+      ) {
+        // 单步提前看下一行：不置 turnend_fast_forward，暂停态下前进一行后仍保持暂停
+        if (typeof wake_active_delay === 'function') {
           const wake = wake_active_delay;
           wake_active_delay = null;
           pause_active_delay = null;
@@ -1201,6 +1271,10 @@ module.exports = {
   enter_battle_hud_scope,
   exit_battle_hud_scope,
   CAROUSEL_PAUSE_TOKEN,
+  CAROUSEL_STEP_TOKEN,
+  CAROUSEL_SKIP_TOKEN,
+  get_carousel_pace_mode,
+  scale_carousel_ms,
   is_turnend_fast_forwarding,
   is_turnend_paused,
   reset_turnend_fast_forward,

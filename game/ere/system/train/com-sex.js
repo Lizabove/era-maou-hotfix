@@ -744,7 +744,7 @@ async function reverse_post24() {
   if (tal(player, 0)) {
     await era.printAndWait('【处女丧失】');
     chara(player).chara.处女 = 0;
-    if (!chara(player).train.初体验对象) {
+    if (chara(player).train.初体验对象 <= 0) {
       // COM24 的玩家记录段只记录 TARGET + 1 与名字；近亲编码是其后目标
       // 童贞丧失分支专属，不能套用到玩家处女记录。
       chara(player).train.初体验对象 = cid + 1;
@@ -754,7 +754,7 @@ async function reverse_post24() {
   if (tal(cid, 1)) {
     chara(cid).train.童贞 = 0;
     era.print('【童贞丧失】');
-    if (!chara(cid).train.初体验对象) {
+    if (chara(cid).train.初体验对象 <= 0) {
       chara(cid).train.初体验对象 = player + 1;
       chara(cid).train.初体验对象名 = player_name();
       const code = virgin_partner_code(get('tflag:14'), tal(player, 122));

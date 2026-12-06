@@ -750,7 +750,7 @@ function bump_relation(cid, other, amount) {
 }
 
 function record_first_exp(cid, other, table) {
-  if (chara(cid).train.初体验对象 !== 0) return;
+  if (chara(cid).train.初体验对象 > 0) return;
   chara(cid).train.初体验对象 = other + 1;
   chara(cid).train.初体验对象名 = chara_callname(other);
   const code = first_exp_code(era.get('tflag:14') || 0, tal(other, 122), table);
@@ -1354,7 +1354,7 @@ async function com62() {
   const t14b = era.get('tflag:14') || 0;
   if (chara(MASTER).train.童贞) {
     chara(MASTER).train.童贞 = 0;
-    if (chara(MASTER).train.初体验对象 === 0) {
+    if (chara(MASTER).train.初体验对象 <= 0) {
       chara(MASTER).train.初体验对象 = assi + 1;
       chara(MASTER).train.初体验对象名 = chara_callname(assi);
       const code = first_exp_code(t14b, tal(assi, 122), [
@@ -1372,7 +1372,7 @@ async function com62() {
     src.times(13, 20);
     src.times(14, 3);
     chara(assi).chara.处女 = 0;
-    if (chara(assi).train.初体验对象 === 0) {
+    if (chara(assi).train.初体验对象 <= 0) {
       chara(assi).train.初体验对象 = MASTER + 1;
       chara(assi).train.初体验对象名 = chara_callname(MASTER);
       const code = first_exp_code(t14b, tal(MASTER, 122), [

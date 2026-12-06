@@ -132,6 +132,17 @@ chara_ex.register(34, (cid) => {
   era.set(`ex_talent:${cid}:901`, 1);
   chara(cid).system.反抗刻印履历 = 3;
   if ((era.get(`cflag:${cid}:16`) || 0) === 0) chara(cid).train.初吻对象 = -1;
+  // 同步开局「狂王性别」（flag:558：1=女性 / 0·2=扶她），覆盖 Chara34.yml 默认扶她(121)与阴茎状态(318)，
+  // 使来袭、狂王城收编、研究所复活三条入队路径行为一致
+  const king_gender = era.get('flag:558') || 0;
+  if (king_gender === 1) {
+    chara(cid).chara.扶她 = 0;
+    chara(cid).chara.男人 = 0;
+    chara(cid).chara.阴茎的状态 = 0;
+  } else if (king_gender === 0 || king_gender === 2) {
+    chara(cid).chara.扶她 = 1;
+    chara(cid).chara.男人 = 0;
+  }
 });
 chara_ex.register(35, (cid) => {
   // EX_TALENT:104 = 菲娅

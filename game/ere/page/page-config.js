@@ -394,6 +394,17 @@ function draw_config_page(page) {
         (milk_policy_labels[era_exflag.get_milk_policy()] || '每次询问'),
       34,
     );
+    const pace_mode_labels = [
+      '自动轮播·标准(0.8s)',
+      '自动轮播·慢速(1.5s)',
+      '自动轮播·快速(0.35s)',
+      '手动逐行(侵略同款·右键快进)',
+    ];
+    era.printButton(
+      '播报与滚动节奏　　　　　 当前：' +
+        (pace_mode_labels[era_global.carousel_pace_mode] || pace_mode_labels[0]),
+      35,
+    );
     // [30]「失控事件开关」已随失控事件整体封存（2026-10-22，操作者要求）：
     // 两段等级爆炸判定已从 EVENTTURNEND 删除，这个开关已无作用，按钮与分发
     // 一并撤掉（旧存档里的 modsave:1 仍保留声明，只是没人读）。
@@ -511,6 +522,15 @@ async function dispatch_config(local, page) {
     era_exflag.set_video_policy((era_exflag.get_video_policy() + 1) % 3);
   } else if (local === 34) {
     era_exflag.set_milk_policy((era_exflag.get_milk_policy() + 1) % 3);
+  } else if (local === 35) {
+    era_global.carousel_pace_mode = (era_global.carousel_pace_mode + 1) % 4;
+    if (typeof era.saveGlobal === 'function') {
+      try {
+        await era.saveGlobal();
+      } catch (_) {
+        // non-fatal
+      }
+    }
   }
   // [30] 失控事件开关的分发已删（2026-10-22 随失控事件整体封存，见
   // draw_config_page 内的封存注）。旧存档的 modsave:1 保留声明、无人读。
@@ -559,6 +579,7 @@ async function config_menu() {
       era_global.adventurer_gender,
       era_global.isekai_spawn_rate,
       era_global.isekai_enabled_packs,
+      era_global.carousel_pace_mode,
       era_modsave.prostitution_effect,
       era.get('flag:501'),
       era.get('flag:503'),
@@ -575,6 +596,7 @@ async function config_menu() {
       era_global.adventurer_gender,
       era_global.isekai_spawn_rate,
       era_global.isekai_enabled_packs,
+      era_global.carousel_pace_mode,
       era_modsave.prostitution_effect,
       era.get('flag:501'),
       era.get('flag:503'),

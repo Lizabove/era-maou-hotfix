@@ -744,7 +744,7 @@ async function offervirgin_check(rand = default_rand) {
   era_flag.player = 0; // PLAYER = MASTER（MASTER 恒 0）
   const relation = await game.train.with_relation_event(() => incest(cid, 0));
 
-  if ((era.get(`cflag:${cid}:15`) || 0) === 0) {
+  if ((era.get(`cflag:${cid}:15`) || 0) <= 0) {
     // 初体験の相手を記録
     chara(cid).train.初体验对象 = 1; // CFLAG:15 = NO:PLAYER + 1（PLAYER = 魔王 = 0 号）
     chara(cid).train.初体验对象名 = chara_callname(0); // %SAVESTR:PLAYER%
@@ -761,7 +761,7 @@ async function offervirgin_check(rand = default_rand) {
   if (era.get('talent:0:1')) {
     // マスターが童贞なら童贞喪失
     chara(0).train.童贞 = 0;
-    if ((era.get(`cflag:0:15`) || 0) === 0) {
+    if ((era.get(`cflag:0:15`) || 0) <= 0) {
       chara(0).train.初体验对象 = cid + 1; // NO:TARGET + 1
       chara(0).train.初体验对象名 = name; // %SAVESTR:TARGET%
       const code = first_experience_code(

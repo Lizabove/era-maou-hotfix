@@ -94,7 +94,7 @@ async function naedoko(cid, rand_n = default_rand) {
   if (get(`talent:${cid}:0`) === 1) {
     chara(cid).chara.处女 = 0;
     era.print('【处女丧失】');
-    if (get(`cflag:${cid}:15`) === 0) {
+    if ((get(`cflag:${cid}:15`) || 0) <= 0) {
       chara(cid).train.初体验对象 = 102;
     }
   }

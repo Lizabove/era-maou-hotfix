@@ -592,7 +592,7 @@ async function com_after_vagina_sex(rand) {
     era.set(`talent:${player}:1`, 0); // （属主 train）
     era.print('【童贞丧失】'); // PRINTW
     await era.waitAnyKey();
-    if ((era.get(`cflag:${player}:15`) || 0) === 0) {
+    if ((era.get(`cflag:${player}:15`) || 0) <= 0) {
       era.set(`cflag:${player}:15`, cid + 1); // NO:TARGET + 1
       era.set(`cstr:${player}:3`, name_of(cid));
       // 初体验是近亲的代码表（与处女丧失结算的表不同——
@@ -746,7 +746,7 @@ async function com_after_extra_sex() {
     era.set(`talent:${player}:1`, 0);
     era.print('【童贞丧失】'); // 提示按 #60 使用简体
     await era.waitAnyKey();
-    if ((era.get(`cflag:${player}:15`) || 0) === 0) {
+    if ((era.get(`cflag:${player}:15`) || 0) <= 0) {
       era.set(`cflag:${player}:15`, cid + 1);
       era.set(`cstr:${player}:3`, name_of(cid));
       if (t14() === 2 && tal(cid, 122)) {

@@ -1,19 +1,19 @@
 {
   "schema": 1,
-  "version": 1002006,
+  "version": 1002007,
   "patchRev": 0,
-  "versionName": "1.2.6",
+  "versionName": "1.2.7",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-06T15:45:42.326Z",
+  "publishedAt": "2026-12-07T03:46:56.526Z",
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/2cda089decc000f17b2ff4fe17cad9dc89cbeb8e/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@2cda089decc000f17b2ff4fe17cad9dc89cbeb8e/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/df8e5001156baefec9f10996226655e12778124d/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@df8e5001156baefec9f10996226655e12778124d/game"
   ],
   "gameUpdateZip": {
-    "sha256": "b01c5faed4c2d7e98835d5b6c7dcefb26e9d7555b0c88d7e42cbb69103e85cd1",
-    "size": 10492192,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.6/maou-redux-game-update.zip"
+    "sha256": "22274685ce8d7b9628648ca952b34fe6c77a2fdc180f82fdbe786517f51d226d",
+    "size": 10528472,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.7/maou-redux-game-update.zip"
   },
   "engineAsar": {
     "sha256": "90d62c8712c53e095110645e466d0f3cb1a336b104a399dbf3244af630693428",
@@ -179,6 +179,26 @@
       "sha256": "c4314d0f216b65dc71634fb3ab9a6648e6b4ba362705a6e7027a15dd76fb7562",
       "size": 41879
     },
+    "ere/data/continuous-kiss/index.js": {
+      "sha256": "008351bec1b6c488e92fecfc8415073af84616f5755609211977e18b11d98db2",
+      "size": 1305
+    },
+    "ere/data/continuous-kiss/narration.js": {
+      "sha256": "3935070f37a36c0e78f8015823825140ae9b7151bd01b08041ebfd5900412b09",
+      "size": 17013
+    },
+    "ere/data/continuous-kiss/voices-bosses.js": {
+      "sha256": "ebda3588ec0d45cf6ee32e44cfc464be8819052f70846b677d33afa0bdd59982",
+      "size": 18768
+    },
+    "ere/data/continuous-kiss/voices-generics.js": {
+      "sha256": "c53e702ebcd254d79db9fbcf405a0c9c81bf9a4e1212140944ae093079718f74",
+      "size": 26262
+    },
+    "ere/data/continuous-kiss/voices-heroines.js": {
+      "sha256": "220abc8bb525fd0417130f81d91d4a1f658f6afac739f2d584e16d69bd232d2c",
+      "size": 21836
+    },
     "ere/data/ending-lines/12.js": {
       "sha256": "bd0142131686c3540cdede6a7e8d9bf8aa9ec178ceb25e1e8a8af6cf1aa667a3",
       "size": 20250
@@ -220,8 +240,8 @@
       "size": 27341
     },
     "ere/data/hover-descriptions.js": {
-      "sha256": "1dc3989ace08163042181b19f239ef1aa619455a62676baa2b3291f4b6eedf79",
-      "size": 36093
+      "sha256": "0db21924649006440434e0e43865e6d3416112c4c9122479aba931a6a939166e",
+      "size": 36213
     },
     "ere/data/isekai-rosters/index.js": {
       "sha256": "6b6206402ae10a7eccee318200e504da7c55e4836f4ff6969ce6c01460602522",
@@ -632,8 +652,8 @@
       "size": 7791
     },
     "ere/event/event-train.js": {
-      "sha256": "db5a385ea232b907708a4796251ee53b07be4b742c2d44f600aaa2e2a9176b73",
-      "size": 5059
+      "sha256": "41602a19fb06ee8ee7f74971dff8bbb72c5c39364aa11bf0f292789e1e30002b",
+      "size": 5120
     },
     "ere/event/event-turnend-later.js": {
       "sha256": "08399863b02e8a5a9004d6643454f651c17d560445bfdcc162d3b4681f405c15",
@@ -692,8 +712,8 @@
       "size": 8016
     },
     "ere/event/source-check.js": {
-      "sha256": "e8cd6aaca0f75662781c4895d443663107df927b21b745499cb92b7f36b5cc3b",
-      "size": 177540
+      "sha256": "1406538a2d3dca425d9c621d42b69e32c2c762f643a0a97d99eb9cd84f66cde2",
+      "size": 177777
     },
     "ere/event/unique-awakening-events.js": {
       "sha256": "926e9aea62a924841726a97fa47fbdb7cc3be71c809f81663aebef802986ff0a",
@@ -1256,8 +1276,8 @@
       "size": 7495
     },
     "ere/page/components/chara-equip-status.js": {
-      "sha256": "2b87f4295b3507c9c1f2f5f5693a06631767f0a011c025d509091ab55f33f3a4",
-      "size": 8609
+      "sha256": "a5d7ac0ff563de1e15ebafd72a5ea1dc66dc3a0dc7d65c8eeb42bb685c2f463d",
+      "size": 8659
     },
     "ere/page/components/chara-info-abl-mark.js": {
       "sha256": "ca67c70d8efcd120b9e9cabfd5b8e17d68185afd8629be362cd7395b5549ab7c",
@@ -1520,8 +1540,8 @@
       "size": 3890
     },
     "ere/page/page-usercom.js": {
-      "sha256": "41b4df319352ca7f41819a4eac9818df44144abb89bd6797c3559cdb09de616f",
-      "size": 46437
+      "sha256": "986288c38cceb000ffb9e8988787e14aa1639213fec03d2b738194b475c8f00c",
+      "size": 47156
     },
     "ere/page/page-war-prep.js": {
       "sha256": "e0d34812c91a6983cac59466ae21c5641f6dada8923ce938c9fd87246c2148fb",
@@ -1716,8 +1736,8 @@
       "size": 216144
     },
     "ere/system/train/active-command-state.js": {
-      "sha256": "e27291a58bf1b0272b12902889aa98b06379fcdef4f0a4dd630458133134efba",
-      "size": 2301
+      "sha256": "a22587914fc5d5947cc273f6cb966f791d449af0647717d95b9604dad82d6244",
+      "size": 2309
     },
     "ere/system/train/assi-job.js": {
       "sha256": "32d73f5eacde807aea8ab079387250c3ae37e4d65226abfb66d8fa769be01375",
@@ -1744,8 +1764,8 @@
       "size": 4885
     },
     "ere/system/train/com-advanced.js": {
-      "sha256": "32ac411cf8bd49fbaf76bc583a0e22991c698b5e1e302046d4dd78c4c36b0c49",
-      "size": 127795
+      "sha256": "42f48376c33e340dab2e243452d52a198cea77e28d7bcd3e753d98f6732ae11e",
+      "size": 127985
     },
     "ere/system/train/com-analsex.js": {
       "sha256": "1a46fc70df156bcefa4277fbc745e27b78d55c2a42eeb142a898895e1878d77d",
@@ -1760,8 +1780,8 @@
       "size": 75618
     },
     "ere/system/train/com-caress.js": {
-      "sha256": "c774d0c11fb399cd4fd1eeddeffad4a8446d19fbe9cc4c8ad86fe27bc8418f60",
-      "size": 155801
+      "sha256": "1f0b972c3403e1df482af9fedc4dbd8090abcfba7b33ebd447ea58ccc50a4b33",
+      "size": 155990
     },
     "ere/system/train/com-cloth.js": {
       "sha256": "a906e66f70706475605adf3ceee7673936b7a56730c1dd344c9377bd18ab6ca2",
@@ -1843,6 +1863,10 @@
       "sha256": "2c9e718411dab93ba9ca4aabbb11784542842da67c84a690ab9940f2101f25a6",
       "size": 28938
     },
+    "ere/system/train/continuous-kiss.js": {
+      "sha256": "00e9d5bbeb3c3c74282ae6a6c2102bcf12d43b68593deaae06be08e87acfc410",
+      "size": 20643
+    },
     "ere/system/train/equip-unequip-state.js": {
       "sha256": "820ddea8a4b5105e3c22206f32e1603e1623167dd25cffc42d5a6b3e1a9b3d6a",
       "size": 1229
@@ -1908,32 +1932,32 @@
       "size": 7513
     },
     "ere/system/train/source-oral.js": {
-      "sha256": "1db8ea78cabad05c95de42c46b417dd429985251ed000b16caf692d7bd2e7926",
-      "size": 6590
+      "sha256": "7b2f6e00d634e55fa154214d22b6e598e1812d0e6254395679e20016479d6d22",
+      "size": 6773
     },
     "ere/system/train/stature-gate.js": {
       "sha256": "7e0fd8255b0fbe04038429fad547bdc8239799e8e055c5b5f68c63e45d8c32f6",
       "size": 9208
     },
     "ere/system/train/target-swap.js": {
-      "sha256": "063b9496508e9d99063afabebd583cf29a22fa790cc181a4edce2653c077b791",
-      "size": 9975
+      "sha256": "c6597334765a768ca0727aea9b84ecf53181b60e1edf3d9e8216a46ac3e1737c",
+      "size": 10232
     },
     "ere/system/train/train-end.js": {
       "sha256": "d7aee7ef0a20f38af514551c831cea056e8c3a0d7ef86571740fc09f155b0922",
       "size": 6149
     },
     "ere/system/train/train-loop.js": {
-      "sha256": "2a08593e57a54b8736c071ab6a897ed7f1fc9f1a9117d505c40fb1b121b3a2d4",
-      "size": 39161
+      "sha256": "47062fcd9465838cf5ac88f2ae9ba0636e235d638c2d7f0c16cd01c096e61703",
+      "size": 39317
     },
     "ere/system/train/train-menu-order.js": {
       "sha256": "a2380051d7798fcefdc00f5cc0c5fc6c7263a9a6dfc1633678e21c9f97aa053d",
       "size": 4450
     },
     "ere/system/train/train-message.js": {
-      "sha256": "841648cd7a7ae47744b1a1d52b82f4b09943def8eb34602aea1e22e6ff08f063",
-      "size": 48807
+      "sha256": "51a6428800b9d7fad1e6a3959e36ff78f542cda64411ec16b277b8055dcac50b",
+      "size": 48929
     },
     "ere/system/train/train-name.js": {
       "sha256": "eea1eab962567b9c81197360f6be8aef72323370c499bed0647c223e7c803014",
@@ -2756,8 +2780,8 @@
       "size": 23655
     },
     "yml/GameBase.yml": {
-      "sha256": "2051b6f4e28b00a76182fcb17d39028b1115956cf9e00bc0230c01537f0b055d",
-      "size": 70554
+      "sha256": "12d72011463cf22a4ea378c46f0ecd55a8d547ec23613ad799754e7da40519e8",
+      "size": 71038
     },
     "yml/Global.yml": {
       "sha256": "8c3a6a9cf0e09931b87e6d5e3b2b4104769d129dd16db182fda2135810f87fb0",

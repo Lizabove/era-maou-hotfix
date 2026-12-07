@@ -288,6 +288,7 @@ async function k17_kojo2(rand = default_rand) {
 
 on('EVENTTRAIN', async () => {
   const target = era_flag.target;
+  if (((era.get(`talent:${target}:220`) || 0) !== 0 || (target >= 201 && target <= 210) || target === 100) && (era.get(`ex_talent:${target}:2`) || 0) === 0) return 0;
   if (game.kojo.口上开关 <= 0) return 0;
   if (era0(`talent:${target}:${TALENT_ID}`) !== 1) return 0;
   const kojo = chara(target).kojo;

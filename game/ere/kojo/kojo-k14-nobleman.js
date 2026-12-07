@@ -214,6 +214,7 @@ on(
  */
 on('EVENTTRAIN', async () => {
   const target = era_flag.target;
+  if (((era.get(`talent:${target}:220`) || 0) !== 0 || (target >= 201 && target <= 210) || target === 100) && (era.get(`ex_talent:${target}:2`) || 0) === 0) return 0;
   const target_name = chara_callname(target); // %SAVESTR:TARGET%
   const master_name = chara_name(0); // %NAME:MASTER%（MASTER 恒角色 0）
   const kojo = chara(target).kojo;
@@ -781,6 +782,7 @@ async function k14_kojo2(rand) {
  */
 on('EVENTEND', async () => {
   const target = era_flag.target;
+  if (((era.get(`talent:${target}:220`) || 0) !== 0 || (target >= 201 && target <= 210) || target === 100) && (era.get(`ex_talent:${target}:2`) || 0) === 0) return 0;
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
   if ((game.kojo.口上开关 || 0) <= 0) {

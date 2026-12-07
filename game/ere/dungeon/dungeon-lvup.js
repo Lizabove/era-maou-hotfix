@@ -212,9 +212,19 @@ function st_up(cid, rand = default_rand) {
     chara(cid).chara.基础攻击 += rand(2);
   }
 
-  // 体力/气力上限各 +10
-  era.add(`maxbase:${cid}:0`, 10);
-  era.add(`maxbase:${cid}:1`, 10);
+  // 【v1.2.7 精英魔物成长补正】：TALENT:220（且非后代）每级攻防各额外 +rand(2)、体气上限 +15
+  const is_elite_monster =
+    (era.get(`talent:${cid}:220`) || 0) === 1 &&
+    (era.get(`ex_talent:${cid}:2`) || 0) === 0;
+  if (is_elite_monster) {
+    chara(cid).chara.基础攻击 += rand(2);
+    chara(cid).chara.基础防御 += rand(2);
+  }
+
+  // 体力/气力上限各 +10（精英魔物 +15）
+  const hp_mp_up = is_elite_monster ? 15 : 10;
+  era.add(`maxbase:${cid}:0`, hp_mp_up);
+  era.add(`maxbase:${cid}:1`, hp_mp_up);
   return 0;
 }
 
@@ -232,6 +242,10 @@ function st_up(cid, rand = default_rand) {
  */
 function get_effective_hero_base_lv() {
   const raw_f60 = era.get('flag:60') || 0;
+  // 【v1.2.7 修复】关闭【勇者强化】（flag:5 bit 1 === 0，勇者等级维持）时，严格锁定在当前 flag:60
+  if (((era.get('flag:5') || 0) & 2) === 0) {
+    return raw_f60;
+  }
   const maou_lv = era.get('cflag:0:9') || 1;
   const is_real_game =
     maou_lv > 1 ||

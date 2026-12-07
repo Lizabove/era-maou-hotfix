@@ -10253,6 +10253,7 @@ on(
 async function eventtrain_k3(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
+  if (((era.get(`talent:${target}:220`) || 0) !== 0 || (target >= 201 && target <= 210) || target === 100) && (era.get(`ex_talent:${target}:2`) || 0) === 0) return 0;
   const target_name = chara_callname(target);
   const player_name = chara_callname(era_flag.player);
   const master_name = chara_name(0);
@@ -10981,6 +10982,7 @@ async function eventtrain_k3(rand) {
 async function eventend_k3(rand) {
   void rand;
   const target = era_flag.target;
+  if (((era.get(`talent:${target}:220`) || 0) !== 0 || (target >= 201 && target <= 210) || target === 100) && (era.get(`ex_talent:${target}:2`) || 0) === 0) return 0;
   const target_name = chara_callname(target);
   const sc = () => self_call(target);
   const kojo = chara(target).kojo;

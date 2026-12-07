@@ -99,7 +99,7 @@ function reject_reason(cid) {
   if (is_non_combatant_wife(cid)) return 'NON_COMBAT_WIFE';
   if (cflag(cid, 1) !== 0) return 'BUSY';
   if (ptj_dispatch_state(cid).active) return 'PTJ';
-  if (cflag(cid, 0) === 0 && talent(cid, 254) === 0 && cid !== 37 && ex_talent(cid, 2) === 0) {
+  if (cflag(cid, 0) === 0 && talent(cid, 254) === 0 && talent(cid, 220) === 0 && cid !== 37 && ex_talent(cid, 2) === 0 && !(cid >= 201 && cid <= 210) && cid !== 100) {
     return 'UNTAMED';
   }
   if (talent(cid, 153) === 1 && getbit(era.get('flag:5') || 0, 10) === 0) {

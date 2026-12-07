@@ -3324,14 +3324,21 @@ function mark_got_check() {
   if ((era.get(`cflag:${cid}:1`) || 0) === 0 && era_flag.player === 0) {
     const local = up(11) + up(12);
     const mark4 = era.get(`mark:${cid}:4`) || 0;
-    if (local >= 500 && local < 1200 && mark4 <= 0 && tflag(150) === 0) {
+    // 【v1.2.7 魔物娘重塑 D1-A】召唤魔物从者自带契约缓和：反抗刻印门槛由 500/1200/3000 抬高至 1500/3500/6000（零改动基础调教数值）
+    const is_summoned_mon =
+      ((era.get(`talent:${cid}:220`) || 0) !== 0 || (cid >= 201 && cid <= 210) || cid === 100) &&
+      (era.get(`ex_talent:${cid}:2`) || 0) === 0;
+    const reb_t1 = is_summoned_mon ? 1500 : 500;
+    const reb_t2 = is_summoned_mon ? 3500 : 1200;
+    const reb_t3 = is_summoned_mon ? 6000 : 3000;
+    if (local >= reb_t1 && local < reb_t2 && mark4 <= 0 && tflag(150) === 0) {
       chara(cid).system.反抗刻印 = 1;
       chara(cid).system.反抗刻印履历 = 1;
       game.system.反抗刻印变动 = 1;
       era.print('获得反抗刻印Lv1');
     } else if (
-      local >= 1200 &&
-      local < 3000 &&
+      local >= reb_t2 &&
+      local < reb_t3 &&
       mark4 <= 1 &&
       tflag(150) === 0
     ) {
@@ -3346,7 +3353,7 @@ function mark_got_check() {
         era.print('顺从下降到Lv1');
         chara(cid).system.顺从 = 1;
       }
-    } else if (local >= 3000 && mark4 <= 2 && tflag(150) === 0) {
+    } else if (local >= reb_t3 && mark4 <= 2 && tflag(150) === 0) {
       chara(cid).system.反抗刻印 = 3;
       chara(cid).system.反抗刻印履历 = 3;
       game.system.反抗刻印变动 = 3;

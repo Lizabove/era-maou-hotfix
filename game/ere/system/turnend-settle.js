@@ -10,6 +10,7 @@ const {
   auto_advance_campaign_step,
   consume_campaign_supervised_this_turn,
 } = require('#/page/page-campaign');
+const { get_succubus_essence } = require('#/page/page-treasury');
 const { chara } = require('#/facade/chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
@@ -62,7 +63,7 @@ function rand(n) {
 
 on('EVENTTURNEND', async () => {
   const settle_start_money = era_flag.money || 0;
-  const settle_start_essence = era.get('cflag:0:9370') || 0;
+  const settle_start_essence = get_succubus_essence();
   const settle_count_monsters = () => {
     let total = 0;
     for (let id = 100; id < 200; id += 1) total += era.get(`item:${id}`) || 0;
@@ -789,7 +790,7 @@ on('EVENTTURNEND', async () => {
     const end_money = era_flag.money || 0;
     const diff_money = end_money - settle_start_money;
     const money_sign = diff_money >= 0 ? `+${diff_money}` : `${diff_money}`;
-    const end_essence = era.get('cflag:0:9370') || 0;
+    const end_essence = get_succubus_essence();
     const diff_essence = end_essence - settle_start_essence;
     const essence_sign = diff_essence >= 0 ? `+${diff_essence}` : `${diff_essence}`;
     const end_monsters = settle_count_monsters();
@@ -809,7 +810,7 @@ on('EVENTTURNEND', async () => {
     era.drawLine();
     era.print('【本时段魔城损益总账】', { color: '#ffd787' });
     era.print(
-      `  金库收支：${end_money} G（本轮 ${money_sign}） | 淫魔精粹：${end_essence} 份（${essence_sign}）`,
+      `  金库收支：${end_money} G（本轮 ${money_sign}） | 淫魔精粹：${end_essence} 枚（${essence_sign}）`,
     );
     try {
       const pSum = get_period_summary();

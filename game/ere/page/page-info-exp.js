@@ -175,10 +175,6 @@ function show_info_exp(cid) {
     // 魔王
     need = lv * 100 + 10;
     total = lv * lv * 50 - lv * 40 + battle_exp;
-  } else if (era.get(`talent:${cid}:220`) === 1) {
-    // TALENT:220（精英魔物从者 1.3 倍成长曲线）
-    need = Math.floor(lv * 13) + 10;
-    total = Math.floor(lv * lv * 6.5) + Math.floor(lv * 3.5) - 10 + battle_exp;
   } else {
     // 其余
     need = lv * 10 + 10;

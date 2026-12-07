@@ -120,6 +120,7 @@ on(
   'EVENTTRAIN',
   async () => {
     const target = era_flag.target;
+  if (((era.get(`talent:${target}:220`) || 0) !== 0 || (target >= 201 && target <= 210) || target === 100) && (era.get(`ex_talent:${target}:2`) || 0) === 0) return 0;
     const target_name = chara_callname(target); // %SAVESTR:TARGET%
     const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
     const master_name = chara_name(0); // %CALLNAME:MASTER%（MASTER 恒角色 0）
@@ -470,6 +471,7 @@ on(
   'EVENTEND',
   async () => {
     const target = era_flag.target;
+  if (((era.get(`talent:${target}:220`) || 0) !== 0 || (target >= 201 && target <= 210) || target === 100) && (era.get(`ex_talent:${target}:2`) || 0) === 0) return 0;
     if (era0('flag:7') <= 0) {
       return 0;
     }

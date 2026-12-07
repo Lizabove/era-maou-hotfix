@@ -189,6 +189,11 @@ on(
       }
       if (cid > 0) {
         resolve_talent_conflicts(cid);
+        try {
+          require('#/chara/chara-make').apply_elite_monster_keywords(cid);
+        } catch (_) {
+          log_caught_error('event/event-load:apply_elite_monster_keywords', _);
+        }
       }
       try {
         require('#/page/page-chara-wardrobe-equip').sanitize_equip_slots(cid);

@@ -4387,10 +4387,13 @@ function raid_rejected(cid) {
   if ((era.get(`base:${cid}:0`) || 0) < 1) return true; // 体力为 0
   if (cid === 0) return true; // COUNT == 0（魔王自己）
   if (chara(cid).invasion.状态 !== 0) return true; // CFLAG:1 != 0
-  // 未驯服：CFLAG:0（出售与助手资格）为 0 且无魔之刻印（TALENT:254）
+  // 未驯服：CFLAG:0（出售与助手资格）为 0 且无魔之刻印（TALENT:254）且非召唤精英魔物（TALENT:220）
   if (
     (era.get(`cflag:${cid}:0`) || 0) === 0 &&
-    (era.get(`talent:${cid}:254`) || 0) === 0
+    (era.get(`talent:${cid}:254`) || 0) === 0 &&
+    (era.get(`talent:${cid}:220`) || 0) === 0 &&
+    !(cid >= 201 && cid <= 210) &&
+    cid !== 100
   ) {
     return true;
   }

@@ -1627,6 +1627,7 @@ async function dispatch_campaign_slave(no_page) {
           (era.get(`talent:${c}:${talent_slot}`) || 0) !== 0 ||
           (era.get(`cflag:${c}:0`) || 0) > 0 ||
           (era.get(`talent:${c}:254`) || 0) !== 0 ||
+          (era.get(`talent:${c}:220`) || 0) !== 0 ||
           (era.get(`talent:${c}:85`) || 0) !== 0 ||
           (era.get(`talent:${c}:76`) || 0) !== 0 ||
           (era.get(`mark:${c}:2`) || 0) >= 3 ||
@@ -1680,6 +1681,7 @@ async function dispatch_campaign_slave(no_page) {
       const can_bestow =
         (era.get(`cflag:${result}:0`) || 0) > 0 ||
         (era.get(`talent:${result}:254`) || 0) !== 0 ||
+        (era.get(`talent:${result}:220`) || 0) !== 0 ||
         (era.get(`talent:${result}:85`) || 0) !== 0 ||
         (era.get(`talent:${result}:76`) || 0) !== 0 ||
         (era.get(`mark:${result}:2`) || 0) >= 3 ||

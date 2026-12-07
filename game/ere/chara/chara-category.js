@@ -853,7 +853,7 @@ function get_monster_follower_profile(cid) {
       ],
       nth_train: {
         rebel: (name, master, cloth) =>
-          `${cloth}的${name}竖着耳朵走进调教室，鼻尖轻轻耸动着嗅了嗅${master}的气味，规规矩矩地在床边蹲坐待命。`,
+          `推开房门时，${cloth}的${name}正缩在墙角阴影里，头顶一对犬耳死死向后压平，蓬松犬尾紧夹在腿间。见${master}走近，她立刻伏低肩背摆出戒备姿态，喉间压出一声充满警惕的低呜，刻意与人拉开数步距离。`,
         sub: (name, master, cloth) =>
           `${cloth}的${name}摇着尾巴小跑进调教室，温顺地在${master}脚边屈膝跪好，湿润的眼眸盼着您的摸头夸奖。`,
         love: (name, master, cloth) =>
@@ -889,7 +889,7 @@ function get_monster_follower_profile(cid) {
       ],
       nth_train: {
         rebel: (name, master, cloth) =>
-          `${cloth}的${name}咕啾咕啾地滑入调教室，水润的眼眸乖巧地望着${master}，等待今天的魔力交融。`,
+          `踏入室内时，${cloth}的${name}正紧贴着远离门扉的墙边，半透明的凝胶躯体刻意收紧成戒备的凝实轮廓，体内的魔力核心冷冷闪烁。面对${master}的目光，她毫无迎上来的意思，只是缓缓向后挪开半步，浑身透着拒人千里的冰冷疏离。`,
         sub: (name, master, cloth) =>
           `${cloth}的${name}顺从地来到${master}身边，半透明的柔软身躯微微融化变形，做好了随时包裹主人的准备。`,
         love: (name, master, cloth) =>
@@ -925,7 +925,7 @@ function get_monster_follower_profile(cid) {
       ],
       nth_train: {
         rebel: (name, master, cloth) =>
-          `${cloth}的${name}安静地步入调教室，头顶触角轻轻摆动，一丝不苟地向${master}行礼待命。`,
+          `房门刚一开启，${cloth}的${name}便已冷冷盯住门口，肩背黑曜甲壳微微闭合进入防备状态，头顶两根敏感触角紧紧向后收拢。她站在屋子另一端与${master}保持着安全距离，复眼里没有半点顺从，只剩硬邦邦的敌意与审视。`,
         sub: (name, master, cloth) =>
           `${cloth}的${name}顺从地跪坐在${master}身前，主动卸下甲壳的防备，触角温顺地垂向两侧。`,
         love: (name, master, cloth) =>
@@ -961,7 +961,7 @@ function get_monster_follower_profile(cid) {
       ],
       nth_train: {
         rebel: (name, master, cloth) =>
-          `${cloth}的${name}伴着淡淡的花香走进调教室，温顺地坐在床沿，发间的花苞轻轻摇曳。`,
+          `走进房间时，身披${cloth}的${name}正背靠窗台静立，原本肆意垂落的柔嫩绿藤此刻全数缩回身侧，宛如筑起一道荆棘屏障。见${master}步步逼近，她非但没有散发甜香迎合，反而冷着脸别开视线，周身藤蔓蓄势待发地绷紧。`,
         sub: (name, master, cloth) =>
           `${cloth}的${name}笑吟吟地走入调教室，柔顺的藤蔓自然垂落，散发着沁人心脾的安神蜜香等候${master}。`,
         love: (name, master, cloth) =>
@@ -997,7 +997,7 @@ function get_monster_follower_profile(cid) {
       ],
       nth_train: {
         rebel: (name, master, cloth) =>
-          `${cloth}的${name}迈着轻柔如波浪的步子走进调教室，触手腕足规矩地收拢在身侧，向${master}微微欠身。`,
+          `推门而入时，${cloth}的${name}正盘踞在房间最远的角落，数条布满吸盘的滑腻腕足严严实实地收拢在身前护住要害。察觉${master}靠近，她微微扬起下巴投来冷冽一瞥，触手末端无声绷紧，明显随时准备甩开任何触碰。`,
         sub: (name, master, cloth) =>
           `${cloth}的${name}哼着柔和的深海小调走入调教室，温顺地在${master}面前跪坐下来，任由您摆布。`,
         love: (name, master, cloth) =>
@@ -1033,7 +1033,7 @@ function get_monster_follower_profile(cid) {
       ],
       nth_train: {
         rebel: (name, master, cloth) =>
-          `${cloth}的${name}扑扇着磷光薄翼飞进调教室，规规矩矩地落在枕边，仰起小脸看向${master}。`,
+          `迈进房内时，${cloth}的${name}立刻振翅飞升到高处横梁旁，远离地面伸手可及的范围。她背后的磷光薄翼急促轻扇，却吝啬得不肯洒下半点鳞粉，只居高临下地防备着${master}，小脸上写满不甘与戒心。`,
         sub: (name, master, cloth) =>
           `${cloth}的${name}轻巧地飞入调教室，乖乖落在${master}掌心里收起翅膀，温顺地任由您抚摸。`,
         love: (name, master, cloth) =>
@@ -1069,7 +1069,7 @@ function get_monster_follower_profile(cid) {
       ],
       nth_train: {
         rebel: (name, master, cloth) =>
-          `${cloth}的${name}迈着沉稳的步伐走入调教室，主动在${master}面前屈膝坐低身子，展现出强者对君王的敬意。`,
+          `推开门扉时，${cloth}的${name}双臂抱胸立在房间正中，高挑雄伟的巨躯像一堵沉默的山墙般横亘在前。面对走来的${master}，这位巨人女酋长毫不避让地迎上视线，眉宇间满是不屈的悍气与冷硬防备，丝毫没有屈膝的意思。`,
         sub: (name, master, cloth) =>
           `${cloth}的${name}温顺地走进调教室，高挑丰满的身躯乖巧地伏在榻边，任由${master}摆布。`,
         love: (name, master, cloth) =>
@@ -1105,7 +1105,7 @@ function get_monster_follower_profile(cid) {
       ],
       nth_train: {
         rebel: (name, master, cloth) =>
-          `${cloth}的${name}敛起双翼走入调教室，身后的魔尾优雅地轻摆，向${master}献上纯血魔族的臣服之礼。`,
+          `走进室内时，${cloth}的${name}正斜倚在远处的雕花柱旁，宽大的蝙蝠肉翼冷漠地半拢在身前，桃心魔尾高高翘起戒备地轻甩。她挑起眼尾冷冷打量着${master}，周身弥漫着上位恶魔不容冒犯的傲慢与抵触，寸步不肯退让。`,
         sub: (name, master, cloth) =>
           `${cloth}的${name}笑盈盈地走进调教室，主动跪伏在${master}脚边亲吻您的靴尖：「吾王，今日也请尽情享用属下吧。」`,
         love: (name, master, cloth) =>
@@ -1141,7 +1141,7 @@ function get_monster_follower_profile(cid) {
       ],
       nth_train: {
         rebel: (name, master, cloth) =>
-          `${cloth}的${name}迈着轻敏无声的兽步走入调教室，伏低身姿向${master}致以族群首领的敬意。`,
+          `刚一推门，${cloth}的${name}便如临大敌般压低重心，粗大狼尾僵直垂落，兽爪微张露出寒光隐隐的爪尖。这位猎犬首领死死锁住${master}的一举一动，咽喉里滚出充满威胁意味的低沉闷吼，绝不容许外人轻易踏入领地。`,
         sub: (name, master, cloth) =>
           `${cloth}的${name}温顺地走进调教室，乖巧地趴伏在${master}脚边，用脸颊轻轻摩挲着您的膝盖。`,
         love: (name, master, cloth) =>
@@ -1186,7 +1186,7 @@ function get_monster_follower_profile(cid) {
     ],
     nth_train: {
       rebel: (name, master, cloth) =>
-        `${cloth}的${name}乖巧地走进调教室，向赋予自己一切的${master}恭敬行礼。`,
+          `推开房门时，${cloth}的${name}正抱膝蜷缩在床榻最内侧，原本温顺共鸣的魔力此刻紊乱而封闭。看见${master}走进来，她不仅没有像往常那样欢欣迎上，反而猛地向后缩进阴影里，眼神里交织着受伤般的防备与倔强抗拒。`,
       sub: (name, master, cloth) =>
         `${cloth}的${name}温顺地走入调教室，安静地跪坐在${master}身前等候今日的调教。`,
       love: (name, master, cloth) =>

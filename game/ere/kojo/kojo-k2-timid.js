@@ -153,6 +153,9 @@ on(
 
 // eventtrain_k2：EVENTTRAIN NORMAL 档
 async function eventtrain_k2(rand) {
+  const _t220 = era_flag.target;
+  if (((era.get(`talent:${_t220}:220`) || 0) !== 0 || (_t220 >= 201 && _t220 <= 210) || _t220 === 100) && (era.get(`ex_talent:${_t220}:2`) || 0) === 0) return 0;
+
   const {
     rand_n,
     target,
@@ -1043,6 +1046,9 @@ async function k2_kojo2(rand) {
 
 // eventend_k2：EVENTEND NORMAL 档
 async function eventend_k2(rand) {
+  const _t220 = era_flag.target;
+  if (((era.get(`talent:${_t220}:220`) || 0) !== 0 || (_t220 >= 201 && _t220 <= 210) || _t220 === 100) && (era.get(`ex_talent:${_t220}:2`) || 0) === 0) return 0;
+
   const { target, target_name, sc } = bind_ctx(rand);
 
   if (game.kojo.口上开关 <= 0) {

@@ -287,6 +287,7 @@ async function k0_kojo2(rand) {
 // NORMAL，只有直调才能隔离「总开关 == 0」这道检查）。
 async function eventtrain_normal_k0(rand) {
   const target = era_flag.target;
+  if (((era.get(`talent:${target}:220`) || 0) !== 0 || (target >= 201 && target <= 210) || target === 100) && (era.get(`ex_talent:${target}:2`) || 0) === 0) return 0;
   const target_name = chara_callname(target);
   const sc = () => self_call(target);
   const scf = () => self_call_first(target);
@@ -814,6 +815,7 @@ on('EVENTTRAIN', eventtrain_normal_k0);
 // EVENTEND NORMAL 档：调教结束口上。死亡（BASE:0 <= 0）跳过。
 on('EVENTEND', async () => {
   const target = era_flag.target;
+  if (((era.get(`talent:${target}:220`) || 0) !== 0 || (target >= 201 && target <= 210) || target === 100) && (era.get(`ex_talent:${target}:2`) || 0) === 0) return 0;
   const target_name = chara_callname(target);
   const sc = () => self_call(target);
   const scf = () => self_call_first(target);

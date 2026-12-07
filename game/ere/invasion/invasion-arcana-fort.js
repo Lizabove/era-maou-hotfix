@@ -123,6 +123,7 @@ function is_candidate(cid, pregnant_ok) {
     (era.get(`mark:${cid}:2`) || 0) >= 3 ||
     ((era.get(`cflag:${cid}:0`) || 0) >= 1 && (era.get(`abl:${cid}:10`) || 0) >= 3) ||
     (era.get(`talent:${cid}:254`) || 0) === 1 ||
+    (era.get(`talent:${cid}:220`) || 0) === 1 ||
     cid === 37 ||
     (era.get(`ex_talent:${cid}:2`) || 0) !== 0;
   if (!is_tamed) {
@@ -151,6 +152,7 @@ function diagnose_candidate_block(cid, pregnant_ok) {
     (era.get(`mark:${cid}:2`) || 0) >= 3 ||
     ((era.get(`cflag:${cid}:0`) || 0) >= 1 && (era.get(`abl:${cid}:10`) || 0) >= 3) ||
     (era.get(`talent:${cid}:254`) || 0) === 1 ||
+    (era.get(`talent:${cid}:220`) || 0) === 1 ||
     cid === 37 ||
     (era.get(`ex_talent:${cid}:2`) || 0) !== 0;
   if (!is_tamed) return '未达驯服门槛(需调教完成/屈服刻印>=3/服从>=3/已契约)';

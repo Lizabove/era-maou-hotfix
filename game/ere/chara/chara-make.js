@@ -501,19 +501,20 @@ async function cm_base(cid) {
   } else if (t(220)) {
     // 精英魔物从者（220）：按种族2（319）赋予差异化基础四维（15~20 区间，与常规勇者齐平、不超模成轮椅）
     const r2 = tv(319);
+    // 【v1.2.7 魔物娘重塑】整体基础攻防上浮 +3（18~25 区间），匹配高阶召唤门槛
     const MONSTER_BASE_STATS = {
-      1: [18, 16], // 狗头人（斥候均衡）
-      2: [14, 17], // 史莱姆（下方再 +5 防 → 14/22 粘液肉盾）
-      3: [19, 18], // 蚁怪（甲壳前卫）
-      4: [15, 19], // 芽怪（藤蔓控制）
-      5: [15, 16], // 海妖（下方再 +5 攻 → 20/16 触手侵袭）
-      6: [18, 17], // 小仙子（下方 -4 → 14/13 灵巧魔导，补魔术/法术）
-      7: [17, 15], // 巨人酋长（下方 +5 → 22/20 重装巨躯）
-      8: [20, 17], // 精英恶魔（魔族精锐）
-      9: [19, 18], // 精英妖魔（魅惑妖魔）
-      10: [20, 16], // 猎犬首领（疾风魔兽）
-      11: [15, 16], // 脑奸触手
-      12: [20, 16], // 魔马
+      1: [21, 19], // 狗头人（斥候均衡）
+      2: [17, 20], // 史莱姆（下方再 +5 防 → 17/25 粘液肉盾）
+      3: [22, 21], // 蚁怪（甲壳前卫）
+      4: [18, 22], // 芽怪（藤蔓控制）
+      5: [18, 19], // 海妖（下方再 +5 攻 → 23/19 触手侵袭）
+      6: [21, 20], // 小仙子（下方 -4 → 17/16 灵巧魔导，配魔攻+先攻词条）
+      7: [20, 18], // 巨人酋长（下方 +5 → 25/23 重装巨躯）
+      8: [23, 20], // 精英恶魔（魔族精锐）
+      9: [22, 21], // 精英妖魔（魅惑妖魔）
+      10: [23, 19], // 猎犬首领（疾风魔兽）
+      11: [18, 19], // 脑奸触手
+      12: [23, 19], // 魔马
     };
     const [m_atk, m_def] = MONSTER_BASE_STATS[r2] || [17, 17];
     chara(cid).dungeon.攻击力 = m_atk;
@@ -525,6 +526,7 @@ async function cm_base(cid) {
     } else if (r2 === 8 || r2 === 9) {
       era.set(`talent:${cid}:250`, 1); // 恶魔/妖魔自带咒术
     }
+    apply_elite_monster_keywords(cid);
   } else {
     // その他
     chara(cid).dungeon.攻击力 = 15;
@@ -1685,14 +1687,14 @@ async function cm_st(cid, rand_n) {
 async function cm_st_ace(cid, rand_n) {
   const maou_lv = era.get('cflag:0:9') || 1; // CFLAG:0:9 魔王等级
   if (maou_lv > 2) {
-    // 初始等级约为魔王等级的 45%~60%，并受当前征服阶段软上限约束（防早期狂买魔王等级后刷高阶魔物轮椅）
+    // 【v1.2.7 魔物娘重塑】初始等级提升至魔王等级 60%~75%，并修正三界征服位（82人界/87精灵/89龙界）
     const human_conquered = (era.get('flag:82') || 0) !== 0;
     const all_three_conquered =
-      (era.get('flag:85') || 0) !== 0 &&
-      (era.get('flag:86') || 0) !== 0 &&
-      (era.get('flag:87') || 0) !== 0;
-    const stage_cap = all_three_conquered ? 150 : human_conquered ? 60 : 25;
-    let ups = Math.floor(maou_lv * 0.45) + rand_n(Math.max(2, Math.floor(maou_lv * 0.15)));
+      human_conquered &&
+      (era.get('flag:87') || 0) !== 0 &&
+      (era.get('flag:89') || 0) !== 0;
+    const stage_cap = all_three_conquered ? 165 : human_conquered ? 75 : 30;
+    let ups = Math.floor(maou_lv * 0.6) + rand_n(Math.max(2, Math.floor(maou_lv * 0.16)));
     ups = Math.max(1, Math.min(stage_cap - 1, ups));
     for (let i = 0; i < ups; i += 1) {
       st_up(cid, rand_n);
@@ -2736,7 +2738,45 @@ async function spawn_human_bounty_champion(rand) {
   };
 }
 
+/** 【v1.2.7】10 大召唤魔物种族天生战斗词条映射（复用 ex_talent:802..813，零新表槽位） */
+const ELITE_MONSTER_KEYWORDS = {
+  1: [806],       // 狗头人：先攻
+  2: [803, 807],  // 史莱姆：坚固 + 荆棘
+  3: [809, 803],  // 蚁怪：破甲 + 坚固
+  4: [808, 807],  // 芽怪：蚀心 + 荆棘
+  5: [805, 808],  // 海妖：2连击 + 蚀心
+  6: [802, 806],  // 小仙子：魔攻 + 先攻
+  7: [803, 810],  // 巨人酋长：坚固 + 复仇
+  8: [802, 811],  // 精英恶魔：魔攻 + 嗜血
+  9: [802, 811],  // 精英妖魔：魔攻 + 嗜血
+  10: [805, 811], // 猎犬首领：2连击 + 嗜血
+  11: [805, 808], // 脑奸触手：2连击 + 蚀心
+  12: [805, 811], // 魔马：2连击 + 嗜血
+  0: [804, 812],  // 生命摇篮魔物娘：圣盾 + 背水
+};
+
+function apply_elite_monster_keywords(cid) {
+  if (!cid || cid <= 0) return 0;
+  if ((era.get(`ex_talent:${cid}:2`) || 0) !== 0) return 0;
+  const is_mon =
+    (era.get(`talent:${cid}:220`) || 0) !== 0 ||
+    (cid >= 201 && cid <= 210) ||
+    cid === 100;
+  if (!is_mon) return 0;
+  const r2 = era.get(`talent:${cid}:319`) || 0;
+  const kws = ELITE_MONSTER_KEYWORDS[r2] || ELITE_MONSTER_KEYWORDS[0];
+  let added = 0;
+  for (const kw of kws) {
+    if ((era.get(`ex_talent:${cid}:${kw}`) || 0) === 0) {
+      era.set(`ex_talent:${cid}:${kw}`, 1);
+      added += 1;
+    }
+  }
+  return added;
+}
+
 module.exports = {
+  apply_elite_monster_keywords,
   chara_make,
   rand_chara_make,
   spawn_human_bounty_champion,

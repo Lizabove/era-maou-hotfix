@@ -96,6 +96,7 @@ on(
   'EVENTTRAIN',
   async (rand) => {
     const target = era_flag.target;
+  if (((era.get(`talent:${target}:220`) || 0) !== 0 || (target >= 201 && target <= 210) || target === 100) && (era.get(`ex_talent:${target}:2`) || 0) === 0) return 0;
     const assi = era_flag.assi;
     const target_name = chara_callname(target);
     const assi_name = chara_callname(assi);
@@ -1175,6 +1176,7 @@ on(
   'EVENTEND',
   async () => {
     const target = era_flag.target;
+  if (((era.get(`talent:${target}:220`) || 0) !== 0 || (target >= 201 && target <= 210) || target === 100) && (era.get(`ex_talent:${target}:2`) || 0) === 0) return 0;
     const target_name = chara_callname(target);
     const master_name = chara_name(MASTER);
 

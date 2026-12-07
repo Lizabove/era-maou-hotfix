@@ -1,19 +1,19 @@
 {
   "schema": 1,
-  "version": 1002008,
+  "version": 1002009,
   "patchRev": 0,
-  "versionName": "1.2.8",
+  "versionName": "1.2.9",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-07T15:21:20.506Z",
+  "publishedAt": "2026-12-07T16:36:58.403Z",
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/3a51d37c5582d170d963b1b7947f088b873d89e6/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@3a51d37c5582d170d963b1b7947f088b873d89e6/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/03f856bb79e361565376183266961cd96b9dc46a/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@03f856bb79e361565376183266961cd96b9dc46a/game"
   ],
   "gameUpdateZip": {
-    "sha256": "06f4e9a329179dbcabe667692e8b586c95023a553ae3c14303db0cf0db1b13eb",
-    "size": 10569246,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.8/maou-redux-game-update.zip"
+    "sha256": "c99acb60a544b4f2472c12c5fdd17e0d68dbd8105024807787b3af764ec2513d",
+    "size": 10576728,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.9/maou-redux-game-update.zip"
   },
   "engineAsar": {
     "sha256": "90d62c8712c53e095110645e466d0f3cb1a336b104a399dbf3244af630693428",
@@ -64,8 +64,8 @@
       "size": 18851
     },
     "ere/chara/chara-info-actions.js": {
-      "sha256": "75c0bde2c427324adb310a48ddd7e080a7db9da4243af730ed1994d9e4796b4e",
-      "size": 9238
+      "sha256": "5b14d7f2d0a7e6c00afda7e52d6f89c314b61d1c54c1cfebd23cd2ba175a7695",
+      "size": 15737
     },
     "ere/chara/chara-init.js": {
       "sha256": "2df1ac6f8db03e9760e1f2328b9b464918e89e09b64572c6cea80b51bb3daeae",
@@ -88,8 +88,8 @@
       "size": 22458
     },
     "ere/chara/chara-make-inport.js": {
-      "sha256": "ffe17e0f5d7743d2fb759a5f71a7f104a23e40c8a4a3bfcc6acabfb299e44470",
-      "size": 7740
+      "sha256": "8716d45937161ba5bbd5a977c0bbc6a6112f81eb3567904b835411b9b379b99f",
+      "size": 7212
     },
     "ere/chara/chara-make.js": {
       "sha256": "f726d0f691c81cfa0176ae3b84099ddc09fabdecbaad039db478ef8639e63dc2",
@@ -136,8 +136,8 @@
       "size": 19332
     },
     "ere/chara/combat-aura-summary.js": {
-      "sha256": "09c430d380ec72b215816c8b1ab954138eb5b3c2729af57ea52db14ec9f0bce7",
-      "size": 27854
+      "sha256": "76f376fd1fa88e39b5dd4f4ef99fcdefd4672c244ace434c9bc9dee7f9f2eef2",
+      "size": 27948
     },
     "ere/chara/look-info.js": {
       "sha256": "3240326b8fc3b80e7d4f2ad710417a0e0e966cdd3419c2a9e8086847b1634095",
@@ -152,8 +152,8 @@
       "size": 1384
     },
     "ere/chara/maou-sovereign-talent.js": {
-      "sha256": "6e390dfba18cdb015941a83192a45e155806c994743ef99de8ed3a27cfab0dae",
-      "size": 44395
+      "sha256": "2042637a182c0b482db6350ddc81385664012d2350bc069be783fa5b61548bcd",
+      "size": 44394
     },
     "ere/chara/offspring-dynasty.js": {
       "sha256": "36aa1707824aca442152d0b03f3707b48fdcf4ec2a1c580e7fe06589d6c95fe0",
@@ -1284,8 +1284,8 @@
       "size": 6587
     },
     "ere/page/components/chara-info-title.js": {
-      "sha256": "d702d5595bf3cbcac6ba37c56650e23ecc12bc7ad4d26d7e1f757f9e0b5fbc29",
-      "size": 17595
+      "sha256": "ae2f85859333a26ef1c50d0d10de6df0783d332002279a40c600a9354d18efd4",
+      "size": 18343
     },
     "ere/page/components/chara-talents.js": {
       "sha256": "5e9bef65ff5838afb61da5a81d5f4f0e8513d7ca836d6582b7879383904fdbb2",
@@ -1392,8 +1392,8 @@
       "size": 67556
     },
     "ere/page/page-chara-info.js": {
-      "sha256": "c19eb6250129312363f9cf24843d834bb48732fcae6ac859701bb23e887920a4",
-      "size": 59786
+      "sha256": "bd58e991b7dbd7f32ba85c4831297c44eb7c8aa54049293c094245bdd1de6862",
+      "size": 59869
     },
     "ere/page/page-chara-number-swap.js": {
       "sha256": "5f72a36aa835edb55a9b4300913c204eea031ddafe87e868664d8e84ed2dbc62",
@@ -1432,8 +1432,8 @@
       "size": 53004
     },
     "ere/page/page-governance.js": {
-      "sha256": "d1405d5c625d0e14ad72d69b4f1829b0f23b9130727bf4555bb7e9ca47446e0a",
-      "size": 16912
+      "sha256": "d036bb866001029d6bba2ee8e8a6c5429ca92f6a732661de464845b81e2a6ca7",
+      "size": 17032
     },
     "ere/page/page-halfday-hub.js": {
       "sha256": "0d34140f87ca537143fc32b83f2155bebfbb25bbffad8cae1ccc15481d58fd97",
@@ -1528,8 +1528,8 @@
       "size": 21950
     },
     "ere/page/page-treasury.js": {
-      "sha256": "b14d6d1024a2f5d0aa4442fce1cd7e6caeadf3bc2515ced92bc92a2a04b4ac15",
-      "size": 75956
+      "sha256": "e705df91ade442a84f5999f342bb9f0d5f99c4978bcbba95ccff2cabef4e38b1",
+      "size": 92003
     },
     "ere/page/page-tutorial.js": {
       "sha256": "691d282733698362a842a740bb4f267c96c70f3be329e745e5af2f3d0cb850b0",
@@ -1544,8 +1544,8 @@
       "size": 47156
     },
     "ere/page/page-war-prep.js": {
-      "sha256": "e0d34812c91a6983cac59466ae21c5641f6dada8923ce938c9fd87246c2148fb",
-      "size": 20887
+      "sha256": "4ff2b36604c9b557201aa0aa9c30c17be33b04ab2c2926e542eb299e5bce0da1",
+      "size": 20821
     },
     "ere/system/achievement-bus.js": {
       "sha256": "468d064ec41cf9b80d4e2852ed03e12d835a69d8ae8d82be0e7a4691a3636739",
@@ -1588,8 +1588,8 @@
       "size": 10626
     },
     "ere/system/cross-save-sharing.js": {
-      "sha256": "a5f43bc068b7a7f2274f7cca82c063f52259a87abe282277f47276def4b77b87",
-      "size": 11418
+      "sha256": "646b0472aa7936ecf4585aaff2cc5ab426d2ce9c18e78fd3a9cab09d52962ff3",
+      "size": 18029
     },
     "ere/system/dispatch/dispatch-family.js": {
       "sha256": "06381c94cadd4abccae61f54a0bb8daf6aec12127f63b298be5a0c3917d6ea20",
@@ -2780,8 +2780,8 @@
       "size": 23655
     },
     "yml/GameBase.yml": {
-      "sha256": "d8cbab48ce6475a76cd765961bc56ce23aacfee87d47cb96422509da1c6a7720",
-      "size": 71626
+      "sha256": "175fbf1393bbe194d75510a54a54840a121aab7b12d85d67122f6f05e93e0b8a",
+      "size": 72085
     },
     "yml/Global.yml": {
       "sha256": "8c3a6a9cf0e09931b87e6d5e3b2b4104769d129dd16db182fda2135810f87fb0",

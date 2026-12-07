@@ -1010,7 +1010,7 @@ async function chara_info_individual_core(arg, chara_sort) {
           24,
           {
             title:
-              '打开【魔王霸权天赋与固有权能枢机】：投入霸权点点亮深渊支配系、黑曜王权系、万魔统帅系共 12 项魔王专属被动，或免费觉醒已达成条件的魔王固有权能。',
+              '打开【魔王霸权天赋与固有权能枢机】：投入霸权点点亮深渊支配系、黑曜王权系、万魔统帅系（三系三阶二选一共 18 项节点、满额 12 点）魔王专属被动，或免费觉醒已达成条件的魔王固有权能。',
           },
         );
       }
@@ -1083,7 +1083,7 @@ async function chara_info_individual_core(arg, chara_sort) {
         24,
         {
           title:
-            '打开【魔王霸权天赋与固有权能枢机】：投入霸权点点亮深渊支配系、黑曜王权系、万魔统帅系共 12 项魔王专属被动，或免费觉醒已达成条件的魔王固有权能。',
+            '打开【魔王霸权天赋与固有权能枢机】：投入霸权点点亮深渊支配系、黑曜王权系、万魔统帅系（三系三阶二选一共 18 项节点、满额 12 点）魔王专属被动，或免费觉醒已达成条件的魔王固有权能。',
         },
       );
     } else if (sub_page === 4) {
@@ -1217,7 +1217,7 @@ async function chara_info_individual_core(arg, chara_sort) {
         continue;
       }
       case 25: {
-        if (current > 0 && state === 0 && (era.get('talent:0:325') || 0) === 1) {
+        if (current > 0 && (era.get('talent:0:325') || 0) === 1) {
           await require('#/system/train-accelerator').open_train_accelerator_menu(current);
         }
         continue;

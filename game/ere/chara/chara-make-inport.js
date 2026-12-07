@@ -1,98 +1,88 @@
 /**
- * @file 异国（通信）勇者的生成（issue #394，N10）。
+ * @file 异国（通信）勇者的生成（v1.2.8 同步适配版）。
  *
- * 调用面：ere 侧只有转发层 ere/chara/char-make.js 的 char_make_inport 调
- * 本函数；两个真实调用点在 ere/event/enter-enemy.js，都经转发层，
- * 不直接 require 本文件。
+ * 调用面：ere 侧由转发层 ere/chara/char-make.js 的 char_make_inport 调本函数；
+ * 两个真实调用点在 ere/event/enter-enemy.js。
  *
- * 移植决议与有意偏离既有行为（逐条注明依据）：
- *
- *   一、**通信名单是 `global:100` 的 JSON 数组**
- *       （ere/era-utils/era-global.js 手写区「communication_roster」，MAOUNET
- *       工单定下的形状，元素字段序与 ere/system/cross-save-sharing.js 的
- *       serialize_character 一致）。取值走该模块的 get_roster()，不另写一份
- *       解析——记录格式的真相源只有那一处。
- *
- *   二、**建角色即 `era.addCharacter(no)`**（扁平化 #21：ere 的角色号即
- *       预设号，没有「先建空白角色、事后指定预设」这一档，
- *       event-chara-leave.js:188-190 同款处置）。由此引出一处**有意偏离既有
- *       行为**：引擎的 addCharacter 对无预设的号返回 false（既有行为里这一步
- *       不会失败）。此时提前返回 0，不往不存在的桶里写——AGENTS.md「名字表
- *       在 + 桶不在 → 静默丢弃」说的就是这种「函数看着成功、数据其实全丢
- *       了」的情形。
- *
- *   三、**显示名槽不写预设号的静态称呼**：ere 侧 NAME 与 SAVESTR/CALLNAME
- *       共享 callname 表的两槽（#5 决议，CONTEXT.md「称呼」：-1 名前 /
- *       -2 呼び名），表达不了「一个槽放预设静态名、另一个放导入名」。处置
- *       与 event-chara-leave.js:194-195 一致：两槽都落导入称呼，导入角色的
- *       显示名因此就是它自己的名字，而不是它那个预设号的静态名。
- *
- *   四、跨域写一律走门面（#71：cflag:501 属 dungeon、cflag:502 属 event、
- *       cflag:1 属 invasion、cflag:9 属 chara、exp:80 与 base:0/1 属
- *       dungeon）。十张二维表的回填**不在此列**：下标来自记录里的一段文本
- *       （to_int 解析），#70 的动态下标无属主可比、不判域，按
- *       event-chara-leave.js 的 decode_table 同款写法处理。
+ * v1.2.8 升级要点：
+ *   1. 透明兼容 v2 结构化 JSON 通信记录与旧版 v1 下划线字符串记录（统一走
+ *      `cross-save-sharing.js` 的 `parse_roster_record` 真相源）。
+ *   2. 完整回填全部现代角色表：`abl` / `base` / `maxbase` / `cflag`（含 1000..9600 高位）/
+ *      `portcflag` / `exp`（含 100..199）/ `equip`（含 100..299）/ `juel`（含 100 否定宝珠）/
+ *      `talent` / `ex_talent`（含 12 项战斗词条 802..813 与专属 ex_talent）/ `mark` / `cstr`。
+ *   3. 回填前对新建角色槽执行模板默认值清零，避免 `Chara*.yml` 默认素质（如处女或旧词条）串味残留。
+ *   4. 随机勇者槽撞号容错：若原随机勇者编号在目标档已被占用，自动借用空闲随机勇者槽落地（专属角色仍严禁重号）。
+ *   5. 清除源档可能残留的城内采集/审讯冷却等临时态，回填后立即调用 `weapon_restore(cid)` 重算实战攻防。
  */
 
 'use strict';
 
 const era = require('#/era-electron');
-const { get_roster } = require('#/system/cross-save-sharing');
-const { char_body_generate_wapped } = require('#/chara/chara-body'); // #385 起真身
+const {
+  CHARA_TABLE_SPECS,
+  get_roster,
+  parse_roster_record,
+} = require('#/system/cross-save-sharing');
+const { char_body_generate_wapped } = require('#/chara/chara-body');
+const {
+  is_random_hero_slot,
+  get_free_random_hero_slots,
+} = require('#/chara/chara-category');
+const { ex_talentname_init } = require('#/chara/chara-ex');
 const { st_up } = require('#/dungeon/dungeon-lvup');
+const { weapon_restore } = require('#/system/equip/weapon-restore');
 const { chara } = require('#/facade/chara');
 const { game } = require('#/facade/game');
 const era_flag = require('#/era-utils/era-flag');
 
 const default_rand = (n) => Math.floor(Math.random() * n);
 
-/** 文本转数值（非数值与空串一律 0；记录段由 serialize_character 写出） */
-const to_int = (value) => Number(value) || 0;
-
-/** 记录里十张二维表段的表名（record 下标即段序 + 4） */
-const TABLE_SEGMENTS = [
-  ['abl', false],
-  ['base', false],
-  ['maxbase', false],
-  ['cflag', false],
-  ['exp', false],
-  ['equip', false],
-  ['juel', false],
-  ['talent', false],
-  ['mark', false],
-  ['cstr', true],
-];
+/**
+ * 清理新建角色槽上由 Chara*.yml 预置的非零默认值，确保通信导入的角色与源档 1:1 一致。
+ * 仅清零当前非空/非零下标，避免制造多余的 0 键。
+ *
+ * @param {number} cid
+ */
+function clear_template_defaults(cid) {
+  for (const [table, ranges, is_string] of CHARA_TABLE_SPECS) {
+    for (const [start, end] of ranges) {
+      for (let index = start; index < end; index += 1) {
+        const cur = era.get(`${table}:${cid}:${index}`);
+        if (is_string) {
+          if (typeof cur === 'string' && cur.length > 0) {
+            era.set(`${table}:${cid}:${index}`, '');
+          }
+        } else if (cur) {
+          era.set(`${table}:${cid}:${index}`, 0);
+        }
+      }
+    }
+  }
+}
 
 /**
- * 一段 `"下标,值/下标,值/"` 的回填（cstr 段的值是字符串）。
- * 结尾分隔符会多切出一个空元素，由 slice(0, -1) 挡掉。
+ * 将解析后的表数据回填到目标角色槽。
  *
- * @param {number} cid 角色 ID
- * @param {string} table 表名（abl / base / … / cstr）
- * @param {string} segment 记录段
- * @param {boolean} is_string 段内值是否为字符串
- * @returns {void}
+ * @param {number} cid
+ * @param {Record<string, Record<string, number|string>>} tables
  */
-function decode_table(cid, table, segment, is_string) {
-  if (!segment) return;
-  // 段尾必有一个空元素（serialize_character 的每项都以 "/" 收尾），slice 挡掉
-  const pieces = segment.split('/').slice(0, -1);
-  for (const piece of pieces) {
-    const [index_text, value_text] = piece.split(',');
-    era.set(
-      `${table}:${cid}:${to_int(index_text)}`,
-      is_string ? value_text : to_int(value_text),
-    );
+function apply_tables(cid, tables) {
+  for (const [table, , is_string] of CHARA_TABLE_SPECS) {
+    const bucket = tables[table];
+    if (!bucket || typeof bucket !== 'object') continue;
+    for (const [idx_str, val] of Object.entries(bucket)) {
+      const idx = Number(idx_str);
+      if (!Number.isFinite(idx)) continue;
+      era.set(`${table}:${cid}:${idx}`, is_string ? String(val ?? '') : Number(val) || 0);
+    }
   }
 }
 
 /**
  * chara_make_inport：从通信名单里抽一名异国勇者加入游戏。
  *
- * @param {(n: number) => number} [rand] 随机源（[0,n) 整数），
- *   缺省均匀随机；测试注入定值序
- * @returns {number} 新角色号；无可用记录、名单为空或
- *   目标预设不存在时 0（预设不存在那一档见文件头二）
+ * @param {(n: number) => number} [rand] 随机源（[0,n) 整数），缺省均匀随机
+ * @returns {number} 新角色号；无可用记录、名单为空或无法落位时 0
  */
 function chara_make_inport(rand = default_rand) {
   // 外来勇者等级上限（FLAG:76，MAOUNET 菜单设定）<= 0 则直接返回 0
@@ -101,92 +91,104 @@ function chara_make_inport(rand = default_rand) {
     return 0;
   }
 
-  // 候选槽位表（空档 -100）与它的计数
-  const list = new Array(100).fill(-100);
-  let candidate_count = 0;
-
-  const roster = get_roster();
-  // 扫全部 100 个名单槽，逐条过四道过滤
-  for (let slot = 0; slot < 100; slot += 1) {
-    const record = String(roster[slot] ?? '');
-    if (record === '') continue; // 空槽
-
-    const fields = record.split('_');
-    // 等级高于上限的勇者不来（`>` 而非 `>=`，等于上限放行）
-    if (to_int(fields[2]) > level_cap) continue;
-
-    // 同一唯一标记的角色已在场则不重复导入
-    const stamp = to_int(fields[0]); // CFLAG:190 通信勇者唯一标记
-    let duplicated = false;
-    for (const other of era.getAddedCharacters()) {
-      if (chara(other).system.通信勇者唯一标记 === stamp) {
-        duplicated = true;
-        break;
-      }
-    }
-    if (duplicated) continue;
-
-    // 同一预设号已在场则跳过
-    // （#21 扁平化下即「已加入名单里有这个号」）
-    if (era.getAddedCharacters().includes(to_int(fields[1]))) continue;
-
-    list[candidate_count] = slot;
-    candidate_count += 1;
+  const added = era.getAddedCharacters();
+  const added_set = new Set(added);
+  const existing_stamps = new Set();
+  for (const other of added) {
+    const st = chara(other).system.通信勇者唯一标记;
+    if (st) existing_stamps.add(Number(st));
   }
 
-  // 没有可生成的勇者
-  if (candidate_count === 0) {
+  const free_random_slots = get_free_random_hero_slots(false);
+  const candidates = [];
+
+  const roster = get_roster();
+  for (let slot = 0; slot < Math.min(100, roster.length); slot += 1) {
+    const parsed = parse_roster_record(roster[slot]);
+    if (!parsed || parsed.cid <= 0) continue;
+
+    // 等级高于上限的勇者不来（`>` 而非 `>=`，等于上限放行）
+    if (parsed.level > level_cap) continue;
+
+    // 同一唯一标记的角色已在场则不重复导入
+    if (parsed.unique && existing_stamps.has(parsed.unique)) continue;
+
+    // 确定落位槽：优先使用原编号；若是随机勇者槽且原位已占，允许借用空闲随机槽
+    let spawn_cid = parsed.cid;
+    if (added_set.has(spawn_cid)) {
+      if (is_random_hero_slot(parsed.cid) && free_random_slots.length > 0) {
+        spawn_cid = free_random_slots[0];
+      } else {
+        continue;
+      }
+    }
+
+    candidates.push({ parsed, spawn_cid });
+  }
+
+  if (candidates.length === 0) {
     return 0;
   }
 
-  // 从候选里随机抽一条（分母是候选数，不是 100）
-  const chosen = list[rand(candidate_count)];
-  const record = String(roster[chosen] ?? '').split('_');
-
-  // 建角色（扁平化下角色号 = 预设号，见文件头二）
-  const cid = to_int(record[1]); // 记录里的预设号
-  if (!era.addCharacter(cid)) {
-    return 0; // 有意的防护判断，见文件头二
+  const { parsed, spawn_cid } = candidates[rand(candidates.length)];
+  if (!era.addCharacter(spawn_cid)) {
+    return 0;
   }
 
-  // 两槽都写记录里的称呼（ere 侧同落 -2，见文件头三）
-  const nickname = record[3] ?? '';
-  era.set(`callname:${cid}:-2`, nickname); // callname:-2 称呼槽
-  era.set(`callname:${cid}:-1`, nickname); // callname:-1 姓名槽
+  // 确保 ex_talent 名称表已就绪
+  try {
+    ex_talentname_init();
+  } catch (_) {}
 
-  // 十张二维表回填
-  for (const [index, [table, is_string]] of TABLE_SEGMENTS.entries()) {
-    decode_table(cid, table, record[index + 4] ?? '', is_string);
+  // v2 完整记录先清空模板默认值，避免 Chara*.yml 预置素质串味残留
+  if (parsed.v >= 2) {
+    clear_template_defaults(spawn_cid);
   }
 
-  // 侵入階層 / 侵攻度 / 侵攻中設定（跨域写走门面）
-  chara(cid).dungeon.侵攻阶层 = 1; // CFLAG:501
-  chara(cid).event.侵攻度 = 0; // CFLAG:502
-  chara(cid).invasion.状态 = 2; // CFLAG:1 = 2 侵攻中
+  // 姓名与称呼双槽独立还原
+  const restored_name = parsed.name || parsed.callname || '';
+  const restored_call = parsed.callname || restored_name;
+  era.set(`callname:${spawn_cid}:-1`, restored_name);
+  era.set(`callname:${spawn_cid}:-2`, restored_call);
+
+  // 全量表回填（含 ex_talent / portcflag / 高位 cflag 等）
+  apply_tables(spawn_cid, parsed.tables);
+
+  // 写回唯一通信标记（防止同一名通信勇者二次来袭）
+  if (parsed.unique) {
+    chara(spawn_cid).system.通信勇者唯一标记 = parsed.unique;
+  }
+
+  // 清除源档可能残留的城内任务/冷却态，再设为侵攻中敌人
+  era.set(`cflag:${spawn_cid}:1802`, 0); // 采集工坊占用态
+  era.set(`cflag:${spawn_cid}:9310`, 0); // 审讯冷却
+  chara(spawn_cid).dungeon.侵攻阶层 = 1; // CFLAG:501
+  chara(spawn_cid).event.侵攻度 = 0; // CFLAG:502
+  chara(spawn_cid).invasion.状态 = 2; // CFLAG:1 = 2 侵攻中
 
   // FLAG:77「通信勇者登场时为等级 1」：压到 1 级后按 FLAG:60 补级
   if (era_flag.communication_hero_level_one) {
-    chara(cid).chara.等级 = 1; // CFLAG:9
-    chara(cid).dungeon.战斗经验 = 0; // EXP:80
-    // FLAG:60 勇者基础等级修正：逐级 st_up
+    chara(spawn_cid).chara.等级 = 1; // CFLAG:9
+    chara(spawn_cid).dungeon.战斗经验 = 0; // EXP:80
     const times = game.event.勇者基础等级修正;
     if (times > 0) {
       for (let i = 0; i < times; i += 1) {
-        st_up(cid, rand); // 补一级
+        st_up(spawn_cid, rand);
       }
     }
   }
 
-  // HP 与气力补到上限（BASE:0/1 = MAXBASE:0/1）
-  chara(cid).dungeon.体力 = era.get(`maxbase:${cid}:0`) || 0;
-  chara(cid).dungeon.气力 = era.get(`maxbase:${cid}:1`) || 0;
+  // 按装备/勋章/恶堕阶职/满月共鸣重算实战攻防，并回满体力与气力
+  weapon_restore(spawn_cid);
+  chara(spawn_cid).dungeon.体力 = era.get(`maxbase:${spawn_cid}:0`) || 0;
+  chara(spawn_cid).dungeon.气力 = era.get(`maxbase:${spawn_cid}:1`) || 0;
 
-  // 身体データ未生成なら生成（#385 起真身；FLAG:5 的位检查在函数内部）
-  if (chara(cid).chara.年龄 === 0) {
-    char_body_generate_wapped(cid, rand);
+  // 身体数据未生成则补齐
+  if (chara(spawn_cid).chara.年龄 === 0) {
+    char_body_generate_wapped(spawn_cid, rand);
   }
 
-  return cid;
+  return spawn_cid;
 }
 
 module.exports = { chara_make_inport };

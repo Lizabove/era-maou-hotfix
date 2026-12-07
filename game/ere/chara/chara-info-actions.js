@@ -29,7 +29,14 @@ const era_exflag = require('#/era-utils/era-exflag');
 const era_flag = require('#/era-utils/era-flag');
 const { chara } = require('#/facade/chara');
 const { party_del } = require('#/dungeon/dungeon-party');
-const { lvup, get_current_stage_lv_cap } = require('#/dungeon/dungeon-lvup');
+const { change_screen } = require('#/page/components/screen-change');
+const { emit_generic_subpage_ui } = require('#/utils/subpage-ui-payload');
+const { log_caught_error } = require('#/utils/safe-catch');
+const {
+  lvup,
+  calc_lvup_base_req,
+  get_current_stage_lv_cap,
+} = require('#/dungeon/dungeon-lvup');
 
 function name_of(cid) {
   return era.get(`callname:${cid}:-1`) ?? '';
@@ -119,74 +126,247 @@ async function chara_info_recover_hp(cid) {
 }
 
 /**
- * chara_info_up_level（基础版）：花钱购买 1 级经验。
+ * 计算从当前等级连续购买 `levels` 级所需的累计经验与总金币（逐级按阶段单价与 4A 魔界税制 -12% 精确累加）。
  *
- * 每次调用固定升 1 级（魔王/通常 LV*10+10、精英 LV*20+10，与升级结算的
- * 曲线一致；此处只算差额判定花费，真正的升级结算仍交给 dungeon-lvup.js
- * 的 lvup）。
- * MOD 版的批量购买（0/1/5/10/100/500/1000 级）不在本工单范围，见文件头。
+ * @param {number} cid 角色 ID
+ * @param {number} levels 计划提升的级数（>= 1）
+ * @param {number} lv_cap 当前允许购买的等级上限
+ * @returns {{ levels: number, from_lv: number, to_lv: number, need: number, cost: number, has_4a: boolean }}
+ */
+function calc_batch_lvup_plan(cid, levels, lv_cap) {
+  const start_lv = era.get(`cflag:${cid}:9`) || 0;
+  let sim_lv = start_lv;
+  let sim_exp = era.get(`exp:${cid}:80`) || 0;
+  const has_4a = require('#/chara/maou-sovereign-talent').has_maou_talent('4A');
+  const target_steps = Math.max(0, Math.min(Math.floor(levels || 0), Math.max(0, lv_cap - start_lv)));
+  let total_need = 0;
+  let total_cost = 0;
+  let actual_steps = 0;
+  for (let i = 0; i < target_steps; i += 1) {
+    const req = calc_lvup_base_req(sim_lv);
+    const need_i = Math.max(0, req - sim_exp);
+    sim_exp = Math.max(0, sim_exp - req);
+    const unit_price = sim_lv >= 200 ? 8.5 : sim_lv >= 80 ? 6 : 3.5;
+    const cost_i = Math.floor(need_i * unit_price * (has_4a ? 0.88 : 1.0));
+    total_need += need_i;
+    total_cost += cost_i;
+    sim_lv += 1;
+    actual_steps += 1;
+  }
+  return {
+    levels: actual_steps,
+    from_lv: start_lv,
+    to_lv: sim_lv,
+    need: total_need,
+    cost: total_cost,
+    has_4a,
+  };
+}
+
+/**
+ * 计算当前金币在等级上限内最多可连续购买的级数及对应总价。
+ *
+ * @param {number} cid 角色 ID
+ * @param {number} lv_cap 当前允许购买的等级上限
+ * @param {number} money 当前持有金币
+ */
+function calc_max_affordable_lvup_plan(cid, lv_cap, money) {
+  const start_lv = era.get(`cflag:${cid}:9`) || 0;
+  let sim_lv = start_lv;
+  let sim_exp = era.get(`exp:${cid}:80`) || 0;
+  const has_4a = require('#/chara/maou-sovereign-talent').has_maou_talent('4A');
+  const max_steps = Math.max(0, lv_cap - start_lv);
+  let total_need = 0;
+  let total_cost = 0;
+  let affordable = 0;
+  for (let i = 0; i < max_steps; i += 1) {
+    const req = calc_lvup_base_req(sim_lv);
+    const need_i = Math.max(0, req - sim_exp);
+    const next_exp = Math.max(0, sim_exp - req);
+    const unit_price = sim_lv >= 200 ? 8.5 : sim_lv >= 80 ? 6 : 3.5;
+    const cost_i = Math.floor(need_i * unit_price * (has_4a ? 0.88 : 1.0));
+    if (total_cost + cost_i > money) {
+      break;
+    }
+    sim_exp = next_exp;
+    total_need += need_i;
+    total_cost += cost_i;
+    sim_lv += 1;
+    affordable += 1;
+  }
+  return {
+    levels: affordable,
+    from_lv: start_lv,
+    to_lv: sim_lv,
+    need: total_need,
+    cost: total_cost,
+    has_4a,
+  };
+}
+
+/**
+ * chara_info_up_level（批量提升版）：在角色详情页原地循环批量购买等级（+1/+5/+10/+50/一键满额/自定义）。
+ *
+ * 修正旧版每次点 1 下仅升 1 级且立刻退回角色详情页的问题，并修复魔王本人（cid === 0）
+ * 在 Lv >= 20 时被误拦「不能超过魔王等级」的上限判定 bug。
+ *
  * @param {number} cid 角色 ID
  * @returns {Promise<void>}
  */
 async function chara_info_up_level(cid) {
-  const lv = era.get(`cflag:${cid}:9`) || 0; // CFLAG:9 等级
-  const stage_cap_info = get_current_stage_lv_cap(cid);
-  if (lv >= stage_cap_info.cap) {
-    await era.printAndWait(
-      `当前战略阶段（${stage_cap_info.stage_name}）等级锁上限为 LV.${stage_cap_info.cap}（${stage_cap_info.next_hint}）。`,
-    );
-    return;
-  }
-  if (cid !== 0) {
+  let last_notice = '';
+  for (;;) {
+    const lv = era.get(`cflag:${cid}:9`) || 0; // CFLAG:9 等级
+    const stage_cap_info = get_current_stage_lv_cap(cid);
     const master_lv = Math.max(20, era.get('cflag:0:9') || 20);
-    if (lv >= master_lv) {
-      await era.printAndWait(
-        `部下通过金钱直接购买等级不能超过魔王当前等级（LV.${master_lv}）。`,
-      );
+    const lv_cap =
+      cid === 0 ? stage_cap_info.cap : Math.min(stage_cap_info.cap, master_lv);
+
+    if (lv >= lv_cap) {
+      if (last_notice) {
+        await era.printAndWait(
+          `${last_notice}
+已达到当前可购买等级上限 LV.${lv_cap}。`,
+        );
+      } else if (lv >= stage_cap_info.cap) {
+        await era.printAndWait(
+          `当前战略阶段（${stage_cap_info.stage_name}）等级锁上限为 LV.${stage_cap_info.cap}（${stage_cap_info.next_hint}）。`,
+        );
+      } else {
+        await era.printAndWait(
+          `部下通过金钱直接购买等级不能超过魔王当前等级（LV.${master_lv}；实战迎击与远征升级不受限）。`,
+        );
+      }
       return;
     }
-  } else {
-    const master_lv = Math.max(20, era.get('cflag:0:9') || 20);
-    if (lv >= master_lv) {
-      await era.printAndWait(
-        `部下通过金钱直接购买等级不能超过魔王当前等级（LV.${master_lv}；实战迎击与远征升级不受限）。`,
+
+    const remain = lv_cap - lv;
+    const cur_exp = era.get(`exp:${cid}:80`) || 0;
+    const money = era_flag.money || 0;
+    const plan1 = calc_batch_lvup_plan(cid, 1, lv_cap);
+    const planMax = calc_max_affordable_lvup_plan(cid, lv_cap, money);
+    const has_4a = plan1.has_4a;
+
+    await change_screen();
+    era.drawLine({ isSolid: true });
+    era.print([
+      {
+        content: `【金币批量提升等级 · ${name_of(cid)}】`,
+        color: '#ffd700',
+        fontWeight: 'bold',
+      },
+    ]);
+    era.print(
+      `当前等级：Lv.${lv} / 可买上限 Lv.${lv_cap}（${stage_cap_info.stage_name}${cid !== 0 && lv_cap < stage_cap_info.cap ? ` · 受魔王 Lv.${master_lv} 约束` : ''}）`,
+    );
+    era.print(
+      `当前实战经验：${cur_exp} ｜ 持有金币：${money} G${has_4a ? ' ｜ 已享【魔界税制】买级费用 -12%' : ''}`,
+    );
+    if (last_notice) {
+      era.print([{ content: `★ ${last_notice}`, color: '#66ff99' }]);
+    }
+    era.drawLine();
+
+    const step_presets = [1, 5, 10, 50];
+    for (const step of step_presets) {
+      if (step > 1 && remain < step) continue;
+      const plan = step === 1 ? plan1 : calc_batch_lvup_plan(cid, step, lv_cap);
+      const can_afford = money >= plan.cost;
+      era.printButton(
+        `提升 ${plan.levels} 级（Lv.${plan.from_lv} ➔ Lv.${plan.to_lv} ｜ 需 ${plan.cost} G${can_afford ? '' : ' · 金币不足'}）`,
+        step,
+        {
+          disabled: !can_afford,
+          color: can_afford ? '#7ec8ff' : '#6e7a85',
+          title: `购买 ${plan.need} 点实战经验，连升 ${plan.levels} 级至 Lv.${plan.to_lv}（花费 ${plan.cost} G）。`,
+        },
       );
+    }
+
+    if (planMax.levels >= 2) {
+      era.printButton(
+        `一键升至当前可买最高级（+${planMax.levels} 级：Lv.${planMax.from_lv} ➔ Lv.${planMax.to_lv} ｜ 共需 ${planMax.cost} G）`,
+        900,
+        {
+          color: '#66ff99',
+          title: `按当前所持金币（${money} G）与等级上限（Lv.${lv_cap}），一次连升 ${planMax.levels} 级。`,
+        },
+      );
+      era.printButton(
+        `自定义输入提升级数（1 ~ ${planMax.levels} 级）`,
+        888,
+        {
+          color: '#ffd700',
+          title: `手动输入要提升的级数（最多 ${planMax.levels} 级）。`,
+        },
+      );
+    } else if (planMax.levels === 0) {
+      era.print([
+        {
+          content: `当前金币不足以提升 1 级（需要 ${plan1.cost} G，还差 ${plan1.cost - money} G）。`,
+          color: '#ffb366',
+        },
+      ]);
+    }
+
+    era.drawLine();
+    era.printButton('返回角色详情页', 999);
+
+    try {
+      emit_generic_subpage_ui({
+        subpage: 'lvup',
+        title: `批量提升等级 / ${name_of(cid)}`,
+        chips: [
+          `Lv.${lv}/${lv_cap}`,
+          `金币：${money} G`,
+          has_4a ? '魔界税制 -12%' : '标准买级费率',
+        ],
+        quickActions: [{ acc: 999, label: '返回详情', isExit: true }],
+      });
+    } catch (err) {
+      log_caught_error('chara/chara-info-actions:chara_info_up_level:ui', err);
+    }
+
+    const result = Number(await era.input());
+    if (result === 999 || result === 0 || !Number.isFinite(result)) {
       return;
     }
-  }
-  const { calc_lvup_base_req } = require('#/dungeon/dungeon-lvup');
-  let need = calc_lvup_base_req(lv);
-  need -= era.get(`exp:${cid}:80`) || 0; // EXP:80 战斗经验
-  if (need < 0) need = 0;
-  // v1.0.7 百日80%硬核容错经济校准（含 4A 魔界税制买级费用 -12%）
-  const unit_price = lv >= 200 ? 8.5 : lv >= 80 ? 6 : 3.5;
-  const has_4a = require('#/chara/maou-sovereign-talent').has_maou_talent('4A');
-  const cost = Math.floor(need * unit_price * (has_4a ? 0.88 : 1.0));
 
-  if (era_flag.money < cost) {
-    await era.printAndWait(`需要 ${cost} G，金币不够`);
-    return;
-  }
+    let chosen_plan = null;
+    if (result === 900 && planMax.levels >= 1) {
+      chosen_plan = planMax;
+    } else if (result === 888 && planMax.levels >= 1) {
+      era.print(`请输入要提升的级数（1 ~ ${planMax.levels}，输入 0 取消）：`);
+      const custom_raw = Number(await era.input({ useRule: false }));
+      if (!Number.isFinite(custom_raw) || custom_raw <= 0) {
+        continue;
+      }
+      const clamped = Math.min(planMax.levels, Math.max(1, Math.floor(custom_raw)));
+      chosen_plan = calc_batch_lvup_plan(cid, clamped, lv_cap);
+    } else if (step_presets.includes(result) && remain >= result) {
+      const p_try = calc_batch_lvup_plan(cid, result, lv_cap);
+      if (money >= p_try.cost) {
+        chosen_plan = p_try;
+      }
+    }
 
-  era.print(`要使用金钱提升${name_of(cid)}的等级吗？`);
-  era.print(`到下一级经验还要${need}点，需花费金钱${cost}G${has_4a ? '（含【魔界税制】-12%）' : ''}`);
-  era.printButton('提升等级', 0);
-  era.printButton('还是算了', 1);
-  const result = await era.input();
-  if (result === 1) {
-    return;
-  }
-  if (result === 0) {
-    await era.printAndWait(
-      `${name_of(cid)}花费了${cost}G，购买了经验${need}点`,
-    );
-    era_flag.money -= cost;
-    era_exflag.legit_money -= cost;
-    chara(cid).dungeon.战斗经验 += need;
-    const gained_lv = lvup(cid);
+    if (!chosen_plan || chosen_plan.levels <= 0) {
+      continue;
+    }
+    if ((era_flag.money || 0) < chosen_plan.cost) {
+      last_notice = `金币不足（需要 ${chosen_plan.cost} G）。`;
+      continue;
+    }
+
+    era_flag.money -= chosen_plan.cost;
+    era_exflag.legit_money -= chosen_plan.cost;
+    chara(cid).dungeon.战斗经验 = (chara(cid).dungeon.战斗经验 || 0) + chosen_plan.need;
+    const gained_lv = lvup(cid, undefined, lv_cap);
+    const after_lv = era.get(`cflag:${cid}:9`) || lv;
     if (gained_lv > 0) {
       require('#/system/equip/weapon-restore').weapon_restore(cid);
     }
+    last_notice = `${name_of(cid)} 耗资 ${chosen_plan.cost} G 购买经验 ${chosen_plan.need} 点，等级提升：Lv.${chosen_plan.from_lv} ➔ Lv.${after_lv}（+${gained_lv} 级）！`;
   }
 }
 
@@ -239,6 +419,8 @@ module.exports = {
   is_able_to_cloth,
   chara_info_restore_state,
   chara_info_recover_hp,
+  calc_batch_lvup_plan,
+  calc_max_affordable_lvup_plan,
   chara_info_up_level,
   chara_info_callback,
 };

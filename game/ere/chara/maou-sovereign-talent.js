@@ -199,10 +199,10 @@ const SOVEREIGN_TALENTS = [
     cost: 1,
     name: '魔界税制',
     style_tag: '财政买级流',
-    short: '旬税+40%含人头税/买级费-12%',
-    desc: '每月 10/20/30 日据点总税收提升 +40% 且按城内眷属数加发人头岁税，同时全军【金币买级 / 经验灌注】费用全面减免 12%。',
+    short: '周税+40%含人头税/买级费-12%',
+    desc: '每 7 日发税日据点总税收提升 +40% 且按城内眷属数加发人头岁税，同时全军【金币买级 / 经验灌注】费用全面减免 12%。',
     color_parts: [
-      { content: '每旬据点总税收 ', color: COLOR.gray },
+      { content: '每 7 日据点总税收 ', color: COLOR.gray },
       { content: '+40%（含人头岁税）', color: COLOR.green },
       { content: '，全军金币买级费用 ', color: COLOR.gray },
       { content: '-12%', color: COLOR.green },
@@ -284,7 +284,7 @@ const SOVEREIGN_TALENTS = [
     short: '威望红利/奴隶录像+25%/打工+15%',
     desc: '每逢发税日额外获【威望×15 G】议会红利与 +3 威望，且贩卖奴隶与水晶球录像收益 +25%、打工班次工资 +15%。',
     color_parts: [
-      { content: '每旬发税日获 ', color: COLOR.gray },
+      { content: '每 7 日发税日获 ', color: COLOR.gray },
       { content: '威望×15G 红利与威望+3', color: COLOR.green },
       { content: '，奴隶与录像售出 ', color: COLOR.gray },
       { content: '+25%', color: COLOR.green },
@@ -500,7 +500,7 @@ function get_branch_tier_active_node(branch, tier) {
  * 计算魔王当前拥有的总霸权点数、已用点数与可用点数。
  * 点数来源（总上限 12 点，恰好点满全部三系三阶 4×3 = 12 点）：
  *   - 初始自带：1 点
- *   - 魔王等级：每满 10 级 +1 点（上限 4 点，即 Lv.40 拿满）
+ *   - 魔王等级：Lv.30 / 80 / 160 / 280 各 +1 点（上限 4 点）
  *   - 霸业主线：每完成 3 章 +1 点（上限 3 点，即第 9 章拿满）
  *   - 异界远征：每首通 3 个猎场 +1 点（上限 2 点，即第 6 图拿满）
  *   - 魔界威望与尊号：威望达 80 +1 点，觉醒【四界霸主尊号】+1 点（上限 2 点）

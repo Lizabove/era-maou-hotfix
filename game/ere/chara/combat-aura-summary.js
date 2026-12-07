@@ -641,22 +641,22 @@ function get_economy_tax_breakdown() {
     tax_parts.push(`黑方片商管×1.${diamond_level}`);
   }
   if (sov_tax) {
-    tax_parts.push('横征暴敛+18%');
+    tax_parts.push('魔界税制+40%含人头税');
   }
   if (sov_blackgold) {
     tax_parts.push(`黑金分红+${Math.max(0, prestige) * 15}G`);
   }
 
   const tax_summary =
-    tax_parts.length > 0 ? tax_parts.join(' · ') : '当前无额外百分比加成（点击[199]休息每次累加+5%当月特别税）';
+    tax_parts.length > 0 ? tax_parts.join(' · ') : '当前无额外百分比加成（点击[199]休息每次累加+5%当周特别税）';
 
   const tooltip = [
-    '【魔城月度税收 & 威望统帅乘区明细】',
+    '【魔城七日税收 & 威望统帅乘区明细】',
     `/ 当前威望档位：${prestige} 点 ${prestige_tier} ➔ 怪物/魔力出兵战力 ${prestige_mult_str}`,
-    `/ 魔王特别税累计：+${rest_tax_pct}%（每次点击 [199] 休息累加 +5%，月末收税结算后清零）`,
+    `/ 魔王特别税累计：+${rest_tax_pct}%（每次点击 [199] 休息累加 +5%，每 7 日发税结算后清零）`,
     `/ 娼馆街复合乘区：已建 ${brothel_count} 座 ➔ 肉便器/卖春税总额 ×${brothel_mult.toFixed(2)}（每座复合 ×1.10）`,
     `/ 黑方片商业运营：${diamond_level > 0 ? `已激活（总税收 ×1.${diamond_level}）` : '未激活（黑方片爱慕路线触发商业运营后总税收 ×1.5~×1.9）'}`,
-    `/ 魔王霸权【横征暴敛/黑金霸权】：${sov_tax ? '已点亮（月末总税收 +18%、休息特别税+8%）' : '未点亮（点亮后月末总税收 +18%）'}${sov_blackgold ? ` | 黑金分红 +${Math.max(0, prestige) * 15} G` : ''}`,
+    `/ 魔王霸权【魔界税制/黑金霸权】：${sov_tax ? '已点亮（每 7 日总税收 +40% + 城内眷属人头岁税、买级费用 -12%）' : '未点亮（点亮后每 7 日总税收 +40% + 城内眷属人头岁税、买级费用 -12%）'}${sov_blackgold ? ` | 黑金分红 +${Math.max(0, prestige) * 15} G` : ''}`,
   ].join('\n');
 
   return {

@@ -86,13 +86,13 @@ const WAR_PREP_SUPPLIES = [
 ];
 
 /**
- * 判定今日是否处于 14 日满月窗口（每月 14~16 日或每 14 天满月周期）。
+ * 判定今日是否处于 14 日双周满月 3 天窗口（与 weapon-restore.js 单源对齐）。
  * @returns {boolean}
  */
 function is_full_moon_today() {
-  const date = Number(era_flag.date || 0);
-  const day_count = Number(era_flag.day_count || 0);
-  return (date >= 14 && date <= 16) || (day_count > 0 && day_count % 14 === 0);
+  return require('#/system/equip/weapon-restore').is_full_moon_window(
+    era_flag.day_count || 0,
+  );
 }
 
 /**

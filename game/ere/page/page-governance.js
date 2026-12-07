@@ -38,7 +38,6 @@ const {
   get_sacrifice_candidates,
   appoint_governor,
   recall_governor,
-  recall_governor_with_scene,
   execute_suppress,
   execute_appease,
 } = require('#/system/stronghold/realm-governance');
@@ -80,8 +79,8 @@ async function pick_governor_menu(realm) {
     era.drawLine();
     era.print(
       cur_cid > 0
-        ? `当前总督：${chara_callname(cur_cid)}${is_native_governor(realm, cur_cid) ? ' 【原主王女：维稳+14 / 宣抚-45%】' : ' 【普通已陷落总督：维稳+8 / 宣抚-25%】'}（累计驻守 ${era.get(`portcflag:${cur_cid}:78`) || 0} 日）`
-        : '当前总督：空缺（十日维稳 +0）',
+        ? `当前总督：${chara_callname(cur_cid)}${is_native_governor(realm, cur_cid) ? ' 【原主王女：七日维稳+10 / 宣抚-45%】' : ' 【普通已陷落总督：七日维稳+6 / 宣抚-25%】'}（累计驻守 ${era.get(`portcflag:${cur_cid}:78`) || 0} 日）`
+        : '当前总督：空缺（七日维稳 +0）',
     );
     era.print(
       `提示：仅【城内待机】且已持【爱慕】或【淫乱】的眷属可出任总督；原主王女（${cfg.native_name}）出任享有最高维稳与宣抚折扣。`,
@@ -100,7 +99,7 @@ async function pick_governor_menu(realm) {
         const nat = is_native_governor(realm, cid);
         const days = era.get(`portcflag:${cid}:78`) || 0;
         era.printButton(
-          `${chara_callname(cid)}${nat ? ' ★原主王女（维稳+14 / 宣抚-45%）' : ' （维稳+8 / 宣抚-25%）'}${days > 0 ? ` [曾驻${days}日]` : ''}`,
+          `${chara_callname(cid)}${nat ? ' ★原主王女（七日维稳+10 / 宣抚-45%）' : ' （七日维稳+6 / 宣抚-25%）'}${days > 0 ? ` [曾驻${days}日]` : ''}`,
           cid,
           { color: nat ? '#ffd700' : '#7ec8ff' },
         );
@@ -123,7 +122,10 @@ async function pick_governor_menu(realm) {
     const res = await era.input();
     if (res === 0) return;
     if (res === 900 && cur_cid > 0) {
-      await recall_governor_with_scene(realm);
+      const recalled = recall_governor(realm);
+      await era.printAndWait(
+        `已将 ${chara_callname(recalled)} 从【${cfg.name}】召回魔城待机。`,
+      );
       return;
     }
     if (candidates.includes(res)) {
@@ -158,17 +160,17 @@ async function decree_menu(realm) {
     );
     era.drawLine();
     era.printButton(
-      `【休养生息】${cur === 0 ? ' [当前]' : ''} — 十日稳定修正 +6，正常收税与朝贡`,
+      `【休养生息】${cur === 0 ? ' [当前]' : ''} — 七日稳定修正 +4，正常收税与朝贡`,
       1,
       { color: cur === 0 ? '#66ff99' : '#7ec8ff' },
     );
     era.printButton(
-      `【高压征发】${cur === 1 ? ' [当前]' : ''} — 切入立即 -15 稳定、十日修正 -10；${cfg.harsh_desc}`,
+      `【高压征发】${cur === 1 ? ' [当前]' : ''} — 切入立即 -15 稳定、七日修正 -7；${cfg.harsh_desc}`,
       2,
       { color: cur === 1 ? '#ff8888' : '#ffaa44' },
     );
     era.printButton(
-      `【王道教化】${cur === 2 ? ' [当前]' : ''} — 十日修正 0；${cfg.benevolent_desc}`,
+      `【王道教化】${cur === 2 ? ' [当前]' : ''} — 七日修正 0；${cfg.benevolent_desc}`,
       3,
       { color: cur === 2 ? '#ffd700' : '#7ec8ff' },
     );

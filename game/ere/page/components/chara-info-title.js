@@ -295,15 +295,31 @@ function show_combat_panel(cid) {
     '战斗四维属性：决定地下城迎击勇者，圣灵骑士堡垒决战与死斗场肉搏时的伤害、减伤、法术威力与先手顺序。';
   let aura_frag = [];
   if (
-    (era.get(`talent:${cid}:314`) || 0) === 2 &&
-    (era.get('flag:12') || 0) >= 14 &&
-    (era.get('flag:12') || 0) <= 16
+    require('#/system/equip/weapon-restore').is_full_moon_window(
+      require('#/era-utils/era-flag').day_count || 0,
+    )
   ) {
-    aura_frag.push({
-      content: ' [满月狂化/攻防×1.5]',
-      color: '#ffd700',
-      title: '满月之夜（每月14~16日）：人狼血统沸腾，实战攻击力与防御力提升至 1.5 倍！',
-    });
+    const race_t = era.get(`talent:${cid}:314`) || 0;
+    const is_nightborn = race_t === 2 || race_t === 3;
+    const is_beastblood =
+      !is_nightborn &&
+      (Boolean(era.get(`talent:${cid}:124`)) ||
+        (Boolean(era.get(`talent:${cid}:220`)) &&
+          [1, 9, 10, 12].includes(era.get(`talent:${cid}:319`) || 0)));
+    if (is_nightborn) {
+      const nb_label = race_t === 3 ? '吸血鬼' : '人狼';
+      aura_frag.push({
+        content: ' [满月夜裔/攻防×1.50]',
+        color: '#ffd700',
+        title: `满月之夜（每 14 日双周满月 3 天窗口）：${nb_label}夜裔共鸣激活，实战攻击力与防御力提升至 1.50 倍！`,
+      });
+    } else if (is_beastblood) {
+      aura_frag.push({
+        content: ' [满月兽血/攻防×1.25]',
+        color: '#ffd700',
+        title: '满月之夜（每 14 日双周满月 3 天窗口）：兽血共鸣激活，实战攻击力与防御力提升至 1.25 倍！',
+      });
+    }
   }
   try {
     const {

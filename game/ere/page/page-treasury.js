@@ -431,6 +431,33 @@ const CONSUMABLE_DIRECT_EFFECTS = {
   },
 };
 
+/** 400..423 中「纯四大能力种子 + 健体手册残页」集合 */
+const CORE_SEED_ITEM_IDS = [404, 405, 407, 408, 423];
+/** 400..423 中「所有永久属性种子与强化秘药（永久提升攻/防/最大体力/最大气力）」集合 */
+const PERMANENT_STAT_ITEM_IDS = [
+  402, 403, 404, 405, 407, 408, 410, 412, 413, 414, 416, 417, 419, 421, 422, 423,
+];
+/** 400..423 中「经验历练类道具」集合 */
+const EXP_CONSUMABLE_ITEM_IDS = [406, 409, 418];
+
+function list_held_consumables(filter_ids = null) {
+  const allow = filter_ids ? new Set(filter_ids) : null;
+  const rows = [];
+  for (let id = 400; id <= 423; id += 1) {
+    if (allow && !allow.has(id)) continue;
+    if (!CONSUMABLE_DIRECT_EFFECTS[id]) continue;
+    const cnt = era.get(`item:${id}`) || 0;
+    if (cnt <= 0) continue;
+    rows.push({
+      id,
+      count: cnt,
+      name: era.get(`itemname:${id}`) || `道具${id}`,
+      eff: CONSUMABLE_DIRECT_EFFECTS[id],
+    });
+  }
+  return rows;
+}
+
 /**
  * 统计城内待机人员（不含魔王）随身 5 格行囊中可收缴的 EX 战利品数量。
  */
@@ -914,6 +941,20 @@ function draw_treasury_sections() {
     ]);
   }
   if (consumable_grid.length > 0) {
+    const total_cons_cnt = list_held_consumables().reduce((s, r) => s + r.count, 0);
+    const stat_cons_cnt = list_held_consumables(PERMANENT_STAT_ITEM_IDS).reduce(
+      (s, r) => s + r.count,
+      0,
+    );
+    era.printButton(
+      `一键批量喂食种子与属性道具（默认魔王 · 库存共 ${consumable_grid.length} 种 / ${total_cons_cnt} 个${stat_cons_cnt > 0 ? `，其中永久属性类 ${stat_cons_cnt} 个` : ''}）`,
+      803,
+      {
+        color: '#66ff99',
+        title:
+          '打开批量喂食工作台：默认锁定魔王（可随时切换部下），支持一键全喂全部永久属性种子/强化秘药、仅喂四大种子、全喂经验道具，或自由勾选多种道具一次全部喂给同一人。',
+      },
+    );
     print_button_grid(consumable_grid, 3);
   } else {
     era.print('　暂无能力种子或秘药库存，可通过炼金工坊自动炼成，收缴俘虏行囊或军需补给获取。');
@@ -1112,6 +1153,344 @@ async function use_consumable_from_treasury(item_id) {
   await era.printAndWait(
     `★ 【${chara_callname(cid)}】使用了【${item_name}】×${use_count}！${result_msg}`,
   );
+}
+
+/**
+ * 批量喂食工作台：选定单个目标角色（默认魔王 cid = 0），支持一键按类全喂或自由勾选多种 400..423 道具一次全喂。
+ *
+ * @param {number} [initial_cid=0] 默认目标角色 ID（默认 0 魔王）
+ */
+async function batch_feed_consumables_menu(initial_cid = 0) {
+  const { emit_generic_subpage_ui } = require('#/utils/subpage-ui-payload');
+  const targets = get_castle_targets(true);
+  let target_cid = targets.includes(initial_cid) ? initial_cid : (targets[0] ?? 0);
+
+  // 默认自动勾选全部当前持有的「永久属性种子与强化秘药」
+  let selected_ids = new Set(
+    list_held_consumables(PERMANENT_STAT_ITEM_IDS).map((r) => r.id),
+  );
+  let last_report = '';
+
+  const pick_target_menu = async () => {
+    const cur_targets = get_castle_targets(true);
+    await change_screen();
+    era.drawLine({ isSolid: true });
+    era.print([
+      {
+        content: '【批量喂食工作台 · 切换受赐目标角色】',
+        color: '#ffd700',
+        fontWeight: 'bold',
+      },
+    ]);
+    era.drawLine();
+    for (const cid of cur_targets) {
+      weapon_restore(cid);
+      const cname = cid === 0 ? `【魔王】${chara_callname(0)}` : chara_callname(cid);
+      const lv = era.get(`cflag:${cid}:9`) || 1;
+      const hp = era.get(`base:${cid}:0`) || 0;
+      const max_hp = era.get(`maxbase:${cid}:0`) || 1000;
+      const mp = era.get(`base:${cid}:1`) || 0;
+      const max_mp = era.get(`maxbase:${cid}:1`) || 1000;
+      const atk = chara(cid).dungeon.攻击力 || 0;
+      const def = chara(cid).dungeon.防御力 || 0;
+      const mark = cid === target_cid ? ' [当前目标]' : '';
+      era.printButton(
+        `${cname}${mark}（Lv.${lv}｜HP ${hp}/${max_hp}｜气力 ${mp}/${max_mp}｜攻/防 ${atk}/${def}）`,
+        1000 + cid,
+        { color: cid === 0 ? '#ffd700' : cid === target_cid ? '#66ff99' : '#7ec8ff' },
+      );
+    }
+    era.drawLine();
+    era.printButton('返回批量喂食工作台', 999);
+    const sel = Number(await era.input());
+    if (sel !== 999 && cur_targets.includes(sel - 1000)) {
+      target_cid = sel - 1000;
+    }
+  };
+
+  const execute_batch_feed = async (items_to_feed, label) => {
+    const valid = items_to_feed.filter((r) => (era.get(`item:${r.id}`) || 0) > 0);
+    if (valid.length === 0) {
+      last_report = `当前没有可喂食的「${label}」库存。`;
+      return;
+    }
+    weapon_restore(target_cid);
+    const before = {
+      lv: era.get(`cflag:${target_cid}:9`) || 1,
+      atk: chara(target_cid).dungeon.攻击力 || 0,
+      def: chara(target_cid).dungeon.防御力 || 0,
+      hp: era.get(`base:${target_cid}:0`) || 0,
+      max_hp: era.get(`maxbase:${target_cid}:0`) || 1000,
+      mp: era.get(`base:${target_cid}:1`) || 0,
+      max_mp: era.get(`maxbase:${target_cid}:1`) || 1000,
+      money: era_flag.money || 0,
+    };
+
+    let total_used = 0;
+    const consumed_parts = [];
+    for (const r of valid) {
+      const held = era.get(`item:${r.id}`) || 0;
+      if (held <= 0) continue;
+      era.set(`item:${r.id}`, 0);
+      r.eff.apply(target_cid, held);
+      total_used += held;
+      consumed_parts.push(`${r.name}×${held}`);
+      selected_ids.delete(r.id);
+    }
+    weapon_restore(target_cid);
+
+    try {
+      const quest_bus = require('#/system/quest-bus');
+      const report_times = Math.min(total_used, 20);
+      for (let u = 0; u < report_times; u += 1) {
+        await quest_bus.quest_report('item_use');
+      }
+    } catch (_) {
+      log_caught_error('page/page-treasury:batch_feed_consumables_menu', _);
+    }
+
+    const after = {
+      lv: era.get(`cflag:${target_cid}:9`) || 1,
+      atk: chara(target_cid).dungeon.攻击力 || 0,
+      def: chara(target_cid).dungeon.防御力 || 0,
+      hp: era.get(`base:${target_cid}:0`) || 0,
+      max_hp: era.get(`maxbase:${target_cid}:0`) || 1000,
+      mp: era.get(`base:${target_cid}:1`) || 0,
+      max_mp: era.get(`maxbase:${target_cid}:1`) || 1000,
+      money: era_flag.money || 0,
+    };
+
+    const deltas = [];
+    if (after.lv !== before.lv) deltas.push(`等级 Lv.${before.lv}➔Lv.${after.lv}`);
+    if (after.atk !== before.atk) deltas.push(`实战攻击 ${after.atk - before.atk > 0 ? '+' : ''}${after.atk - before.atk}（现 ${after.atk}）`);
+    if (after.def !== before.def) deltas.push(`实战防御 ${after.def - before.def > 0 ? '+' : ''}${after.def - before.def}（现 ${after.def}）`);
+    if (after.max_hp !== before.max_hp) deltas.push(`最大体力 +${after.max_hp - before.max_hp}（现 ${after.max_hp}）`);
+    if (after.max_mp !== before.max_mp) deltas.push(`最大气力 +${after.max_mp - before.max_mp}（现 ${after.max_mp}）`);
+    if (after.hp !== before.hp && after.max_hp === before.max_hp) deltas.push(`体力 +${after.hp - before.hp}`);
+    if (after.mp !== before.mp && after.max_mp === before.max_mp) deltas.push(`气力 +${after.mp - before.mp}`);
+    if (after.money !== before.money) deltas.push(`金币 +${after.money - before.money} G`);
+
+    const tname = target_cid === 0 ? `【魔王】${chara_callname(0)}` : chara_callname(target_cid);
+    const delta_str = deltas.length > 0 ? deltas.join(' ｜ ') : '效果已全部生效';
+    last_report = `已向 ${tname} 批量喂食 ${valid.length} 种共 ${total_used} 个道具（${consumed_parts.join('、')}） ➔ ${delta_str}！`;
+  };
+
+  for (;;) {
+    const held_all = list_held_consumables();
+    const held_id_set = new Set(held_all.map((r) => r.id));
+    for (const id of [...selected_ids]) {
+      if (!held_id_set.has(id)) selected_ids.delete(id);
+    }
+
+    const held_stat = held_all.filter((r) => PERMANENT_STAT_ITEM_IDS.includes(r.id));
+    const held_core = held_all.filter((r) => CORE_SEED_ITEM_IDS.includes(r.id));
+    const held_exp = held_all.filter((r) => EXP_CONSUMABLE_ITEM_IDS.includes(r.id));
+    const held_selected = held_all.filter((r) => selected_ids.has(r.id));
+
+    const sum_cnt = (arr) => arr.reduce((s, r) => s + r.count, 0);
+    const preview_list = (arr) => arr.map((r) => `${r.name}×${r.count}`).join('、') || '无';
+
+    weapon_restore(target_cid);
+    const tname = target_cid === 0 ? `【魔王】${chara_callname(0)}` : chara_callname(target_cid);
+    const lv = era.get(`cflag:${target_cid}:9`) || 1;
+    const hp = era.get(`base:${target_cid}:0`) || 0;
+    const max_hp = era.get(`maxbase:${target_cid}:0`) || 1000;
+    const mp = era.get(`base:${target_cid}:1`) || 0;
+    const max_mp = era.get(`maxbase:${target_cid}:1`) || 1000;
+    const atk = chara(target_cid).dungeon.攻击力 || 0;
+    const def = chara(target_cid).dungeon.防御力 || 0;
+
+    await change_screen();
+    era.drawLine({ isSolid: true });
+    era.print([
+      {
+        content: '【魔城宝库 · 批量喂食种子与属性道具工作台】',
+        color: '#ffd700',
+        fontWeight: 'bold',
+      },
+    ]);
+    era.print([
+      { content: `当前受赐目标：${tname}`, color: '#66ff99', fontWeight: 'bold' },
+      {
+        content: ` ｜ Lv.${lv} ｜ 体力 ${hp}/${max_hp} ｜ 气力 ${mp}/${max_mp} ｜ 实战攻/防 ${atk}/${def}`,
+        color: '#7ec8ff',
+      },
+    ]);
+    if (last_report) {
+      era.print([{ content: `★ ${last_report}`, color: '#66ff99' }]);
+    }
+    era.drawLine();
+
+    if (held_all.length === 0) {
+      era.print('当前宝库已无 400~423 能力种子或属性消耗品库存。');
+    } else {
+      era.print([
+        {
+          content: ' ▌一键预设批量喂食（直接全部喂给当前目标，无需逐个点击）',
+          color: '#ffd700',
+          fontWeight: 'bold',
+        },
+      ]);
+      print_button_grid(
+        [
+          [
+            101,
+            `一键全喂：永久属性种子与强化秘药（${held_stat.length}种 / ${sum_cnt(held_stat)}个）`,
+            {
+              disabled: held_stat.length === 0,
+              color: held_stat.length > 0 ? '#66ff99' : '#6e7a85',
+              title: `将以下永久提升攻/防/最大体力/最大气力的道具一次全喂给 ${tname}：${preview_list(held_stat)}`,
+            },
+          ],
+          [
+            102,
+            `一键全喂：仅四大能力种子 + 健体手册（${held_core.length}种 / ${sum_cnt(held_core)}个）`,
+            {
+              disabled: held_core.length === 0,
+              color: held_core.length > 0 ? '#7ec8ff' : '#6e7a85',
+              title: `仅喂食力/守/命/心之种子与健体手册残页：${preview_list(held_core)}`,
+            },
+          ],
+          [
+            103,
+            `一键全喂：全部经验历练道具（${held_exp.length}种 / ${sum_cnt(held_exp)}个）`,
+            {
+              disabled: held_exp.length === 0,
+              color: held_exp.length > 0 ? '#7ec8ff' : '#6e7a85',
+              title: `一次喂食全部经验道具并结算升级：${preview_list(held_exp)}`,
+            },
+          ],
+          [
+            104,
+            `一键全喂：全部 400~423 库存道具（${held_all.length}种 / ${sum_cnt(held_all)}个）`,
+            {
+              disabled: held_all.length === 0,
+              color: '#ffb366',
+              title: `包含恢复药、宝石箱与熏香在内的全部库存一次喂完：${preview_list(held_all)}`,
+            },
+          ],
+        ],
+        2,
+      );
+
+      era.drawLine();
+      era.print([
+        {
+          content: ' ▌自由多选清单（点击下方道具切换勾选，再点确认一次全喂）',
+          color: '#88ddff',
+          fontWeight: 'bold',
+        },
+      ]);
+      const toggle_grid = held_all.map((r) => {
+        const checked = selected_ids.has(r.id);
+        return [
+          r.id,
+          `${checked ? '[✓]' : '[ ]'} ${r.name} ×${r.count}`,
+          {
+            color: checked ? '#66ff99' : '#b0bec5',
+            title: clean_treasury_parens(`${r.name} / 库存 ${r.count} | 效果：${r.eff.summary} | 点击切换勾选状态`),
+          },
+        ];
+      });
+      print_button_grid(toggle_grid, 3);
+      era.drawLine();
+      print_button_grid(
+        [
+          [
+            110,
+            `确认喂食已勾选道具（已选 ${held_selected.length}种 / 共 ${sum_cnt(held_selected)}个）`,
+            {
+              disabled: held_selected.length === 0,
+              color: held_selected.length > 0 ? '#66ff99' : '#6e7a85',
+              title: `将当前勾选的全部道具一次全喂给 ${tname}：${preview_list(held_selected)}`,
+            },
+          ],
+          [111, '全选全部道具', { color: '#7ec8ff' }],
+          [112, '仅选永久属性类', { color: '#7ec8ff' }],
+          [113, '清空勾选', { color: '#b0bec5' }],
+        ],
+        2,
+      );
+    }
+
+    era.drawLine();
+    print_button_grid(
+      [
+        [
+          900,
+          `切换受赐目标角色（当前：${tname}）`,
+          {
+            color: '#ffd700',
+            title: '更换接收批量喂食的角色（默认魔王，可随时切给任意在城部下）。',
+          },
+        ],
+        [999, '返回魔城宝库', { color: '#b0bec5' }],
+      ],
+      2,
+    );
+
+    try {
+      emit_generic_subpage_ui({
+        subpage: 'treasury-batch-feed',
+        title: `批量喂食工作台 / ${tname}`,
+        chips: [
+          `目标：${tname}`,
+          `Lv.${lv} 攻${atk}/防${def}`,
+          `库存：${held_all.length}种/${sum_cnt(held_all)}个`,
+        ],
+        quickActions: [
+          { acc: 900, label: '切换目标' },
+          { acc: 999, label: '返回宝库', isExit: true },
+        ],
+      });
+    } catch (err) {
+      log_caught_error('page/page-treasury:batch_feed:ui', err);
+    }
+
+    const sel = Number(await era.input());
+    if (sel === 999 || !Number.isFinite(sel)) return;
+    if (sel === 900) {
+      await pick_target_menu();
+      continue;
+    }
+    if (sel === 101) {
+      await execute_batch_feed(held_stat, '永久属性种子与强化秘药');
+      continue;
+    }
+    if (sel === 102) {
+      await execute_batch_feed(held_core, '四大能力种子与健体手册');
+      continue;
+    }
+    if (sel === 103) {
+      await execute_batch_feed(held_exp, '全部经验历练道具');
+      continue;
+    }
+    if (sel === 104) {
+      await execute_batch_feed(held_all, '全部 400~423 库存道具');
+      continue;
+    }
+    if (sel === 110) {
+      await execute_batch_feed(held_selected, '已勾选道具');
+      continue;
+    }
+    if (sel === 111) {
+      selected_ids = new Set(held_all.map((r) => r.id));
+      continue;
+    }
+    if (sel === 112) {
+      selected_ids = new Set(held_stat.map((r) => r.id));
+      continue;
+    }
+    if (sel === 113) {
+      selected_ids = new Set();
+      continue;
+    }
+    if (sel >= 400 && sel <= 423 && held_id_set.has(sel)) {
+      if (selected_ids.has(sel)) selected_ids.delete(sel);
+      else selected_ids.add(sel);
+      continue;
+    }
+  }
 }
 
 /**
@@ -1565,6 +1944,10 @@ async function handle_treasury_input(result) {
       return true;
     }
   }
+  if (result === 803) {
+    await batch_feed_consumables_menu(0);
+    return true;
+  }
   if (result === 801) {
     await sweep_captive_bags();
     return true;
@@ -1699,6 +2082,21 @@ function build_treasury_stage_payload() {
       tooltip: '不消耗半日时段；饮用调教后自留装瓶的鲜榨魔乳恢复体力与气力。',
     },
   ];
+  const heldConsumablesNow = list_held_consumables();
+  const heldConsumablesTotal = heldConsumablesNow.reduce((s, r) => s + r.count, 0);
+  const heldStatTotal = list_held_consumables(PERMANENT_STAT_ITEM_IDS).reduce(
+    (s, r) => s + r.count,
+    0,
+  );
+  hubActions.push({
+    acc: 803,
+    label: '批量喂食种子与属性道具',
+    badge: `库存 ${heldConsumablesTotal} 个`,
+    summary: `默认锁定魔王，一键全喂 ${heldStatTotal} 个永久属性类或自由多选连喂`,
+    disabled: heldConsumablesTotal <= 0,
+    tooltip:
+      '打开批量喂食工作台：默认锁定魔王（可随时切换部下），支持一键全喂全部永久属性种子/强化秘药、四大种子、经验道具或自由勾选多种道具一次喂完。',
+  });
   if (hasLoveMeter) {
     hubActions.push({
       acc: 708,
@@ -1711,6 +2109,17 @@ function build_treasury_stage_payload() {
   }
 
   const consumables = [];
+  if (heldConsumablesTotal > 0) {
+    consumables.push({
+      acc: 803,
+      id: 404,
+      name: '一键批量喂食（默认魔王 / 多选连喂）',
+      count: heldConsumablesTotal,
+      summary: `一次喂完多种种子与属性秘药（永久属性类 ${heldStatTotal} 个，可随时切换目标角色）`,
+      tooltip:
+        '打开批量喂食工作台：默认锁定魔王（可随时切换部下），支持一键全喂全部永久属性种子/强化秘药、四大种子、经验道具或自由多选连喂。',
+    });
+  }
   for (let id = 400; id <= 423; id += 1) {
     const cnt = era.get(`item:${id}`) || 0;
     if (cnt <= 0) continue;
@@ -1830,5 +2239,6 @@ module.exports = {
   spend_succubus_essence,
   count_captive_bag_items,
   draw_treasury_sections,
+  batch_feed_consumables_menu,
   handle_treasury_input,
 };

@@ -4538,6 +4538,12 @@ on('SOURCE_CHECK', async () => {
     }
   }
 
+  // 【一有破绽就接吻】持续接吻结算：不占口部兼容动作追加接吻 SOURCE / 污垢交换 / 接吻经验
+  require('#/system/train/continuous-kiss').apply_continuous_kiss_source(
+    cid,
+    era_flag.player,
+  );
+
   // 调教者侧检查三连
   source_sex_check();
   player_skill_check();

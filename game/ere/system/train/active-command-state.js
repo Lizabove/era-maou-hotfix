@@ -9,6 +9,7 @@ const { current_group, current_hole } = require('#/system/train/position-state')
 // 沿用 menu-button.js「紫」的前景色；灰色不可行提示由调用方优先处理。
 const ACTIVE_COMMAND_COLOR = '#c070c0';
 const COMMAND_EQUIP = Object.freeze({
+  6: 6,
   11: 11, 13: 13, 14: 14, 15: 15, 16: 16, 17: 17, 18: 18, 19: 19,
   43: 43, 44: 44, 45: 45, 46: 46, 47: 47, 49: 49,
   51: 21, 52: 22, 53: 53, 54: 54, 55: 55, 57: 57, 58: 58, 59: 59,

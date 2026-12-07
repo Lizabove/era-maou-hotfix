@@ -96,7 +96,7 @@ function show_equip_2(cid) {
 
 /** show_equip_1 的「使用中」头行检查位（全部 OR 项） */
 const EQUIP_1_HEAD_BITS = [
-  11, 13, 14, 15, 16, 17, 18, 19, 21, 22, 43, 44, 45, 46, 47, 48, 49, 98,
+  6, 11, 13, 14, 15, 16, 17, 18, 19, 21, 22, 43, 44, 45, 46, 47, 48, 49, 98,
 ];
 
 /**
@@ -120,6 +120,7 @@ const EQUIP_1_SINGLES = [
   { bit: 22, text: '[利尿剂效果发挥中]' },
 ];
 const EQUIP_1_TAIL_SINGLES = [
+  { bit: 6, text: '[一有破绽就接吻]' },
   { bit: 98, text: '[触手口辱]' },
   { bit: 43, text: '[眼罩]' },
   { bit: 45, text: '[口塞]' },

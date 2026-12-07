@@ -745,6 +745,13 @@ on('SHOW_USERCOM', async (usable = []) => {
     }
   }
   submenu.push([903, '安全套设置', { title: '需持有【安全套】；指定魔王/助手/对象射精时自动消耗1只安全套，100%阻断怀孕判定并获得【套套内精液】（解锁指令[151]）。' }]);
+  if (require('#/system/train/continuous-kiss').is_kissing(era_flag.target)) {
+    submenu.push([
+      918,
+      '停止接吻',
+      { title: '不消耗回合；松开双唇，结束【一有破绽就接吻】持续状态。' },
+    ]);
+  }
   print_button_grid(submenu, 3);
   // 过滤组（[904]-[908]）+ [990]：原版 [990] 紧随 [908] 不换行、满 3 才收
   //（默认态渲染成 [107][108][990] 同行）
@@ -884,6 +891,7 @@ on('USERCOM', async (result) => {
     }
     // ASSIPLAY = PLAYER != MASTER ? 1 : 0
     era_flag.assiplay = era_flag.player !== MASTER ? 1 : 0;
+    require('#/system/train/continuous-kiss').clear_kiss(target);
     return;
   }
   if (result === 912 && guards.can_swap) {
@@ -897,6 +905,8 @@ on('USERCOM', async (result) => {
       era_flag.assi = era_flag.player;
     }
     era_flag.assiplay = era_flag.player !== MASTER ? 1 : 0;
+    require('#/system/train/continuous-kiss').clear_kiss(target);
+    require('#/system/train/continuous-kiss').clear_kiss(era_flag.target);
     return;
   }
   // 【2026-10-25 拍板 A】对象交代（[914]）：TARGET ↔ ASSI，原对象转旁观
@@ -919,6 +929,14 @@ on('USERCOM', async (result) => {
   if (result === 903) {
     // 避孕套设定（#216 J6 真身，system/train/com-condom.js）
     await condom_settings();
+    return;
+  }
+  if (result === 918) {
+    const ck = require('#/system/train/continuous-kiss');
+    if (ck.is_kissing(era_flag.target)) {
+      ck.clear_kiss(era_flag.target);
+      set_hint('松开了双唇，结束了【一有破绽就接吻】状态。');
+    }
     return;
   }
   // 【#801 需求①】「打开全部指令」开关：翻转 FLAG:25 位 6，重绘即反馈

@@ -2549,6 +2549,9 @@ function after128() {
   if (era_flag.assiplay === 0) {
     era.add("tflag:30", 1); // 主人接吻计数
   }
+  era.add(`exp:${cid}:96`, 1);
+  era.add(`exp:${player}:96`, 1);
+  era.print('接吻经验+1');
 }
 
 async function message_b128() {
@@ -2583,6 +2586,7 @@ async function com128() {
   source128();
   after128();
   await com_after_vagina_sex();
+  await require('#/system/train/continuous-kiss').try_activate_on_kiss(cid, era_flag.player);
   return 1;
 }
 

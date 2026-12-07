@@ -965,11 +965,14 @@ async function train_message_b() {
   // 发生；即使发生，无分支的号也是零输出，这里不落占位行（#565）。
   // 【#802】地文上下文：族内各条 print 由 text-style 逐行判定——不以引号
   //   开头的行染地文蓝，引号开头（台詞/呻吟）染口上橙，两类不再混成一个色
-  await with_style('narrative', () =>
-    train_message_b_family.call(era_flag.selectcom, {
+  await with_style('narrative', async () => {
+    await train_message_b_family.call(era_flag.selectcom, {
       args: [rand_source()],
-    }),
-  );
+    });
+    require('#/system/train/continuous-kiss').maybe_print_kiss_narration(
+      era_flag.selectcom,
+    );
+  });
   // TFLAG:31 = 本次调教处女丧失：连续插入分支临时置 2，公共尾部归一回
   // 1；其余遗留值清零。FLAG:6 的早退在函数开头，不能越过它执行本段。
   const virgin_blood = game.event.本次调教处女丧失;

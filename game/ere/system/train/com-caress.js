@@ -1840,6 +1840,12 @@ async function com6() {
     era.add('tflag:30', 1); // 主人接吻计数
   }
 
+  era.add(`exp:${target}:96`, 1);
+  era.add(`exp:${player}:96`, 1);
+  era.print('接吻经验+1');
+
+  await require('#/system/train/continuous-kiss').try_activate_on_kiss(target, player);
+
   return 1;
 }
 

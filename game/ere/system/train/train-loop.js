@@ -369,6 +369,8 @@ async function execute_command_round(result) {
   if (!(await extra_exec_gate_ok(result))) {
     return { missing: false, cancelled: true };
   }
+  const _ck_mod = require('#/system/train/continuous-kiss');
+  _ck_mod.on_before_command(result);
   const _ue_mod = require('#/system/train/equip-unequip-state');
   _ue_mod.clear_equip_unequip();
   const _ue_cid = era_flag.target;
@@ -385,6 +387,7 @@ async function execute_command_round(result) {
   if (com_result === 0) {
     return { missing: false, cancelled: true };
   }
+  _ck_mod.on_after_command(era_flag.selectcom || result);
   // 【操作者 2026-10-16 修订决策②】体位互斥的状态记录：本回合成功执行的这条若是
   //   四组体位之一，就把「当前插在哪一组」记下来（AM `TEQUIP:体位` 的语义，
   //   见 `system/train/position-state.js`）。取消回合在上面已返回，此处只记成功回合。

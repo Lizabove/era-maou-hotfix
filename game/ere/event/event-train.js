@@ -94,6 +94,7 @@ on(
     // 【2026-10-25 被推倒模式】清 tflag:903-906 与 tequip:158/159/216
     try {
       require('#/system/train/pushdown-mode').reset_state(era_flag.target, era_flag.assi);
+      require('#/system/train/continuous-kiss').reset_all();
     } catch (_) {
       /* 增益层 */
       log_caught_error('event/event-train:top', _);

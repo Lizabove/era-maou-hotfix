@@ -197,6 +197,8 @@ async function swap() {
     SESSION.silent_partner = 0;
     clear_group(from);
     clear_group(orig_target);
+    require('#/system/train/continuous-kiss').clear_kiss(from);
+    require('#/system/train/continuous-kiss').clear_kiss(orig_target);
     era.set('tflag:40', 0);
     era.set('tflag:41', 0);
     era_flag.prevcom = -1;
@@ -230,6 +232,8 @@ async function swap() {
   // 清体位与 3P 部位槽（AM 清体位/插入/六九式；本作清双方体位组 + 两槽）
   clear_group(from);
   clear_group(to);
+  require('#/system/train/continuous-kiss').clear_kiss(from);
+  require('#/system/train/continuous-kiss').clear_kiss(to);
   era.set('tflag:40', 0);
   era.set('tflag:41', 0);
   // 上一指令记录：换人后按新对象重新判定

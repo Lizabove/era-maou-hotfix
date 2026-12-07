@@ -80,8 +80,10 @@ function apply_oral_local_source(cid, com) {
   }
 
   // 爱抚(0) / 对面座位(22) / 对面座位肛交(28)：陷落（爱慕85）或接吻魔(371)角色会主动索吻交缠
+  // 若已处于【一有破绽就接吻】(tequip:6) 持续状态，则交由 continuous-kiss 统一追加结算，避免重复叠加
   if (
     (com === 0 || com === 22 || com === 28) &&
+    (era.get(`tequip:${cid}:6`) || 0) === 0 &&
     ((era.get(`talent:${cid}:85`) || 0) !== 0 ||
       (era.get(`talent:${cid}:371`) || 0) !== 0)
   ) {

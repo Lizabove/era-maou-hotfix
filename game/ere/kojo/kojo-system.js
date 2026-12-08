@@ -831,6 +831,21 @@ async function kojo_message_com(rand) {
     return 0;
   }
 
+  // 失神总控硬闸（cflag:<target>:899 >= 1）：
+  // 失神期间统一拦截目标主口上、增厚层、新素质反应与推倒兜底，防止穿帮打印清醒对白；
+  // 仅放行露露姆助手位（37）进入其自身的失神轻度兜底分支。
+  if (passout_state.get(era_flag.target) > 0) {
+    if (era_flag.assi === 37 && era_flag.target !== 37) {
+      try {
+        await call_handler('kojo:assi_support_905', rand);
+      } catch (_) {
+        /* 增益层 */
+        log_caught_error('kojo/kojo-system:kojo_message_com', _);
+      }
+    }
+    return 0;
+  }
+
   // 第二道检查：口上存在判定 FLAG:LOCAL == 0（&& EX_FLAG 分支）
   const local = get_kojo_num(); // GET_KOJO_NUM()（参缺省 → TARGET）
 
@@ -983,6 +998,9 @@ async function kojo_message_palamcng(rand) {
   if ((era.get('flag:7') || 0) <= 0) {
     return 0;
   }
+  if (passout_state.get(era_flag.target) > 0) {
+    return 0;
+  }
   const local = get_kojo_num();
   // 的第二道检查：SIF FLAG:LOCAL == 0 && EX_FLAG:(LOCAL - 900) == 0 → RETURN 0
   // EX 口上（LOCAL > 1000）的存在标志是 EX_FLAG:(LOCAL - 900)，不是 FLAG:LOCAL
@@ -1025,6 +1043,9 @@ async function kojo_message_palamcng(rand) {
 
 async function kojo_message_markcng(rand) {
   if ((era.get('flag:7') || 0) <= 0) {
+    return 0;
+  }
+  if (passout_state.get(era_flag.target) > 0) {
     return 0;
   }
   return try_kojo(kojo_message_markcng_family, -1, [rand]);

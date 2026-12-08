@@ -65,6 +65,88 @@ let G = 0; // 精液系计数和（868+869+870+874+875+876）
 let X = 0; // 装备系计数和（取负，867+877+878+866+879+864+865+880+881）
 let Y = 0; // 膣内/肛内精液计数和（871+872）
 
+// 【v1.2.9 失神会话隔离】TFLAG:864-898 与 G/X/Y 均为扁平全局位，在 [914] 享受一下助手
+// 或 [912] 对换调教切换 TARGET 时若不按角色保存/恢复，A 的失神相位（896/897/898=2）
+// 会直接把清醒的 B 在下回合误判为失神。这里按 cid 隔离会话内快照。
+const PASSOUT_TFLAG_START = 864;
+const PASSOUT_TFLAG_END = 898;
+const passout_ctx_by_cid = new Map();
+let passout_active_cid = null;
+
+function clear_passout_tflags() {
+  for (let i = PASSOUT_TFLAG_START; i <= PASSOUT_TFLAG_END; i += 1) {
+    set_tflag(i, 0);
+  }
+  G = 0;
+  X = 0;
+  Y = 0;
+}
+
+function save_passout_ctx(cid) {
+  if (cid === null || cid === undefined || cid < 0) return;
+  const tflags = [];
+  for (let i = PASSOUT_TFLAG_START; i <= PASSOUT_TFLAG_END; i += 1) {
+    tflags.push(tflag(i));
+  }
+  passout_ctx_by_cid.set(cid, { tflags, G, X, Y });
+}
+
+function load_passout_ctx(cid) {
+  const saved = passout_ctx_by_cid.get(cid);
+  if (!saved) {
+    clear_passout_tflags();
+    return;
+  }
+  for (let i = PASSOUT_TFLAG_START; i <= PASSOUT_TFLAG_END; i += 1) {
+    set_tflag(i, saved.tflags[i - PASSOUT_TFLAG_START] || 0);
+  }
+  G = saved.G || 0;
+  X = saved.X || 0;
+  Y = saved.Y || 0;
+}
+
+/**
+ * 切换调教目标时隔离失神上下文（保存旧目标的 864-898/G/X/Y，恢复或清空新目标的）。
+ * @param {number} fromCid
+ * @param {number} toCid
+ */
+function switch_passout_context(fromCid, toCid) {
+  if (fromCid === toCid) {
+    passout_active_cid = toCid;
+    return;
+  }
+  if (passout_active_cid !== null && passout_active_cid !== fromCid) {
+    save_passout_ctx(passout_active_cid);
+  } else if (fromCid !== null && fromCid !== undefined && fromCid >= 0) {
+    save_passout_ctx(fromCid);
+  }
+  load_passout_ctx(toCid);
+  passout_active_cid = toCid;
+}
+
+/**
+ * 兜底同步：若外部路径未显式调用 switch_passout_context 就切了 TARGET，自动切槽。
+ * @param {number} [cid]
+ */
+function sync_passout_context(cid = era_flag.target) {
+  if (passout_active_cid === null) {
+    passout_active_cid = cid;
+    return;
+  }
+  if (passout_active_cid !== cid) {
+    save_passout_ctx(passout_active_cid);
+    load_passout_ctx(cid);
+    passout_active_cid = cid;
+  }
+}
+
+/** 开场/结束调教时清空会话级失神快照表与当前扁平槽 */
+function reset_passout_context() {
+  passout_ctx_by_cid.clear();
+  passout_active_cid = null;
+  clear_passout_tflags();
+}
+
 /**
  * passout_check：失神判定。
  * 三条触发线：连续强绝顶（Z = NOWEX:0-3 之和 ≥ 16 两回，8% / 60%）、
@@ -77,6 +159,7 @@ let Y = 0; // 膣内/肛内精液计数和（871+872）
 async function passout_check(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const cid = era_flag.target;
+  sync_passout_context(cid);
   if ((era.get('flag:70') || 0) === 1) {
     return; // 系统关闭（头注：全库零写点，恒开）
   }
@@ -136,8 +219,11 @@ async function passout_check(rand) {
     }
   }
 
-  // 失神中的指令执行回数（含失神当回——≥ 1 即失神中）
-  if (tflag(896) >= 2 || tflag(897) >= 2 || tflag(898) >= 2) {
+  // 失神中的指令执行回数（含失神当回——≥ 1 即失神中；仅当本回合新触发或本角色已在失神中才累计）
+  if (
+    (tflag(896) >= 2 || tflag(897) >= 2 || tflag(898) >= 2) &&
+    (tflag(895) > 0 || passout_state.get(cid) >= 1)
+  ) {
     if (passout_state.get(cid) === 0) {
       passout_state.set(1, cid);
     } else if (passout_state.get(cid) >= 1) {
@@ -164,6 +250,7 @@ async function passout_check(rand) {
  */
 async function passout_text() {
   const cid = era_flag.target;
+  sync_passout_context(cid);
   const com = era_flag.selectcom || 0;
   const cflag74 = () => era.get(`cflag:${cid}:74`) || 0;
   const condom = () => chara(cid).event.主人避孕套; // TEQUIP:35（属主 event）
@@ -682,6 +769,7 @@ async function passout_message() {
  */
 function passout_palam_check() {
   const cid = era_flag.target;
+  sync_passout_context(cid);
   if (tflag(895) > 0) {
     add_tflag(883, up(cid, 6));
     add_tflag(884, up(cid, 8));
@@ -712,6 +800,7 @@ function passout_palam_check() {
  */
 function passout_palam_up() {
   const cid = era_flag.target;
+  sync_passout_context(cid);
   const t899 = passout_state.get(cid);
   let a = tflag(883) * (12 - t899);
   let b = tflag(884) * (12 - t899);
@@ -812,6 +901,7 @@ function passout_palam_up() {
     //   （真机 0.8.5：露露姆 cflag:37:899 = 4，每回合「恢复了意识」却一直失神）。
     //   恢复必须写回按角色分槽的同一张表。
     passout_state.set(0, cid);
+    passout_ctx_by_cid.delete(cid);
   }
 }
 
@@ -843,4 +933,7 @@ module.exports = {
   passout_palam_check,
   passout_palam_up,
   passout_outdoor,
+  switch_passout_context,
+  sync_passout_context,
+  reset_passout_context,
 };

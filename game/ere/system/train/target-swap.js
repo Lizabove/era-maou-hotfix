@@ -21,6 +21,10 @@ const era_flag = require('#/era-utils/era-flag');
 const { chara } = require('#/facade/chara');
 const { chara_callname } = require('#/utils/callname-utils');
 const { clear_group } = require('#/system/train/position-state');
+const {
+  switch_passout_context,
+  reset_passout_context,
+} = require('#/system/train/passout');
 const { LINES, GENERIC } = require('#/data/swap-text');
 
 /** 本场调教里被调教过的人（开局对象 + 换上来的人），去重 */
@@ -64,6 +68,7 @@ function begin_session(target) {
   SESSION.ended_as_target = 0;
   SESSION.silent_bystander = 0;
   SESSION.silent_partner = 0;
+  reset_passout_context();
 }
 
 /** 结束调教前记下此刻在场上的 TARGET，并在静默旁观者模式下恢复 assi 指针以便 EVENTEND 正常复位 */
@@ -195,6 +200,7 @@ async function swap() {
     era.set('flag:10013', restored_assi);
     SESSION.silent_bystander = 0;
     SESSION.silent_partner = 0;
+    switch_passout_context(from, orig_target);
     clear_group(from);
     clear_group(orig_target);
     require('#/system/train/continuous-kiss').clear_kiss(from);
@@ -229,6 +235,8 @@ async function swap() {
     era.set('flag:10013', from);
   }
 
+  // 隔离双方失神上下文（保存原对象的 864-898 相位，恢复或清空新对象的），防止昏迷传染
+  switch_passout_context(from, to);
   // 清体位与 3P 部位槽（AM 清体位/插入/六九式；本作清双方体位组 + 两槽）
   clear_group(from);
   clear_group(to);

@@ -895,16 +895,23 @@ on('USERCOM', async (result) => {
     return;
   }
   if (result === 912 && guards.can_swap) {
-    // 对换调教：TARGET ↔ PLAYER 对调，换入视角是记录者时助手归位
+    // 对换调教：TARGET ↔ PLAYER 对调，按三态归位助手位，避免再次对调时助手滞留成与目标同一人
     const target = era_flag.target;
     const target_record = era.get('flag:10012') || 0;
     const assi_record = era.get('flag:10013') || 0;
     era_flag.target = era_flag.player;
     era_flag.player = target; // SWAP TARGET, PLAYER
-    if (era_flag.player === assi_record || era_flag.player === target_record) {
-      era_flag.assi = era_flag.player;
+    if (era_flag.target === MASTER) {
+      if (era_flag.player === assi_record || era_flag.player === target_record) {
+        era_flag.assi = era_flag.player;
+      }
+    } else if (era_flag.target === target_record) {
+      era_flag.assi = assi_record;
+    } else if (era_flag.target === assi_record) {
+      era_flag.assi = target_record;
     }
     era_flag.assiplay = era_flag.player !== MASTER ? 1 : 0;
+    require('#/system/train/passout').switch_passout_context(target, era_flag.target);
     require('#/system/train/continuous-kiss').clear_kiss(target);
     require('#/system/train/continuous-kiss').clear_kiss(era_flag.target);
     return;

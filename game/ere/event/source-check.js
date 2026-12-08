@@ -4810,9 +4810,10 @@ on('SOURCE_CHECK', async () => {
   // 中另按相位调参数暂存（== 2）/ 回流（== 3，含刻印复查与口上）
   await passout_text();
   if (
-    (era.get('tflag:896') || 0) === 2 ||
-    (era.get('tflag:897') || 0) === 2 ||
-    (era.get('tflag:898') || 0) === 2
+    passout_state.get(cid) >= 1 &&
+    ((era.get('tflag:896') || 0) === 2 ||
+      (era.get('tflag:897') || 0) === 2 ||
+      (era.get('tflag:898') || 0) === 2)
   ) {
     // 【2026-10-22 操作者口径 C】失神会把 UP:9（苦痛）清零，而且**不像**
     //   屈服/耻情/恐怖/反感/不快/抑郁（UP:6/8/10-13）那样存进 TFLAG 883-888 在恢复时

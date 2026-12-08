@@ -546,6 +546,7 @@ async function run_train() {
   // （#44 遗留）。首个消费者是指令的污垢移动（com0 的 V/B 口），在此补齐：
   // 口/手 0、Ｐ 2、Ｖ 1、Ａ 8
   era.set('tflag:189', 0);
+  require('#/system/train/passout').reset_passout_context();
   // 调教者（0）+ 场上角色：尿意轴要对玩家也初始化（`able149` 读的是 player）。
   for (const cid of [era_flag.player, ...era.getCharactersInTrain()]) {
     era.set(`stain:${cid}:2`, 2);

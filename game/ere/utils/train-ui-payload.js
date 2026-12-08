@@ -470,7 +470,7 @@ function build_train_commands_payload(options = {}) {
 
 function emit_train_status_ui(targetCid) {
   const cid = Number.isInteger(targetCid) ? targetCid : era_flag.target;
-  const sidebar = build_sidebar_payload();
+  const sidebar = build_sidebar_payload(null, { inTrain: true });
   const statusPayload = build_train_status_payload(cid);
 
   emit_ui('scene', {

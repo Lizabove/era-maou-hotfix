@@ -6449,11 +6449,8 @@ async function kojo_message_com_905(rand = default_rand) {
     return 0;
   }
 
-  // 失神
+  // 失神：与全库其余角色一致，昏迷中静默跳过，不输出清醒态互动反应
   if (game.train.失神 > 0) {
-    if (game.train.失神 === 1) {
-      await era.printAndWait(pick_variant(MUTE.faint, rand_n, 0).lines[0]);
-    }
     return 0;
   }
 
@@ -7278,6 +7275,23 @@ async function kojo_assi_support_905(rand = default_rand) {
   const is_assiplay = era_flag.assiplay === 1;
 
   if (!dual_pool && !is_assiplay) {
+    return 0;
+  }
+
+  // 目标失神期间：跳过受调教目标的清醒地文，改由露露姆输出轻度旁观/建议兜底台词
+  if (passout_state.get(target) > 0) {
+    const faint_pool = [
+      `露露姆替昏沉的${tname}拨开颊边湿发，红眸泛起微光，轻声道：「${tname}已经彻底昏过去了呢，看她被魔王大人折腾成这样，露露姆也忍不住有点心痒了${H()}」`,
+      `露露姆轻按着${tname}发软的肩头，指尖微微发烫：「连意识都撑不住了呀……魔王大人要是还有余力，待会儿也可以顺便疼爱一下露露姆哦${H()}」`,
+      `露露姆低头看着毫无反应的${tname}，桃心尾尖在身后轻轻晃动：「被魔王大人宠到失神的样子真让人羡慕呢，露露姆在一旁看着都快坐不住了${H()}」`,
+      `露露姆顺手探了探${tname}的呼吸，小声提醒道：「魔王大人，${tname}已经昏睡过去了，这会儿放轻些动作，或者让她缓一缓再继续会更合适哦。」`,
+      `露露姆递来一条温热毛巾，轻声建议道：「${tname}的体力快见底了，魔王大人可以先把节奏放缓些，等她醒过来再慢慢享用也不迟呢。」`,
+      `露露姆轻手替${tname}拭去额角细汗，抬头望向你：「对方这会儿听不见也动不了了，魔王大人若是想看反应，不如先收一收力道让她回过神来吧。」`,
+    ];
+    const fslot = `assi_faint:${target}`;
+    const picked_faint = pick_variant(faint_pool, rand_n, ASSI_SEEN.get(fslot) || 0);
+    ASSI_SEEN.set(fslot, picked_faint.index);
+    await era.printAndWait(picked_faint.lines[0]);
     return 0;
   }
 

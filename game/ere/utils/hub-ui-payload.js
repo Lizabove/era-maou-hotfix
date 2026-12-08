@@ -297,7 +297,7 @@ function build_world_summary() {
   };
 }
 
-function build_sidebar_payload(dungeonScan) {
+function build_sidebar_payload(dungeonScan, options = {}) {
   ensure_sidebar_refresh_hook();
   const scan = dungeonScan || scan_dungeon_state();
   const added = era.getAddedCharacters();
@@ -334,13 +334,17 @@ function build_sidebar_payload(dungeonScan) {
   };
 
   const tCid = era_flag.target;
+  const isReverseMasterTarget =
+    tCid === 0 && ((options && options.inTrain) || era_flag.player > 0);
   const target =
-    tCid >= 1 && added.includes(tCid)
+    (tCid >= 1 || isReverseMasterTarget) && added.includes(tCid)
       ? {
           cid: tCid,
-          name: chara_callname(tCid),
+          name: chara_callname(tCid) || (tCid === 0 ? '魔王' : ''),
           color: get_hero_name_color(tCid) || '',
-          role: `Lv.${era.get(`cflag:${tCid}:9`) || 0}`,
+          role: isReverseMasterTarget
+            ? `Lv.${era.get(`cflag:${tCid}:9`) || 0} · 逆调教`
+            : `Lv.${era.get(`cflag:${tCid}:9`) || 0}`,
           tags: collect_target_tags(tCid),
           bars: [
             build_hp_bar(tCid, '目标 体力'),

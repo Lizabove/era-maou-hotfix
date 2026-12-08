@@ -6952,11 +6952,8 @@ async function kojo_message_com_902(rand = default_rand) {
     return 0;
   }
 
-  // 失神：这一轮第一次执行指令时给她一句（TFLAG:899 = 失神中的指令回数）
+  // 失神：与全库其余角色一致，昏迷中静默跳过，不输出互动台词
   if (game.train.失神 > 0) {
-    if (game.train.失神 === 1) {
-      await era.printAndWait(pick_variant(MUTE.faint, default_rand, 0).lines[0]);
-    }
     return 0;
   }
 

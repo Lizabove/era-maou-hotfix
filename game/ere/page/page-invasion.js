@@ -628,9 +628,14 @@ function times(value, factor) {
  *
  * @returns {Promise<number>} 输入值；空输入与非数字一律归一到 0
  */
-async function number_input() {
-  const value = await era.input();
-  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+async function number_input(config) {
+  const value = config ? await era.input(config) : await era.input();
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string' && value.trim() !== '') {
+    const parsed = Number(value.trim());
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return 0;
 }
 
 /**
@@ -3762,13 +3767,18 @@ async function sengen_video(rand = default_rand) {
       era.drawLine();
       era.print('通过投放拍摄的影像，激起反抗魔王的决心。');
       era.drawLine();
-      era.print('请输入要投放的数量');
-      // $INPUT_LOOP_TMP0（0 = 回菜单，超量 = 只重问）
+      era.print(`请输入要投放的数量（可用 ${stock} 部，输入 0 返回）`);
+      era.printButton('返回菜单', 0);
+      // $INPUT_LOOP_TMP0（0 = 回菜单，自由数字输入必须关闭 useRule 防止误绑菜单按钮白名单）
       let count;
       for (;;) {
-        count = await number_input();
+        count = await number_input({ useRule: false });
         if (count === 0) {
           continue menu; // GOTO INPUT_LOOP
+        }
+        if (count < 0 || !Number.isInteger(count)) {
+          era.print('请输入 0 或正整数');
+          continue;
         }
         if (count > stock) {
           era.print('超出数量，请重新输入');
@@ -3798,13 +3808,18 @@ async function sengen_video(rand = default_rand) {
       era.print('通过奸商代理投放拍摄的影像，或许更能激起反抗魔王的决心。');
       era.print('但需要收取代理酬劳，每部5000G或是1枚勋章。');
       era.drawLine();
-      era.print('请输入要投放的数量');
-      // $INPUT_LOOP_TMP1
+      era.print(`请输入要投放的数量（可用 ${stock} 部，输入 0 返回）`);
+      era.printButton('返回菜单', 0);
+      // $INPUT_LOOP_TMP1（自由数字输入关闭 useRule，防止误绑菜单按钮白名单）
       let count;
       for (;;) {
-        count = await number_input();
+        count = await number_input({ useRule: false });
         if (count === 0) {
           continue menu; // GOTO INPUT_LOOP
+        }
+        if (count < 0 || !Number.isInteger(count)) {
+          era.print('请输入 0 或正整数');
+          continue;
         }
         if (count > stock) {
           era.print('超出可投放数量，请重新输入');
@@ -3827,22 +3842,22 @@ async function sengen_video(rand = default_rand) {
         await era.waitAnyKey(); // PRINTFORMW 的 WAIT
         era_exflag.crystal_ball_popularity += placed;
         era_exflag.crystal_ball_expire += placed;
-        if (base * 5000 < era_flag.money) {
+        if (base * 5000 <= era_flag.money) {
           era.printButton('犒赏金币', 1);
         }
-        if (base < chara(0).event.勋章经验) {
+        if (base <= chara(0).event.勋章经验) {
           era.printButton('犒赏勋章', 2);
         }
-        // $INPUT_LOOP_TMP2（无效输入重问，见函数 JSDoc 的缺陷说明）
+        // $INPUT_LOOP_TMP2（与前置余额门槛对齐为 <=，避免刚好够付时无按钮卡死）
         for (;;) {
           const pay = await number_input();
-          if (pay === 1 && base * 5000 < era_flag.money) {
+          if (pay === 1 && base * 5000 <= era_flag.money) {
             era.print(`犒赏了奸商${base * 5000}G`);
             era_flag.money -= base * 5000; // MONEY -= (M * 5000)
             era_exflag.legit_money -= base * 5000; // EX_FLAG:4444 -=
             break;
           }
-          if (pay === 2 && base < chara(0).event.勋章经验) {
+          if (pay === 2 && base <= chara(0).event.勋章经验) {
             era.print(`犒赏了奸商${base}枚勋章`);
             chara(0).event.勋章经验 -= base; // EXP:0:81 -= M
             break;

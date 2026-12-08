@@ -506,6 +506,25 @@ const PREV_JOB_MIKO = [11, '巫者', '巫女'];
 const PREV_JOB_SAINT = [12, '圣者', '圣女'];
 const PREV_JOB_HOUSEWIFE = [21, '主夫', '主妇'];
 
+/** 男性角色专属前职业映射（避免男性冒险者/后代抽到舞娘、看板娘、千金等女性向称谓） */
+const PREV_JOB_MALE_MAP = {
+  5: '男妓',
+  22: '没落贵族的公子',
+  28: '教会孤儿院的养子',
+  32: '冒险者酒馆的跑堂少年',
+  34: '破产商会的抵债男仆',
+  35: '被逐出师门的野法师',
+  36: '替父从军的边疆少年',
+  51: '修道院唱诗班的歌童',
+  53: '海盗船长的独生子',
+  56: '王立歌剧院的首席舞者',
+  60: '流浪剧团的占星艺人',
+  98: '魔界公爵领的贵公子',
+  102: '古龙血脉的皇子',
+  103: '精灵古树的秘藏圣者',
+  107: '边境村落的农家少年',
+};
+
 const HERO_REASON_MAP = {
   0: '不明',
   1: '命运的引导',
@@ -810,6 +829,9 @@ function get_look_info(cid, kind) {
         PREV_JOB_HOUSEWIFE,
       ]) {
         if (v === code) return male ? male_word : female_word;
+      }
+      if (male && PREV_JOB_MALE_MAP[v]) {
+        return PREV_JOB_MALE_MAP[v];
       }
       return (
         PREV_JOB_MAP[v] ?? (cid === 0 ? '统御魔界的古老支配者' : ERROR)

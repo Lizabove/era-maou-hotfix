@@ -1,19 +1,19 @@
 {
   "schema": 1,
-  "version": 1002010,
+  "version": 1002011,
   "patchRev": 0,
-  "versionName": "1.2.10",
+  "versionName": "1.2.11",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-08T02:09:50.877Z",
+  "publishedAt": "2026-12-08T03:34:25.889Z",
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/a3c0f691f0402d59612a34d2e9809013278b93b6/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@a3c0f691f0402d59612a34d2e9809013278b93b6/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/7e5bc37f39d0aef8229d77b761dedfb3a8f72467/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@7e5bc37f39d0aef8229d77b761dedfb3a8f72467/game"
   ],
   "gameUpdateZip": {
-    "sha256": "75f9684dd68ffdd0f094aac5acdb718b36ca1198ad613680992d27e87f085b11",
-    "size": 10578974,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.10/maou-redux-game-update.zip"
+    "sha256": "ee1d23602ca0a3468bff99876c4a27a1a5afd645b7c625006471de2025d3981a",
+    "size": 10579671,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.11/maou-redux-game-update.zip"
   },
   "engineAsar": {
     "sha256": "90d62c8712c53e095110645e466d0f3cb1a336b104a399dbf3244af630693428",
@@ -140,8 +140,8 @@
       "size": 27948
     },
     "ere/chara/look-info.js": {
-      "sha256": "3240326b8fc3b80e7d4f2ad710417a0e0e966cdd3419c2a9e8086847b1634095",
-      "size": 32441
+      "sha256": "18d64c3cbe4f8871d439d43c4e392ef4a953e642f62e6414a4b155678073d7a8",
+      "size": 33210
     },
     "ere/chara/look.js": {
       "sha256": "ab1a2fb7c5ca22dee1677e2ab031260cefe3aa77b94d9602dcc41fc2a1dbbc8c",
@@ -1452,8 +1452,8 @@
       "size": 17713
     },
     "ere/page/page-invasion.js": {
-      "sha256": "5566019a0f4a063af42f30950f429614d4b7c90872e4012fb3d0f9dac2d1211e",
-      "size": 239664
+      "sha256": "affd603a79372ea2a79ce7bd06edb9106f01e2a2c08a6338b4e0bdd2c2a15a4f",
+      "size": 240489
     },
     "ere/page/page-isekai-roster.js": {
       "sha256": "71fdc91a66870e300e9b3b5cb7951ee87fae4d60353b303b988dc8858918016a",
@@ -2048,8 +2048,8 @@
       "size": 26969
     },
     "ere/utils/text-style.js": {
-      "sha256": "ea55f845e111cf0d8aae966ee3995e2527058b18d129f8f7f29aa093cb2f0c52",
-      "size": 52599
+      "sha256": "31d0082768a226dc009f8379f780c6620dfb26ecf479adb399aed0ae47fab857",
+      "size": 52893
     },
     "ere/utils/train-ui-payload.js": {
       "sha256": "43d5878f55a18125f8ee57f98d8344a3ef5fca94ae086a02aca7b4abab08dd15",
@@ -2780,8 +2780,8 @@
       "size": 23655
     },
     "yml/GameBase.yml": {
-      "sha256": "7c066f63a2345af6c8c107c62dd51ebdc0f08e0ff05828955dad0c45c3673bd7",
-      "size": 72501
+      "sha256": "b416ab3d963f13e68aed3968c22293fbe8acab665f3b35f627bb2c0221a1c921",
+      "size": 72950
     },
     "yml/Global.yml": {
       "sha256": "8c3a6a9cf0e09931b87e6d5e3b2b4104769d129dd16db182fda2135810f87fb0",

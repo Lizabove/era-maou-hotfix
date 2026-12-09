@@ -1,25 +1,25 @@
 {
   "schema": 1,
-  "version": 1002011,
+  "version": 1002012,
   "patchRev": 0,
-  "versionName": "1.2.11",
+  "versionName": "1.2.12",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-08T03:34:25.889Z",
+  "publishedAt": "2026-12-09T00:51:59.496Z",
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/7e5bc37f39d0aef8229d77b761dedfb3a8f72467/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@7e5bc37f39d0aef8229d77b761dedfb3a8f72467/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/05b263a5e5bf57cbd9185a93a9e8cfd28fe6ddb6/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@05b263a5e5bf57cbd9185a93a9e8cfd28fe6ddb6/game"
   ],
   "gameUpdateZip": {
-    "sha256": "ee1d23602ca0a3468bff99876c4a27a1a5afd645b7c625006471de2025d3981a",
-    "size": 10579671,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.11/maou-redux-game-update.zip"
+    "sha256": "1302b16b82441985cfa83a6fefdd40bc63a81d4eb164a13862d0a81183e4d988",
+    "size": 10580508,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.12/maou-redux-game-update.zip"
   },
   "engineAsar": {
-    "sha256": "90d62c8712c53e095110645e466d0f3cb1a336b104a399dbf3244af630693428",
-    "size": 60751857,
+    "sha256": "cd29c3d67a93f5a5adbd66be23c7a321a95e5b047d86f172cae624219caa1d84",
+    "size": 60787653,
     "urls": [
-      "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.6/app.asar"
+      "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.12/app.asar"
     ]
   },
   "files": {
@@ -124,8 +124,8 @@
       "size": 20672
     },
     "ere/chara/chara-soul-transfer.js": {
-      "sha256": "7857af8e771c93cb98d2d93fcdf7fb3ecf64be6503964cebca095948a424666b",
-      "size": 12107
+      "sha256": "4231ba56920e81899a1ead90c7e254fd795552b587d2af5357fa1cd517b257fd",
+      "size": 12123
     },
     "ere/chara/chara-stats.js": {
       "sha256": "271c7343024b8c49d42e1cf1b41157a6759e58fc95308e056ccbd847720847aa",
@@ -140,8 +140,8 @@
       "size": 27948
     },
     "ere/chara/look-info.js": {
-      "sha256": "18d64c3cbe4f8871d439d43c4e392ef4a953e642f62e6414a4b155678073d7a8",
-      "size": 33210
+      "sha256": "20280275265ef6ac67307f5dd3476f74b8263a6cdb6ab70a6418b64087c4a35a",
+      "size": 33535
     },
     "ere/chara/look.js": {
       "sha256": "ab1a2fb7c5ca22dee1677e2ab031260cefe3aa77b94d9602dcc41fc2a1dbbc8c",
@@ -476,8 +476,8 @@
       "size": 31273
     },
     "ere/event/daily-group-bonds.js": {
-      "sha256": "f2f733d3e3fc39689950a65218827873965179b2c0d9e4ba4680fe3e96829107",
-      "size": 41175
+      "sha256": "58065534a6afd8b376420cb3da0c076ea1ba0df893c97f584d08ff72e887361c",
+      "size": 41186
     },
     "ere/event/daily-heart-castle.js": {
       "sha256": "43efdb4800ed228a8eb02a21ded4be29ceb70c9eedd8e1788e8b4267313c8fee",
@@ -588,8 +588,8 @@
       "size": 44841
     },
     "ere/event/event-ending.js": {
-      "sha256": "18d1449ea97744f906364d783f841d89741a2eb8b5d878988aeec41ee6775122",
-      "size": 64589
+      "sha256": "a53780e70cbbc1a9e865491ddaae419c6eb10bd2744f449882db24c2ac428852",
+      "size": 64794
     },
     "ere/event/event-execution-batch.js": {
       "sha256": "f201df684d3aa2e989cdc70edc7b25f21d06c43c63c1e85cce492b9fd6b8a10b",
@@ -616,8 +616,8 @@
       "size": 14757
     },
     "ere/event/event-load.js": {
-      "sha256": "47143141e22289817c5290c0c2e01eb91297c77df06777aabf0287ebff40e783",
-      "size": 10070
+      "sha256": "b92c2ca9152f7aab3ca6e5c45cbce27e1d51c170bf265c7a34c0eee67588f577",
+      "size": 10261
     },
     "ere/event/event-museum.js": {
       "sha256": "a1aeef760b53094cff8f4260a68b623b16ae054f4b2d69c7038a59facaa87016",
@@ -804,8 +804,8 @@
       "size": 38027
     },
     "ere/invasion/invasion-bait.js": {
-      "sha256": "9441d82220a1de366b7b46ee8575b46daf3177623df178f8b7d4deaf437c74a8",
-      "size": 23447
+      "sha256": "8615600bfa54ca84c94ec60c3174f5933c121667bd4d6ab8b37a3127ee7557f5",
+      "size": 23595
     },
     "ere/invasion/invasion-ravish.js": {
       "sha256": "dc6abb46befa92ce2a096d971cd428963adcb1a732463698c4a054fb9319a818",
@@ -1288,8 +1288,8 @@
       "size": 18343
     },
     "ere/page/components/chara-talents.js": {
-      "sha256": "5e9bef65ff5838afb61da5a81d5f4f0e8513d7ca836d6582b7879383904fdbb2",
-      "size": 16280
+      "sha256": "0f3e510f7ed178eda75ab1caa9aa6b9cf020afe36bd5c22b355d36a776941237",
+      "size": 16315
     },
     "ere/page/components/character-portrait.js": {
       "sha256": "72fc5358e6f63ec26076c8c34e4a63a3a2bb9f634b8af09925a768aae08246b6",
@@ -1484,8 +1484,8 @@
       "size": 32927
     },
     "ere/page/page-newgame-plus.js": {
-      "sha256": "ffcfb1cc4cb231c1bbbb7b2706911a7436777acb6d204cbc99f9f1753e631d99",
-      "size": 20963
+      "sha256": "3c43f9679ba8fd76eacd027e3662e3eda16270ff7ce22acfe328d40d58e5fc65",
+      "size": 21270
     },
     "ere/page/page-quest.js": {
       "sha256": "568ed8e0b9319e66bb11c0d494d1c7dba1b3ecce5676980f99f1d2ef18a0073f",
@@ -1640,8 +1640,8 @@
       "size": 4058
     },
     "ere/system/expedition-boss-perks.js": {
-      "sha256": "c1f3ab0cbbeef73f57b0678f3a321706fb6ae4b39abdb378d4d446bd755c029b",
-      "size": 10213
+      "sha256": "7566c2c14a4c00e59508040af7b871e9d0dc4c566f0ef6fabc73ba88318937d6",
+      "size": 10423
     },
     "ere/system/first-visit.js": {
       "sha256": "3c559b3b2aeef3f4564a4f092885af909d2bcdaff3222b11f055533b5ec61d09",
@@ -1948,8 +1948,8 @@
       "size": 6149
     },
     "ere/system/train/train-loop.js": {
-      "sha256": "9f329aa38f69ec3d67138fc1163ce8e0bc08313659bed93f402bdf18c0d34f98",
-      "size": 39378
+      "sha256": "e62552707d27d39bf5fd6d0cfd9c993a6283afe8782abb37c461771f2787852c",
+      "size": 39654
     },
     "ere/system/train/train-menu-order.js": {
       "sha256": "a2380051d7798fcefdc00f5cc0c5fc6c7263a9a6dfc1633678e21c9f97aa053d",
@@ -1988,8 +1988,8 @@
       "size": 12388
     },
     "ere/system/turnend-settle.js": {
-      "sha256": "55948012c953c4b8af863cfa891bac87c10da1a53015d76ce81950832f5addf5",
-      "size": 33953
+      "sha256": "0554b2ad5c001bd00a472a690bec1dab69e2127bb7ebd3166d819f24d20a9256",
+      "size": 34275
     },
     "ere/system/wardrobe.js": {
       "sha256": "f579f0dd6892124513acad46ea4d91fdaf863e500c3fab31f7a1bfe896c77c5b",
@@ -2780,8 +2780,8 @@
       "size": 23655
     },
     "yml/GameBase.yml": {
-      "sha256": "b416ab3d963f13e68aed3968c22293fbe8acab665f3b35f627bb2c0221a1c921",
-      "size": 72950
+      "sha256": "b4b4a2c34436be8e78a959530a5d0a037dce8cff7bf9eaba5b38dce502375f6d",
+      "size": 73432
     },
     "yml/Global.yml": {
       "sha256": "8c3a6a9cf0e09931b87e6d5e3b2b4104769d129dd16db182fda2135810f87fb0",

@@ -258,6 +258,15 @@ async function start_second_run() {
   if (!(await era.loadData(CLEAR_SLOT))) {
     return false;
   }
+  // 清理旧版通关/败亡档可能残留的未闭合调教表，防止 removeCharacter 后孤儿 ID 在下局首回合炸 nextTurnInTrain
+  if (
+    typeof era.getCharactersInTrain === 'function' &&
+    era.getCharactersInTrain().length > 0
+  ) {
+    try {
+      era.endTrain();
+    } catch (_) {}
+  }
   // ③ 档内校验：必须是一周目终章存出来的档（EX_FLAG:2817 == 2）
   if (era_exflag.heaven_finale_stage < 2) {
     // 读错了（手动档被存进 98）：清场，让调用方走一周目新游戏

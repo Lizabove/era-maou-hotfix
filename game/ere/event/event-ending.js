@@ -273,6 +273,14 @@ async function ending_2(opts = {}) {
         await era.waitAnyKey();
       }
       era_exflag.heaven_finale_stage = 2;
+      if (
+        typeof era.getCharactersInTrain === 'function' &&
+        era.getCharactersInTrain().length > 0
+      ) {
+        try {
+          era.endTrain();
+        } catch (_) {}
+      }
       await era.saveData(CLEAR_SLOT, CLEAR_COMMENT_PREFIX);
       const started = await require('#/page/page-newgame-plus').start_second_run();
       if (started) {
@@ -1239,7 +1247,7 @@ async function ending_heaven_final() {
     act5.push(`${chara_callname(37)}捧着写满百日霸业功勋的《魔王调教典》，桃心尾巴自豪地高高翘起。`);
   }
   const boss_cids_in_party = (era.getAddedCharacters ? era.getAddedCharacters() : []).filter(
-    (c) => c >= 38 && in_party(c) && (era.get(`cflag:${c}:9387`) || 0) >= 1,
+    (c) => c > 0 && c < 200 && in_party(c) && (era.get(`cflag:${c}:9387`) || 0) >= 1,
   );
   if (boss_cids_in_party.length > 0) {
     act5.push(

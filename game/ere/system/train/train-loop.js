@@ -538,6 +538,15 @@ async function run_train() {
   // #212 探针定论——beginTrain/endTrain 的调教期表清单里没有 tstr），
   // 引擎不替调用方清它，此处手动清
   era.set('tstr:90', '');
+  // 清理上一局/旧存档可能残留的未闭合调教表，确保本场 beginTrain 从干净状态建表
+  if (
+    typeof era.getCharactersInTrain === 'function' &&
+    era.getCharactersInTrain().length > 0
+  ) {
+    try {
+      era.endTrain();
+    } catch (_) {}
+  }
   // 建表 + 全部已加入角色入列（无隐式全角色入列，须显式展开；不重复
   // 初始化已入列角色——引擎语义，多次 beginTrain 不重置）
   era.beginTrain(...era.getAddedCharacters());

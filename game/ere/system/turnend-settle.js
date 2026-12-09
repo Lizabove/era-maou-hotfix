@@ -85,7 +85,8 @@ on('EVENTTURNEND', async () => {
     era_flag.assi = -1;
 
     era.beginTrain(...era.getAddedCharacters());
-    for (const cid of era.getAddedCharacters()) {
+    try {
+      for (const cid of era.getAddedCharacters()) {
       era_flag.target = cid;
       require('#/event/event-autotrain').format_autotrain();
       chara(cid).invasion.新人 = 0;
@@ -654,9 +655,20 @@ on('EVENTTURNEND', async () => {
       }
     }
 
-    // 自动调教
-    await require('#/event/event-autotrain').autotrain();
-    era.endTrain();
+      // 自动调教
+      await require('#/event/event-autotrain').autotrain();
+    } finally {
+      if (
+        typeof era.getCharactersInTrain !== 'function' ||
+        era.getCharactersInTrain().length > 0
+      ) {
+        try {
+          era.endTrain();
+        } catch (_) {
+          // 兜底释放：防止异常或 BeginSignal 提前跳出时遗留未闭合的调教表
+        }
+      }
+    }
 
     await flush_pending_removals();
 

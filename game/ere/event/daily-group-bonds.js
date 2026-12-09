@@ -39,7 +39,7 @@ function resolve_bond_cid(tag) {
     const stage = tag - 1000;
     const added = era.getAddedCharacters ? era.getAddedCharacters() : [];
     for (const cid of added) {
-      if (cid >= 38 && Number(era0(`cflag:${cid}:9387`)) === stage) {
+      if (cid > 0 && cid < 200 && Number(era0(`cflag:${cid}:9387`)) === stage) {
         return cid;
       }
     }

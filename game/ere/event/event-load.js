@@ -24,6 +24,14 @@ on(
     await era.loadGlobal();
     chara_name_init();
     ex_talentname_init();
+    if (
+      typeof era.getCharactersInTrain === 'function' &&
+      era.getCharactersInTrain().length > 0
+    ) {
+      try {
+        era.endTrain();
+      } catch (_) {}
+    }
 
     if (era_flag.last_load_no === 999) {
       await maounet_mod.maounet();
@@ -58,7 +66,7 @@ on(
       }
       // 读档自愈：清洗旧版按名字误打在同名普通 NPC 身上的 cflag:9387（无首领咒印且该图未生擒）
       const loaded_boss_stage = Number(era.get(`cflag:${cid}:9387`) || 0);
-      if (cid >= 38 && loaded_boss_stage >= 1 && loaded_boss_stage <= 10) {
+      if (cid > 0 && cid < 200 && loaded_boss_stage >= 1 && loaded_boss_stage <= 10) {
         const seal_slot = 360 + loaded_boss_stage;
         const has_seal = (era.get(`talent:${cid}:${seal_slot}`) || 0) !== 0;
         const stage_captured =

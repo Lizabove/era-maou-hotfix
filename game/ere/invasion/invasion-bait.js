@@ -354,6 +354,7 @@ function apply_bait_to_chara(cid, rand = default_rand, force = false) {
   } else if (trait_mode === 2) {
     // 高傲刚强系
     for (let i = 160; i < 180; i += 1) era.set(`talent:${cid}:${i}`, 0);
+    for (let i = 385; i <= 388; i += 1) era.set(`talent:${cid}:${i}`, 0);
     const proud_pool = [161, 163, 164];
     era.set(`talent:${cid}:${proud_pool[rand(proud_pool.length)]}`, 1);
     era.set(`talent:${cid}:12`, 1); // 刚强
@@ -361,6 +362,7 @@ function apply_bait_to_chara(cid, rand = default_rand, force = false) {
   } else if (trait_mode === 3) {
     // 温柔顺从系
     for (let i = 160; i < 180; i += 1) era.set(`talent:${cid}:${i}`, 0);
+    for (let i = 385; i <= 388; i += 1) era.set(`talent:${cid}:${i}`, 0);
     const soft_pool = [160, 162, 173];
     era.set(`talent:${cid}:${soft_pool[rand(soft_pool.length)]}`, 1);
     era.set(`talent:${cid}:13`, 1); // 坦率

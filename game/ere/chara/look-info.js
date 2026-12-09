@@ -136,6 +136,7 @@ const FAMILY_MARRIAGE_PLACE = 1000000000;
 const JOB_RANGE = { start: 200, end: 229 };
 /** 「性格」扫描的素质区间（两段 `FOR … 179` / `… 19`） */
 const PERSONALITY_RANGE = { start: 160, end: 179 };
+const PERSONALITY_EXT_RANGE = { start: 385, end: 389 };
 const PERSONALITY_FALLBACK_RANGE = { start: 10, end: 19 };
 
 /**
@@ -882,7 +883,7 @@ function get_look_info(cid, kind) {
       return '无';
     }
     case KIND.PERSONALITY: {
-      // ：先扫 160..178，全空再扫 10..18；都取最后一个真值档
+      // ：先扫 160..178，全空再扫 385..388（娇蛮/三无/天然/慵懒），再扫 10..18；都取最后一个真值档
       let found = -1;
       for (
         let tc = PERSONALITY_RANGE.start;
@@ -890,6 +891,15 @@ function get_look_info(cid, kind) {
         tc += 1
       ) {
         if (talent(cid, tc)) found = tc;
+      }
+      if (found < 0) {
+        for (
+          let tc = PERSONALITY_EXT_RANGE.start;
+          tc < PERSONALITY_EXT_RANGE.end;
+          tc += 1
+        ) {
+          if (talent(cid, tc)) found = tc;
+        }
       }
       if (found < 0) {
         for (

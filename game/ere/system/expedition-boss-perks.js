@@ -108,10 +108,12 @@ function find_boss_cid_by_stage(stage) {
   // undefined（函数存在但 apis 未注入）⇒ 必须再兜一层 `|| []`，否则 for..of 直接抛
   // `added is not iterable`，把只读查询变成崩溃（_dev/probe-invasion-status 就是因此转红）。
   const added = (era.getAddedCharacters && era.getAddedCharacters()) || [];
+  // 64 席随机勇者槽位包含 1..16 与 41..88，因此此处必须与 page-campaign.js 对齐为 cid > 0 && cid < 200
   // 首选：按权威标记 cflag:9387 匹配，且必须具备对应首领咒印或已首通生擒位掩码（防同名路人误触发，同时兼容真首领改爱称）
   for (const cid of added) {
     if (
-      cid >= 38 &&
+      cid > 0 &&
+      cid < 200 &&
       Number(era.get(`cflag:${cid}:9387`) || 0) === Number(stage) &&
       ((era.get(`talent:${cid}:${seal_slot}`) || 0) !== 0 ||
         is_campaign_boss_captured(stage))
@@ -123,7 +125,8 @@ function find_boss_cid_by_stage(stage) {
   if (is_campaign_boss_captured(stage)) {
     for (const cid of added) {
       if (
-        cid >= 38 &&
+        cid > 0 &&
+        cid < 200 &&
         (era.get(`talent:${cid}:${seal_slot}`) || 0) !== 0 &&
         (era.get(`callname:${cid}:-1`) === meta.name ||
           era.get(`callname:${cid}:-2`) === meta.name)
@@ -155,6 +158,7 @@ function has_expedition_perk(stage, require_fallen = false) {
   }
   if (cid <= 0) return false;
   return (
+    (era.get(`cflag:${cid}:9389`) || 0) === 1 ||
     (era.get(`talent:${cid}:85`) || 0) === 1 ||
     (era.get(`talent:${cid}:76`) || 0) === 1
   );

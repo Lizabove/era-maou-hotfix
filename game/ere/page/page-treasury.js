@@ -1748,7 +1748,7 @@ async function handle_treasury_input(result) {
           title: `将魔王持有的勋章御赐给 ${chara_callname(cid)}（满 10 枚可转职魔界将军/魔导神官，上位/恶堕阶职每枚永久叠加攻防）。`,
         },
       ]),
-      { columns: 2, buttonWidth: 18 },
+      2,
     );
     era.drawLine();
     era.printButton('取消', 999);
@@ -1759,8 +1759,8 @@ async function handle_treasury_input(result) {
     if (master_medals > 1) {
       era.print(`要赐予【${chara_callname(picked)}】几枚勋章？（魔王当前持有 ${master_medals} 枚）`);
       era.printButton('赐予 1 枚', 1);
-      if (master_medals >= 5) era.printButton('赐予 5 枚', 5);
-      if (master_medals >= 10) era.printButton('赐予 10 枚', 10);
+      if (master_medals > 5) era.printButton('赐予 5 枚', 5);
+      if (master_medals > 10) era.printButton('赐予 10 枚', 10);
       era.printButton(`全部赐予（${master_medals} 枚）`, master_medals);
       era.printButton('取消', 0);
       const sel_cnt = Number(await era.input());
@@ -1794,7 +1794,7 @@ async function handle_treasury_input(result) {
         `${s.name}的鲜榨魔乳 ×${s.count}瓶`,
         { title: `取出一瓶【${s.name}的鲜榨魔乳】供魔王或部下饮用。` },
       ]),
-      { columns: 2, buttonWidth: 18 },
+      2,
     );
     era.drawLine();
     era.printButton('取消', 999);
@@ -1819,7 +1819,7 @@ async function handle_treasury_input(result) {
           { title: `饮用 1 瓶【${chosen.name}的鲜榨魔乳】恢复体力与气力。` },
         ];
       }),
-      { columns: 2, buttonWidth: 20 },
+      2,
     );
     era.drawLine();
     era.printButton('取消', 999);

@@ -25,10 +25,18 @@ const GRID_COLUMNS = 24;
  * @param {number} per_line 每行格数
  */
 function print_button_grid(items, per_line) {
-  const width = Math.floor(GRID_COLUMNS / per_line);
-  for (let i = 0; i < items.length; i += per_line) {
+  const raw_cols =
+    typeof per_line === 'object' && per_line !== null
+      ? (per_line.columns ?? per_line.per_line)
+      : per_line;
+  const cols =
+    Number.isFinite(Number(raw_cols)) && Number(raw_cols) >= 1
+      ? Math.floor(Number(raw_cols))
+      : 1;
+  const width = Math.max(1, Math.floor(GRID_COLUMNS / cols));
+  for (let i = 0; i < items.length; i += cols) {
     era.printMultiColumns(
-      items.slice(i, i + per_line).map((item) =>
+      items.slice(i, i + cols).map((item) =>
         Array.isArray(item)
           ? {
               type: 'button',

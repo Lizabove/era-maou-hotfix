@@ -19,6 +19,12 @@ const {
 const { PANEL_ORDER, TURN_ACTIONS } = require('#/data/menu-sections');
 const { target_acc: guide_target_acc } = require('#/system/guide-main');
 const { topic_help } = require('#/utils/hover-help');
+const {
+  MONSTER_CRESTS,
+  NAMED_ICONS,
+  collect_dungeon_troop_races,
+  get_item_icon_path,
+} = require('#/utils/visual-asset-map');
 const ui_bridge = require('#/utils/ui-bridge');
 const { emit_ui } = ui_bridge;
 
@@ -447,6 +453,8 @@ function build_dungeon_dossier_payload(dungeonScan) {
       taxTooltip,
       prestigeTier,
     },
+    legionCrest: MONSTER_CRESTS.demon_legion,
+    troopRaces: collect_dungeon_troop_races(era),
     traps,
     daily: {
       prestige,
@@ -467,10 +475,12 @@ function build_treasury_preview_payload() {
   for (let id = 0; id <= 58; id += 1) {
     const count = era.get(`item:${id}`) || 0;
     if (count > 0) {
+      const name = era.get(`itemname:${id}`) || `道具#${id}`;
       trainItems.push({
         id,
-        name: era.get(`itemname:${id}`) || `道具#${id}`,
+        name,
         count,
+        icon: get_item_icon_path(id, name),
       });
     }
   }
@@ -481,10 +491,12 @@ function build_treasury_preview_payload() {
   for (const id of ringIds) {
     const count = era.get(`item:${id}`) || 0;
     if (count > 0) {
+      const name = era.get(`itemname:${id}`) || `魔导具#${id}`;
       rings.push({
         id,
-        name: era.get(`itemname:${id}`) || `魔导具#${id}`,
+        name,
         count,
+        icon: get_item_icon_path(id, name),
       });
     }
   }
@@ -529,7 +541,9 @@ function build_treasury_preview_payload() {
 
   return {
     essence,
+    essenceIcon: NAMED_ICONS.soul_crystal,
     intelCount,
+    intelIcon: NAMED_ICONS.sealed_letter,
     techLv,
     knowledge,
     trainItems,

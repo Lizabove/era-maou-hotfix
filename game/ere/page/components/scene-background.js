@@ -16,6 +16,9 @@ const SCENE = Object.freeze({
   TRAINING_SUB: 'training_sub',
   TRAINING_LOVE: 'training_love',
   TRAINING_LUST: 'training_lust',
+  PLAY_BATH: 'play_bath',
+  PLAY_OUTDOOR: 'play_outdoor',
+  PLAY_ARENA: 'play_arena',
   BATTLE: 'battle',
   CASTLE: 'castle',
   DUNGEON: 'dungeon',
@@ -47,6 +50,21 @@ const SCENE_CONFIG = Object.freeze({
     image: 'BG_TRAINING_LUST',
     fallback: 'BG_TRAINING',
     opacity: 0.4,
+  },
+  [SCENE.PLAY_BATH]: {
+    image: 'BG_PLAY_BATH',
+    fallback: 'BG_TRAINING',
+    opacity: 0.44,
+  },
+  [SCENE.PLAY_OUTDOOR]: {
+    image: 'BG_PLAY_OUTDOOR',
+    fallback: 'BG_TRAINING',
+    opacity: 0.44,
+  },
+  [SCENE.PLAY_ARENA]: {
+    image: 'BG_PLAY_ARENA',
+    fallback: 'BG_TRAINING',
+    opacity: 0.44,
   },
   [SCENE.BATTLE]: { image: 'BG_BATTLE', opacity: 0.4 },
   [SCENE.CASTLE]: { image: 'BG_CASTLE', opacity: 0.38 },
@@ -105,6 +123,11 @@ function resolve_image_key(config) {
  */
 function resolve_training_scene(target) {
   if (!target || target <= 0) return SCENE.TRAINING;
+  // 最高优先级：特殊 PLAY 真换房间底图（高于原四态心境底图；退出后自动回落原心境）
+  if (era.get(`tequip:${target}:55`)) return SCENE.PLAY_ARENA;
+  if (era.get(`tequip:${target}:58`)) return SCENE.PLAY_BATH;
+  if (era.get(`tequip:${target}:54`)) return SCENE.PLAY_OUTDOOR;
+
   const reb = era.get(`mark:${target}:3`) || 0;
   const lust_talent =
     (era.get(`talent:${target}:76`) || 0) === 1 ||

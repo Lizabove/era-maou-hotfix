@@ -27,6 +27,7 @@ const { MAIN2_TABLE } = require('#/system/cloth-lookup');
 const { get_succubus_essence, add_succubus_essence } = require('#/page/page-treasury');
 const { change_screen } = require('#/page/components/screen-change');
 const { emit_generic_subpage_ui } = require('#/utils/subpage-ui-payload');
+const { MONSTER_CRESTS } = require('#/utils/visual-asset-map');
 const { with_deferred_flush } = require('#/utils/text-style');
 const { log_caught_error } = require('#/utils/safe-catch');
 
@@ -98,6 +99,7 @@ async function isekai_character_detail_menu(preset, rand) {
         emit_generic_subpage_ui({
           subpage: 'isekai-roster',
           title: `异界勇者名册 / ${preset.name}`,
+          bannerCrest: MONSTER_CRESTS.hero_roster,
           quickActions: [{ acc: 999, label: '返回名册', isExit: true }],
         });
       } catch (err) {
@@ -204,6 +206,7 @@ async function isekai_pack_detail_menu(pack, rand) {
         emit_generic_subpage_ui({
           subpage: 'isekai-roster',
           title: `异界名册 / ${pack.name}`,
+          bannerCrest: MONSTER_CRESTS.hero_roster,
           quickActions: [{ acc: 999, label: '返回列表', isExit: true }],
         });
       } catch (err) {
@@ -266,6 +269,7 @@ async function isekai_roster_menu(rand) {
         emit_generic_subpage_ui({
           subpage: 'isekai-roster',
           title: '异界勇者名册',
+          bannerCrest: MONSTER_CRESTS.hero_roster,
           quickActions: [{ acc: 999, label: '返回', isExit: true }],
         });
       } catch (err) {

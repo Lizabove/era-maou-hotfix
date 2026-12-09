@@ -375,9 +375,28 @@ async function execute_command_round(result) {
   _ue_mod.clear_equip_unequip();
   const _ue_cid = era_flag.target;
   const _ue_prev = _ue_mod.is_equip_tool(result) ? (era.get(`tequip:${_ue_cid}:${result}`) || 0) : 0;
+  const _prev_play_room =
+    (era.get(`tequip:${_ue_cid}:55`) ? 4 : 0) |
+    (era.get(`tequip:${_ue_cid}:58`) ? 2 : 0) |
+    (era.get(`tequip:${_ue_cid}:54`) ? 1 : 0);
   const com_result = await com_family.call(result, {
     whenMissing: COM_MISSING,
   });
+  const _next_play_room =
+    (era.get(`tequip:${_ue_cid}:55`) ? 4 : 0) |
+    (era.get(`tequip:${_ue_cid}:58`) ? 2 : 0) |
+    (era.get(`tequip:${_ue_cid}:54`) ? 1 : 0);
+  if (_next_play_room !== _prev_play_room) {
+    try {
+      const {
+        resolve_training_scene,
+        set_scene,
+      } = require('#/page/components/scene-background');
+      set_scene(resolve_training_scene(_ue_cid));
+    } catch (err) {
+      log_caught_error('system/train/train-loop:sync_play_scene', err);
+    }
+  }
   if (com_result && com_result !== COM_MISSING && _ue_prev > 0 && (era.get(`tequip:${_ue_cid}:${result}`) || 0) === 0) {
     _ue_mod.set_equip_unequip(_ue_cid, result, _ue_prev);
   }

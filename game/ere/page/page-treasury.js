@@ -2194,13 +2194,16 @@ function build_treasury_stage_payload() {
   const itemKeys = new Set(era.get('itemkeys') || []);
   const traps = [];
   if ((era.get('item:90') || 0) > 0) {
-    traps.push({ label: `触手生物 ×${era.get('item:90')} 已培育` });
+    traps.push({ id: 90, label: `触手生物 ×${era.get('item:90')} 已培育` });
   }
   for (let id = 59; id <= 89; id += 1) {
     if (!itemKeys.has(id)) continue;
     const cnt = era.get(`item:${id}`) || 0;
     if (cnt > 0) {
-      traps.push({ label: `${era.get(`itemname:${id}`) || `陷阱${id}`} ×${cnt}` });
+      traps.push({
+        id,
+        label: `${era.get(`itemname:${id}`) || `陷阱${id}`} ×${cnt}`,
+      });
     }
   }
   const siege = [];
@@ -2208,6 +2211,7 @@ function build_treasury_stage_payload() {
     const cnt = era.get(`item:${id}`) || 0;
     if (cnt > 0) {
       siege.push({
+        id,
         label: `${era.get(`itemname:${id}`) || `器械${id}`} ×${cnt}`,
         tooltip: '建造后永久驻扎军械库，在侵略与远征中自动生效。',
       });

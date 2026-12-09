@@ -38,6 +38,10 @@
 
 const era = require('#/era-electron');
 const { emit_generic_subpage_ui } = require('#/utils/subpage-ui-payload');
+const {
+  MONSTER_CRESTS,
+  collect_dungeon_troop_races,
+} = require('#/utils/visual-asset-map');
 const { with_deferred_flush } = require('#/utils/text-style');
 const { isekai_roster_menu } = require('#/page/page-isekai-roster');
 const era_flag = require('#/era-utils/era-flag');
@@ -249,7 +253,13 @@ function calc_summon_requirement(template_id, is_monster_guard = true) {
  */
 function show_shop_monster() {
   try {
-    emit_generic_subpage_ui({ subpage: 'summon', title: '魔物召唤祭坛', quickActions: [{ acc: 999, label: '返回据点', isExit: true }] });
+    emit_generic_subpage_ui({
+      subpage: 'summon',
+      title: '魔物召唤祭坛',
+      bannerCrest: MONSTER_CRESTS.demon_legion,
+      troopCards: collect_dungeon_troop_races(era),
+      quickActions: [{ acc: 999, label: '返回据点', isExit: true }],
+    });
   } catch (err) {
     log_caught_error('page/page-monster-shop:ui', err);
   }
@@ -294,6 +304,20 @@ async function monster_shop(rand) {
         emit_generic_subpage_ui({
           subpage: 'summon',
           title: '召唤祭坛 / 魔物与异界名册',
+          crestCards: [
+            {
+              acc: 1,
+              title: '魔物军团祭坛',
+              subtitle: '献祭地下城实兵召唤魔物从者',
+              image: MONSTER_CRESTS.demon_legion,
+            },
+            {
+              acc: 2,
+              title: '异界勇者名册',
+              subtitle: '浏览多 IP 异界勇者与定向召唤',
+              image: MONSTER_CRESTS.hero_roster,
+            },
+          ],
           quickActions: [{ acc: 999, label: '返回据点', isExit: true }],
         });
       } catch (err) {

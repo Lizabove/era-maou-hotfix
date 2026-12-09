@@ -16,6 +16,13 @@ const {
 } = require('#/utils/hub-ui-payload');
 const { get_hero_name_color } = require('#/utils/hero-rarity');
 const { get_look_info } = require('#/chara/look-info');
+const { build_cloth_visual_payload } = require('#/utils/cloth-visual-map');
+const {
+  CAMPAIGN_OVERVIEW_BANNERS,
+  NAMED_ICONS,
+  get_item_icon_path,
+  get_siege_card_path,
+} = require('#/utils/visual-asset-map');
 const { emit_ui } = require('#/utils/ui-bridge');
 
 function format_gold() {
@@ -50,13 +57,15 @@ function collect_shop_owned_summary(mode) {
       if (!itemKeys.has(id)) continue;
       const cnt = era.get(`item:${id}`) || 0;
       if (cnt > 0) {
-        out.push({ id, label: `${era.get(`itemname:${id}`) ?? `陷阱#${id}`} x${cnt}` });
+        const label = `${era.get(`itemname:${id}`) ?? `陷阱#${id}`} x${cnt}`;
+        out.push({ id, label, icon: get_item_icon_path(id, label) });
       }
     }
     for (let id = 300; id < 321; id += 1) {
       const cnt = era.get(`item:${id}`) || 0;
       if (cnt > 0) {
-        out.push({ id, label: `${era.get(`itemname:${id}`) ?? `戒指#${id}`} x${cnt}` });
+        const label = `${era.get(`itemname:${id}`) ?? `戒指#${id}`} x${cnt}`;
+        out.push({ id, label, icon: get_item_icon_path(id, label) });
       }
     }
     return out;
@@ -72,7 +81,11 @@ function collect_shop_owned_summary(mode) {
       const cnt = era.get(`item:${id}`) || 0;
       const mk = Math.min(2, Math.max(0, era.get(`cflag:0:${slot}`) || 0));
       const mkTag = mk === 1 ? ' Mk.II' : mk >= 2 ? ' Mk.III' : '';
-      out.push({ id, label: `${name}${mkTag} (${cnt}/${limit})` });
+      out.push({
+        id,
+        label: `${name}${mkTag} (${cnt}/${limit})`,
+        cardImage: get_siege_card_path(id),
+      });
     }
     return out;
   }
@@ -82,7 +95,11 @@ function collect_shop_owned_summary(mode) {
     const cnt = era.get(`item:${id}`) || 0;
     if (cnt > 0) {
       const name = era.get(`itemname:${id}`) ?? `道具#${id}`;
-      out.push({ id, label: id >= 24 && id !== 37 ? `${name} x${cnt}` : name });
+      out.push({
+        id,
+        label: id >= 24 && id !== 37 ? `${name} x${cnt}` : name,
+        icon: get_item_icon_path(id, name),
+      });
     }
   }
   return out;
@@ -111,11 +128,29 @@ function build_shop_stage_payload(opts = {}) {
     { acc: 996, label: '攻城器械', active: mode === 'siege' },
     { acc: 999, label: '返回据点', isExit: true },
   ];
-  const sections = Array.isArray(opts.sections) ? opts.sections.slice() : [];
+  const enrichShopItem = (item) => {
+    if (!item || typeof item !== 'object') return item;
+    const itemId = item.id !== undefined ? item.id : item.acc;
+    const cardImage = item.cardImage || get_siege_card_path(itemId);
+    const icon = cardImage
+      ? item.icon || ''
+      : item.icon || get_item_icon_path(itemId, item.name);
+    return {
+      ...item,
+      ...(cardImage ? { cardImage } : {}),
+      ...(icon ? { icon } : {}),
+    };
+  };
+  const sections = (Array.isArray(opts.sections) ? opts.sections : []).map(
+    (sec) => ({
+      ...sec,
+      items: Array.isArray(sec?.items) ? sec.items.map(enrichShopItem) : [],
+    }),
+  );
   if (Array.isArray(opts.upgradeItems) && opts.upgradeItems.length > 0) {
     sections.push({
       title: '攻城器械改装升阶',
-      items: opts.upgradeItems,
+      items: opts.upgradeItems.map(enrichShopItem),
     });
   }
   return {
@@ -272,6 +307,7 @@ function build_wardrobe_ui_payload(cid, extra = {}) {
     exBagText: String(extra.exBagText || ''),
     unlockedMain: Number(extra.unlockedMain || 0),
     unlockedSpecial: Number(extra.unlockedSpecial || 0),
+    clothVisual: build_cloth_visual_payload(cid),
     quickActions: [
       { acc: 1, label: '穿戴整齐' },
       { acc: 2, label: '彻底全裸' },
@@ -314,6 +350,17 @@ function emit_generic_subpage_ui(opts = {}) {
     subpage: String(opts.subpage || 'misc'),
     chips,
     quickActions,
+    ...(opts.bannerImage ? { bannerImage: String(opts.bannerImage) } : {}),
+    ...(opts.bannerCrest ? { bannerCrest: String(opts.bannerCrest) } : {}),
+    ...(Array.isArray(opts.crestCards) && opts.crestCards.length > 0
+      ? { crestCards: opts.crestCards }
+      : {}),
+    ...(Array.isArray(opts.troopCards) && opts.troopCards.length > 0
+      ? { troopCards: opts.troopCards }
+      : {}),
+    ...(Array.isArray(opts.campaignGallery) && opts.campaignGallery.length > 0
+      ? { campaignGallery: opts.campaignGallery }
+      : {}),
   };
   emit_ui('scene', {
     mode: 'subpage',
@@ -586,9 +633,18 @@ function build_invasion_ui_payload(opts = {}) {
         { acc: 88, label: '魔界诱饵' },
         { acc: 999, label: '返回据点', isExit: true },
       ];
+  const isHumanFrontline =
+    regions.length === 1 &&
+    (regions[0].label === '侵攻度' || regions[0].label.includes('人间'));
+  const bannerImage = opts.bannerImage
+    ? String(opts.bannerImage)
+    : isHumanFrontline
+      ? CAMPAIGN_OVERVIEW_BANNERS.human_frontline
+      : CAMPAIGN_OVERVIEW_BANNERS.demon_muster;
   return {
     kind: 'invasion',
     title: String(opts.title || '侵略作战'),
+    bannerImage,
     lvCapText: String(opts.lvCapText || ''),
     monsterCount:
       opts.monsterCount !== undefined && opts.monsterCount !== null
@@ -882,9 +938,41 @@ function emit_achievement_stage_ui(data = {}) {
 
 function emit_treasury_stage_ui(data = {}) {
   const sidebar = build_sidebar_payload();
+  const armoryRaw = data.armory || {};
+  const enrichArmoryList = (list, useSiege = false) =>
+    Array.isArray(list)
+      ? list.map((entry) => {
+          if (!entry || typeof entry !== 'object') return entry;
+          if (useSiege) {
+            const cardImage =
+              entry.cardImage || get_siege_card_path(entry.id);
+            return cardImage ? { ...entry, cardImage } : entry;
+          }
+          const icon =
+            entry.icon || get_item_icon_path(entry.id, entry.label);
+          return icon ? { ...entry, icon } : entry;
+        })
+      : [];
+  const trainItems = Array.isArray(data.trainItems)
+    ? data.trainItems.map((it) => {
+        if (!it || typeof it !== 'object') return it;
+        const icon = it.icon || get_item_icon_path(it.id, it.name);
+        return icon ? { ...it, icon } : it;
+      })
+    : [];
   const payload = {
     gold: format_gold(),
     ...data,
+    essenceIcon: data.essenceIcon || NAMED_ICONS.soul_crystal,
+    intelIcon: data.intelIcon || NAMED_ICONS.sealed_letter,
+    trainItems,
+    armory: {
+      ...armoryRaw,
+      weapons: enrichArmoryList(armoryRaw.weapons, false),
+      armors: enrichArmoryList(armoryRaw.armors, false),
+      traps: enrichArmoryList(armoryRaw.traps, false),
+      siege: enrichArmoryList(armoryRaw.siege, true),
+    },
   };
   emit_ui('scene', {
     mode: 'subpage',

@@ -11,6 +11,7 @@ const era_flag = require('#/era-utils/era-flag');
 const { PALAMLV } = require('#/era-utils/palam-level');
 const { chara_callname, chara_name } = require('#/utils/callname-utils');
 const { clothtype_text } = require('#/page/page-clothtype');
+const { build_cloth_visual_payload } = require('#/utils/cloth-visual-map');
 const {
   collect_equip_1_tags,
   collect_equip_2_tags,
@@ -356,6 +357,141 @@ function resolve_modern_tab(comId, fallbackColor) {
   return resolve_category_from_color(fallbackColor);
 }
 
+const ACTIVE_PLAY_SPECS = Object.freeze([
+  {
+    id: 57,
+    key: 'mirror',
+    name: '羞耻（大镜子）PLAY',
+    buff: '露出 / 耻情上升',
+    icon: 'game/res/icons/item_16_mirror.png',
+  },
+  {
+    id: 90,
+    key: 'tentacle',
+    name: '触手调教中',
+    buff: '深渊触须侵蚀',
+    icon: 'game/res/icons/item_90_tentacle.png',
+    overlay: 'game/res/overlay/overlay_tentacle.png',
+  },
+  {
+    id: 53,
+    key: 'crystal',
+    name: '魔导水晶映录中',
+    buff: '露出×1.5 · 屈从×1.5',
+    icon: 'game/res/icons/item_6_crystal_orb.png',
+  },
+  {
+    id: 59,
+    key: 'apron',
+    name: '新妻 PLAY 中',
+    buff: '爱情经验+2',
+    icon: 'game/res/icons/item_19_apron.png',
+  },
+  {
+    id: 58,
+    key: 'bath',
+    name: '浴室 PLAY 中',
+    buff: '温热蒸汽 / 洁净',
+    icon: 'game/res/icons/item_13_bath_mat.png',
+  },
+  {
+    id: 54,
+    key: 'outdoor',
+    name: '野外 PLAY 中',
+    buff: '高露出 / 耻情倍率',
+    icon: 'game/res/icons/item_18_collar.png',
+  },
+  {
+    id: 55,
+    key: 'arena',
+    name: '死斗场 PLAY 中',
+    buff: '众目睽睽 / 魔兽狂潮',
+    icon: 'game/res/icons/item_35_arena_ticket.png',
+  },
+]);
+
+function collect_active_plays(cid) {
+  const plays = [];
+  if (!Number.isInteger(cid) || cid < 0) return plays;
+  for (const spec of ACTIVE_PLAY_SPECS) {
+    if (era.get(`tequip:${cid}:${spec.id}`)) {
+      plays.push({
+        id: spec.id,
+        key: spec.key,
+        name: spec.name,
+        buff: spec.buff,
+        icon: spec.icon,
+        ...(spec.overlay ? { overlay: spec.overlay } : {}),
+      });
+    }
+  }
+  return plays;
+}
+
+/**
+ * Strictly read-only active training equipment / restraint / potion icon specs.
+ * Aligned with `chara-equip-status.js` TEQUIP bits and `asset-manifest.json` icons.
+ */
+const ACTIVE_EQUIP_SPECS = Object.freeze([
+  { id: 21, key: 'aphrodisiac', name: '媚药生效中', kind: 'potion', icon: 'game/res/icons/item_26_aphrodisiac.png' },
+  { id: 22, key: 'diuretic', name: '利尿剂生效中', kind: 'potion', icon: 'game/res/icons/item_27_diuretic.png' },
+  { id: 168, key: 'relaxant', name: '肌肉松弛剂生效中', kind: 'potion', icon: 'game/res/icons/item_46_relaxant.png' },
+  { id: 43, key: 'blindfold', name: '眼罩', kind: 'restraint', icon: 'game/res/icons/item_5_blindfold.png' },
+  { id: 45, key: 'gag', name: '口塞', kind: 'restraint', icon: 'game/res/icons/item_9_gag.png' },
+  { id: 44, key: 'rope', name: '绳子束缚', tentacleName: '触手束缚', kind: 'restraint', icon: 'game/res/icons/item_14_rope.png', tentacleIcon: 'game/res/icons/item_90_tentacle.png' },
+  { id: 47, key: 'bondage', name: '拘束衣', kind: 'restraint', icon: 'game/res/icons/item_23_bondage_suit.png' },
+  { id: 14, key: 'clit_clamp', name: '阴蒂夹', tentacleName: '触手蹂躏阴蒂', kind: 'toy', icon: 'game/res/icons/item_7_clit_clamp.png', tentacleIcon: 'game/res/icons/item_90_tentacle.png' },
+  { id: 15, key: 'nipple_clamp', name: '乳头夹', tentacleName: '触手蹂躏乳头', kind: 'toy', icon: 'game/res/icons/item_8_nipple_clamp.png', tentacleIcon: 'game/res/icons/item_90_tentacle.png' },
+  { id: 16, key: 'milker', name: '榨乳器', tentacleName: '触手榨乳', kind: 'toy', icon: 'game/res/icons/item_17_milker.png', tentacleIcon: 'game/res/icons/item_90_tentacle.png' },
+  { id: 17, key: 'onahole', name: '飞机杯', tentacleName: '触手蹂躏阴茎', kind: 'toy', icon: 'game/res/icons/item_0_vib_gem.png', tentacleIcon: 'game/res/icons/item_90_tentacle.png' },
+  { id: 11, key: 'v_worm', name: '蠕虫', tentacleName: '触手插入', kind: 'toy', icon: 'game/res/icons/item_90_tentacle.png', tentacleIcon: 'game/res/icons/item_90_tentacle.png' },
+  { id: 13, key: 'a_worm', name: '肛门虫', tentacleName: '触手肛门插入', kind: 'toy', icon: 'game/res/icons/item_90_tentacle.png', tentacleIcon: 'game/res/icons/item_90_tentacle.png' },
+  { id: 19, key: 'anal_beads', name: '肛珠', kind: 'toy', icon: 'game/res/icons/item_20_anal_beads.png' },
+  { id: 46, key: 'enema_plug', name: '灌肠+肛门塞', tentacleName: '触手灌肠', kind: 'toy', icon: 'game/res/icons/item_20_anal_beads.png', tentacleIcon: 'game/res/icons/item_90_tentacle.png' },
+  { id: 49, key: 'electrode', name: '肛门电极', kind: 'toy', icon: 'game/res/icons/item_21_electrode.png' },
+  { id: 146, key: 'catheter', name: '尿道导管', kind: 'toy', icon: 'game/res/icons/item_2_vib_wand.png' },
+  { id: 148, key: 'u_vib', name: '尿道振动棒', kind: 'toy', icon: 'game/res/icons/item_2_vib_wand.png' },
+  { id: 163, key: 'nose_hook', name: '鼻钩', kind: 'restraint', icon: 'game/res/icons/item_shackle.png' },
+  { id: 164, key: 'a_vib', name: '肛用振动棒', kind: 'toy', icon: 'game/res/icons/item_2_vib_wand.png' },
+  { id: 165, key: 'a_plug', name: '肛塞', kind: 'toy', icon: 'game/res/icons/item_20_anal_beads.png' },
+  { id: 18, key: 'shower', name: '淋浴', kind: 'scene', icon: 'game/res/icons/item_13_bath_mat.png' },
+  { id: 89, key: 'hound', name: '兽奸 PLAY 中', kind: 'scene', icon: 'game/res/icons/item_22_hound.png' },
+  { id: 98, key: 't_mouth', name: '触手口辱', kind: 'toy', icon: 'game/res/icons/item_90_tentacle.png' },
+]);
+
+function collect_active_equips(cid) {
+  const equips = [];
+  if (!Number.isInteger(cid) || cid < 0) return equips;
+  const tentacleActive = Boolean(era.get(`tequip:${cid}:90`));
+  for (const spec of ACTIVE_EQUIP_SPECS) {
+    if (era.get(`tequip:${cid}:${spec.id}`)) {
+      equips.push({
+        id: spec.id,
+        key: spec.key,
+        name:
+          tentacleActive && spec.tentacleName ? spec.tentacleName : spec.name,
+        kind: spec.kind,
+        icon:
+          tentacleActive && spec.tentacleIcon ? spec.tentacleIcon : spec.icon,
+      });
+    }
+  }
+  if (
+    era.get(`tequip:${cid}:35`) ||
+    era.get(`tequip:${cid}:36`) ||
+    era.get(`tequip:${cid}:37`)
+  ) {
+    equips.push({
+      id: 35,
+      key: 'condom',
+      name: '避孕套使用中',
+      kind: 'potion',
+      icon: 'game/res/icons/item_24_condom.png',
+    });
+  }
+  return equips;
+}
+
 function build_train_status_payload(targetCid) {
   const cid = Number.isInteger(targetCid) ? targetCid : era_flag.target;
   const customFetish = era.get(`cstr:${cid}:7`) || '';
@@ -401,6 +537,9 @@ function build_train_status_payload(targetCid) {
     exCounters: collect_ex_counters(cid),
     sceneTags: collect_equip_2_tags(cid),
     equipTags: collect_equip_1_tags(cid),
+    activePlays: collect_active_plays(cid),
+    activeEquips: collect_active_equips(cid),
+    clothVisual: build_cloth_visual_payload(cid),
     physicalPalam,
     mentalPalam,
     ...(denialPalam ? { denialPalam } : {}),
@@ -507,8 +646,10 @@ module.exports = {
   COLOR_TO_CATEGORY,
   MENTAL_PALAM_IDS,
   PHYSICAL_PALAM_IDS,
+  ACTIVE_PLAY_SPECS,
   build_train_commands_payload,
   build_train_status_payload,
+  collect_active_plays,
   emit_train_commands_ui,
   emit_train_pushdown_watermark,
   emit_train_status_ui,

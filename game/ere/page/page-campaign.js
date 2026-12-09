@@ -28,6 +28,11 @@ const { sort_unique_first, is_non_combatant_wife } = require('#/chara/chara-cate
 const { change_screen } = require('#/page/components/screen-change');
 const { SCENE, with_scene } = require('#/page/components/scene-background');
 const { emit_ui } = require('#/utils/ui-bridge');
+const { emit_generic_subpage_ui } = require('#/utils/subpage-ui-payload');
+const {
+  CAMPAIGN_OVERVIEW_BANNERS,
+  get_campaign_banner_path,
+} = require('#/utils/visual-asset-map');
 const { party_del } = require('#/dungeon/dungeon-party');
 const { chara } = require('#/facade/chara');
 const { ptj_dispatch_state } = require('#/system/bank-ptj');
@@ -1452,6 +1457,34 @@ async function select_campaign() {
     );
     era.printButton('返回', 999, { title: '返回上一级画面。' });
 
+    try {
+      const campaignGallery = Array.from({ length: 10 }, (_, idx) => {
+        const stage = idx + 1;
+        return {
+          stage,
+          acc: stage,
+          name: CAMPAIGN_STAGE_NAMES[stage] || `第 ${stage} 图`,
+          recLv: CAMPAIGN_RECOMMENDED_LV[stage] || stage * 50,
+          unlocked: is_campaign_unlocked(stage),
+          cleared: is_campaign_cleared(stage),
+          image: get_campaign_banner_path(stage),
+        };
+      });
+      emit_generic_subpage_ui({
+        subpage: 'expedition',
+        title: '异界远征 / 十阶梯位面猎场',
+        bannerImage: CAMPAIGN_OVERVIEW_BANNERS.demon_muster,
+        chips: [`已通关 ${cleared_cnt} / 10 图`],
+        quickActions: [
+          { acc: 88, label: '首领图鉴' },
+          { acc: 999, label: '返回', isExit: true },
+        ],
+        campaignGallery,
+      });
+    } catch (err) {
+      log_caught_error('page/page-campaign:select_campaign_ui', err);
+    }
+
     const result = await era.input();
     if (result === 999) {
       return 0;
@@ -2140,6 +2173,10 @@ async function campaign_menu(rand) {
       slot: 'expedition',
       stage: active || 0,
       title: CAMPAIGN_STAGE_NAMES[active] || '',
+      bannerImage:
+        active > 0
+          ? get_campaign_banner_path(active)
+          : CAMPAIGN_OVERVIEW_BANNERS.demon_muster,
     });
     const cleared_cnt = get_cleared_campaign_count();
     if (active > 0) {
@@ -2256,6 +2293,24 @@ async function campaign_menu(rand) {
     era.drawLine();
     era.printButton('返回', 999, { title: '返回上一级画面。' });
 
+    if (active === 0) {
+      try {
+        emit_generic_subpage_ui({
+          subpage: 'expedition',
+          title: '异界远征集结厅',
+          bannerImage: CAMPAIGN_OVERVIEW_BANNERS.demon_muster,
+          chips: [`已通关 ${cleared_cnt} / 10 图`],
+          quickActions: [
+            { acc: 0, label: '选择位面猎场', accent: 'primary' },
+            { acc: 8, label: '首领图鉴' },
+            { acc: 999, label: '返回', isExit: true },
+          ],
+        });
+      } catch (err) {
+        log_caught_error('page/page-campaign:campaign_menu_ui', err);
+      }
+    }
+
     const result = await era.input();
     if (result === 999) {
       return 0;
@@ -2297,7 +2352,12 @@ module.exports = {
       try {
         return await campaign_menu(...args);
       } finally {
-        emit_ui('state', { slot: 'expedition', stage: 0, title: '' });
+        emit_ui('state', {
+          slot: 'expedition',
+          stage: 0,
+          title: '',
+          bannerImage: '',
+        });
       }
     }),
   campaign_name_family,

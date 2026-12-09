@@ -1,19 +1,19 @@
 {
   "schema": 1,
-  "version": 1003000,
+  "version": 1003001,
   "patchRev": 0,
-  "versionName": "1.3.0",
+  "versionName": "1.3.1",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-09T08:12:42.084Z",
+  "publishedAt": "2026-12-09T09:30:44.509Z",
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/4bc6048788e4ea43bed2f8256b5b23f73a4ba589/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@4bc6048788e4ea43bed2f8256b5b23f73a4ba589/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/2d24101d9cd92c69d9a2dd5af022741c8be0a701/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@2d24101d9cd92c69d9a2dd5af022741c8be0a701/game"
   ],
   "gameUpdateZip": {
-    "sha256": "443f731314ec059374774d7789319ddd52691f7c53a08be28dba310af5508bec",
-    "size": 10591440,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.3.0/maou-redux-game-update.zip"
+    "sha256": "dd45d94d0c6e0e9f921dc749ebc6ff00232d66a78af15caefc68ef2f2b5c4e5b",
+    "size": 10591763,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.3.1/maou-redux-game-update.zip"
   },
   "engineAsar": {
     "sha256": "1aa11c965246babebe0964f98dd6dee998581d68be124242e569deebc25177da",
@@ -920,24 +920,24 @@
       "size": 170726
     },
     "ere/kojo/kojo-k16-pious.js": {
-      "sha256": "cc56e87c70c0c2b504cc0c4f8de5c8300ea3e8dcc92ae044d6d46ac02707e90d",
-      "size": 518039
+      "sha256": "f1d76bff43448a4f1a20301d4c871212ee945648da7fb64fde2be96fef46d1cb",
+      "size": 518243
     },
     "ere/kojo/kojo-k16-thicken.js": {
       "sha256": "8fd0285641493a8f0cac089457f1a7d1ccb725cb6fc540fa93f66428e799cc44",
       "size": 168277
     },
     "ere/kojo/kojo-k17-haughty.js": {
-      "sha256": "ef82cbb869462a81819c13eaa1cf4f9440b0a3d76ba73566a736659777c45c39",
-      "size": 488578
+      "sha256": "81a3f069aef0a67677dd90c158a897dad100ed0bb5e6a1952707a938350b2775",
+      "size": 488580
     },
     "ere/kojo/kojo-k17-thicken.js": {
       "sha256": "e62e980db532e83fe9f125e13d1f6ce788ed969c774f7c99a5085099a011a543",
       "size": 164846
     },
     "ere/kojo/kojo-k18-obsessed.js": {
-      "sha256": "382bb55aa186eda7952bb502d5826b5d001c5da2f3efe6d452aa2f92febe23f6",
-      "size": 567547
+      "sha256": "5c43f2253139fd0ae91bbc5ca385fe5541b98f141378794c3ad8f37b1039f482",
+      "size": 567549
     },
     "ere/kojo/kojo-k18-thicken.js": {
       "sha256": "15e3a17c04159d2ceb540c7796380c85dbc363f1df89610479f376e08ff6d4fc",
@@ -960,20 +960,20 @@
       "size": 624954
     },
     "ere/kojo/kojo-k20-tsundere.js": {
-      "sha256": "f3756e214512c3ef202de93a7c3b8352162ad45b3c36f2b837fbce1a2419c773",
-      "size": 333446
+      "sha256": "6a25341eb05dea7276dc31ffd9f92ac1347c74f79e9cadbbe5eebb00a46846c5",
+      "size": 333448
     },
     "ere/kojo/kojo-k21-kuudere.js": {
-      "sha256": "3086480b614fdac311d6a8b5d748aca859fc2f480b0c7ef0e60c8ab6d71b2657",
-      "size": 498788
+      "sha256": "43eba7421c3883e46e3cea42a96e7093d45672901c842f0976e0fa3d8a2479cb",
+      "size": 498790
     },
     "ere/kojo/kojo-k22-genki.js": {
-      "sha256": "f6fa3ce425a0397c8560eddafd0efbcdf34fd6e01cda149b77852a1fb3d20d2f",
-      "size": 388946
+      "sha256": "aa2b8dff6065fa007d3ea3a6920388e447a7b99c0f23c48193d2d650f80e708e",
+      "size": 389151
     },
     "ere/kojo/kojo-k23-lazy.js": {
-      "sha256": "a10cccd44d71a5ea71edf6dfa114d833391adc95c8c9670a43d86ebc36aa86c1",
-      "size": 404626
+      "sha256": "5b3ef3bd542d980d29dc152fb05c41e045b1b3349b3d0574d3c5bb44a20b1722",
+      "size": 404628
     },
     "ere/kojo/kojo-k3-noble.js": {
       "sha256": "9787b627140a5ec6a9d8c06c39a2dadc4eddbf1ee8f0ccd923788c12c0dc1191",
@@ -984,8 +984,8 @@
       "size": 151379
     },
     "ere/kojo/kojo-k34-double.js": {
-      "sha256": "e83f0de56141e76a033b7e32d898948d9c4b19d5b3c755d308936047e23e40d9",
-      "size": 490197
+      "sha256": "d91c37b0ac3bf864a5afd91fae5f7f442318bf9ce005324bb7d5a6f049eb8f4e",
+      "size": 490199
     },
     "ere/kojo/kojo-k34-setpieces.js": {
       "sha256": "edd43482da2352e826fcdf3d11c128dc40579abd34821a466257379f03e77ade",
@@ -1060,8 +1060,8 @@
       "size": 183084
     },
     "ere/kojo/kojo-k901-qiong.js": {
-      "sha256": "66c5efadf2c9d46c791e84470c71118a2ccf97e4a778449ee939561e077dfc60",
-      "size": 516104
+      "sha256": "84801493e6be094eaab368fc7fd89ccdf9d30f76944b738eda51825a9c8f8631",
+      "size": 516106
     },
     "ere/kojo/kojo-k901-setpieces.js": {
       "sha256": "902d47b3fc43d1bfd4c381b10a8675a1e3314ffbf0f33e98b56cf6e754ba63cb",
@@ -1072,8 +1072,8 @@
       "size": 204524
     },
     "ere/kojo/kojo-k902-princeth.js": {
-      "sha256": "cde6fef0566887bf638b61ae16a1568957e2881297f4b7070c96d5d6ebfe6323",
-      "size": 612459
+      "sha256": "9dcf9999328fe4ee2677abe989faa90050523ceac9a430dd6cb7c0b8251e0ee7",
+      "size": 612461
     },
     "ere/kojo/kojo-k902-setpieces.js": {
       "sha256": "69a4e5370cbc229c4d26c830370f4d7b611aa6e9beec85ad13332ea985d45ad6",
@@ -1108,12 +1108,12 @@
       "size": 3014
     },
     "ere/kojo/kojo-k905-lulum.js": {
-      "sha256": "886f09224ba86c3d9020f510e7b7b4687df9df7a05c18e0bba7d3f8f07150d62",
-      "size": 689113
+      "sha256": "62190d1c7dda02bf5277b1623479753b35cbd0a21c7955a6c3fccbd45fdd09d7",
+      "size": 689115
     },
     "ere/kojo/kojo-k905-setpieces.js": {
-      "sha256": "6f208b7651ea956868530b29f04f6a982a2096110bc54f3e0ae5ce8d06a0691c",
-      "size": 7518
+      "sha256": "c415ce118827e99c54e3aad98442c7b4a303b9904541a89aecfc63d090929578",
+      "size": 7550
     },
     "ere/kojo/kojo-k905-thicken.js": {
       "sha256": "8377dcb1ade72bc5225d5dbe85375d7a7d23bf949a4891abdc71f8ef7c372984",
@@ -1204,8 +1204,8 @@
       "size": 52853
     },
     "ere/kojo/kojo-text.js": {
-      "sha256": "a93264daf1d67dba881ec23b1c0af893a018b167da3c76c4e832328c5aa94d48",
-      "size": 15205
+      "sha256": "465fafb4ff4e4c5600afc9c1be2ee66ca6a4d6330690a40b2552d7a9c1027e67",
+      "size": 15780
     },
     "ere/kojo/kojo-urethra-unequip.js": {
       "sha256": "58e6f49f56e2e6c964deebd00da63795180303bb4bdce6c0266cbcfafdd2f40a",
@@ -1764,8 +1764,8 @@
       "size": 4885
     },
     "ere/system/train/com-advanced.js": {
-      "sha256": "42f48376c33e340dab2e243452d52a198cea77e28d7bcd3e753d98f6732ae11e",
-      "size": 127985
+      "sha256": "914d26ee28faedfd23ec9d5720b63ba305e53387892cc48cd80064da1c4fefb9",
+      "size": 127680
     },
     "ere/system/train/com-analsex.js": {
       "sha256": "1a46fc70df156bcefa4277fbc745e27b78d55c2a42eeb142a898895e1878d77d",
@@ -1780,8 +1780,8 @@
       "size": 75618
     },
     "ere/system/train/com-caress.js": {
-      "sha256": "1f0b972c3403e1df482af9fedc4dbd8090abcfba7b33ebd447ea58ccc50a4b33",
-      "size": 155990
+      "sha256": "cd5b634384b55eba10fb1a5c930e7989d0e583f02649679d6ae2de3872acf959",
+      "size": 155604
     },
     "ere/system/train/com-cloth.js": {
       "sha256": "a906e66f70706475605adf3ceee7673936b7a56730c1dd344c9377bd18ab6ca2",
@@ -3192,8 +3192,8 @@
       "size": 23655
     },
     "yml/GameBase.yml": {
-      "sha256": "02385ff143d70fac30e39116208cd3834c8a3bed94451e7ccf60138b9bb8daa9",
-      "size": 74423
+      "sha256": "dce703a767ebb1eb3391eeb4fd9288dd8b0db6278e8389c5a9c55a6f8359b104",
+      "size": 74896
     },
     "yml/Global.yml": {
       "sha256": "8c3a6a9cf0e09931b87e6d5e3b2b4104769d129dd16db182fda2135810f87fb0",

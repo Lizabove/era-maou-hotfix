@@ -91,7 +91,7 @@ function select_setpiece(target, com) {
   if (com === 0 && (era.get(`cflag:${CID}:1000`) || 0) === 0 && !has_bit(SETPIECES.first_caress.bit)) {
     return SETPIECES.first_caress;
   }
-  if (com === 6 && (era.get(`talent:${CID}:85`) || 0) === 0 && (era.get(`cflag:${CID}:1006`) || 0) === 0 && !has_bit(SETPIECES.first_kiss.bit)) {
+  if (com === 6 && (era.get(`talent:${CID}:85`) || 0) === 0 && (era.get(`cflag:${CID}:1006`) || 0) === 0 && Boolean(era.get('tflag:13')) && !has_bit(SETPIECES.first_kiss.bit)) {
     return SETPIECES.first_kiss;
   }
   if (era_flag.prevcom === 6 && com === 0 && !has_bit(SETPIECES.combo_kiss_to_caress.bit)) {

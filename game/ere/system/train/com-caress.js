@@ -1803,15 +1803,9 @@ async function com6() {
   if (talent(85) && era_flag.assiplay === 0) {
     love_e += 2;
   }
-  // 初吻判定：CFLAG:16 === -1（未初吻），或此前仅对调教者做过口交/侍奉（CFLAG:16 为 101/201/301/401 且对象为当前调教者）但从未真正嘴唇接吻过（CFLAG:307 === 0）
-  const cur_kiss_code = era.get(`cflag:${target}:16`) || 0;
-  const cur_kiss_partner = era.get(`cstr:${target}:4`) || '';
-  const never_lip_kissed =
-    (era.get(`cflag:${target}:307`) || 0) === 0 &&
-    ((cur_kiss_code === 0 && !cur_kiss_partner && target >= 17) ||
-      ([101, 201, 301, 401].includes(cur_kiss_code) &&
-        (!cur_kiss_partner || cur_kiss_partner === chara_callname(player))));
-  if (cur_kiss_code === -1 || never_lip_kissed) {
+  // 初吻判定：严格仅在 CFLAG:16 === -1（未初吻）时成立；
+  // 若初吻已献给肛门(401)/阴茎(201)/秘处(301)/其他部位(101)或怪物/野狗/触手，绝不覆写为嘴唇(1)也不置 tflag:13
+  if ((era.get(`cflag:${target}:16`) || 0) === -1) {
     era.set('tflag:13', 1); // 初吻
     era.set(`cflag:${target}:16`, 1);
     era.set(`cstr:${target}:4`, chara_callname(player)); // CSTR:4 = 初吻对象名

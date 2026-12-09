@@ -250,6 +250,16 @@ function mark_first_played() {
 function resolve_first_pool(first, cid, com_id, tier_opt) {
   if (!first) return null;
   const id = cid > 0 ? cid : era_flag.target || 0;
+  // COM6（接吻）与 COM128（正常位・接吻）的初回池包含「初吻」专用台词：
+  // 若初吻早已在别处（如肛门/阴茎/秘处/怪物/野狗/触手等）失去（tflag:13 未置位且 cflag:16 !== -1），
+  // 直接返回 null 回落常规接吻档位池，避免初吻已失仍播「初吻」口上。
+  if ((com_id === 6 || com_id === 128) && id > 0) {
+    const firstKissTriggered = Boolean(era.get('tflag:13'));
+    const kissCode = era.get(`cflag:${id}:16`);
+    if (!firstKissTriggered && kissCode !== -1) {
+      return null;
+    }
+  }
   const tier = typeof tier_opt === 'number' ? tier_opt : pick_tier_of(id);
   const pick = (pool) => {
     if (Array.isArray(pool) && pool.length > 0) {

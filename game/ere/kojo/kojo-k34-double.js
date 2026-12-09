@@ -258,8 +258,8 @@ on('EVENTTRAIN', async () => {
     if (chara(target).train.初吻对象 == -1) {
       chara(target).train.初吻对象 = 1;
       chara(target).train.初吻对象名 = era.get('callname:0:-1') || '你';
+      game.train.初吻与自我口上 = 1;
     }
-    game.train.初吻与自我口上 = 1;
     return 0;
   }
   if (era0('talent:34:76') && pf('k34淫初见') === 0) {

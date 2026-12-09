@@ -302,12 +302,14 @@ on('EVENTTRAIN', async () => {
   }
   if (kojo.初调教 < 7 && era0(`talent:${target}:85`) === 1) {
     await era.printAndWait('她澄澈而坚定地仰望着你，抬手摘下胸前旧日的徽记。「旧约既已放手，便不再回头……如今满心满眼，唯有魔王大人一人♥」');
-    await era.printAndWait('她踮起脚尖，双手轻捧住你的脸颊，郑重印上温软的初吻。「魔王大人，请收下我的初吻，让我留在您身畔侍奉吧♥」');
     if (chara(target).train.初吻对象 == -1) {
+      await era.printAndWait('她踮起脚尖，双手轻捧住你的脸颊，郑重印上温软的初吻。「魔王大人，请收下我的初吻，让我留在您身畔侍奉吧♥」');
       chara(target).train.初吻对象 = 1;
       chara(target).train.初吻对象名 = era.get('callname:0:-1') || '你';
+      game.train.初吻与自我口上 = 1;
+    } else {
+      await era.printAndWait('她踮起脚尖，双手轻捧住你的脸颊，郑重印上温软的一吻。「魔王大人，请收下这一吻，让我留在您身畔侍奉吧♥」');
     }
-    game.train.初吻与自我口上 = 1;
     kojo.初调教 = 7;
     return 0;
   }

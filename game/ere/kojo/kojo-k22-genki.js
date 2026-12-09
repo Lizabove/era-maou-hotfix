@@ -298,14 +298,18 @@ on('EVENTTRAIN', async () => {
     await era.printAndWait(
       '「那个，魔王大人，我抱着枕头想了一整个晚上才弄明白，我根本不是被困在这里，我是真的好喜欢好喜欢你♥」',
     );
-    await era.printAndWait(
-      '「既然想通了就不藏着掖着啦！啾♥ 把初吻和真心话一块儿送给你，以后请一直留我在身边吧♥」',
-    );
     if (chara(target).train.初吻对象 == -1) {
+      await era.printAndWait(
+        '「既然想通了就不藏着掖着啦！啾♥ 把初吻和真心话一块儿送给你，以后请一直留我在身边吧♥」',
+      );
       chara(target).train.初吻对象 = 1;
       chara(target).train.初吻对象名 = era.get('callname:0:-1') || '你';
+      game.train.初吻与自我口上 = 1;
+    } else {
+      await era.printAndWait(
+        '「既然想通了就不藏着掖着啦！啾♥ 把这一吻和真心话一块儿送给你，以后请一直留我在身边吧♥」',
+      );
     }
-    game.train.初吻与自我口上 = 1;
     kojo.初调教 = 7;
     return 0;
   }

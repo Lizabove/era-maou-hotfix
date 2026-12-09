@@ -2529,16 +2529,9 @@ function after128() {
   const mouth = stain(cid, 0) | stain(player, 0);
   era.set(`stain:${cid}:0`, mouth);
   era.set(`stain:${player}:0`, mouth);
-  // 正常位・接吻同步初吻判定与主人接吻计数（与 com6 对齐）
-  const cur_kiss_code = era.get(`cflag:${cid}:16`) || 0;
-  const cur_kiss_partner = era.get(`cstr:${cid}:4`) || "";
-  const never_lip_kissed =
-    (era.get(`cflag:${cid}:307`) || 0) === 0 &&
-    ((cur_kiss_code === 0 && !cur_kiss_partner && cid >= 17) ||
-      ([101, 201, 301, 401].includes(cur_kiss_code) &&
-        (!cur_kiss_partner || cur_kiss_partner === player_name())));
-  if (cur_kiss_code === -1 || never_lip_kissed) {
-    era.set("tflag:13", 1); // 初吻
+  // 正常位・接吻同步初吻判定与主人接吻计数（与 com6 对齐：严格仅在 CFLAG:16 === -1 时成立，绝不覆写已有初吻部位）
+  if ((era.get(`cflag:${cid}:16`) || 0) === -1) {
+    era.set('tflag:13', 1); // 初吻
     era.set(`cflag:${cid}:16`, 1);
     era.set(`cstr:${cid}:4`, player_name());
   }

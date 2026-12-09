@@ -6154,8 +6154,8 @@ on('EVENTTRAIN', async () => {
     if (chara(target).train.初吻对象 == -1) {
       chara(target).train.初吻对象 = 1;
       chara(target).train.初吻对象名 = master_name;
+      game.train.初吻与自我口上 = 1;
     }
-    game.train.初吻与自我口上 = 1;
     kojo.初调教 = 7;
     return 1;
   }

@@ -1,25 +1,25 @@
 {
   "schema": 1,
-  "version": 1002012,
+  "version": 1003000,
   "patchRev": 0,
-  "versionName": "1.2.12",
+  "versionName": "1.3.0",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-09T00:51:59.496Z",
+  "publishedAt": "2026-12-09T08:12:42.084Z",
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/05b263a5e5bf57cbd9185a93a9e8cfd28fe6ddb6/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@05b263a5e5bf57cbd9185a93a9e8cfd28fe6ddb6/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/4bc6048788e4ea43bed2f8256b5b23f73a4ba589/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@4bc6048788e4ea43bed2f8256b5b23f73a4ba589/game"
   ],
   "gameUpdateZip": {
-    "sha256": "1302b16b82441985cfa83a6fefdd40bc63a81d4eb164a13862d0a81183e4d988",
-    "size": 10580508,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.12/maou-redux-game-update.zip"
+    "sha256": "443f731314ec059374774d7789319ddd52691f7c53a08be28dba310af5508bec",
+    "size": 10591440,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.3.0/maou-redux-game-update.zip"
   },
   "engineAsar": {
-    "sha256": "cd29c3d67a93f5a5adbd66be23c7a321a95e5b047d86f172cae624219caa1d84",
-    "size": 60787653,
+    "sha256": "1aa11c965246babebe0964f98dd6dee998581d68be124242e569deebc25177da",
+    "size": 60894131,
     "urls": [
-      "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.2.12/app.asar"
+      "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.3.0/app.asar"
     ]
   },
   "files": {
@@ -1300,16 +1300,16 @@
       "size": 4793
     },
     "ere/page/components/music-tracks.js": {
-      "sha256": "7abf843cfd84f6ecd77d3922bce40edea8541c478fa10b941ecd36bf7cef37e6",
-      "size": 6259
+      "sha256": "16bfa6d9b1432966163aab95053cf668c9b0ca4037378013dae114156b884ea5",
+      "size": 6349
     },
     "ere/page/components/scene-background.js": {
-      "sha256": "f5ce25df8e35ff4278c3bd89f90412d27616bdb3b775563e7247c11c077f1050",
-      "size": 6927
+      "sha256": "901f9f195fa6f7cc98279012c411bd78cd07027ab37113e55dfd5ee9c31836fc",
+      "size": 7641
     },
     "ere/page/components/scene-music.js": {
-      "sha256": "dfb3b17eba4ff4ad84d9d4c32a615acb4c104d66aade2ce24048e9396a03e2f3",
-      "size": 4986
+      "sha256": "6b53ccb4e7c70705b164a1e7dae85fbd67dd70eaca1109a45206cc246a2601ed",
+      "size": 5041
     },
     "ere/page/components/screen-change.js": {
       "sha256": "27a3ef4bf8cf9fb92676d2f0bc9c23d5590f37ccdddb970291ddca67fa0d9e51",
@@ -1384,8 +1384,8 @@
       "size": 10341
     },
     "ere/page/page-campaign.js": {
-      "sha256": "4aac33aa131d11cc6544cda5e515803af6c438c05cf161401b49fb558dc57f97",
-      "size": 93051
+      "sha256": "4472330d734c83f18405fdc509cfe0641a013a4902a77b5ff77acf3e7491b850",
+      "size": 94997
     },
     "ere/page/page-chara-info-show.js": {
       "sha256": "086e51bb2be3625507be284bb57c899534477cd18e4b442e0d9e09afc4dc09a7",
@@ -1456,8 +1456,8 @@
       "size": 240489
     },
     "ere/page/page-isekai-roster.js": {
-      "sha256": "71fdc91a66870e300e9b3b5cb7951ee87fae4d60353b303b988dc8858918016a",
-      "size": 12290
+      "sha256": "d45d13cd42141bd8d297e76a539a05fb6fb9400256815b719cd511e83f2880ce",
+      "size": 12507
     },
     "ere/page/page-item-shop.js": {
       "sha256": "671bceae46f103b7fef2fd7fc287753009127d41e146b945d811a4e6ed81f831",
@@ -1480,8 +1480,8 @@
       "size": 30568
     },
     "ere/page/page-monster-shop.js": {
-      "sha256": "1e97bfffd3a901d5044a810b8f0a21f53bfe41e15f924d6c825204b8dd8f2cb3",
-      "size": 32927
+      "sha256": "517fbc71c42b55762bd0f17b74deef3c5d562b1bd473d0688ce2916f498e6e7f",
+      "size": 33607
     },
     "ere/page/page-newgame-plus.js": {
       "sha256": "3c43f9679ba8fd76eacd027e3662e3eda16270ff7ce22acfe328d40d58e5fc65",
@@ -1528,8 +1528,8 @@
       "size": 21950
     },
     "ere/page/page-treasury.js": {
-      "sha256": "e705df91ade442a84f5999f342bb9f0d5f99c4978bcbba95ccff2cabef4e38b1",
-      "size": 92003
+      "sha256": "658cbcd128358dea29722cc8f61d0245e3252a35b06002bc1e115c980bc39bd0",
+      "size": 92050
     },
     "ere/page/page-tutorial.js": {
       "sha256": "691d282733698362a842a740bb4f267c96c70f3be329e745e5af2f3d0cb850b0",
@@ -1948,8 +1948,8 @@
       "size": 6149
     },
     "ere/system/train/train-loop.js": {
-      "sha256": "e62552707d27d39bf5fd6d0cfd9c993a6283afe8782abb37c461771f2787852c",
-      "size": 39654
+      "sha256": "e35d79875f77dfb7602b04586ea40138686f16527e2fea28706a12a1d34af737",
+      "size": 40321
     },
     "ere/system/train/train-menu-order.js": {
       "sha256": "a2380051d7798fcefdc00f5cc0c5fc6c7263a9a6dfc1633678e21c9f97aa053d",
@@ -2011,6 +2011,10 @@
       "sha256": "4acd3085634e8fb2bef4ef858c51ecb814a4a7e6b22eed844946306d8fe49621",
       "size": 3293
     },
+    "ere/utils/cloth-visual-map.js": {
+      "sha256": "7420b7b5b5ef3d723414fd81a49d1d2dfedc52e71dfbf0a368e2467709c840a8",
+      "size": 8419
+    },
     "ere/utils/display-width.js": {
       "sha256": "de0435b5d364e48564635ded82a6a2489c65d75ff3420db07e7215bc1ff2ffb6",
       "size": 4103
@@ -2028,8 +2032,8 @@
       "size": 9817
     },
     "ere/utils/hub-ui-payload.js": {
-      "sha256": "d8b999e50d221c0138231e1dc7ffb5a180389ac66fadbe944b7832e0702b5fda",
-      "size": 24842
+      "sha256": "56f2a637e99b89d23ef1f987d59291152d73956bd40e9ababbdd00e279044d52",
+      "size": 25284
     },
     "ere/utils/input-text.js": {
       "sha256": "f35b857a8fef8235098727a7d02ee1433dd87665d1d3fd2dc96688bb659cc1ce",
@@ -2040,8 +2044,8 @@
       "size": 2482
     },
     "ere/utils/subpage-ui-payload.js": {
-      "sha256": "934d5aac1c497fdbcc3ae014119f6aa277ba915372b218627f6a041f0fe31063",
-      "size": 31112
+      "sha256": "8e1fc11aa783b18acce75a2c41d96dcfd3065364b8a43a9743156f00dd725be6",
+      "size": 34352
     },
     "ere/utils/text-audit.js": {
       "sha256": "a86660537a873bd1efba4a99e2359396332ae42c902f004110bc6414dc53e6bf",
@@ -2052,12 +2056,16 @@
       "size": 52893
     },
     "ere/utils/train-ui-payload.js": {
-      "sha256": "43d5878f55a18125f8ee57f98d8344a3ef5fca94ae086a02aca7b4abab08dd15",
-      "size": 16465
+      "sha256": "e79a1ddf1d6031221b620b47755bb0224f8a21366cb008247a3d68593b89ea7c",
+      "size": 22802
     },
     "ere/utils/ui-bridge.js": {
       "sha256": "e5aa90b7d92d66dd54b12b3770aea9a0c70a74d08ff131db5e43d4a0f5dd32b0",
       "size": 1294
+    },
+    "ere/utils/visual-asset-map.js": {
+      "sha256": "75337cbd7615e99c232c2dad0374259dae672308973046d7a15c917a33343dd8",
+      "size": 10809
     },
     "hot-update.json": {
       "sha256": "b31118fd35d299a72a0871d88c6c01c19ae3ef5dea24ef8f75fa8fc3a73926dd",
@@ -2092,8 +2100,8 @@
       "size": 118
     },
     "res/background/background.csv": {
-      "sha256": "58784797f6449643d845a0f8e1d672eeae1f095ad60442899dbd6bb0ba151d2e",
-      "size": 584
+      "sha256": "d921a6daa0a7039c23b1b1424a5e999cc12492936f00e1ee1b22f137afc926e0",
+      "size": 682
     },
     "res/background/bg_atelier.png": {
       "sha256": "073d2c86e6953eee38f6a276f3a00256ee885033609958c967086af1a9e380d6",
@@ -2147,6 +2155,18 @@
       "sha256": "e230f7e4ec262132730e2e8669c733d24b04b1886f89589c24eec95a268e9d26",
       "size": 1833556
     },
+    "res/background/bg_play_arena.jpg": {
+      "sha256": "92cdf5556095c35a76d75994ece346c976b4978d189dcf968efa7c8dcd526faa",
+      "size": 319840
+    },
+    "res/background/bg_play_bath.jpg": {
+      "sha256": "409d8b7bde009a5d8cd5cbc65f9e3de515d5792f613f7a047c53cd0425166a39",
+      "size": 320083
+    },
+    "res/background/bg_play_outdoor.jpg": {
+      "sha256": "454909f72540761225485f31c0bb177a8954b1c5fdb0259db0ac69c66b0e0772",
+      "size": 303168
+    },
     "res/background/bg_quest.png": {
       "sha256": "a7cefa24279437f17e4caace56dad0a233d81fe683f3382c5c2e42a747dde1ef",
       "size": 2095724
@@ -2171,9 +2191,401 @@
       "sha256": "44c13249602ebc30ee785885eb15d8bdd80a269ab33c92816c3ec605230306a7",
       "size": 2126377
     },
+    "res/campaign/campaign_00_demon_muster.jpg": {
+      "sha256": "8d1a03f74963344a06cd3ff03e087abf6065e318c55291b07b55036245076dec",
+      "size": 190325
+    },
+    "res/campaign/campaign_00_human_frontline.jpg": {
+      "sha256": "826bf08d9e52ad55fd896f77832af7010886f0847ae18f91c829b36e72f3b13c",
+      "size": 164227
+    },
+    "res/campaign/campaign_01_crimson_woods.jpg": {
+      "sha256": "94573b270723320addb4a023ec122a99d31f18c56da6b3bf8e94e0056c59ab5b",
+      "size": 195969
+    },
+    "res/campaign/campaign_02_silverwing_abbey.jpg": {
+      "sha256": "ed1f2981bd611c2f93d15d9f8abadcdd1bd469a185042e2399b52122148f0533",
+      "size": 172007
+    },
+    "res/campaign/campaign_03_golden_sands.jpg": {
+      "sha256": "0e22036f443fbe111a560a02b2bf3b8e452b76969002129a7bede3831a23f89b",
+      "size": 183802
+    },
+    "res/campaign/campaign_04_starlight_tower.jpg": {
+      "sha256": "46c392ecb78a0e5e50895a2b85cb88ff118bedb918a173442a13dba309ccf7a8",
+      "size": 179468
+    },
+    "res/campaign/campaign_05_ancient_tree.jpg": {
+      "sha256": "31f0535284ac4a3063861f9970e168e32a91a114d043b8944f61da8b99e7a05e",
+      "size": 196358
+    },
+    "res/campaign/campaign_06_siren_coral.jpg": {
+      "sha256": "79469732586417a7038bf17e6b9b14aae002423149fc0cffe05b12a9c7d9c3c1",
+      "size": 190342
+    },
+    "res/campaign/campaign_07_ravencroft_keep.jpg": {
+      "sha256": "6e5d03a4c258021cc74cf05bd403655ad965f6bf7091a4d5847bb4cf2c2a49b1",
+      "size": 163744
+    },
+    "res/campaign/campaign_08_dragonspine_fort.jpg": {
+      "sha256": "0ed7144e8bb621287667302ea8fba211dd2a56070b82927c4c74a7a1d519e72a",
+      "size": 215074
+    },
+    "res/campaign/campaign_09_celestial_citadel.jpg": {
+      "sha256": "666bfa5e32e53bb17a638f8aae30e66fcfe92e439fbb83a695751a5bc22d7954",
+      "size": 205758
+    },
+    "res/campaign/campaign_10_astral_valhalla.jpg": {
+      "sha256": "c14c0bedd8a92950c73231ad1ab05da1aaadc957bb700df66c31d56cc875dfef",
+      "size": 232663
+    },
+    "res/clothes/cloth_academy.jpg": {
+      "sha256": "582193124c156f311514192d02892d515e50436a971eb1dcb411b91f6a299392",
+      "size": 108410
+    },
+    "res/clothes/cloth_adventurer.jpg": {
+      "sha256": "25c66b26c049a385dc187be3957cd4db27408e1c483008b28887713924e3bfed",
+      "size": 113882
+    },
+    "res/clothes/cloth_bondage.jpg": {
+      "sha256": "af961314f53eda5c27fe89ac2efaa18fd3643781e06c6a0f36c735460b2618d2",
+      "size": 113614
+    },
+    "res/clothes/cloth_bunny.jpg": {
+      "sha256": "28eaef7641fe030e5ed4fc39096bb10d19e3cb86fb4e7704d59f0f93b7b1dacb",
+      "size": 103604
+    },
+    "res/clothes/cloth_casual.jpg": {
+      "sha256": "31b8c72949f560784c608c9749c83c3278cfd8ea07f41a1870c1b1f817c968f5",
+      "size": 111390
+    },
+    "res/clothes/cloth_celestial.jpg": {
+      "sha256": "784145a3c13976f864e8ee7707ed5f09281693ee4d0e4e0c90517bebe042427d",
+      "size": 129079
+    },
+    "res/clothes/cloth_chaos_armor.jpg": {
+      "sha256": "d855048dca58e6fbffe2f26b8875d21e9e5ff985171a97c820c8ab35567d3770",
+      "size": 127394
+    },
+    "res/clothes/cloth_dancer.jpg": {
+      "sha256": "0f465b45ed4054bc45329b694aa2e6f6d86c49ac8b16cd725747bfbe712245a6",
+      "size": 137555
+    },
+    "res/clothes/cloth_gym.jpg": {
+      "sha256": "1cd8b75741835a7275d4429c28d424444e5edfabca6a6ee2b89bf7cf00d89ac7",
+      "size": 108065
+    },
+    "res/clothes/cloth_kimono.jpg": {
+      "sha256": "bed2d13cb69e717ec69e8e140084e8f292bee6b4deaee64d4d24b95fc2f6a442",
+      "size": 131703
+    },
+    "res/clothes/cloth_knight.jpg": {
+      "sha256": "9d6b88028227994cdec751c6c1ab234fa2cec5a81f01f9aa46e919f1d31f0c7a",
+      "size": 129823
+    },
+    "res/clothes/cloth_maid.jpg": {
+      "sha256": "2ec37a9cd7e85a0f1ea94694ad917e176132c548303e0089c79d9d36ae466007",
+      "size": 127693
+    },
+    "res/clothes/cloth_miko.jpg": {
+      "sha256": "1b62b9e23c24911fd5526f48e8c610967a814d671457a5ee290345dea27eb5a7",
+      "size": 118763
+    },
+    "res/clothes/cloth_military.jpg": {
+      "sha256": "7529af0d1e6f14f3332ec051ce00ae34c773ed1b7997d5489b92b868e8ecc2bb",
+      "size": 102602
+    },
+    "res/clothes/cloth_nightgown.jpg": {
+      "sha256": "b3abc03cb373cb666d10380386aeebe444b88e173b808cc3ded220f7adc040b5",
+      "size": 125672
+    },
+    "res/clothes/cloth_ninja.jpg": {
+      "sha256": "360111fbe1984ff28984ae5e0612258fe4c0cedb71cd7123a137332208d7e9b5",
+      "size": 106669
+    },
+    "res/clothes/cloth_nurse.jpg": {
+      "sha256": "42a218f16c7e5c2d4ef1a3ab350f7eec5df06a24bb60194b021dc4fecc546f18",
+      "size": 116105
+    },
+    "res/clothes/cloth_priest.jpg": {
+      "sha256": "75cd83c6dcef5acf0b2366d14bb589c413e7eb17277aa9fc42a5106cc8ef461f",
+      "size": 118645
+    },
+    "res/clothes/cloth_qipao.jpg": {
+      "sha256": "f01b99565fd6fb78407b7028d77f349107ebf147f7de80f76c645a7db0e07ae8",
+      "size": 128914
+    },
+    "res/clothes/cloth_swimsuit.jpg": {
+      "sha256": "b4b539d265a866ea201a2861a67f13a5f72a4e9f1639d1aaa1489162ce565f35",
+      "size": 102249
+    },
+    "res/clothes/cloth_wedding.jpg": {
+      "sha256": "15c0f22a8506e37b186392c055dad4bf05ddef5c437a0d8c906f5481fc05f0e6",
+      "size": 138453
+    },
+    "res/icons/item_0_vib_gem.png": {
+      "sha256": "0e17261752fc977555833d1c8df1df679e075b722ec36840909f3fab28ac9e0e",
+      "size": 115053
+    },
+    "res/icons/item_10_whip.png": {
+      "sha256": "83d30ed3eab22d6cc550a071733d575547fe087564c2af09bbd3896760b56ad4",
+      "size": 118624
+    },
+    "res/icons/item_11_needles.png": {
+      "sha256": "badfca15a2f57ddb6e966430512dbdfc793743a8a324dd1508a35c273346894d",
+      "size": 112456
+    },
+    "res/icons/item_13_bath_mat.png": {
+      "sha256": "ea6658de61393375fc29a0474b3ae4b2c16308ef51bf4252e608baf3d99234ba",
+      "size": 110482
+    },
+    "res/icons/item_14_rope.png": {
+      "sha256": "51264858a69361449f15b2190a3192ccc33b4795792c9fb795c9291d8d98658c",
+      "size": 121011
+    },
+    "res/icons/item_16_mirror.png": {
+      "sha256": "1e12524ccf448bcf0347e52e3d17ca223272f7d8c85a0362441e46daec251466",
+      "size": 119582
+    },
+    "res/icons/item_17_milker.png": {
+      "sha256": "386172b4641ad9dfd2f5592279723261c7361edc945c36118c04dc3ea1b03ddf",
+      "size": 110358
+    },
+    "res/icons/item_18_collar.png": {
+      "sha256": "cf8ee1a206c89d3c65b82fa74b53afb79cb5775b07af14f72ffaa405a8a79396",
+      "size": 111630
+    },
+    "res/icons/item_19_apron.png": {
+      "sha256": "d79364b6879d11cb7c23a7d40d1b73e675b45dd4f4881e5d3cb970c437ce8999",
+      "size": 119204
+    },
+    "res/icons/item_20_anal_beads.png": {
+      "sha256": "7cbc9bead0fa58c8aee18e48664ab5ba91b358db10ac03098770d5b793e44cd9",
+      "size": 98001
+    },
+    "res/icons/item_21_electrode.png": {
+      "sha256": "10e337ab54a6e263610516ff085e720a4f85dee6775ce6fa9ad4ed3d64c580b1",
+      "size": 112763
+    },
+    "res/icons/item_22_hound.png": {
+      "sha256": "c2ba1b0659eee373ece4be2aed88c5d973c60640010eea69be32034c406aeb07",
+      "size": 110119
+    },
+    "res/icons/item_23_bondage_suit.png": {
+      "sha256": "2869e7c9f7e97d9abaad19dbed87bdbc4ef4ae553e306c0249055120002b919f",
+      "size": 113348
+    },
+    "res/icons/item_24_condom.png": {
+      "sha256": "fc91abd2016db3e686cd1378e3cf9485a7c3c4fda48641f227371a39cd50792a",
+      "size": 116141
+    },
+    "res/icons/item_25_lube.png": {
+      "sha256": "8a746cc40ac3084c80cc7920b9ee4ff113041d9dacd7b5f45212e1576c409744",
+      "size": 101406
+    },
+    "res/icons/item_26_aphrodisiac.png": {
+      "sha256": "edbd7a87747bdab7009d641ea5a97a6d1652c1c1b02ba92ab7fa56982b20f092",
+      "size": 112929
+    },
+    "res/icons/item_27_diuretic.png": {
+      "sha256": "a1f2d34850d25c8949b7db5914018aac3ab89b4b549758949c73761e41431d75",
+      "size": 102163
+    },
+    "res/icons/item_28_orb_mana.png": {
+      "sha256": "f20e5ab21dcd615cc51c59bd18336f857335c2583914c00f96f65c7a58fac7b4",
+      "size": 111147
+    },
+    "res/icons/item_29_dewormer.png": {
+      "sha256": "552bd097efdbc0974e32ce4f0f0dd53b75bc077a9192b5cccae5f8e9152464db",
+      "size": 106127
+    },
+    "res/icons/item_2_vib_wand.png": {
+      "sha256": "0627a30a867cc2b1376f5b48123fcd552594978e14e7dd21fafb5026350fdb61",
+      "size": 108647
+    },
+    "res/icons/item_30_nutrient.png": {
+      "sha256": "bcf59a455dc5f4e06a8e25352dbe5537c7a9be1e3fc092f24662c65d28349af8",
+      "size": 110359
+    },
+    "res/icons/item_31_incense.png": {
+      "sha256": "6d5dee4411c8572b8af2d010ceb975cf83fc147b52ed86b4654a7ef3026f6069",
+      "size": 109468
+    },
+    "res/icons/item_33_wg_battery.png": {
+      "sha256": "311e5158eb3467234691d80578a3923bea7d8c063d85109fe3227b1f988fafc8",
+      "size": 121974
+    },
+    "res/icons/item_34_piercing.png": {
+      "sha256": "7c5b3c32b535ed2008985522b2b8508371e861f4418f29fec99b7fd5a7608b86",
+      "size": 111507
+    },
+    "res/icons/item_35_arena_ticket.png": {
+      "sha256": "00e60d95bc9ecf8b69a851f00bcfe513ea6fd045e3529e6a688e82a88731b641",
+      "size": 113392
+    },
+    "res/icons/item_37_love_meter.png": {
+      "sha256": "63d05a62e7e459f5d4d2d9e2bad767ce5d9f410f8eff925c00abe5b179a3a6b4",
+      "size": 122558
+    },
+    "res/icons/item_38_charm_scale.png": {
+      "sha256": "96077abd48783eff22226cca7a12e8d3c6d5509dd373a135a20d9620cf984b89",
+      "size": 120752
+    },
+    "res/icons/item_40_ovulation.png": {
+      "sha256": "4edb5b381c37a4e66db3aaf3bd7e0c35f546e9875c954da62d338b6098317dea",
+      "size": 110063
+    },
+    "res/icons/item_41_hair_tonic.png": {
+      "sha256": "3acf39f442f5f324de9949c685073e3bf1cbcd8316a801929365e7b7271e71eb",
+      "size": 105925
+    },
+    "res/icons/item_45_yin_mark.png": {
+      "sha256": "59e0aa6b53d3a66336f8e6a785f0293ef7e29de3e906ae9565840cd8ccb77797",
+      "size": 102639
+    },
+    "res/icons/item_46_relaxant.png": {
+      "sha256": "aae7d5eb55682e5a9f8a4afe687ed43dd2269322f01a67e1b7525f2e3a4488b9",
+      "size": 105110
+    },
+    "res/icons/item_5_blindfold.png": {
+      "sha256": "341f4a6cf7b21f57a8b6febf36d3c9ec28d9f2aa9af434ca3c2267b1ff58ed77",
+      "size": 112047
+    },
+    "res/icons/item_6_crystal_orb.png": {
+      "sha256": "9096fd069716e806ade2fa60e2f5712a842ef557a96731e4f11e6721b841d19e",
+      "size": 111823
+    },
+    "res/icons/item_7_clit_clamp.png": {
+      "sha256": "e0f0f2d7e84de127a1c3d261472718b27559fd0ee092bbebf9ae92416a4952ae",
+      "size": 111896
+    },
+    "res/icons/item_8_nipple_clamp.png": {
+      "sha256": "15305c687f1464446e2bb82bd6af2d7d4bafc45f8380758a13e9a1da45a26c88",
+      "size": 105554
+    },
+    "res/icons/item_90_tentacle.png": {
+      "sha256": "ff5f22a6e9d11ae4c14e977b418bb7628cdeb6428c246b0027b97d9f21994305",
+      "size": 106518
+    },
+    "res/icons/item_91_ring.png": {
+      "sha256": "19668309b4918dbb2ad88b246404e88190842ee73910abf7a6330fa97ee83fc1",
+      "size": 115094
+    },
+    "res/icons/item_9_gag.png": {
+      "sha256": "ae4d2a0a0940d54ff49d30462d6c24421947e6ce30f297f8b3b9317342ad5acf",
+      "size": 108300
+    },
+    "res/icons/item_candle.png": {
+      "sha256": "65f0ad3cdca7a2275978f6dad771e117f8999c4a6eaeb5f205b0af622a4901e0",
+      "size": 106117
+    },
+    "res/icons/item_dungeon_key.png": {
+      "sha256": "a6c9488b8db94bc2576054b77335fceb378aa9666e4bffe34f31551faf4c56a9",
+      "size": 112771
+    },
+    "res/icons/item_gold_pouch.png": {
+      "sha256": "e48e7d7b9c833fa325bdafb8a6b5c2628fb7105466cec33cf00dba6df340c599",
+      "size": 118186
+    },
+    "res/icons/item_grimoire.png": {
+      "sha256": "df8b0a04a2ced08a32c58954c5e4895e7759d3f09a706c070ef53afe4052f405",
+      "size": 122088
+    },
+    "res/icons/item_hourglass.png": {
+      "sha256": "64e5fa86332445aa39ce34b5daa55f343746dd706f1e66a13a37276a9c8ab07c",
+      "size": 110266
+    },
+    "res/icons/item_ribbon.png": {
+      "sha256": "988c126e9bd7cca523afe3e69855e88eb3ce29cdb4f5c076bf1b4b673c79a3b6",
+      "size": 114323
+    },
+    "res/icons/item_rune_dagger.png": {
+      "sha256": "88fb738675d02334ce57856af1d39cbbaa63d80f4b8fdb6d123d55292ce51dd1",
+      "size": 111184
+    },
+    "res/icons/item_sealed_letter.png": {
+      "sha256": "4eb4d2d733c08fd7af799dbf392b900e894923e9b3b76fd9e0ef3412090eddca",
+      "size": 113292
+    },
+    "res/icons/item_shackle.png": {
+      "sha256": "07e9c843c176cea0ac9bfe52ffe7cd3bbd360bb6732adc6ec9a737f2081dfd52",
+      "size": 117713
+    },
+    "res/icons/item_soul_crystal.png": {
+      "sha256": "a8e592b551b0895a87f54fab096a85d8b14c8606a5bdcc859ee86c130fb28f42",
+      "size": 113537
+    },
     "res/img.csv": {
       "sha256": "899b6d0099d2a9dbcc8d1f2d5b288fa87da4c0fdb2a0eff9206092edf033d391",
       "size": 822
+    },
+    "res/monsters/crest_demon_legion.jpg": {
+      "sha256": "acf8b6a007768291190d1e5cf84683d717c2b65b9079370cd3f4cfa1be3c5d27",
+      "size": 91691
+    },
+    "res/monsters/crest_hero_roster.jpg": {
+      "sha256": "06bcba35a75c6ffba09dd85445179c4387d13c55877400ba4ba71ff2fd3cfe49",
+      "size": 96514
+    },
+    "res/monsters/monster_201_slime.jpg": {
+      "sha256": "569140289280c4157340135ef1ccde12062a69f873f18f6cc34d9fc4c9edc64f",
+      "size": 114194
+    },
+    "res/monsters/monster_202_kobold.jpg": {
+      "sha256": "826c39aa13311a1bd46a922b3b12118b04eae16ad3f9274c835e2123c42cd67a",
+      "size": 116923
+    },
+    "res/monsters/monster_203_ant.jpg": {
+      "sha256": "96e9fddeea46ff2a8450f19e02b294b884cc00382dba28145956de1647768b2e",
+      "size": 105558
+    },
+    "res/monsters/monster_204_sprout.jpg": {
+      "sha256": "ef5755dbf4394392aa7e0bcf3b1001b24c7b09f71ed6f21ba2f008a7d87844f1",
+      "size": 116303
+    },
+    "res/monsters/monster_205_siren.jpg": {
+      "sha256": "ec87370d2adeb8e0092beaf3e991e5a05c85d9ee7d6b3e3a112f23d73b63c4bf",
+      "size": 110629
+    },
+    "res/monsters/monster_206_fae.jpg": {
+      "sha256": "1d08604334eb8fb5f68fe589a7e5f95955f19c227db3bf3c4427ee989deb947e",
+      "size": 99406
+    },
+    "res/monsters/monster_207_giant_chief.jpg": {
+      "sha256": "1a6f96bc0c590b0fa5dc2ac43d0f10add68554845aa1bcaf6daffc9a935f0305",
+      "size": 121810
+    },
+    "res/monsters/monster_208_demon.jpg": {
+      "sha256": "dbfbd5fae6a70d034898b9e0e9da87507dca7a3ff769d592c6ca77b9d9b0134e",
+      "size": 103301
+    },
+    "res/monsters/monster_209_youma.jpg": {
+      "sha256": "bfb3c23ffec0f761bc8bd6cc6edf4e4c905678f7d35248195e129a22256e366a",
+      "size": 100372
+    },
+    "res/monsters/monster_210_hellhound.jpg": {
+      "sha256": "dafadcf0caa4b07da7f7e6c0641cb835b43366d3af2267894f5950c659d2a121",
+      "size": 96881
+    },
+    "res/overlay/overlay_tentacle.png": {
+      "sha256": "005175443d5a4deb82dc626220497ac308cd364c211be905d3b822db801efabd",
+      "size": 1615552
+    },
+    "res/siege/siege_92_ram.jpg": {
+      "sha256": "f6ad984efd7062b612d94d7ef09bb68c883314abd74f48e615df2fca938051fc",
+      "size": 199048
+    },
+    "res/siege/siege_93_trebuchet.jpg": {
+      "sha256": "11da1632e10809349b7c07128fd0c8eb68c783fa72fbca1a44ac42fcdf12aa11",
+      "size": 182020
+    },
+    "res/siege/siege_94_ballista.jpg": {
+      "sha256": "9db0d89ef5eca7aa0c515ec41d1c060c9d1b55cbd7006d712e23278e1a20bbc3",
+      "size": 179499
+    },
+    "res/siege/siege_95_airship.jpg": {
+      "sha256": "334f6f45b18ab313189c5b8f7fb74af2d79182ddbf2342b5b357f7553e1f6c04",
+      "size": 187649
     },
     "res/sound/MUSIC_CREDITS.txt": {
       "sha256": "d9bb4cac8f7dc6f6d74d6b27e97123d9297a7b04eed986f794929a655f68f247",
@@ -2780,8 +3192,8 @@
       "size": 23655
     },
     "yml/GameBase.yml": {
-      "sha256": "b4b4a2c34436be8e78a959530a5d0a037dce8cff7bf9eaba5b38dce502375f6d",
-      "size": 73432
+      "sha256": "02385ff143d70fac30e39116208cd3834c8a3bed94451e7ccf60138b9bb8daa9",
+      "size": 74423
     },
     "yml/Global.yml": {
       "sha256": "8c3a6a9cf0e09931b87e6d5e3b2b4104769d129dd16db182fda2135810f87fb0",

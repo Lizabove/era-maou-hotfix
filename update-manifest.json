@@ -1,19 +1,19 @@
 {
   "schema": 1,
-  "version": 1003001,
+  "version": 1003002,
   "patchRev": 0,
-  "versionName": "1.3.1",
+  "versionName": "1.3.2",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-09T09:30:44.509Z",
+  "publishedAt": "2026-12-09T14:26:26.063Z",
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/2d24101d9cd92c69d9a2dd5af022741c8be0a701/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@2d24101d9cd92c69d9a2dd5af022741c8be0a701/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/69b19e35fedb11eddbbfbbf0ee6a7e2f4052df88/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@69b19e35fedb11eddbbfbbf0ee6a7e2f4052df88/game"
   ],
   "gameUpdateZip": {
-    "sha256": "dd45d94d0c6e0e9f921dc749ebc6ff00232d66a78af15caefc68ef2f2b5c4e5b",
-    "size": 10591763,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.3.1/maou-redux-game-update.zip"
+    "sha256": "4ceb194fb818e820f0013a29c64bb5c729c175707df34a82048f748c368dba18",
+    "size": 10591992,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.3.2/maou-redux-game-update.zip"
   },
   "engineAsar": {
     "sha256": "1aa11c965246babebe0964f98dd6dee998581d68be124242e569deebc25177da",
@@ -1528,8 +1528,8 @@
       "size": 21950
     },
     "ere/page/page-treasury.js": {
-      "sha256": "658cbcd128358dea29722cc8f61d0245e3252a35b06002bc1e115c980bc39bd0",
-      "size": 92050
+      "sha256": "596e6cf1ecb1cfffc018108db8988e12a4c794ed4fd15ad0ac05d8cd5a1a1295",
+      "size": 91958
     },
     "ere/page/page-tutorial.js": {
       "sha256": "691d282733698362a842a740bb4f267c96c70f3be329e745e5af2f3d0cb850b0",
@@ -2000,8 +2000,8 @@
       "size": 16612
     },
     "ere/utils/button-grid.js": {
-      "sha256": "6813e59ef99fe1a0e015268278be3f72f1b17e7a2f69f238a888b48e3ea8d81a",
-      "size": 2277
+      "sha256": "21534a77deb30cce8f4ea8b7bd40094e7c540f8f48c2787c45a0d891da8607b8",
+      "size": 2543
     },
     "ere/utils/callname-utils.js": {
       "sha256": "fc6df6b0ae880cdd239b14bf9fd9594a8d88e953b081b47feadf15b1ad373e7f",
@@ -3192,8 +3192,8 @@
       "size": 23655
     },
     "yml/GameBase.yml": {
-      "sha256": "dce703a767ebb1eb3391eeb4fd9288dd8b0db6278e8389c5a9c55a6f8359b104",
-      "size": 74896
+      "sha256": "8320b65997934fffea770b000ea7ca7c493c9cad12fa6658fbeb9f57f6af3c84",
+      "size": 75324
     },
     "yml/Global.yml": {
       "sha256": "8c3a6a9cf0e09931b87e6d5e3b2b4104769d129dd16db182fda2135810f87fb0",

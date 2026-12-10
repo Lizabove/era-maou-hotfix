@@ -16,6 +16,10 @@
  *     手误，重复对只会在第一次命中时决定清哪一侧，第二次再看时已有一侧为 0。
  *
  *   - 随机数经 rand 参数逐层透传（#117：ere 无全局随机序列），缺省均匀随机。
+ *
+ *   - 【v1.3.3】新增 `maternal_combat_legacy`：女儿的「战斗特性」继承不再受
+ *     固定血统表 4 项上限约束，母亲持有的战斗技能 / 元素能力者 / 精英特技 /
+ *     12 项通用战斗关键词全数真传（见 MATERNAL_COMBAT_TALENT_RANGES）。
  */
 
 const era = require('#/era-electron');
@@ -292,6 +296,32 @@ const HERITABLE_APEX_TALENTS = [
   383, // 童颜
 ];
 
+/**
+ * 【v1.3.3】母系战斗传承的扫表区间（女儿的「战斗特性」不再有数量上限）。
+ *
+ * 旧版女儿必定拿到的战斗类素质只有 HEROINE_MATERNAL_TRAITS /
+ * BOSS_MATERNAL_TRAITS 里写死的那 1～4 项，玩家看到的上限就是「最多继承 4 个」。
+ * 现在额外追一趟**不设数量上限**的血脉真传：母亲实际持有的下列战斗类素质
+ * 全数传给女儿——母亲有几项就传几项，不再砍到 4 项。
+ *
+ * - `240..263` 战斗技能（战术～俊足～小人体型；跳 244..247 恶魔xx / 254 魔之刻印）
+ * - `275..279` 五系元素能力者
+ * - `470..488` 精英特技（母亲自身持有才传）
+ * - `EX_TALENT 802..813` 12 项通用战斗关键词（魔攻／先攻／嗜血…）
+ */
+const MATERNAL_COMBAT_TALENT_RANGES = [
+  [240, 263],
+  [275, 279],
+  [470, 488],
+];
+
+/** 与 chara_make_inherit 主体同样的跳过位（恶魔xx / 魔之刻印） */
+const MATERNAL_COMBAT_TALENT_SKIP = new Set([244, 245, 246, 247, 254]);
+
+/** 12 项通用战斗关键词的 EX_TALENT 槽位区间 */
+const MATERNAL_COMBAT_KEYWORD_FROM = 802;
+const MATERNAL_COMBAT_KEYWORD_TO = 813;
+
 const SLOT_CHILD_MOTHER_ID = 9350;
 const SLOT_PRENATAL_BAPTISM = 9351;
 const SLOT_CHILD_PATH = 9352;
@@ -340,6 +370,38 @@ function get_maternal_trait_config(mom_cid) {
     return BOSS_MATERNAL_TRAITS[boss_stage];
   }
   return null;
+}
+
+/**
+ * maternal_combat_legacy：母系战斗真传（v1.3.3）。
+ *
+ * 把生母实际持有的战斗类素质与 12 项通用战斗关键词全数传给女儿，
+ * **不设数量上限**（旧版固定血统表最多 4 项，玩家反馈「太少了」）。
+ * 已在血统表里给过的项会跳过（不重复计数），返回值仅用于调试/测试观察。
+ *
+ * @param {number} child 子代角色 ID
+ * @param {number} mom 生母角色 ID（<=0 时不做任何事）
+ * @returns {number} 本次新传入的项数
+ */
+function maternal_combat_legacy(child, mom) {
+  if (!(mom > 0)) return 0;
+  let count = 0;
+  for (const [from, to] of MATERNAL_COMBAT_TALENT_RANGES) {
+    for (let tid = from; tid <= to; tid += 1) {
+      if (MATERNAL_COMBAT_TALENT_SKIP.has(tid)) continue;
+      if ((era.get(`talent:${mom}:${tid}`) || 0) === 0) continue;
+      if ((era.get(`talent:${child}:${tid}`) || 0) !== 0) continue;
+      era.set(`talent:${child}:${tid}`, 1);
+      count += 1;
+    }
+  }
+  for (let ek = MATERNAL_COMBAT_KEYWORD_FROM; ek <= MATERNAL_COMBAT_KEYWORD_TO; ek += 1) {
+    if ((era.get(`ex_talent:${mom}:${ek}`) || 0) === 0) continue;
+    if ((era.get(`ex_talent:${child}:${ek}`) || 0) !== 0) continue;
+    era.set(`ex_talent:${child}:${ek}`, 1);
+    count += 1;
+  }
+  return count;
 }
 
 /**
@@ -441,6 +503,10 @@ function chara_make_inherit(
       }
     }
   }
+
+  // 【v1.3.3 扩充 0：母系战斗真传——「战斗特性最多继承 4 个」的固定表上限已解除】
+  // 母亲实际持有多少项战斗类素质/战斗关键词，女儿就继承多少项。
+  maternal_combat_legacy(child, mom);
 
   // 【v0.6.3 扩充 2：猎场特产/改造上位素质跨代遗传（普通 50% 概率，若母亲接受过魔血胎教 cflag:9351===1 则提升至 80%）】
   const blessed = mom > 0 && (era.get(`cflag:${mom}:9351`) || 0) === 1;
@@ -584,4 +650,6 @@ module.exports = {
   cmi_mom_complex,
   cmi_conflict_check,
   resolve_talent_conflicts,
+  MATERNAL_COMBAT_TALENT_RANGES,
+  maternal_combat_legacy,
 };

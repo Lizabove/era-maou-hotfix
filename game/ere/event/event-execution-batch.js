@@ -130,6 +130,20 @@ const EXEC_FILTER_LABELS = [
 let no_page = 0;
 let filter_mode = 0;
 
+/**
+ * 【v1.3.3】处刑名单筛选视图随存档持久化：cflag:0:9466（0 全部 / 1 隐藏专属与收藏 /
+ * 2 仅看已勾选）。模块级 filter_mode 在重启/读档后会回到 0，故进入处刑界面时
+ * 从存档槽读回、切换时写回，存档时是什么视图读档后就是什么视图。
+ */
+const SLOT_EXEC_FILTER_MODE = 9466;
+function load_filter_mode() {
+  const v = Number(era.get(`cflag:0:${SLOT_EXEC_FILTER_MODE}`) || 0);
+  return Number.isInteger(v) && v >= 0 && v < EXEC_FILTER_LABELS.length ? v : 0;
+}
+function save_filter_mode(v) {
+  era.set(`cflag:0:${SLOT_EXEC_FILTER_MODE}`, v);
+}
+
 /** 方法界面循环的出口信号（对应两个 GOTO 目标）。 */
 const DONE = Symbol('done'); // 回列表（GOTO 处刑介面）
 const RESTART = Symbol('restart'); // 整界面重启（JUMP 批量处刑）
@@ -625,6 +639,7 @@ async function batch_execution(rand_n = default_rand) {
   // 处刑会话的调教窗口（文件头「tflag 通道」节）
   const saved_target = era_flag.target;
   era.set('cflag:0:9348', 0);
+  filter_mode = load_filter_mode();
   era.beginTrain(0);
   try {
     restart: for (;;) {
@@ -761,6 +776,7 @@ async function batch_execution(rand_n = default_rand) {
         }
         if (result === 2002) {
           filter_mode = (filter_mode + 1) % EXEC_FILTER_LABELS.length;
+          save_filter_mode(filter_mode);
           no_page = 0;
           continue screen;
         }

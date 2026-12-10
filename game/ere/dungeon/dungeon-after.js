@@ -170,12 +170,15 @@ async function gohoubi(cid) {
   }
   await era.waitAnyKey();
   era.print(`请赐予${name}奖励。`);
+  // 【v1.3.3】提醒出击前讨要的承诺（人多时记不住）
+  const promised = promised_reward_label(cid);
+  era.print(`（出击前你曾答应${name}：${promised}）`, { color: '#ffd27a' });
   await era.waitAnyKey();
 
   // 选项菜单——三行选项升格为按钮（理由见文件头，#572）
   era.printButton('这是你的本分', 0);
   era.printButton('授予勋章', 1);
-  era.printButton('赐予承诺的东西', 2);
+  era.printButton(`赐予承诺的东西（${promised}）`, 2);
   // $INPUT_LOOP（白名单＝上面三枚按钮，越界值由引擎拒收）
   const result = await input_choice(3);
 
@@ -830,4 +833,28 @@ async function osioski(cid) {
   return 0;
 }
 
-module.exports = { dungeon_after, gohoubi, osioski };
+/**
+ * 【v1.3.3】出击时讨要的承诺（CFLAG:x:504）的可读摘要，凯旋讨赏时提醒玩家当初答应了什么。
+ * 与 gohoubi 第三选的十档一一对应。
+ * @param {number} cid
+ * @returns {string}
+ */
+function promised_reward_label(cid) {
+  const gift = era.get(`cflag:${cid}:504`) || 0;
+  const lv = era.get(`cflag:${cid}:9`) || 0;
+  const labels = {
+    0: `一袋金币（${lv * 100} G）`,
+    1: '与犬交合',
+    2: '与猪交合',
+    3: '与马交合',
+    4: '与你接吻',
+    5: '与你欢爱',
+    6: '品尝你的精液',
+    7: '举办乱交派对',
+    8: '喝下你的尿',
+    9: '为魔族处男破处',
+  };
+  return labels[gift] ?? '（未约定）';
+}
+
+module.exports = { dungeon_after, gohoubi, osioski, promised_reward_label };

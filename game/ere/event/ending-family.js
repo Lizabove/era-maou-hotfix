@@ -30,6 +30,7 @@ const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { DispatchFamily } = require('#/system/dispatch/dispatch-family');
 const { event_chara_leave } = require('#/event/event-chara-leave');
+const { archive_garde } = require('#/event/garde-rescue');
 // 【#802】结局文本着色（金白）
 const { with_style } = require('#/utils/text-style');
 const { inconseq_select } = require('#/event/event-ending');
@@ -133,7 +134,8 @@ async function op_rampage() {
   era_exflag.route_33 = 540;
   era_exflag.prestige = era_exflag.prestige - 50; // EX_FLAG:99 -= 50
   op_rampage_loss();
-  // CALL EVENT_CHARA_LEAVE(85, GETCHARA(33))——描述串的归档点
+  // 先记下已结算损失的本人，再由通用离队函数清理队伍和据点引用。
+  archive_garde();
   event_chara_leave(85, 33);
 }
 

@@ -11,6 +11,7 @@
 
 const era = require('#/era-electron');
 const era_flag = require('#/era-utils/era-flag');
+const { heaven_final_done } = require('#/event/ending-state');
 const { change_screen } = require('#/page/components/screen-change');
 const { ENDS } = require('#/data/achievement-catalog');
 const ach = require('#/system/achievement-bus');
@@ -29,10 +30,8 @@ const {
   get_offspring_lineage_title,
   SLOT_DYNASTY_CO_TRAIN,
 } = require('#/chara/offspring-dynasty');
-const {
-  SLOT_CHILD_MOTHER_ID,
-  SLOT_CHILD_PATH,
-} = require('#/chara/chara-make-inherit');
+const { SLOT_CHILD_PATH } = require('#/chara/chara-make-inherit');
+const { maternal_profile, UNKNOWN_MOTHER } = require('#/chara/lineage-identity');
 const { chara_callname } = require('#/utils/callname-utils');
 const { print_button_grid } = require('#/utils/button-grid');
 
@@ -216,7 +215,7 @@ function is_ending_unlocked(key) {
   if (key === 'realm_elf' && (era_flag.elf_realm_conquered || 0) > 0) return true;
   if (key === 'realm_dragon' && (era_flag.dragon_realm_conquered || 0) > 0) return true;
   if (key === 'realm_heaven' && (era_flag.heaven_conquered || 0) > 0) return true;
-  if (key === 'heaven_final' && (era.get('exflag:2817') || 0) >= 2) return true;
+  if (key === 'heaven_final' && heaven_final_done()) return true;
   return false;
 }
 
@@ -239,34 +238,37 @@ function is_bond_unlocked(item) {
  */
 function collect_all_dynasty_entries() {
   const global_list = ach.get_dynasty_records();
-  const by_name = new Map();
+  const by_identity = new Map();
   for (const g of global_list) {
-    by_name.set(`${g.loop || 1}_${g.name}`, g);
+    by_identity.set(ach.dynasty_key(g), g);
   }
   const cur_loop = (era.get('flag:551') || 0) + 1;
   const added = era.getAddedCharacters ? era.getAddedCharacters() : [];
   for (const cid of added) {
     if (cid > 0 && (era.get(`ex_talent:${cid}:2`) || 0) > 0) {
       const cname = chara_callname(cid);
-      const mom_id = era.get(`cflag:${cid}:${SLOT_CHILD_MOTHER_ID}`) || 0;
-      const mom_name = mom_id > 0 ? chara_callname(mom_id) : '未知生母';
+      const mother = maternal_profile(cid);
       const pCode = era.get(`cflag:${cid}:${SLOT_CHILD_PATH}`) || 0;
       const entry = {
         cid,
         name: cname,
-        mother_id: mom_id,
-        mother_name: mom_name,
+        identity: mother?.owner || '',
+        mother_identity: mother?.token || '',
+        mother_id: mother?.cid || 0,
+        mother_name: mother?.name || UNKNOWN_MOTHER,
+        pending: !mother?.name || Boolean(mother.pending),
         lineage_title: get_offspring_lineage_title(cid) || '魔界皇女',
         path_name: PATH_NAMES[pCode] || '皇室储秀/自然成长',
         loop: cur_loop,
         co_train: era.get(`cflag:${cid}:${SLOT_DYNASTY_CO_TRAIN}`) || 0,
         in_castle: true,
       };
-      by_name.set(`${cur_loop}_${cname}`, entry);
-      ach.codex_report_dynasty(entry);
+      // 无法确认时仅显示在册状态，不把占位文字写回历史档。
+      by_identity.set(ach.dynasty_key(entry), entry);
+      if (!entry.pending) ach.codex_report_dynasty(entry);
     }
   }
-  return [...by_name.values()];
+  return [...by_identity.values()];
 }
 
 async function run_chronicle_menu() {

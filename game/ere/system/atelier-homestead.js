@@ -15,6 +15,7 @@
 'use strict';
 
 const era = require('#/era-electron');
+const resonance = require('#/system/atelier-resonance');
 const era_exflag = require('#/era-utils/era-exflag');
 const era_flag = require('#/era-utils/era-flag');
 const { chara } = require('#/facade/chara');
@@ -252,9 +253,9 @@ const ALCHEMY_RECIPES = [
     ],
     base_gold: 50,
     gold_per_lv: 24,
-    desc: '【终极万象调合/高阶神兵战铠】炼成贤者赤金（金币+魔王威望），并产出神圣复仇者/噬魂黑刃/红龙鳞甲/精金板甲等神兵！',
+    desc: '【万象调合】炼成贤者赤金与威望；大成功可得八种神装或健体手册残页。重复神装化为魔炉残响。',
     pool_normal: [353, 354, 355, 362, 364, 413, 419, 423],
-    pool_great: [356, 357, 358, 359, 366, 367, 368, 369, 423],
+    pool_great: [...resonance.RELICS, 423],
   },
 ];
 
@@ -577,7 +578,7 @@ function check_recipe_affordable(recipe, batches = 1) {
  * @param {(n: number) => number} [rand] 随机源
  * @param {boolean} [allow_fallback_transmute] 若素材不足，是否执行妖精基础点金术保底
  * @param {{grant_items?: boolean, grant_prestige?: boolean}} [opts] 多炉节流控制
- * @returns {{ success: boolean, is_great: boolean, gold_gain: number, exp_add: number, items_gained: Array<{id:number, name:string, count:number}>, message: string }}
+ * @returns {{ success: boolean, is_great: boolean, gold_gain: number, exp_add: number, items_gained: Array<{id:number, name:string, count:number}>, bonus?: ReturnType<typeof resonance.summary>, message: string }}
  */
 function execute_alchemy_synthesis(
   recipe_id,
@@ -667,81 +668,54 @@ function execute_alchemy_synthesis(
     (is_great ? 1.35 : 1.0) *
     market_mult *
     sov_gold_mult;
-  const gold_gain = Math.max(15, Math.floor(raw_gold * total_mult));
-  era_flag.money += gold_gain;
-  era_exflag.legit_money += gold_gain;
-
-  const items_gained = [];
-  const grant_item = (item_id, count) => {
-    if (!grant_items) return;
-    const cur = era.get(`item:${item_id}`) || 0;
-    if (cur >= 99) return;
-    const actual = Math.min(99 - cur, count);
-    if (actual > 0) {
-      era.set(`item:${item_id}`, cur + actual);
-      const name = era.get(`itemname:${item_id}`) || `道具#${item_id}`;
-      items_gained.push({ id: item_id, name, count: actual });
-    }
-  };
-
+  const base_gold = Math.max(15, Math.floor(raw_gold * total_mult));
+  const drops = [];
   if (recipe.id === 1) {
     if (is_great || rand(100) < 35) {
       const pick = recipe.pool_normal[rand(recipe.pool_normal.length)] || 73;
-      grant_item(pick, 1);
+      drops.push(pick);
     }
   } else if (recipe.id === 2) {
-    grant_item(25, 1);
-    grant_item(26, 1);
+    drops.push(25);
+    drops.push(26);
     if (is_great) {
       const rare_id = recipe.pool_great[rand(recipe.pool_great.length)] || 40;
-      grant_item(rare_id, 1);
+      drops.push(rare_id);
     }
   } else if (recipe.id === 3) {
     const pool = is_great ? recipe.pool_great : recipe.pool_normal;
     const seed_id = pool[rand(pool.length)] || 404;
-    grant_item(seed_id, 1);
+    drops.push(seed_id);
   } else if (recipe.id === 4) {
     const pool =
       is_great && core_lv >= 3 ? recipe.pool_great : recipe.pool_normal;
     const eq_id = pool[rand(pool.length)] || 301;
-    grant_item(eq_id, 1);
+    drops.push(eq_id);
   } else if (recipe.id === 5) {
     const pool = is_great ? recipe.pool_great : recipe.pool_normal;
     const trap_id = pool[rand(pool.length)] || 70;
-    grant_item(trap_id, 1);
+    drops.push(trap_id);
   } else if (recipe.id === 6) {
     if (grant_prestige) {
       era_exflag.prestige = (era_exflag.prestige || 0) + 1;
     }
     const pool = is_great ? recipe.pool_great : recipe.pool_normal;
     const relic_id = pool[rand(pool.length)] || 345;
-    // 【方案A2】高阶神兵与终极战甲（356..359, 366..369）每周目炼金釜限产 1 件（cflag:0:9437 掩码记录），超出自动结晶为【🔮淫魔精粹】+1
-    const is_high_equip =
-      (relic_id >= 356 && relic_id <= 359) || (relic_id >= 366 && relic_id <= 369);
-    if (is_high_equip && grant_items) {
-      const bit = 1 << (relic_id - 350);
-      const mask = era.get('cflag:0:9437') || 0;
-      if ((mask & bit) !== 0) {
-        era.set('cflag:0:9430', (era.get('cflag:0:9430') || 0) + 1);
-        era_flag.money += 120;
-        era_exflag.legit_money += 120;
-      } else {
-        era.set('cflag:0:9437', mask | bit);
-        grant_item(relic_id, 1);
-      }
-    } else {
-      grant_item(relic_id, 1);
-    }
+    drops.push(relic_id);
   }
 
+  // 保留每日产物炉次限制；天赋追加与原掉落在同一炉结算。
+  const bonus = resonance.summary();
+  const first = grant_items ? drops.find(resonance.eligible_drop) : undefined;
   if (
-    grant_items &&
-    items_gained.length > 0 &&
+    first !== undefined &&
     require('#/chara/maou-sovereign-talent').has_maou_talent('5B') &&
     rand(100) < 35
   ) {
-    grant_item(items_gained[0].id, 1);
+    drops.push(first);
   }
+  const items_gained = grant_items ? resonance.grant_furnace(drops, bonus) : [];
+  const gold_gain = resonance.credit(base_gold, bonus);
   const exp_add = is_great ? 25 : 15;
   era.set(
     `cflag:0:${CFLAG_MASTERY_EXP}`,
@@ -760,7 +734,8 @@ function execute_alchemy_synthesis(
     gold_gain,
     exp_add,
     items_gained,
-    message: `${tag}运转【${recipe.name}】获得炼金收益 ${gold_gain} G${item_str}！（熟练度 +${exp_add}）`,
+    bonus,
+    message: `${tag}运转【${recipe.name}】获得炼金收益 ${gold_gain} G${item_str}！（熟练度 +${exp_add}）${resonance.receipt(bonus)}`,
   };
 }
 
@@ -869,6 +844,7 @@ async function run_atelier_daily_settlement(rand = default_rand) {
   let synth_exp_total = 0;
   let great_count = 0;
   const merged_items = new Map();
+  const daily_bonus = resonance.summary();
 
   for (let b = 0; b < batch_count; b += 1) {
     // 道具产出于第 1~2 炉（Lv.2+ 额外在第 3~4 炉产出），保证 Lv.2 道具与金币双倍产出且不刷爆高阶神兵上限
@@ -879,6 +855,7 @@ async function run_atelier_daily_settlement(rand = default_rand) {
       grant_prestige: b === 0,
     });
     synth_gold_total += res.gold_gain;
+    resonance.merge(daily_bonus, res.bonus);
     synth_exp_total += res.exp_add || 15;
     if (res.is_great) great_count += 1;
     for (const it of res.items_gained) {
@@ -919,7 +896,7 @@ async function run_atelier_daily_settlement(rand = default_rand) {
     );
   }
   era.print(
-    `　/自动炼金阵：连续运转【${active_recipe.name}】×${batch_count} 炉${great_tag}，炼金收益 +${synth_gold_total} G${item_summary}！（熟练度 +${synth_exp_total}，日结总计 +${total_gold} G）`,
+    `　/自动炼金阵：连续运转【${active_recipe.name}】×${batch_count} 炉${great_tag}，炼金收益 +${synth_gold_total} G${item_summary}！（熟练度 +${synth_exp_total}，日结总计 +${total_gold} G）${resonance.receipt(daily_bonus)}`,
   );
   await turnend_step_delay(800);
   try {

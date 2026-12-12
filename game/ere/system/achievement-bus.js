@@ -20,6 +20,7 @@
 const era = require('#/era-electron');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
+const { heaven_final_done } = require('#/event/ending-state');
 const { ACHIEVEMENTS, ROSTER, ENDS, TALS_TARGET } = require('#/data/achievement-catalog');
 const { DECLARED_TRAIN_IDS } = require('#/system/train/com-family');
 const { register_handler } = require('#/system/event-bus-lite');
@@ -215,13 +216,26 @@ function codex_report_bond(bond_id) {
   }
 }
 
+// 新档按子代实例归档，重名、改名或复用编号都不改变归属。旧键只兼容读取。
+function dynasty_key(entry) {
+  const loop = entry.loop || 1;
+  if (entry.identity) return `${loop}_person_${entry.identity}`;
+  return entry.key || `${loop}_${entry.cid || 0}_${entry.name}`;
+}
+
 /** 历代魔裔王女族谱铭刻（跨周目持久保存） */
 function codex_report_dynasty(entry) {
   try {
-    if (!entry || !entry.name) return;
+    if (!entry || !entry.name || entry.pending) return;
     ensure_bucket('dynasty');
-    const key = entry.key || `${entry.loop || 1}_${entry.cid || 0}_${entry.name}`;
+    const key = dynasty_key(entry);
+    const curBucket = era.get('global:dynasty');
+    const old = curBucket?.[key];
+    if (old && (!entry.identity || old.identity !== entry.identity ||
+      old.mother_identity !== entry.mother_identity)) return;
     const rec = {
+      identity: entry.identity || '',
+      mother_identity: entry.mother_identity || '',
       cid: entry.cid || 0,
       name: String(entry.name),
       mother_id: entry.mother_id || 0,
@@ -231,7 +245,6 @@ function codex_report_dynasty(entry) {
       loop: Number(entry.loop || (flag(551) + 1)),
       co_train: Number(entry.co_train || 0),
     };
-    const curBucket = era.get('global:dynasty');
     const nextBucket = curBucket && typeof curBucket === 'object' ? { ...curBucket } : {};
     nextBucket[key] = rec;
     era.set('global:dynasty', nextBucket);
@@ -377,7 +390,7 @@ const CHECKS = {
     (era_flag.elf_realm_conquered || 0) >= 1 &&
     (era_flag.dragon_realm_conquered || 0) >= 1 &&
     (era_flag.heaven_conquered || 0) >= 1,
-  heaven_final_done: () => (era.get('exflag:2817') || 0) === 2,
+  heaven_final_done,
   end_garde_love: () => g('end:garde_love') === 1,
   end_garde_lust: () => g('end:garde_lust') === 1,
   loop_2: () => flag(551) >= 1, // 计数器从 0 起，NG+ 落地即 +1（启动二周目 = 1）
@@ -578,6 +591,7 @@ module.exports = {
   codex_report_boss_awaken,
   codex_report_bond,
   codex_report_dynasty,
+  dynasty_key,
   is_boss_awaken_lit,
   is_bond_seen,
   get_dynasty_records,

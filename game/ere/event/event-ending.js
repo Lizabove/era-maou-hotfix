@@ -35,8 +35,8 @@
  *     紧跟在首行读键之后——**连续两次等待**，保留；
  *   - end10_55 的八行演出自 #404 起为真身（此前只做 EX_FLAG:2810 += 5）。
  *   - 【2026-10-20 天界终章 · 大纲 A + 入口甲】新增两个演出（本文件尾）：
- *     `heaven_rescue()`（第 3 幕：阶段 55 之后接上救援战下半，满 10000 触发、
- *     幂等）与 `ending_heaven_final()`（第 500 天的五幕终章 + 98 号通关档 +
+ *     `heaven_rescue()`（第 3 幕：阶段 55 之后接上救援战下半，满 50000 触发、
+ *     幂等）与 `ending_heaven_final()`（五幕终章 + 非硬核模式的 98 号通关档 +
  *     结束/继续）。ending_5 末尾把嘉德线推到 501，开 `[5] 天神宫` 的窗。
  */
 
@@ -45,11 +45,13 @@ const { emit_story_scene_ui } = require('#/utils/subpage-ui-payload');
 const { log_caught_error } = require('#/utils/safe-catch');
 // 【实绩 2026-10-24 P2】结局图鉴
 const { call_handler } = require('#/system/event-bus-lite');
-// 【功勋商店】魔王的时代：结算日 500→1000
+// 结算日由模式与功勋商店的「双百王权」共同决定。
 const { era_day_limit } = require('#/system/merit-rules');
 const { with_music } = require('#/page/components/scene-music');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
+const { return_garde } = require('#/event/garde-rescue');
+const { grant_jade_once, mark_ending } = require('#/event/ending-state');
 const { race_age_generate } = require('#/chara/chara-body');
 const { add_chara_ex } = require('#/chara/chara-ex');
 const { char_init } = require('#/chara/chara-init');
@@ -264,15 +266,14 @@ async function ending_2(opts = {}) {
         await era.waitAnyKey();
         continue;
       }
+      mark_ending('defeat');
       if (defeat_jade > 0) {
-        try {
-          require('#/system/achievement-bus').jade_add(defeat_jade);
-          if (era.saveGlobal) await era.saveGlobal();
-        } catch (_) {}
-        era.print(`【败亡执念结算】你的不甘凝结为 ${defeat_jade} 枚魔玉，已刻入跨周目功勋录！`);
+        const paid = await settlement_jade(defeat_jade);
+        era.print(paid
+          ? `【败亡执念结算】你的不甘凝结为 ${defeat_jade} 枚魔玉，已刻入跨周目功勋录！`
+          : '本周目的保底魔玉已结算，不再重复领取。');
         await era.waitAnyKey();
       }
-      era_exflag.heaven_finale_stage = 2;
       if (
         typeof era.getCharactersInTrain === 'function' &&
         era.getCharactersInTrain().length > 0
@@ -281,7 +282,11 @@ async function ending_2(opts = {}) {
           era.endTrain();
         } catch (_) {}
       }
-      await era.saveData(CLEAR_SLOT, CLEAR_COMMENT_PREFIX);
+      if (!(await era.saveData(CLEAR_SLOT, CLEAR_COMMENT_PREFIX))) {
+        era.print('结算档保存失败，未开启二周目。');
+        await era.waitAnyKey();
+        continue;
+      }
       const started = await require('#/page/page-newgame-plus').start_second_run();
       if (started) {
         begin(STATE.SHOP);
@@ -664,36 +669,30 @@ async function ending_5(rand) {
   return 0;
 }
 
-/**
- * ending_n：一周目 500 天的 Normal End 演出。
- *
- * 调用点 run_endcheck（EX_FLAG:2801 == 99 && DAY:0 == 500，每日一次）。
- * 13 行剧本逐行打印（非空行各读一次键，中间的空行不读）+ 首行后的
- * FORCEWAIT（**连读两次**，保留）+ 结尾的 ending_input 选择。
- *
- * 结尾选项 [1] 结束 / [2] 继续是按钮，打印在最后一行读完键之后——按钮
- * 若跟着选项行一起提前打印，后面那次等键会清空白名单，玩家点不动
- * （#711；正文不写 [编号]，引擎按 showAcc 拼）。
- *
- * @returns {Promise<void>}
- */
+async function settlement_jade(amount) {
+  const paid = grant_jade_once(amount, require('#/system/achievement-bus').jade_add);
+  if (era.saveGlobal) await era.saveGlobal();
+  return paid;
+}
+
+/** 到期未满足通关条件。读档取消只重画末尾菜单，不重演或重新发奖。 */
 async function ending_n() {
   // DRAWLINE + 首行 PRINTFORMW
   era.drawLine();
   // 逐行 PRINTFORMW（每行一次读键；中间的空 PRINTL 行不读）
   const lines = [
-    '自从魔王被解开封印已经过了整整100天。', // （其后 FORCEWAIT，连读）
+    `自从魔王被解开封印已经过了整整${era_day_limit()}天。`, // （其后 FORCEWAIT，连读）
     '尽管各界源源不断地派遣勇者讨伐魔王，',
     '但都要么成为了魔王的收藏品，',
     '要么被倒卖到大陆各个龌龊的角落，',
     '要么成为了魔王力量的一部分，帮助魔王为祸人间。',
     '',
-    '虽然未能在百日之期内彻底踏平四界与天界神座，',
+    '虽然未能在期限内彻底踏平四界与天界神座，',
     '但这块大陆的人们渐渐也习惯于魔王地下城的存在，想要寻找财富或者冒险……',
     '……各种心思的女孩子们，依然在源源不断地走进这个魔窟。',
     '...',
     '...',
-    '百日之期已届，未能一统万界的魔王霸业就此画上休止符。',
+    '期限已届，未能一统万界的魔王霸业就此画上休止符。',
     '达成了【Normal End / 百日的魔王】。',
   ];
   for (const [i, line] of lines.entries()) {
@@ -708,37 +707,27 @@ async function ending_n() {
       await era.waitAnyKey();
     }
   }
-  // 结尾选项：[1] 结束游戏（QUIT）/ [2] 继续游戏。**按钮必须打印在上一行
-  // 读完键之后**——任何一次成功回传都会清空按钮白名单，打印在等键之前
-  // 会点不动（引擎规则）。正文不写 [编号]，引擎按 showAcc 拼（PR #30）
   call_handler('ach:codex_end', 'normal');
-  // v1.0.7：百日大限未一统万界同样结算保底魔玉，并置 EX_FLAG:2817=2 确保 98 号槽能被二周目正常识别
+  mark_ending('normal');
   let norm_jade = 2;
   if ((era.get('flag:82') || 0) !== 0) norm_jade += 2;
   if ((era.get('flag:87') || 0) !== 0) norm_jade += 2;
   if ((era.get('flag:89') || 0) !== 0) norm_jade += 2;
-  try {
-    require('#/system/achievement-bus').jade_add(norm_jade);
-    if (era.saveGlobal) await era.saveGlobal();
-  } catch (_) {}
+  const paid = await settlement_jade(norm_jade);
   const is_hardcore = (era.get('exflag:9031') || 0) === 3;
-  era_exflag.heaven_finale_stage = 2;
+  const saved = !is_hardcore && paid && await era.saveData(CLEAR_SLOT, CLEAR_COMMENT_PREFIX);
+  era.print(paid
+    ? `【百日历练结算】获保底魔玉 +${norm_jade} 枚！`
+    : '本周目的保底魔玉已结算，不再重复领取。');
   if (is_hardcore) {
-    era.print(`【百日历练结算】获保底魔玉 +${norm_jade} 枚！（硬核模式禁止二周目继承，不写入 98 号通关存档）`);
-    await era.waitAnyKey();
-    era.printButton('前往标题画面', 1);
-    era.printButton('读取存档', 2);
-    era.printButton('退出游戏', 3);
+    era.print('硬核模式禁止二周目继承，不写入 98 号通关存档。');
+  } else if (!paid) {
+    era.print('本次不覆盖现有的 98 号存档。');
   } else {
-    await era.saveData(CLEAR_SLOT, CLEAR_COMMENT_PREFIX);
-    era.print(`【百日历练结算】获保底魔玉 +${norm_jade} 枚！本周目结算档已保存至 98 号存档。`);
-    await era.waitAnyKey();
-    era.printButton('前往标题画面', 1);
-    era.printButton('读取存档', 2);
-    era.printButton('退出游戏', 3);
-    era.printButton('携魔玉直入功勋商店，开启二周目转生', 4);
+    era.print(saved ? '本周目结算档已保存至 98 号存档。' : '结算档保存失败，无法开启二周目。');
   }
-  await ending_input(era_exflag.first_run_deadline + 1000);
+  await era.waitAnyKey();
+  await ending_input(1000, saved);
 }
 
 /**
@@ -746,45 +735,44 @@ async function ending_n() {
  *
  * `arg / 1000`（向零截断）决定分档：1 = Normal End 的
  * 结束/继续、7 = 菲娅线的 three-way、16 = 姐妹双飞 end。
- * 输入循环是「无效输入只重问不重画」。
+ * 1 档在每次输入前重画按钮，避免读档页返回时按钮已被引擎清空。
  *
  * 分档 7/16 只有测试直驱：全库活调用点只有 ending_n（恒 1 档）。
  * 原默认档（各角色线档）的后果写在 FLAG 侧无人读、活调用点走不到，
  * 自 #649 起整档删除；未分档线号静默返回。
  *
  * @param {number} arg 选项档（千位以上是分档，见上）
+ * @param {boolean} [saved] 是否有可供直接转生的结算档
  * @returns {Promise<void>} QUIT 路径不返回（异常炸穿，见 ending_1 的说明）
  */
-async function ending_input(arg) {
+async function ending_input(arg, saved = true) {
   // arg / 1000（整数除法向零截断）
   const local = Math.trunc(arg / 1000);
-  // 输入循环：无效输入重问（不重画）
+  const can_start = saved && (era.get('exflag:9031') || 0) !== 3;
   for (;;) {
+    if (local === 1) {
+      era.printButton('前往标题画面', 1);
+      era.printButton('读取存档', 2);
+      era.printButton('退出游戏', 3);
+      if (can_start) era.printButton('携魔玉直入功勋商店，开启二周目转生', 4);
+    }
     const result = await era.input(); // 分档菜单的 INPUT
     let handled = true;
     if (local === 1) {
       // Normal End（百日未通关惩罚结算）：[1] 回标题开下周目 / [2] 读档 / [3] 退出
       if (result === 1) {
-        call_handler('ach:codex_end', 'normal');
-        try { if (era.saveGlobal) await era.saveGlobal(); } catch (_) {}
         if (era.print && era.print._s) {
           begin(STATE.TITLE);
         } else {
           era.quit();
         }
       } else if (result === 2) {
-        if (era.print && era.print._s) {
-          await load_game();
-        } else {
-          era.print('魔王的传说，还将继续……');
-          await era.waitAnyKey();
-        }
+        await load_game(); // 读成功由 begin 转场；只有取消会返回
+        continue;
       } else if (result === 3) {
-        call_handler('ach:codex_end', 'normal');
-        try { if (era.saveGlobal) await era.saveGlobal(); } catch (_) {}
         era.quit();
       } else if (result === 4) {
-        if ((era.get('exflag:9031') || 0) === 3) {
+        if (!can_start) {
           handled = false;
           continue;
         }
@@ -942,7 +930,7 @@ async function end10_55() {
 
 /**
  * 天神宫侵攻度满值：与 `page-invasion.js` 的 `add_region_progress` 封顶同值
- * （SINKOU 累加的 10000 上限，四个领域共用）。
+ * （天神宫单独按 50000 封顶）。
  */
 const SHRINE_FULL = 50000;
 
@@ -961,10 +949,8 @@ function in_party(cid) {
 /**
  * heaven_rescue：天神宫救援战（天界终章 · 第 3 幕）。
  *
- * 触发条件两条，**都满足才演**，演过即闭锁（幂等）：
- *   1. 天神宫侵攻度满 10000（`era_exflag.shrine_progress()`，FLAG:101 与
- *      EX_FLAG:101 取较大值）；
- *   2. EX_FLAG:2817（heaven_finale_stage）< 1。
+ * 侵攻度满 50000（FLAG:101 与 EX_FLAG:101 取大）后，首通演出只播一次。
+ * 已通关再放走嘉德，仍须等次日 END10_54 演过才归队，不重播首通或降级终章。
  *
  * 调用点两处（都是「结算/日切之后」的位置，不会在调教回合里插播）：
  *   - `page-invasion.js` 的 `invasion_check()`：出兵结算尾，打完当回合就播；
@@ -979,36 +965,24 @@ function in_party(cid) {
  * 550 会拼出 `END10_55`、把救援战八行**再播一遍**；560 拼出 `END10_56`，
  * 数据表里没有这一段（`whenMissing: 0` 静默落空），不会重播。
  *
- * @returns {Promise<number>} 1 = 本次演完；0 = 条件不满足（未满 10000 / 已演过）
+ * @returns {Promise<number>} 1 = 本次首通或救回嘉德；0 = 没有新的结算
  */
 async function heaven_rescue() {
-  // 演过（1）或已通关（2）：不再播
-  if (era_exflag.heaven_finale_stage >= 1) {
-    return 0;
-  }
-  // 天神宫还没打到 10000：不播
-  if (era_exflag.shrine_progress() < SHRINE_FULL) {
-    return 0;
-  }
+  if (era_exflag.shrine_progress() < SHRINE_FULL) return 0;
   const prev_route_33 = era_exflag.route_33 || 0;
-  const has_33 = era.getAddedCharacters().includes(33);
+  const was_rampage_escaped = prev_route_33 >= 540 && prev_route_33 < 560;
+  if (prev_route_33 === 540) return 0; // 已离队，仍要等次日的 54 幕
+  const cleared = era_exflag.heaven_finale_stage >= 1;
+  const has_33 = in_party(33);
+  if (cleared && has_33) return 0;
   if (!has_33) {
-    const escaped = prev_route_33 >= 540 && prev_route_33 < 560;
-    if (!escaped && era_flag.heaven_conquered !== 2) {
-      return 0;
-    }
-    if (escaped) {
-      era.addCharacter(33);
-      await add_chara_ex(33);
-      apply_preset_stats(33);
-      era.print('嘉德重新加入了队伍。');
-      await era.waitAnyKey();
-    } else {
-      return 0;
+    if (!was_rampage_escaped || !(await return_garde())) return 0;
+    if (cleared) {
+      era_exflag.route_33 = 560;
+      return 1;
     }
   }
 
-  const was_rampage_escaped = prev_route_33 >= 540 && prev_route_33 < 560;
   const garde_fallen_in_castle =
     has_33 &&
     (era.get('cflag:33:1') || 0) !== 2 &&
@@ -1100,7 +1074,7 @@ async function heaven_rescue() {
 }
 
 /**
- * ending_heaven_final：天界终章（大纲 A · 嘉德线；第 500 天由
+ * ending_heaven_final：天界终章（大纲 A · 嘉德线；到期时由
  * `event-endcheck.js` 的 `run_endcheck` 调起，**优先于 ending_n**）。
  *
  * 前置：EX_FLAG:2817 == 1（救援战已演完，见 heaven_rescue）。五幕：
@@ -1109,16 +1083,10 @@ async function heaven_rescue() {
  *   3. 嘉德的选择——**甲：拒绝继承，砸碎仪式，跟魔王走**（操作者 2026-10-20
  *      拍板，不给玩家二选一按钮）；
  *   4. 天界交接：评议会倒台、十字军停战、最年轻的那个审判者接过冠冕；
- *   5. 500 天收束：四界旗帜、按已收角色出现的同框、制作名单。
+ *   5. 终章收束：四界旗帜、按已收角色出现的同框、制作名单。
  *
- * 结尾两个选项（与 ending_n 同款按钮写法）：
- *   [1] 结束本周目→ 存 98 号槽 → QUIT
- *   [2] 继续游戏 → 时间轴继续走（天数已过 500，Normal End 不会再来抢）
- *
- * 通关档（98 号槽）**在选项之前就写**：挑 [2] 继续的玩家同样拿到通关档，
- * 否则「继续」之后终章不会重播（2817 已 = 2）、二周目入口永远不出现。
- * 存档里同时带 `EX_FLAG:2801 = 99`（一周目完成）与 `2817 = 2`（终章已播），
- * 二周目入口用后者做「这确实是一份通关档」的档内校验。
+ * [1] 结束本周目 / [2] 继续游戏。非硬核模式在选项前写 98 号档。
+ * 2817 = 2 表示天界终章已播；普通或败亡结算另记继承资格。
  *
  * 角色口径（与大纲的一处订正，2026-10-20 落地时查明）：**角色 33 就是嘉德**
  * （`yml/Chara33.yml` 名前「嘉德」，K903 口上、嘉德线 EX_FLAG:2810 都是她），
@@ -1295,6 +1263,7 @@ async function ending_heaven_final() {
   // 通关标记与终局实绩先落（修复选 [1] 结束游戏 era.quit() 抛异常跳过 ach:codex_end 导致漏发第27枚魔玉的缺陷）
   era_exflag.first_run_deadline = 99; // EX_FLAG:2801：一周目完成
   era_exflag.heaven_finale_stage = 2; // EX_FLAG:2817：终章已播
+  mark_ending('heaven');
   call_handler('ach:codex_end', 'normal');
   call_handler('ach:codex_end', 'heaven_final');
   try {

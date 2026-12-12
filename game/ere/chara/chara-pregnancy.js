@@ -23,8 +23,9 @@ const {
   family_birth_to_dad,
   family_birth_to_mom,
   nid,
-  nid_r,
 } = require('#/chara/chara-family');
+const care = require('#/chara/care-origin');
+const { resolve_father } = care;
 const {
   nid_get_type,
   chara_name_random_define,
@@ -82,8 +83,10 @@ function int_div(value, divisor) {
   return Math.trunc(value / divisor);
 }
 
-function allocate_child_id(source) {
+function allocate_child_id(source, origin) {
   const added = new Set(era.getAddedCharacters());
+  // 离队亲本的原号也不能发给自己的孩子。
+  if (origin) added.add(origin.mother.cid).add(origin.father.cid);
   // 每个预设保留一个 100 位区间，令存档中的角色 ID 自带预设编号；角色总数
   // 上限为 90，因此单一预设不可能耗尽一个区间。
   let cid = FIRST_CHILD_ID + (source - 1) * CHILD_ID_BLOCK_SIZE;
@@ -108,14 +111,9 @@ function child_source_init(child, source) {
   return 0;
 }
 
-function resolve_father(mother) {
-  const stored = chara(mother).event.孩子父亲;
-  if (stored === 0) return 0;
-  return stored > 0 ? nid_r(stored - 1) : stored;
-}
-
 /** n_flag_clear：清除受孕来源、日期与父亲记录。 */
 function n_flag_clear(cid) {
+  care.clear_record(cid);
   if (chara(cid).invasion.状态 === 10) chara(cid).invasion.状态 = 0;
   chara(cid).system.主人膣内射精 = 0;
   chara(cid).event.妊娠相手 = 0;
@@ -461,30 +459,42 @@ async function ninsin_reach_term(cid, rand = default_rand) {
 }
 
 /** gb_define_name：按父母名字类型尾调用随机命名。 */
-function gb_define_name(child, mother, father, rand = default_rand) {
+function gb_define_name(child, mother, father, rand = default_rand, origin) {
   const type =
     father > 0
-      ? nid_get_type(nid(father))
+      ? nid_get_type(origin ? origin.father.nid : nid(father))
       : mother > 0
-        ? nid_get_type(nid(mother))
+        ? nid_get_type(origin ? origin.mother.nid : nid(mother))
         : -1;
   return chara_name_random_define(child, type, rand);
 }
 
-async function finish_child(child, source, mother, father, race, levels, rand) {
-  gb_define_name(child, mother, father, rand);
-  family_birth_to_mom(child, mother, rand);
-  family_birth_to_dad(child, father, rand);
+async function finish_child(child, source, mother, father, race, levels, rand, origin) {
+  gb_define_name(child, mother, father, rand, origin);
+  const mom = origin ? care.present_parent(origin.mother) : mother;
+  const dad = origin ? care.present_parent(origin.father) : father;
+  if (mom >= 0) family_birth_to_mom(child, mom, rand);
+  if (dad >= 0 || (father < 0 && mother >= 0)) family_birth_to_dad(child, dad, rand);
   await chara_make(child, 0, race === 0 ? -1 : race, rand, source);
-  chara_make_inherit(child, mother, father);
+  chara_make_inherit(child, mother, father, undefined, origin);
   for (let i = 0; i < levels; i += 1) st_up(child, rand);
   chara(child).invasion.状态 = 0;
   return child;
 }
 
+function parent_talent(cid, slot, parent) {
+  return (parent ? parent.talents?.[slot] : era.get(`talent:${cid}:${slot}`)) || 0;
+}
+
+function parent_level(cid, parent) {
+  return (parent ? parent.level : era.get(`cflag:${cid}:9`)) || 0;
+}
+
 /** gb_add_guard：生成近卫后代。 */
-async function gb_add_guard(mother = 0, father = 0, rand = default_rand) {
+async function gb_add_guard(mother = 0, father = 0, rand = default_rand, origin) {
   const other = mother === 0 ? father : mother;
+  const other_parent = mother === 0 ? origin?.father : origin?.mother;
+  const master = mother === 0 ? origin?.mother : origin?.father;
   const other_template = other > 0 ? template_no_of(other) : other;
   let source;
   // 野狗/怪物双亲：从 11 个近卫预设（201-211）中随机抽模板
@@ -496,12 +506,12 @@ async function gb_add_guard(mother = 0, father = 0, rand = default_rand) {
   )
     source = other_template;
   else source = 1 + rand(16);
-  const child = allocate_child_id(source);
+  const child = allocate_child_id(source, origin);
   await child_source_init(child, source);
   era.set(`ex_talent:${child}:1`, 1); // EX_TALENT:1 近卫后代
   era.set(`ex_talent:${child}:2`, 1); // EX_TALENT:2 后代
   if (other > 0) {
-    era.set(`talent:${child}:319`, era.get(`talent:${other}:319`) || 0); // TALENT:319 种族2
+    era.set(`talent:${child}:319`, parent_talent(other, 319, other_parent)); // TALENT:319 种族2
     if (source >= 201 && source <= 211) era.set(`talent:${child}:322`, source); // TALENT:322 现种族
   }
   era.set(`talent:${child}:314`, 9); // TALENT:314 种族=魔族
@@ -511,69 +521,62 @@ async function gb_add_guard(mother = 0, father = 0, rand = default_rand) {
   if (father === 0 || mother === 0) era.set(`ex_talent:${child}:3`, 1); // 魔王替身
   const base_level =
     other >= 0
-      ? int_div(
-          (era.get(`cflag:${other}:9`) || 0) + (era.get('cflag:0:9') || 0),
-          2,
-        )
-      : era.get('cflag:0:9') || 0;
+      ? int_div(parent_level(other, other_parent) + parent_level(0, master), 2)
+      : parent_level(0, master);
   const levels = int_div(base_level * 6 + rand(8), 10);
-  return finish_child(child, source, mother, father, 9, levels, rand);
+  return finish_child(child, source, mother, father, 9, levels, rand, origin);
 }
 
 /** gb_add_slave：生成普通奴隶/勇者后代。 */
-async function gb_add_slave(mother, father, rand = default_rand) {
+async function gb_add_slave(mother, father, rand = default_rand, origin) {
   const mother_template = template_no_of(mother);
   const source =
     (mother_template >= 1 && mother_template <= 16) ||
     (mother_template >= 201 && mother_template <= 211)
       ? mother_template
       : 1 + rand(16);
-  const child = allocate_child_id(source);
+  const child = allocate_child_id(source, origin);
   await child_source_init(child, source);
   era.set(`ex_talent:${child}:2`, 1); // EX_TALENT:2 后代
-  const race = era.get(`talent:${mother}:314`) || 0;
+  const race = parent_talent(mother, 314, origin?.mother);
   era.set(`talent:${child}:314`, race);
-  era.set(`talent:${child}:319`, era.get(`talent:${mother}:319`) || 0);
+  era.set(`talent:${child}:319`, parent_talent(mother, 319, origin?.mother));
   era.set(`talent:${child}:321`, race);
   era.set(
     `talent:${child}:322`,
     source >= 201 && source <= 211
       ? source
-      : era.get(`talent:${mother}:322`) || 0,
+      : parent_talent(mother, 322, origin?.mother),
   );
-  const base_level =
-    father >= 0
-      ? int_div(
-          (era.get(`cflag:${father}:9`) || 0) +
-            (era.get(`cflag:${mother}:9`) || 0),
-          2,
-        )
-      : era.get(`cflag:${mother}:9`) || 0;
+  const mother_level = parent_level(mother, origin?.mother);
+  const base_level = father >= 0
+    ? int_div(parent_level(father, origin?.father) + mother_level, 2)
+    : mother_level;
   const levels = int_div(
     base_level * 6 + (base_level > 0 ? rand(base_level) * 2 : 0),
     10,
   );
-  await finish_child(child, source, mother, father, race, levels, rand);
-  if (chara(mother).invasion.状态 === 9 || chara(mother).invasion.状态 === 2)
+  await finish_child(child, source, mother, father, race, levels, rand, origin);
+  if (!origin && [9, 2].includes(chara(mother).invasion.状态))
     chara(child).invasion.状态 = 2;
   return child;
 }
 
 /** ninsin_give_birth：按双亲类型生成后代或怪物。 */
-async function ninsin_give_birth(mother, rand = default_rand) {
-  const father = resolve_father(mother);
+async function ninsin_give_birth(mother, rand = default_rand, origin) {
+  const father = origin?.father.cid ?? resolve_father(mother);
   if (era.getAddedCharacters().length >= MAX_CHARANUM) {
     await era.printAndWait(`（当前登录角色数量超出最大数量${MAX_CHARANUM}）`);
     if (mother === 0) await summon_mod.summon_monster_master(0, rand);
-    else await summon_mod.summon_monster(mother, rand);
+    else if (mother > 0) await summon_mod.summon_monster(mother, rand, origin);
     return -1;
   }
-  if (mother === 0 || father === 0) return gb_add_guard(mother, father, rand);
+  if (mother === 0 || father === 0) return gb_add_guard(mother, father, rand, origin);
   if (father === -2 || father === -3) {
     await summon_mod.summon_monster(mother, rand);
     return -1;
   }
-  return gb_add_slave(mother, father, rand);
+  return gb_add_slave(mother, father, rand, origin);
 }
 
 function child_description(cid, father) {
@@ -589,14 +592,35 @@ function child_description(cid, father) {
   );
 }
 
+/** 体力和产后恢复只结算给生母一次；接手照护的人只解除育儿状态。 */
+function release_care(cid, origin, rand) {
+  if (origin.delegated === false && care.present_parent(origin.mother) === cid)
+    return n_reset_status(cid, rand);
+  if (chara(cid).invasion.状态 === 10) chara(cid).invasion.状态 = 0;
+  chara(cid).chara.育儿中 = 0;
+  chara(cid).event.预产日 = 0;
+  if (origin.mother.cid < 0) {
+    // 旧档可能还残留本次来源；只清日程，不按猜测给照护者补偿。
+    chara(cid).event.妊娠相手 = 0;
+    chara(cid).event.孩子父亲 = 0;
+    chara(cid).event.孩子父亲名字 = '';
+  }
+  care.clear_record(cid);
+  return 0;
+}
+
 /** child_care_change_nurse：改由合格的母性角色照看。 */
 async function child_care_change_nurse(cid, rand = default_rand) {
+  if (!chara(cid).chara.育儿中) return 0;
+  const origin = care.care_origin(cid);
   const eligible = era
     .getAddedCharacters()
     .filter(
       (id) =>
         !chara(id).chara.妊娠 &&
         !chara(id).chara.育儿中 &&
+        !chara(id).event.预产日 &&
+        !chara(id).event.妊娠相手 &&
         chara(id).chara.母性 &&
         !chara(id).stronghold.崩坏 &&
         chara(id).stronghold.出售与助手资格 === 2 &&
@@ -608,8 +632,7 @@ async function child_care_change_nurse(cid, rand = default_rand) {
       `${broken ? '崩坏了的' : '现在的'}${name_of(cid)}不能照顾孩子。找不到照看孩子的人，${name_of(0)}不得已将孩子遗弃了。`,
     );
     await era.waitAnyKey();
-    n_reset_status(cid, rand);
-    return 0;
+    return release_care(cid, origin, rand);
   }
   era.print(
     `${broken ? '崩坏了的' : '现在的'}${name_of(cid)}不能照顾孩子。要把孩子交给谁来照顾？`,
@@ -631,37 +654,34 @@ async function child_care_change_nurse(cid, rand = default_rand) {
   }
   if (selected === abandon) {
     era.print(`${name_of(0)}不得已将孩子遗弃了。`);
-    await era.waitAnyKey();
   } else {
     selected = eligible[selected];
+    care.save_record(selected, { ...origin, delegated: true });
     chara(selected).event.预产日 = chara(cid).event.预产日;
     chara(selected).invasion.状态 = 10;
     chara(selected).chara.育儿中 = 1;
     if (selected === era_flag.target) era_flag.target = -1;
     if (selected === era_flag.assi) era_flag.assi = -1;
     era.print(`${name_of(selected)}开始在育儿室照顾孩子。`);
-    if (!chara(selected).chara.母乳体质 && !chara(selected).chara.男人) {
-      era.print(`${name_of(selected)}开始分泌母乳了。`);
-      chara(selected).chara.母乳体质 = 1;
-    }
-    if (!chara(selected).chara.男人) {
-      era.print(`由于给孩子哺乳，${name_of(selected)}的胸部变大了。`);
-      n_breast_grow(selected, rand);
-    }
-    await era.waitAnyKey();
   }
-  n_reset_status(cid, rand);
+  // 在等键前完成交接，避免中间状态同时保留两份照护记录。
+  release_care(cid, origin, rand);
+  await era.waitAnyKey();
   return 0;
 }
 
 /** child_care_begin：进入育儿室；崩坏者尾调用换人。 */
-async function child_care_begin(cid, rand = default_rand) {
-  if (chara(cid).stronghold.崩坏) return child_care_change_nurse(cid, rand);
+async function child_care_begin(cid, rand = default_rand, father = resolve_father(cid)) {
+  if (chara(cid).chara.育儿中) return 0;
+  chara(cid).chara.育儿中 = 1;
+  if (chara(cid).stronghold.崩坏) {
+    care.begin_care(cid, father);
+    return child_care_change_nurse(cid, rand);
+  }
   era.print(`${cid === 0 ? name_of(0) : name_of(cid)}开始在育儿室照顾孩子。`);
   chara(cid).invasion.状态 = 10;
   if (game.event.上次调教对象 === cid) game.event.上次调教对象 = -1;
   if (game.event.上次助手 === cid) game.event.上次助手 = -1;
-  chara(cid).chara.育儿中 = 1;
   if (
     chara(cid).stronghold.爱慕 &&
     chara(cid).event.孩子父亲 === 0 &&
@@ -671,12 +691,14 @@ async function child_care_begin(cid, rand = default_rand) {
     era.print(`看来${name_of(cid)}的【${talent_name(155)}】觉醒了。`);
     chara(cid).chara.母性 = 1;
   }
+  care.begin_care(cid, father);
   await era.waitAnyKey();
   return 0;
 }
 
 /** ninsin_reach_day：生产日的流产、NTR 与正常生产分支。 */
 async function ninsin_reach_day(cid, rand = default_rand) {
+  if (!chara(cid).chara.妊娠 || chara(cid).chara.育儿中) return 0;
   const stored_father = chara(cid).event.孩子父亲;
   const father = resolve_father(cid);
   if (stored_father > 0 && father >= 0) {
@@ -753,35 +775,38 @@ async function ninsin_reach_day(cid, rand = default_rand) {
   chara(cid).chara.精巢妊娠 = 0;
   chara(cid).chara.肛内妊娠 = 0;
   chara(cid).chara.口内妊娠 = 0;
-  await child_care_begin(cid, rand);
+  await child_care_begin(cid, rand, father);
   return 0;
 }
 
 /** child_care_depart：育儿结束并生成孩子。 */
 async function child_care_depart(cid, rand = default_rand) {
-  era.print(`${name_of(cid)}照顾的孩子终于可以离开母亲了。`);
+  if (!chara(cid).chara.育儿中) return 0;
+  const origin = care.care_origin(cid);
+  const mother = care.present_parent(origin.mother);
+  if (origin.mother.cid < 0) era.print('生母身份待确认。');
+  era.print(`${name_of(cid)}照顾的孩子终于可以离开育儿室了。`);
   era.drawLine();
   await era.waitAnyKey();
   era_flag.target = cid;
   await game.train.with_self_kojo_event(14, () =>
     self_kojo(rand, undefined, true),
   );
-  const child = await ninsin_give_birth(cid, rand);
+  const child = await ninsin_give_birth(origin.mother.cid, rand, origin);
+  release_care(cid, origin, rand);
   if (child >= 0) {
     await era.printAndWait(
       `${name_of(cid)}带着起名为${name_of(child)}的孩子离开了育儿室。`,
     );
-    chara(cid).invasion.状态 = 0;
     chara(child).invasion.状态 = 0;
     if ((era.get(`ex_talent:${child}:2`) || 0) !== 0 && rand === default_rand) {
       await require('#/chara/offspring-dynasty').run_offspring_baptism_ceremony(
-        cid,
+        mother,
         child,
         rand,
       );
     }
   }
-  n_reset_status(cid, rand);
   era.drawLine();
   return 0;
 }
@@ -792,7 +817,17 @@ async function ninsin_main(rand = default_rand) {
     if ((await ninsin_aware(cid, rand)) === 1) continue;
     if (!chara(cid).chara.妊娠 && !chara(cid).chara.育儿中) continue;
     const due = chara(cid).event.预产日;
-    if (due - 3 === era_flag.day_count) {
+    // 同一天内，接手的人可能尚未轮到。育儿期绝不再走临产和生产分支。
+    if (chara(cid).chara.育儿中) {
+      if (due + 5 === era_flag.day_count) {
+        era.drawLine();
+        await child_care_depart(cid, rand);
+      } else if (due < era_flag.day_count) {
+        era.drawLine();
+        era.print(`${name_of(cid)}在育儿室照顾孩子……`);
+        era.drawLine();
+      }
+    } else if (due - 3 === era_flag.day_count) {
       era.drawLine();
       await ninsin_reach_term(cid, rand);
     } else if (due === era_flag.day_count) {
@@ -805,13 +840,6 @@ async function ninsin_main(rand = default_rand) {
         era.print(`${name_of(cid)}被移动到了育儿室中……`);
         era.drawLine();
       }
-    } else if (due + 5 === era_flag.day_count) {
-      era.drawLine();
-      await child_care_depart(cid, rand);
-    } else if (chara(cid).chara.育儿中) {
-      era.drawLine();
-      era.print(`${name_of(cid)}在育儿室照顾孩子……`);
-      era.drawLine();
     }
   }
   return 0;

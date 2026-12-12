@@ -102,6 +102,7 @@ const { begin, STATE } = require('#/system/flow/begin-signal');
 const { chara } = require('#/facade/chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
+const { ensure_run_id } = require('#/event/ending-state');
 const { input_text } = require('#/utils/input-text');
 const { NBSP, pad_display, pad_left } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 const { chara_callname } = require('#/utils/callname-utils');
@@ -124,7 +125,7 @@ const AUTOSAVE_SLOT = 99;
  * 99 是每日自动存档（auto_save 每天覆盖），所以通关档必须避开它；98 是
  * 手动档 0-98 的最后一格，**语义上仍可被玩家手动覆盖**（save_game 放行
  * 0-98）——故二周目入口不只看槽位存在，还看备注前缀「一周目通关」与
- * 档内的 EX_FLAG:2817 == 2 两道校验（见 page-newgame-plus.js），误读的
+ * 档内的普通、败亡或天界结算资格（见 page-newgame-plus.js），误读的
  * 手动档会被当成普通读档失败、退回一周目新游戏，不会把半途档当通关档带。
  */
 const CLEAR_SLOT = 98;
@@ -531,6 +532,7 @@ async function save_game() {
       // SAVEDATA_TEXT 清空 + build_save_info + 拼时间戳前缀
       const remark = `${get_times()} ${build_save_info()}`;
       // SAVEDATA L_IDX, LOCALS（备注落 global:saves，引擎自动 saveGlobal）
+      ensure_run_id();
       await era.saveData(result, remark);
       // 【悬赏】存下一册档
       await quest_report('save_done');
@@ -571,6 +573,7 @@ async function save_game() {
  * @returns {Promise<boolean>} era.saveData 的返回值
  */
 async function auto_save() {
+  ensure_run_id();
   const remark = `自动 ${get_times()} ${build_save_info()}`;
   return era.saveData(AUTOSAVE_SLOT, remark);
 }

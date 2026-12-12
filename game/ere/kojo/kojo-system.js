@@ -1026,15 +1026,10 @@ async function kojo_message_palamcng(rand) {
         return 0;
       }
     }
-    const climaxedNow =
-      (era.get(`ex:${target}:0`) || 0) > 0 ||
-      (era.get(`ex:${target}:1`) || 0) > 0 ||
-      (era.get(`ex:${target}:2`) || 0) > 0 ||
-      (era.get(`ex:${target}:3`) || 0) > 0;
-    if (climaxedNow && kojo.初绝顶 === 0) {
+    if (kojo.本回合初绝顶 && !era.get(`tequip:${target}:45`)) {
       if (await emit_isekai_hook(target, 'climax_first', { rand, wait: true })) {
+        // 优先异界文本；随后由共用标记抑制同一首次，独立逐轴事件仍交给原处理器。
         kojo.初绝顶 = 1;
-        return 0;
       }
     }
   }

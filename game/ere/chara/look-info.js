@@ -875,6 +875,8 @@ function get_look_info(cid, kind) {
       // ：扫 200..228 取**最后一个**真值档
       let found = -1;
       for (let tc = JOB_RANGE.start; tc < JOB_RANGE.end; tc += 1) {
+        // 子代的精英资格可与职业并存，不遮住已经选定的职业。
+        if (tc === T_精英 && found >= 0 && era.get(`ex_talent:${cid}:2`)) continue;
         if (talent(cid, tc)) found = tc;
       }
       if (found >= 0) return talentname(found);

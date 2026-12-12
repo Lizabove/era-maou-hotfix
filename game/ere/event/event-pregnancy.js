@@ -359,6 +359,7 @@ function run_conception(pair, rand = default_rand) {
       const parent = pair.father === 'target' ? era_flag.target : era_flag.assi;
       view.event.孩子父亲 = nid(parent) + 1;
       view.event.孩子父亲名字 = chara_callname(parent);
+      require('#/chara/care-origin').remember_father(cid, parent);
     }
   }
   return 0;

@@ -47,7 +47,7 @@ const DISPATCH_DURATION = 90;
 const WORK_GATES = [
   { work: 1, level: 10, label: '卖淫' },
   { work: 2, level: 20, label: '补充陷阱' },
-  { work: 3, level: 30, label: '扩建设施（需2000G）' },
+  { work: 3, level: 30, label: `扩建设施（需${EQUIP_COST}G）` },
   { work: 4, level: 40, label: '潜入工作' },
   { work: 5, level: 50, label: '训练' },
 ];
@@ -148,6 +148,12 @@ async function print_wait(text) {
   await era.waitAnyKey();
 }
 
+// 先按所有已选项目核验最大支出，补给三次都未取得物品时不收补给费。
+function dispatch_cost(cid, work, item_get) {
+  return (cflag(cid, 0) === 0 ? DISPATCH_COST : 0) +
+    (work === 3 ? EQUIP_COST : 0) + (item_get ? EQUIP_COST : 0);
+}
+
 /**
  * 迎击设定的绘制（0.6.0 新增 [3] 战斗战术姿态切换与当前战斗装备预览）。
  * @param {number} select 派遣对象
@@ -174,7 +180,7 @@ function draw_settings(select, floor, work, item_get) {
     `战斗架势设置　- 【${stance.name}】（${stance.desc}）`,
     3,
   );
-  era.print('');
+  era.print(`预计花费 ${dispatch_cost(select, work, item_get)} G，当前持有 ${era_flag.money} G。`);
   era.printButton('下令迎击', 998, { color: DARK_SEA_GREEN });
   era.printButton('返回', 999);
 }
@@ -206,14 +212,14 @@ async function pick_floor(select) {
  */
 async function facility_expandable(floor) {
   const room = era.get(`flag:${floor + ROOM_ID_BASE}`) || 0;
-  if (room === 0) {
+  if (room < 500 || room > 511) {
     era.print(`${floor}层没有任何设施`);
     await era.waitAnyKey();
     return false;
   }
   const level =
     era.get(`flag:${floor + ROOM_ID_BASE + ROOM_LEVEL_OFFSET}`) || 0;
-  if (level === ROOM_LEVEL_MAX) {
+  if (level >= ROOM_LEVEL_MAX) {
     era.print(
       `${floor}层的${era.get(`itemname:${room}`) ?? ''}已经扩张到极限了。`,
     );
@@ -227,7 +233,7 @@ async function facility_expandable(floor) {
  * 行动设定（$INPUT_LOOP_3）：0 内职 / 1-5 各档（等级门）。
  * @param {number} select 派遣对象
  * @param {number} floor 出发阶层
- * @returns {Promise<number>} 选定的行动
+ * @returns {Promise<number|null>} 选定的行动（0 = 城内杂务），选择无效返回 null
  */
 async function pick_action(select, floor) {
   const master_lv = cflag(0, 9);
@@ -257,14 +263,14 @@ async function pick_action(select, floor) {
       await print_wait('将进行陷阱的补充作业');
     } else if (result === 3) {
       if (!(await facility_expandable(floor))) {
-        return 0;
+        return null;
       }
       await print_wait(
         `${floor}层的${era.get(`itemname:${era.get(`flag:${floor + ROOM_ID_BASE}`) ?? 0}`) ?? ''}扩张需要${EQUIP_COST}G资金。`,
       );
       if (era_flag.money < EQUIP_COST) {
         await print_wait('* 魔王大人，你怎么这么穷 *');
-        return 0;
+        return null;
       }
     } else if (result === 4) {
       await print_wait('对勇者队伍的潜入工作进行中');
@@ -396,11 +402,7 @@ async function intercept(rand = default_rand) {
         }
         continue main0;
       }
-      if (
-        cflag(result, 0) === 0 &&
-        talent(result, 254) === 1 &&
-        era_flag.money < DISPATCH_COST
-      ) {
+      if (era_flag.money < dispatch_cost(result, 0, 0)) {
         await print_wait(`金钱不足，${chara_callname(result)}无视了你的命令`);
         continue main0;
       }
@@ -416,8 +418,10 @@ async function intercept(rand = default_rand) {
         invading_floors.length > 0
           ? Math.max(...invading_floors)
           : Math.min(9, Math.max(1, cflag(select, 501) || 9));
-      work = cflag(select, 500);
+      // 旧档可能在召回后仍保留前一次的收费指令，新派遣只接受本次选择。
+      work = 0;
       item_get = 0;
+      let budget;
 
       for (;;) {
         await change_screen();
@@ -429,26 +433,20 @@ async function intercept(rand = default_rand) {
         if (choice === 0) {
           floor = await pick_floor(select);
           if (work === 3 && !(await facility_expandable(floor))) {
-            continue;
+            work = 0;
+            await print_wait('已取消扩建，随行行动改为城内杂务。');
           }
           continue;
         }
         if (choice === 1) {
           const picked = await pick_action(select, floor);
-          if (picked !== 0) {
+          if (picked !== null) {
             work = picked;
           }
           continue;
         }
         if (choice === 2 && item_get === 0) {
-          if (era_flag.money < EQUIP_COST) {
-            await print_wait('* 魔王大人，你怎么这么穷 *');
-            continue;
-          }
-          if (
-            cflag(select, 0) === 0 &&
-            era_flag.money < DISPATCH_COST + EQUIP_COST
-          ) {
+          if (era_flag.money < dispatch_cost(select, 0, 1)) {
             await print_wait('* 魔王大人，你怎么这么穷 *');
             continue;
           }
@@ -466,35 +464,36 @@ async function intercept(rand = default_rand) {
         if (choice !== 998) {
           continue;
         }
+        if (!era.getAddedCharacters().includes(select) || reject_reason(select) !== 0) {
+          await print_wait('该角色已不可派遣，请重新选择。');
+          continue main0;
+        }
+        const gate = WORK_GATES.find((g) => g.work === work);
+        if (!Number.isInteger(floor) || floor < FLOOR_MIN || floor > FLOOR_MAX ||
+            (work !== 0 && (!gate || cflag(0, 9) < gate.level))) {
+          await print_wait('出发阶层或随行行动已不可用，请重新选择。');
+          continue main0;
+        }
+        if (work === 3 && !(await facility_expandable(floor))) {
+          work = 0;
+          continue;
+        }
+        budget = dispatch_cost(select, work, item_get);
+        if (era_flag.money < budget) {
+          await print_wait(`本次迎击共需 ${budget} G，当前仅有 ${era_flag.money} G。未派遣，请调整设定。`);
+          continue;
+        }
         break;
       }
 
-      const cur_day_int = (era_flag.day_count || 0) + 1;
-      if ((era.get(`cflag:${select}:9318`) || 0) !== cur_day_int) {
-        era.set(`cflag:${select}:9318`, cur_day_int);
-        await quest_report('intercept');
-      }
       chara(select).invasion.状态 = 3;
       require('#/system/equip/weapon-restore').weapon_restore(select);
       chara(select).stronghold.迷宫内行动 = work;
       chara(select).dungeon.侵攻阶层 = floor;
       chara(select).event.侵攻度 = DISPATCH_DURATION;
       chara(select).dungeon.勇者击破数 = 0;
-      if (cflag(select, 0) === 0) {
-        era_flag.money -= DISPATCH_COST;
-        era_exflag.legit_money -= DISPATCH_COST;
-        era.print('支付了金钱');
-      }
-      era.print(`*${chara_callname(select)}作为你的爪牙外出迎击了*`);
-      await era.waitAnyKey();
-      if (work === 3) {
-        era_flag.money -= EQUIP_COST;
-        era_exflag.legit_money -= EQUIP_COST;
-      }
+      let got = 0;
       if (item_get === 1) {
-        era_flag.money -= EQUIP_COST;
-        era_exflag.legit_money -= EQUIP_COST;
-        let got = 0;
         for (let i = 0; i < 3; i += 1) {
           const gained = await add_ex_item(-1, select, 2, rand);
           if (gained > 0) {
@@ -502,11 +501,21 @@ async function intercept(rand = default_rand) {
           }
         }
         if (got === 0) {
-          era.print('补给已满，资金被退还了。');
-          await era.waitAnyKey();
-          era_flag.money += EQUIP_COST;
-          era_exflag.legit_money += EQUIP_COST;
+          era.print('未取得补给，不收取补给费。');
         }
+      }
+      const spent = budget - (item_get === 1 && got === 0 ? EQUIP_COST : 0);
+      if (spent > 0) {
+        era_flag.money -= spent;
+        era_exflag.legit_money -= spent;
+        era.print(`本次迎击共支付 ${spent} G。`);
+      }
+      era.print(`*${chara_callname(select)}作为你的爪牙外出迎击了*`);
+      await era.waitAnyKey();
+      const cur_day_int = (era_flag.day_count || 0) + 1;
+      if ((era.get(`cflag:${select}:9318`) || 0) !== cur_day_int) {
+        era.set(`cflag:${select}:9318`, cur_day_int);
+        await quest_report('intercept');
       }
 
       await gohoubi_request(select, rand);

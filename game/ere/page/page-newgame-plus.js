@@ -1,5 +1,5 @@
 /**
- * @file 二周目入口（天界终章 · 大纲 A 的「500 天通关档 → 二周目」，2026-10-20）。
+ * @file 二周目入口：从 98 号结算档进入功勋商店。
  *
  * 操作者拍板：**丙 全带**——角色（含剧情角色）、等级、好感、金钱、道具全部
  * 继承；只重置**本局进度**（时间轴、四界侵攻/征服、天神宫、终章阶段）。
@@ -11,8 +11,8 @@
  *   1. **不存通关档 / 备注不是「一周目通关」** → 返回 false，
  *      标题照旧走一周目新游戏（`resetData` + 加 0 号 + `BEGIN FIRST`）；
  *   2. `era.loadData(98)` 失败（版本不认 / 文件丢失）→ 返回 false，同上；
- *   3. 读进来了但档内 `EX_FLAG:2817 != 2`（不是终章存出来的档，比如玩家
- *      手动把半途档存进了 98）→ `resetData()` 清场后返回 false，同上；
+ *   3. 读进来了但档内无结算资格（例如手动把半途档存进了 98）
+ *      → `resetData()` 清场后返回 false，同上；
  *   4. 读进来了且档内校验通过 → 进入功勋商店：
  *      - 玩家主动选「取消并返回标题」→ `resetData()` 清场、零扣玉并返回 `0`（falsy），
  *        标题画面回到主循环（不误进一周目新档）；
@@ -29,14 +29,15 @@
  * 99 是每日自动存档（page-save-load.js 的 AUTOSAVE_SLOT，auto_save 每天
  * 覆盖），通关档只能另找一格；98 是手动档 0-98 的最后一格，**仍可能被
  * 玩家手动覆盖**。所以这里不只看槽位存在：备注前缀必须是
- * `CLEAR_COMMENT_PREFIX`，且读进来的档必须自带 `EX_FLAG:2817 == 2`
- * （终章在写档前落的值，见 event/event-ending.js 的 ending_heaven_final）。
+ * `CLEAR_COMMENT_PREFIX`，且档内须有普通、败亡或天界结算资格（兼容旧版 2817 == 2）。
  * 双保险失效时退回一周目新游戏，绝不把半途档当成通关档带进二周目。
  */
 
 const era = require('#/era-electron');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
+const { can_inherit, reset_ending } = require('#/event/ending-state');
+const { clear_garde_archive } = require('#/event/garde-rescue');
 const {
   CLEAR_SLOT,
   CLEAR_COMMENT_PREFIX,
@@ -79,6 +80,8 @@ function clear_save_exists() {
  */
 function reset_run_progress() {
   counter_report_newloop(); // 【实绩】周目数 +1
+  reset_ending();
+  clear_garde_archive();
   const prev_day = era_flag.day_count || 0;
   // —— 时间轴：第 0 天 / 上午 / 1 月 / 0 日（与一周目新档同值）——
   era_flag.day_count = 0; // flag:10000
@@ -86,7 +89,7 @@ function reset_run_progress() {
   era_flag.month = 1; // flag:10001
   era_flag.date = 0; // flag:10002
 
-  // —— 一周目主线截止（0 = 未起步；500 天的 Normal End 与终章都能再触发）——
+  // —— 一周目主线截止（0 = 未起步；Normal End 与终章都能再触发）——
   era_exflag.first_run_deadline = 0; // exflag:2801
 
   // —— 四界侵攻度 / 征服标记（flag:81/82/86/87/88/89/90/91）——
@@ -163,7 +166,7 @@ function reset_run_progress() {
   for (let c = 9400; c <= 9419; c += 1) era.set(`cflag:0:${c}`, 0); // 50-69 号悬赏完成数
   for (let c = 9520; c <= 9539; c += 1) era.set(`cflag:0:${c}`, 0); // 70-89 号悬赏完成数
   era.set('cflag:0:9385', 0); // 主线章节归零
-  era.set('cflag:0:9437', 0); // 炼金釜周目神兵限产掩码归零
+  require('#/system/atelier-resonance').reset_run(); // 本周目神装记录、残响和定向次数，保留精粹
   for (let c = 9450; c <= 9454; c += 1) era.set(`cflag:0:${c}`, 0); // 五界关隘犒赏掩码与据点战报阶段归零
   for (let f = 560; f <= 570; f += 1) era.set(`flag:${f}`, 0); // comseq 长度+序列槽
   era.set('flag:556', 0);
@@ -267,8 +270,8 @@ async function start_second_run() {
       era.endTrain();
     } catch (_) {}
   }
-  // ③ 档内校验：必须是一周目终章存出来的档（EX_FLAG:2817 == 2）
-  if (era_exflag.heaven_finale_stage < 2) {
+  // ③ 档内校验：普通、败亡和天界结算均可继承，天界终章阶段不再代写。
+  if (!can_inherit()) {
     // 读错了（手动档被存进 98）：清场，让调用方走一周目新游戏
     era.resetData();
     return false;

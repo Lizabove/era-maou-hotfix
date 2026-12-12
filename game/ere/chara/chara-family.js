@@ -5,13 +5,14 @@
  * 十位为成为勇者前的生活，千位为性格（TALENT-160），十万位起为家族
  * 构成。候选遍历使用 getAddedCharacters()，覆盖全部已加入角色。
  *
- * c_relation 仍保存对角 NID，检查/重建接口保留，但修复只需按当前已加入
- * ID 重写对角标识——ere 的角色 ID 稳定，不存在横轴随增删排序移动的错位。
+ * c_relation 保存对角 NID；角色离场后别人的行可能保留指向旧槽的单向值。
+ * 保留原始记录，亲属查询另校验反向关系与出生身份。
  */
 
 'use strict';
 
 const era = require('#/era-electron');
+const { parent_matches } = require('#/chara/lineage-identity');
 const { pad_display } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 
 const default_rand = (n) => Math.floor(Math.random() * n);
@@ -285,9 +286,11 @@ function relation_rebuild() {
 
 function relation_get(a, b) {
   if (b < 0) return r_get(a, b);
+  const added = era.getAddedCharacters();
+  if (!added.includes(a) || !added.includes(b)) return 0;
   if (relation_needs_rebuild(a) || relation_needs_rebuild(b))
     relation_rebuild();
-  return r_get(a, b);
+  return verified_relation(a, b);
 }
 
 function relation_set(a, b, value) {
@@ -391,8 +394,19 @@ function f_type_to_str2(type) {
   return TYPE_NAMES[type] ?? '不明';
 }
 
+function verified_relation(a, b) {
+  const value = r_get(a, b);
+  if (b < 0 || a === b || value < 1 || value > 8) return value;
+  const reverse = r_get(b, a);
+  // 正反向性别可不同，辈分与长幼必须相合。只屏蔽失配，不删除历史。
+  if (Math.ceil(reverse / 2) !== f_type_reverse(value) / 2) return 0;
+  if ((value === 5 || value === 6) && !parent_matches(a, b, value)) return 0;
+  if ((value === 7 || value === 8) && !parent_matches(b, a, reverse)) return 0;
+  return value;
+}
+
 function rf_get(a, b) {
-  return r_get(a, b) % 10;
+  return verified_relation(a, b) % 10;
 }
 
 function rf_set_both(a, b, type) {
@@ -503,6 +517,8 @@ function rf_join_to(a, b, type, is_father = 0, rand = default_rand) {
     const children = rf_all(b, 8);
     for (const child of children) {
       if (child === a) continue;
+      // 双亲中一方本身也是另一方的子代时，手足推导不得覆盖已建立的亲子边。
+      if ([5, 6].includes(rf_get(a, child))) continue;
       const age_a = era.get(`cflag:${a}:451`) || 0; // CFLAG:451 = 年龄
       const age_child = era.get(`cflag:${child}:451`) || 0;
       const sibling_type =

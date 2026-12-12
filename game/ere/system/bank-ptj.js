@@ -40,6 +40,7 @@
 const { quest_report } = require('#/system/quest-bus');
 const era = require('#/era-electron');
 const { chara } = require('#/facade/chara');
+const { maternal_profile } = require('#/chara/lineage-identity');
 const { karma } = require('#/chara/chara-stats');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
@@ -293,7 +294,7 @@ function get_class_specialty_job(cid) {
  * @param {number} cid
  * @returns {Record<number, number>}
  */
-function build_chara_aptitude_map(cid) {
+function build_chara_aptitude_map(cid, seen = new Set()) {
   const map = {
     400: 1.0,
     401: 1.0,
@@ -306,7 +307,8 @@ function build_chara_aptitude_map(cid) {
     408: 1.0,
     409: 1.0,
   };
-  if (cid <= 0) return map;
+  if (cid <= 0 || seen.has(cid)) return map;
+  seen.add(cid);
 
   // 1. 十阶异界远征首领（cflag:9387 = 1..10）优先匹配
   const boss_stage = era.get(`cflag:${cid}:9387`) || 0;
@@ -333,12 +335,16 @@ function build_chara_aptitude_map(cid) {
 
   // 3. 魔王亲生后代（ex_talent:2 !== 0）与 100 号怪物的女儿
   if ((era.get(`ex_talent:${cid}:2`) || 0) !== 0 || cid === 100) {
-    const mom_id = era.get(`cflag:${cid}:9350`) || 0;
-    if (mom_id > 0 && mom_id !== cid) {
-      const mom_map = build_chara_aptitude_map(mom_id);
+    const mother = maternal_profile(cid);
+    if (mother?.pending || seen.has(mother?.live)) return map;
+    if (mother?.cid > 0) {
+      // 出生时冻结母系适性。仅旧档且身份可信时才沿在场母系回溯。
+      const mom_map = mother.aptitude ||
+        (mother.live > 0 ? build_chara_aptitude_map(mother.live, seen) : null);
+      if (!mom_map) return map;
       for (const k of PTJ_JOB_LIST) {
         // 继承母亲的王牌与擅长，且克服母亲的 0.7 短板（保底 1.0）
-        map[k] = Math.max(1.0, mom_map[k] || 1.0);
+        if (mom_map[k] === 1.5 || mom_map[k] === 2) map[k] = mom_map[k];
       }
     } else {
       map[405] = 2.0;
@@ -1584,6 +1590,7 @@ module.exports = {
   PTJ_SLOT_START,
   PTJ_STAMINA_COST,
   available_loan_principal,
+  build_chara_aptitude_map,
   deposit_money,
   interest,
   level_text,

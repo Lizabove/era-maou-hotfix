@@ -11,11 +11,10 @@ const era = require('#/era-electron');
 const { chara } = require('#/facade/chara');
 const { SCENE, with_scene } = require('#/page/components/scene-background');
 const era_flag = require('#/era-utils/era-flag');
+const { maternal_profile, UNKNOWN_MOTHER } = require('#/chara/lineage-identity');
 const {
-  BOSS_MATERNAL_TRAITS,
-  HEROINE_MATERNAL_TRAITS,
+  apply_child_education,
   get_maternal_trait_config,
-  SLOT_CHILD_MOTHER_ID,
   SLOT_CHILD_PATH,
   SLOT_CHILD_SLAVE_DEMOTED,
   SLOT_PRENATAL_BAPTISM,
@@ -29,6 +28,10 @@ const { call_handler } = require('#/system/event-bus-lite');
 const SLOT_PERM_LACTATE = 9342;
 /** CFLAG:9353 — 魔裔女儿已接受母女同床传承次数 */
 const SLOT_DYNASTY_CO_TRAIN = 9353;
+// 与当前路线分离，避免贬黜覆盖首封记录。0 为旧档或从未操作，2 为首封前先贬黜。
+const SLOT_CHILD_AWARD = 9359;
+const AWARDED = 1;
+const NOT_YET_AWARDED = 2;
 
 function default_rand(n) {
   return Math.floor(Math.random() * n);
@@ -124,20 +127,20 @@ const PATH_NAMES = {
  */
 function get_offspring_lineage_title(cid) {
   const is_maou_child = get0(`ex_talent:${cid}:2`) > 0;
-  const mom_id = get0(`cflag:${cid}:${SLOT_CHILD_MOTHER_ID}`);
+  const mother = maternal_profile(cid);
   const path = get0(`cflag:${cid}:${SLOT_CHILD_PATH}`);
   const demoted = get0(`cflag:${cid}:${SLOT_CHILD_SLAVE_DEMOTED}`) === 1;
 
-  if (!is_maou_child && mom_id <= 0 && path <= 0) {
+  if (!is_maou_child && !mother && path <= 0) {
     return '';
   }
 
   let base_title = '魔界皇女';
-  const m_cfg = get_maternal_trait_config(mom_id);
-  if (m_cfg) {
-    base_title = m_cfg.title;
-  } else if (mom_id > 0 && era.getAddedCharacters().includes(mom_id)) {
-    base_title = `${name_of(mom_id)}之女 / 魔族血裔`;
+  if (mother?.pending || (!mother && is_maou_child)) {
+    base_title += `（${UNKNOWN_MOTHER}）`;
+  } else if (mother?.cid > 0) {
+    const m_cfg = get_maternal_trait_config(mother.cid, mother.boss || 0);
+    base_title = m_cfg?.title || `${mother.nickname || mother.name || UNKNOWN_MOTHER}之女 / 魔族血裔`;
   }
 
   if (demoted || path === 4) {
@@ -156,11 +159,11 @@ function get_offspring_lineage_title(cid) {
  */
 function find_daughters_of_mother(mom_cid) {
   const list = [];
+  if (mom_cid <= 0) return list;
   for (const i of era.getAddedCharacters()) {
     if (i <= 0 || i === mom_cid) continue;
-    const rec_mom = get0(`cflag:${i}:${SLOT_CHILD_MOTHER_ID}`);
     const is_maou_child = get0(`ex_talent:${i}:2`) > 0;
-    if (rec_mom === mom_cid && is_maou_child) {
+    if (is_maou_child && maternal_profile(i)?.live === mom_cid) {
       list.push(i);
     }
   }
@@ -178,9 +181,8 @@ async function run_offspring_baptism_ceremony(
   child,
   rand = default_rand,
 ) {
-  const added = era.getAddedCharacters();
-  const mom_name =
-    mother > 0 && added.includes(mother) ? name_of(mother) : '母亲';
+  const birth = maternal_profile(child);
+  const mom_name = birth?.nickname || birth?.name || UNKNOWN_MOTHER;
   let child_name = name_of(child);
 
   era.drawLine();
@@ -231,6 +233,11 @@ async function run_offspring_baptism_ceremony(
   const money = era_flag.money;
   const already_path = get0(`cflag:${child}:${SLOT_CHILD_PATH}`);
   const path_locked = already_path >= 1 && already_path <= 3;
+  const award_key = `cflag:${child}:${SLOT_CHILD_AWARD}`;
+  const award = get0(award_key);
+  // 旧档路线 4 无法确认是否领过；不补发，也不回扣任何已有奖励。
+  const restore_only = path_locked || award === AWARDED ||
+    (already_path === 4 && award !== NOT_YET_AWARDED);
   era.drawLine();
   era.print(
     `请决定魔裔王女「${child_name}」的未来命运与培养路线（当前金币：${money} G）：`,
@@ -243,19 +250,21 @@ async function run_offspring_baptism_ceremony(
         color: '#88ddff',
       },
     ]);
+  } else if (restore_only) {
+    era.print('重封仅恢复身份、保护和所选职业，照常收费，不再发放首封属性、技能与装备。');
   }
   era.printButton(
-    `魔界战姬/储君教育${path_locked ? '（已完成路线册封）' : '（花费 5,000 G ➔ 习得【圣骑士/铁壁/鼓舞】，攻防+12，赐予精良剑甲，前排统帅）'}`,
+    `魔界战姬/储君教育${path_locked ? '（已完成路线册封）' : restore_only ? '（重封 5,000 G / 圣骑士）' : '（花费 5,000 G ➔ 习得【圣骑士/铁壁/鼓舞】，攻防+12，赐予精良剑甲，前排统帅）'}`,
     1,
     { disabled: path_locked || money < 5000 },
   );
   era.printButton(
-    `深渊秘术/魔导教育${path_locked ? '（已完成路线册封）' : '（花费 5,000 G ➔ 习得【魔法师/魔术/快速学习】，气力上限+500，赐予法杖法袍，高阶法核）'}`,
+    `深渊秘术/魔导教育${path_locked ? '（已完成路线册封）' : restore_only ? '（重封 5,000 G / 魔法师）' : '（花费 5,000 G ➔ 习得【魔法师/魔术/快速学习】，气力上限+500，赐予法杖法袍，高阶法核）'}`,
     2,
     { disabled: path_locked || money < 5000 },
   );
   era.printButton(
-    `寝宫侍姬/禁断宠爱${path_locked ? '（已完成路线册封）' : '（花费 3,000 G ➔ 习得【舞娘/献身的/容易陷落/恋父情结】，初始顺从Lv2、好感+200）'}`,
+    `寝宫侍姬/禁断宠爱${path_locked ? '（已完成路线册封）' : restore_only ? '（重封 3,000 G / 舞娘）' : '（花费 3,000 G ➔ 习得【舞娘/献身的/容易陷落/恋父情结】，初始顺从Lv2、好感+200）'}`,
     3,
     { disabled: path_locked || money < 3000 },
   );
@@ -266,13 +275,18 @@ async function run_offspring_baptism_ceremony(
   era.printButton('暂不册封专项路线（保持自然成长状态）', 0);
 
   const p_choice = await era.input();
-  if (p_choice === 1 && !path_locked && money >= 5000) {
-    era_flag.money -= 5000;
-    era.set(`cflag:${child}:${SLOT_CHILD_PATH}`, 1);
-    era.set(`cflag:${child}:${SLOT_CHILD_SLAVE_DEMOTED}`, 0);
-    era.set(`ex_talent:${child}:1`, 1);
-    era.set(`talent:${child}:214`, 1); // 圣骑士
-    era.set(`talent:${child}:249`, 1); // 铁壁
+  if ([1, 2, 3].includes(p_choice)) {
+    const cost = p_choice === 3 ? 3000 : 5000;
+    if (path_locked || era_flag.money < cost) return;
+    era_flag.money -= cost;
+    apply_child_education(child, p_choice, !restore_only);
+    era.set(award_key, AWARDED);
+    if (restore_only) {
+      await era.printAndWait(`${child_name} 已恢复王女身份与保护，职业已变更，未重复发放首封奖励。`);
+      return;
+    }
+  }
+  if (p_choice === 1) {
     era.set(`talent:${child}:118`, 1); // 鼓舞
     era.add(`cflag:${child}:11`, 12);
     era.add(`cflag:${child}:12`, 12);
@@ -292,13 +306,7 @@ async function run_offspring_baptism_ceremony(
       `${child_name} 被正式册封为【魔界战姬/储君】！获得【圣骑士】【铁壁】【鼓舞】，基础攻防各 +12，并披挂魔界剑甲！`,
       { color: '#ffd700' },
     );
-  } else if (p_choice === 2 && !path_locked && money >= 5000) {
-    era_flag.money -= 5000;
-    era.set(`cflag:${child}:${SLOT_CHILD_PATH}`, 2);
-    era.set(`cflag:${child}:${SLOT_CHILD_SLAVE_DEMOTED}`, 0);
-    era.set(`ex_talent:${child}:1`, 1);
-    era.set(`talent:${child}:201`, 1); // 魔法师
-    era.set(`talent:${child}:241`, 1); // 魔术
+  } else if (p_choice === 2) {
     era.set(`talent:${child}:50`, 1); // 快速学习
     era.add(`maxbase:${child}:1`, 500);
     era.add(`base:${child}:1`, 500);
@@ -316,13 +324,7 @@ async function run_offspring_baptism_ceremony(
       `${child_name} 被正式册封为【深渊秘术/魔导师】！获得【魔法师】【魔术】【快速学习】，气力上限 +500，并获赐魔导法杖与法袍！`,
       { color: '#ffd700' },
     );
-  } else if (p_choice === 3 && !path_locked && money >= 3000) {
-    era_flag.money -= 3000;
-    era.set(`cflag:${child}:${SLOT_CHILD_PATH}`, 3);
-    era.set(`cflag:${child}:${SLOT_CHILD_SLAVE_DEMOTED}`, 0);
-    era.set(`ex_talent:${child}:1`, 1);
-    era.set(`talent:${child}:217`, 1); // 舞娘
-    era.set(`talent:${child}:63`, 1); // 献身的
+  } else if (p_choice === 3) {
     era.set(`talent:${child}:73`, 1); // 容易陷落
     era.set(`talent:${child}:141`, 1); // 恋父情结
     if (get0(`abl:${child}:10`) < 2) {
@@ -338,6 +340,7 @@ async function run_offspring_baptism_ceremony(
       { color: '#ffd700' },
     );
   } else if (p_choice === 4) {
+    era.set(award_key, restore_only ? AWARDED : NOT_YET_AWARDED);
     era.set(`cflag:${child}:${SLOT_CHILD_PATH}`, 4);
     era.set(`cflag:${child}:${SLOT_CHILD_SLAVE_DEMOTED}`, 1);
     era.set(`ex_talent:${child}:1`, 0);
@@ -346,7 +349,7 @@ async function run_offspring_baptism_ceremony(
       `你冷酷地挥了挥手，宣告剥夺 ${child_name} 的魔界王女身份，命卫兵用滚烫的奴隶铁链锁住她娇嫩的脖颈！`,
       { color: '#ff4444' },
     );
-    if (mother > 0 && added.includes(mother)) {
+    if (mother > 0 && birth?.live === mother) {
       await era.printAndWait(
         `闻讯赶来的母亲 ${mom_name} 哭喊着扑倒在台阶下：「求求您！她也是您的亲生骨肉啊！为什么要把她当成牲畜一样打入死牢……」`,
         { color: '#ff87d7' },
@@ -388,9 +391,8 @@ async function run_maternity_and_dynasty_menu(cid) {
   const is_nursing = get0(`talent:${cid}:154`) > 0;
   const is_maou_child = get0(`ex_talent:${cid}:2`) > 0;
   const daughters = find_daughters_of_mother(cid);
-  const mom_id = get0(`cflag:${cid}:${SLOT_CHILD_MOTHER_ID}`);
-  const has_mom_in_castle =
-    mom_id > 0 && era.getAddedCharacters().includes(mom_id);
+  const mom_id = maternal_profile(cid)?.live ?? -1;
+  const has_mom_in_castle = mom_id > 0;
 
   const money = era_flag.money;
   const master_hp = get0('base:0:0');

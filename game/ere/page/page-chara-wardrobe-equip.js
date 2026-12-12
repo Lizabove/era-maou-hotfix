@@ -48,6 +48,7 @@ const {
 } = require('#/system/equip/equip-lookup');
 const { usable_equipment } = require('#/system/equip/equip-usable');
 const { weapon_restore } = require('#/system/equip/weapon-restore');
+const { ITEM_FIRST_SLOT, ITEM_SLOT_COUNT, return_bag_items } = require('#/system/ex-bag-storage');
 const { EQUIP_DATABASE, EQUIP_ENCHANT, EQUIP_PREFIX_NAMES } = require('#/data/equip-database');
 const { get_cloth_flavor, get_cloth_look_by_id } = require('#/data/cloth-flavor');
 const { item_help, ring_help } = require('#/utils/hover-help');
@@ -63,8 +64,6 @@ function clean_equip_parens(text) {
     .replace(/\s+\/\s+([，。；：｜])/g, '$1');
 }
 
-const ITEM_FIRST_SLOT = 560;
-const ITEM_SLOT_COUNT = 5;
 const ENHANCE_LEVEL = 30;
 const ENHANCE_UNIT = 10000;
 const SLOT_SAVED_WEAPON_LV = 9461;
@@ -365,18 +364,6 @@ function return_old_equip(stored, is_weapon = false) {
   if (!stored || stored <= 0) return;
   if (is_weapon && stored === 40) return;
   equip_get({ 存储编号: stored });
-}
-
-/**
- * 安全退回旧 EX 行囊道具（400..423）回魔王城 item 库存。
- */
-function return_old_ex_item(stored_item) {
-  if (!stored_item || stored_item <= 0) return;
-  const actual_id = stored_item > 1000 ? stored_item - 1000 : stored_item;
-  if (actual_id >= 400 && actual_id <= 423) {
-    const count = (era.get(`item:${actual_id}`) || 0) + 1;
-    era.set(`item:${actual_id}`, count > 99 ? 99 : count);
-  }
 }
 
 /**
@@ -1557,7 +1544,7 @@ async function open_ex_bag_manager(cid) {
     await change_screen();
     era.print(`□ 【${chara_callname(cid)}】随身 EX 战斗行囊管理（共 5 格槽位）`);
     era.print(' 角色在进入地城迎击、探索或战役远征时，会按战况条件自动触发行囊中的药水、卷轴与保命神品。');
-    era.print(` 所持资金：${era_flag.money} G　|　清空或替换槽位时，原有道具自动退回魔王城仓库`);
+    era.print(` 所持资金：${era_flag.money} G　|　取下或替换时，原道具退回仓库；库存已满则保留原道具`);
     era.drawLine();
 
     for (let i = 0; i < ITEM_SLOT_COUNT; i += 1) {
@@ -1574,7 +1561,7 @@ async function open_ex_bag_manager(cid) {
 
     era.drawLine();
     era.printButton('一键收缴城内所有待机俘虏随身携带的 EX 道具入库（并免费鉴定）', 980, {
-      title: '扫描城内所有待机角色（排除当前角色）随身行囊里的 400~423 道具，全部鉴定并收入魔王城仓库供主力调配。',
+      title: '收缴城内其他待机角色未锁定的行囊，免费鉴定入库。库存已满的道具留在原位。',
     });
     era.printButton('卸下当前角色全部 5 格道具退回仓库', 990, {
       title: '将当前角色 5 个槽位里的所有道具全部取下存入魔王城仓库（item:400..423）。',
@@ -1584,40 +1571,22 @@ async function open_ex_bag_manager(cid) {
     const sel = await era.input();
     if (sel === 999) return;
     if (sel === 980) {
-      let collected = 0;
-      const added = era.getAddedCharacters();
-      for (const other of added) {
-        if (other <= 0 || other === cid) continue;
-        if ((era.get(`cflag:${other}:1`) || 0) !== 0) continue;
-        if ((era.get(`cflag:${other}:9438`) || 0) === 1) continue;
-        for (let i = 0; i < ITEM_SLOT_COUNT; i += 1) {
-          const slot = ITEM_FIRST_SLOT + i;
-          const val = era.get(`cflag:${other}:${slot}`) || 0;
-          if (val > 0) {
-            const actual_id = val > 1000 ? val - 1000 : val;
-            if (actual_id >= 400 && actual_id <= 423) {
-              return_old_ex_item(val);
-              collected += 1;
-            }
-            era.set(`cflag:${other}:${slot}`, 0);
-          }
-        }
-      }
+      const { ids, kept } = return_bag_items({ exclude: cid });
+      const received = ids.length
+        ? `★ 已从城内未锁定行囊的待机战俘身上收缴并鉴定了 ${ids.length} 件 EX 战斗道具存入仓库！`
+        : '';
+      const retained = kept ? `同类库存已满，${kept} 件留在原行囊。` : '';
       await era.printAndWait(
-        collected > 0
-          ? `★ 已从城内未锁定行囊的待机战俘身上收缴并鉴定了 ${collected} 件 EX 战斗道具存入仓库！`
-          : '城内其他待机战俘随身行囊中暂无可收缴的道具（手动配装的主力将领行囊已受保护）。',
+        received + retained || '城内其他待机战俘随身行囊中暂无可收缴的道具（手动配装的主力将领行囊已受保护）。',
       );
       continue;
     }
     if (sel === 990) {
-      for (let i = 0; i < ITEM_SLOT_COUNT; i += 1) {
-        const slot = ITEM_FIRST_SLOT + i;
-        return_old_ex_item(era.get(`cflag:${cid}:${slot}`) || 0);
-        era.set(`cflag:${cid}:${slot}`, 0);
-      }
-      era.set(`cflag:${cid}:9438`, 0);
-      await era.printAndWait('已将全部随身道具取下并退回魔王城仓库！');
+      const { ids, kept } = return_bag_items({ owner: cid });
+      if (!kept) era.set(`cflag:${cid}:9438`, 0);
+      await era.printAndWait(kept
+        ? `退回仓库 ${ids.length} 件，另有 ${kept} 件无法入库，已保留在原位。`
+        : '已将全部随身道具取下并退回魔王城仓库！');
       continue;
     }
 
@@ -1672,15 +1641,33 @@ async function choose_item_for_slot(cid, slot_idx) {
 
     const sel = await era.input();
     if (sel === 999) return;
+    const blocked = '旧道具无法入库，已保留在原位。请检查仓库余量。';
+    if ((era.get(`cflag:${cid}:${slot}`) || 0) !== cur_val) {
+      await era.printAndWait('槽位道具已变更，请重新选择。');
+      return;
+    }
     if (sel === 990 && cur_val > 0) {
-      return_old_ex_item(cur_val);
-      era.set(`cflag:${cid}:${slot}`, 0);
-      await era.printAndWait(`已将槽位 [${slot_idx + 1}] 的道具取下退回仓库！`);
+      if (return_bag_items({ owner: cid, slot }).kept) {
+        await era.printAndWait(blocked);
+      } else {
+        await era.printAndWait(`已将槽位 [${slot_idx + 1}] 的道具取下退回仓库！`);
+      }
       return;
     }
     if (available.includes(sel)) {
-      return_old_ex_item(cur_val);
-      era.set(`item:${sel}`, (era.get(`item:${sel}`) || 0) - 1);
+      // 同类互换不改变库存，避免满仓时先截断再减一。
+      if (sel !== cur_actual) {
+        const stock = era.get(`item:${sel}`) || 0;
+        if (stock <= 0) {
+          await era.printAndWait('仓库中的道具已用尽，未更换。');
+          return;
+        }
+        if (return_bag_items({ owner: cid, slot }).kept) {
+          await era.printAndWait(blocked);
+          return;
+        }
+        era.set(`item:${sel}`, stock - 1);
+      }
       era.set(`cflag:${cid}:${slot}`, sel);
       era.set(`cflag:${cid}:9438`, 1);
       await era.printAndWait(`已在槽位 [${slot_idx + 1}] 装入【${era.get(`itemname:${sel}`)}】（已自动开启主力行囊防误收保护）！`);
@@ -1694,9 +1681,12 @@ async function choose_item_for_slot(cid, slot_idx) {
         await era.printAndWait(`持有资金不足 ${price} G，无法购买【${era.get(`itemname:${item_id}`)}】！`);
         continue;
       }
+      if (return_bag_items({ owner: cid, slot }).kept) {
+        await era.printAndWait(blocked);
+        return;
+      }
       era_flag.money -= price;
       era_exflag.legit_money -= price;
-      return_old_ex_item(cur_val);
       era.set(`cflag:${cid}:${slot}`, item_id);
       era.set(`cflag:${cid}:9438`, 1);
       await era.printAndWait(`★ 军需补给完成！已在槽位 [${slot_idx + 1}] 装入【${era.get(`itemname:${item_id}`)}】（已自动开启主力行囊防误收保护）！`);

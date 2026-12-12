@@ -17,6 +17,8 @@
 'use strict';
 
 const era = require('#/era-electron');
+const resonance = require('#/system/atelier-resonance');
+const { return_bag_items } = require('#/system/ex-bag-storage');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { change_screen } = require('#/page/components/screen-change');
@@ -35,7 +37,7 @@ const {
   ensure_atelier_init,
   get_atelier_material,
   add_atelier_material,
-  evaluate_supervisor_bonus,
+  get_current_supervisor,
   count_dungeon_workshops,
 } = require('#/system/atelier-homestead');
 const { log_caught_error } = require('#/utils/safe-catch');
@@ -64,9 +66,9 @@ function clean_treasury_parens(text) {
 }
 
 /** 调教高阶资源【🔮淫魔精粹】存储位（与 juel-check.js 写入位 cflag:0:9430 严格一致） */
-const CFLAG_SUCCUBUS_ESSENCE = 9430;
-const ITEM_FIRST_SLOT = 560;
-const ITEM_SLOT_COUNT = 5;
+const { CFLAG_SUCCUBUS_ESSENCE } = resonance;
+const CATALYSIS_HELP =
+  '每炉消耗 2 枚淫魔精粹，代替素材完成一次当前主配方大成功，抽取两件产物，获 1.5 倍金币和 30 熟练度。重复神装逐件分解，同炉最多返 1 枚精粹。';
 
 /**
  * 【2026-11-06 补】0..58 段里**有结算本体**、且必须「对着某个人用」的调教道具。
@@ -462,55 +464,16 @@ function list_held_consumables(filter_ids = null) {
  * 统计城内待机人员（不含魔王）随身 5 格行囊中可收缴的 EX 战利品数量。
  */
 function count_captive_bag_items() {
-  const added = era.getAddedCharacters ? era.getAddedCharacters() : [];
-  let total = 0;
-  for (const cid of added) {
-    if (cid <= 0) continue;
-    if ((era.get(`cflag:${cid}:1`) || 0) !== 0) continue;
-    if ((era.get(`cflag:${cid}:9438`) || 0) === 1) continue;
-    for (let i = 0; i < ITEM_SLOT_COUNT; i += 1) {
-      const slot = ITEM_FIRST_SLOT + i;
-      const val = era.get(`cflag:${cid}:${slot}`) || 0;
-      if (val > 0) {
-        const actual_id = val > 1000 ? val - 1000 : val;
-        if (actual_id >= 400 && actual_id <= 423) {
-          total += 1;
-        } else {
-          era.set(`cflag:${cid}:${slot}`, 0);
-        }
-      }
-    }
-  }
-  return total;
+  return return_bag_items({ preview: true }).ids.length;
 }
 
-/**
- * 一键收缴城内所有未锁定行囊的待机战俘随身 5 格行囊里的 400..423 道具入库并免费鉴定。
- */
+/** 收缴以实际入库为准；没有入库不发密函，也不推进悬赏。 */
 async function sweep_captive_bags() {
-  const added = era.getAddedCharacters ? era.getAddedCharacters() : [];
-  let collected = 0;
-  const names = [];
-  for (const cid of added) {
-    if (cid <= 0) continue;
-    if ((era.get(`cflag:${cid}:1`) || 0) !== 0) continue;
-    if ((era.get(`cflag:${cid}:9438`) || 0) === 1) continue;
-    for (let i = 0; i < ITEM_SLOT_COUNT; i += 1) {
-      const slot = ITEM_FIRST_SLOT + i;
-      const val = era.get(`cflag:${cid}:${slot}`) || 0;
-      if (val > 0) {
-        const actual_id = val > 1000 ? val - 1000 : val;
-        if (actual_id >= 400 && actual_id <= 423) {
-          const cur = era.get(`item:${actual_id}`) || 0;
-          era.set(`item:${actual_id}`, Math.min(99, cur + 1));
-          names.push(era.get(`itemname:${actual_id}`) || `道具${actual_id}`);
-          collected += 1;
-        }
-        era.set(`cflag:${cid}:${slot}`, 0);
-      }
-    }
-  }
+  const { ids, kept } = return_bag_items();
+  const collected = ids.length;
+  const retained = kept ? `同类库存已满，${kept} 件留在原行囊。` : '';
   if (collected > 0) {
+    const names = ids.slice(0, 6).map(id => era.get(`itemname:${id}`) || `道具${id}`);
     era.set('cflag:0:9425', (era.get('cflag:0:9425') || 0) + 1);
     try {
       await require('#/system/quest-bus').quest_report('seize_loot');
@@ -518,10 +481,10 @@ async function sweep_captive_bags() {
       log_caught_error('page/page-treasury:sweep_captive_bags', _);
     }
     await era.printAndWait(
-      `★ 已从城内待机人员随身行囊中收缴并免费鉴定了 ${collected} 件战利品（${names.slice(0, 6).join('、')}${names.length > 6 ? ' 等' : ''}）存入宝库，并从随身家书与军令中搜获了 1 份【敌情弱点密函】（当前持有：${era.get('cflag:0:9425')} 份）！`,
+      `★ 已从城内待机人员随身行囊中收缴并免费鉴定了 ${collected} 件战利品（${names.join('、')}${collected > 6 ? ' 等' : ''}）存入宝库，并从随身家书与军令中搜获了 1 份【敌情弱点密函】（当前持有：${era.get('cflag:0:9425')} 份）！${retained}`,
     );
   } else {
-    await era.printAndWait('当前城内待机人员的随身行囊中没有可收缴的道具。');
+    await era.printAndWait(retained || '当前城内待机人员的随身行囊中没有可收缴的道具。');
   }
 }
 
@@ -564,7 +527,7 @@ function draw_succubus_essence_section() {
         '精粹催化/必大成功 / 耗2枚',
         {
           disabled: essence < 2,
-          title: '每 2 枚【淫魔精粹】代替常规素材，立即催动炼金大釜额外完成 1 炉当前主配方的必定【大成功】炼成，获秘宝/种子/神装 + 1.5倍金币 + 熟练度EXP +30，支持批量连炼。',
+          title: CATALYSIS_HELP,
         },
       ],
       [
@@ -741,17 +704,18 @@ async function spend_succubus_essence(sel) {
     }
     const batches = await prompt_essence_batch_count('精粹催化/大釜必定大成功加炼', 2, essence);
     if (batches <= 0) return true;
-    ensure_atelier_init();
+    // 整批先付，不能把尚未产生的返还算入本次可用次数。
+    if (get_succubus_essence() < 2 * batches) {
+      await era.printAndWait('精粹已不足，未开始催化。');
+      return true;
+    }
+    const sup = get_current_supervisor();
     add_succubus_essence(-2 * batches);
     const active_id = era.get(`cflag:0:${CFLAG_ACTIVE_RECIPE}`) || 1;
     const recipe = ALCHEMY_RECIPES.find((r) => r.id === active_id) || ALCHEMY_RECIPES[0];
-    const sup_id = era.get('cflag:0:9361') || 0;
-    const sup = evaluate_supervisor_bonus(sup_id);
     const ws_cnt = count_dungeon_workshops();
     const total_mult = 1 + (sup.yield_pct + ws_cnt * 15) / 100;
-    const gold_gain = Math.floor(recipe.base_gold * total_mult * 1.5) * batches;
-    era_flag.money += gold_gain;
-    era_exflag.legit_money += gold_gain;
+    const base_gold = Math.floor(recipe.base_gold * total_mult * 1.5) * batches;
     era.set(
       `cflag:0:${CFLAG_MASTERY_EXP}`,
       (era.get(`cflag:0:${CFLAG_MASTERY_EXP}`) || 0) + 30 * batches,
@@ -759,19 +723,20 @@ async function spend_succubus_essence(sel) {
 
     const pool = recipe.pool_great || recipe.item_pool || [404, 405];
     const drop_counts = new Map();
+    const bonus = resonance.summary();
+    const draw = () => pool[Math.floor(Math.random() * pool.length)];
     for (let b = 0; b < batches; b += 1) {
-      const drop_1 = pool[Math.floor(Math.random() * pool.length)];
-      const drop_2 = pool[Math.floor(Math.random() * pool.length)];
-      era.set(`item:${drop_1}`, Math.min(99, (era.get(`item:${drop_1}`) || 0) + 1));
-      era.set(`item:${drop_2}`, Math.min(99, (era.get(`item:${drop_2}`) || 0) + 1));
-      drop_counts.set(drop_1, (drop_counts.get(drop_1) || 0) + 1);
-      drop_counts.set(drop_2, (drop_counts.get(drop_2) || 0) + 1);
+      for (const { id, count } of resonance.grant_furnace([draw(), draw()], bonus)) {
+        drop_counts.set(id, (drop_counts.get(id) || 0) + count);
+      }
     }
+    const gold_gain = resonance.credit(base_gold, bonus);
     const drop_summary = [...drop_counts.entries()]
       .map(([id, cnt]) => `【${era.get(`itemname:${id}`) || `道具${id}`}】×${cnt}`)
-      .join(' 与 ');
+      .join('、');
+    const stored = drop_summary ? `｜宝库入库：${drop_summary}` : '';
     await era.printAndWait(
-      `投入 ${2 * batches} 枚【淫魔精粹】连续引爆炼金大釜 ${batches} 炉！【${recipe.name}】触发必定【大成功】——当场获得炼金收益 +${gold_gain} G、炼金熟练度 EXP +${30 * batches}，并炼出 ${drop_summary}（已存入宝库）！`,
+      `投入 ${2 * batches} 枚精粹，连续催化【${recipe.name}】${batches} 炉大成功！炼金收益 +${gold_gain} G、熟练度 EXP +${30 * batches}${stored}${resonance.receipt(bonus)}`,
     );
     return true;
   }
@@ -1053,14 +1018,15 @@ function draw_treasury_sections() {
         '四大重型魔导攻城器械（破城冲车、魔导投石机、弑神破界弩、次元远征飞艇）建造后永久驻扎军械库，侵攻推进与战前火力为带兵出征专属（飞艇远征独立生效），第 4 图首领薇薇安陷落后全器械效果 ×1.5。',
     },
   ]);
-  const bag_loot_cnt = count_captive_bag_items();
+  const bag_preview = return_bag_items({ preview: true });
+  const bag_kept = bag_preview.kept ? ` / 满仓留存 ${bag_preview.kept} 件` : '';
   print_button_grid(
     [
       [
         801,
-        `一键收缴俘虏行囊 / 可收${bag_loot_cnt}件`,
+        `一键收缴俘虏行囊 / 可收${bag_preview.ids.length}件${bag_kept}`,
         {
-          title: '扫描城内所有待机人员随身 5 格行囊中的 400~423 道具，包含力之种子、回复药水、宝石箱等，一键免费鉴定并收入宝库。',
+          title: '扫描城内待机人员未锁定的行囊，免费鉴定并收入宝库。库存已满的道具留在原位，腾出空间后可再收缴。',
         },
       ],
       [
@@ -2008,9 +1974,7 @@ function build_treasury_stage_payload() {
       costText: '耗 2 枚',
       summary: '代替常规素材，立即催动大釜完成 1 炉必定大成功炼成',
       disabled: essence < 2,
-      tooltip: clean_treasury_parens(
-        '每 2 枚淫魔精粹代替常规素材，立即催动炼金大釜额外完成 1 炉当前主配方的必定大成功炼成，获秘宝/种子/神装 + 1.5倍金币 + 熟练度 EXP +30。',
-      ),
+      tooltip: clean_treasury_parens(CATALYSIS_HELP),
     },
     {
       acc: 704,
@@ -2082,6 +2046,18 @@ function build_treasury_stage_payload() {
       tooltip: '不消耗半日时段；饮用调教后自留装瓶的鲜榨魔乳恢复体力与气力。',
     },
   ];
+  // 现代壳的行囊角标只表示可收数量，另列因满仓仍留在原处的道具。
+  const bag = return_bag_items({ preview: true });
+  if (bag.kept) {
+    hubActions.unshift({
+      acc: 801,
+      label: '行囊收缴 / 部分库存已满',
+      badge: `可收 ${bag.ids.length} 件`,
+      summary: `${bag.kept} 件仍在原行囊，腾出对应库存后可再收缴。`,
+      disabled: !bag.ids.length,
+      tooltip: '仅收缴能放入仓库的道具，满仓道具和未鉴定标记保留在原位。',
+    });
+  }
   const heldConsumablesNow = list_held_consumables();
   const heldConsumablesTotal = heldConsumablesNow.reduce((s, r) => s + r.count, 0);
   const heldStatTotal = list_held_consumables(PERMANENT_STAT_ITEM_IDS).reduce(
@@ -2229,7 +2205,7 @@ function build_treasury_stage_payload() {
     consumables,
     trainItems,
     armory: { weapons, armors, traps, siege },
-    bagLootCount: count_captive_bag_items(),
+    bagLootCount: bag.ids.length,
   };
 }
 

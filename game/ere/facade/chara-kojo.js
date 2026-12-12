@@ -1680,4 +1680,28 @@ class KojoFacade {
 // GENERATED END
 
 // —— 手写区（重新生成不会触碰）——
+// 通用首次和异界替代口上共用单独的角色槽；不占用逐轴首次标记 225..228。
+const FIRST_CLIMAX = 9346;
+Object.defineProperty(KojoFacade.prototype, '初绝顶', {
+  get() {
+    return era.get(`cflag:${this.cid}:${FIRST_CLIMAX}`) || 0;
+  },
+  set(v) {
+    era.set(`cflag:${this.cid}:${FIRST_CLIMAX}`, v);
+  },
+});
+
+Object.defineProperty(KojoFacade.prototype, '本回合初绝顶', {
+  get() {
+    if (this.初绝顶) return false;
+    const now = (axis) => era.get(`nowex:${this.cid}:${axis}`) || 0;
+    const current = now(0) + now(1) + now(2) + now(3);
+    if (!current) return false;
+    if (this.首次C绝顶 || this.首次V绝顶 || this.首次A绝顶 || this.首次B绝顶) return false;
+    // source-check 已将本回合各轴写入 EXP:2；旧档只排除确有以往经验的角色。
+    const added = current + now(4) + now(7) + now(8);
+    return (era.get(`exp:${this.cid}:2`) || 0) <= added;
+  },
+});
+
 module.exports = KojoFacade;

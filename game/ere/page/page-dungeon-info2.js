@@ -148,6 +148,16 @@ function flag_set(i, v) {
   era.set(`flag:${i}`, v);
 }
 
+// 已有相同设施的楼层不重建；两套界面、余额检查和落账使用同一份报价。
+function build_plan(mask, target) {
+  const rooms = [];
+  for (let i = 0; i < 9; i += 1) {
+    const slot = ROOM_ID_BASE + 1 + i;
+    if ((mask & (1 << i)) && flag_get(slot) !== target) rooms.push(slot);
+  }
+  return { rooms, cost: target === 0 ? 0 : get_build_cost() * rooms.length };
+}
+
 /** ITEM:N 读（库存数） */
 function item_count(i) {
   return era.get(`item:${i}`) || 0;
@@ -469,6 +479,7 @@ async function dungeon_info2() {
   // DIALOGUE[0] = 选中的设施号（0 = 通路）；DIALOGUE[1] = 对话状态
   //（0 = 无对话 / >0 = 待确认的层数 / -1 = 未选对象 / -2 = 钱不够）
   const dialogue = [0, 0];
+  let build;
   const draw_screen = async () => {
     // CUSTOMDRAWLINE =（等号线）
     era.drawLine({ isSolid: true });
@@ -714,7 +725,7 @@ async function dungeon_info2() {
             ]);
           }
           era.print(
-            `\u3000\u3000合计花费 ${get_build_cost() * dialogue[1]}p，确认执行吗？`,
+            `\u3000\u3000合计花费 ${build.cost} G，确认执行吗？`,
           );
         } else {
           era.print(`\u3000在 ${dialogue[1]} 个阶层修建 通路`);
@@ -962,8 +973,7 @@ async function dungeon_info2() {
                 dialogue[0] !== 0
                   ? clean_d2_parens((facility_help(dialogue[0]) || '').replace(/\n/g, ' '))
                   : '恢复为空通路，不消耗金币。',
-              totalCostText:
-                dialogue[0] !== 0 ? `${get_build_cost() * dialogue[1]} G` : '0 G',
+              totalCostText: `${build.cost} G`,
             }
           : null;
 
@@ -1118,23 +1128,19 @@ async function dungeon_info2() {
       if (dialogue[1] > 0) {
         // 确认对话的输入
         if (result === 0) {
-          // 通路免费；设施 10000p/层（MONEY 与 EX_FLAG:4444 双减）
-          const unit_build = get_build_cost();
-          if (
-            (era_flag.money >= unit_build * dialogue[1] && dialogue[0] !== 0) ||
-            dialogue[0] === 0
-          ) {
-            let compare_bit = 1;
-            for (let i = 350; i < 359; i += 1) {
-              if ((select_flag[0] & compare_bit) !== 0) {
-                flag_set(i, dialogue[0]);
-              }
-              compare_bit *= 2;
-            }
+          const current = build_plan(select_flag[0], dialogue[0]);
+          if (current.cost !== build.cost ||
+              current.rooms.length !== build.rooms.length ||
+              current.rooms.some((slot, i) => slot !== build.rooms[i])) {
+            notice = '待修建楼层或造价已变化，请重新选择。未扣款。';
+            notice_color = COLOR_DIM;
+            dialogue[1] = 0;
+          } else if (build.cost === 0 || era_flag.money >= build.cost) {
+            for (const slot of build.rooms) flag_set(slot, dialogue[0]);
             const built_facility = dialogue[0] !== 0;
             if (built_facility) {
-              era_flag.money -= unit_build * dialogue[1];
-              era_exflag.legit_money -= unit_build * dialogue[1];
+              era_flag.money -= build.cost;
+              era_exflag.legit_money -= build.cost;
             }
             if (!built_facility) {
               select_flag[0] = 0;
@@ -1211,19 +1217,16 @@ async function dungeon_info2() {
         // 全指定
         select_flag[0] = select_flag[0] === 511 ? 0 : 511;
       } else if (result === 0 || (result >= 500 && result < 512)) {
-        // 设施の指定：选中层数进确认对话
+        // 只有实际改建的楼层才计入确认对话。
         if (select_flag[0] === 0) {
           dialogue[1] = -1;
         } else {
           dialogue[0] = result;
-          dialogue[1] = 0;
-          let compare_bit = 1;
-          for (let l = 0; l < 9; l += 1) {
-            // IF SELECT_FLAG & COMPARE_BIT（裸名 = [0]，设施页只用 [0]）
-            if ((select_flag[0] & compare_bit) !== 0) {
-              dialogue[1] += 1;
-            }
-            compare_bit *= 2;
+          build = build_plan(select_flag[0], result);
+          dialogue[1] = build.rooms.length;
+          if (dialogue[1] === 0) {
+            notice = '所选楼层均已是该设施或通路，无需重复修建，未扣款。';
+            notice_color = COLOR_DIM;
           }
         }
       }

@@ -10,6 +10,8 @@
 'use strict';
 
 const era = require('#/era-electron');
+const resonance = require('#/system/atelier-resonance');
+const { item_help } = require('#/utils/hover-help');
 const {
   emit_atelier_stage_ui,
   emit_generic_subpage_ui,
@@ -52,6 +54,102 @@ function clean_ui_parens(text) {
     .replace(/\s+\/\s+([，。；：｜])/g, '$1');
 }
 
+// 灵材百炼的产物按 Item.yml 编号取名，预览、容量校验、入库与收据共用。
+const REFINING = {
+  materials: 50,
+  gold: 50000,
+  essence: 3,
+  items: [
+    { id: 404, count: 2 },
+    { id: 405, count: 2 },
+    { id: 407, count: 1 },
+    { id: 423, count: 1 },
+  ],
+};
+
+function refining_batch(batches = 1) {
+  const materials = REFINING.materials * batches;
+  const gold = REFINING.gold * batches;
+  const essence = REFINING.essence * batches;
+  const items = REFINING.items.map(({ id, count }) => ({ id, count: count * batches }));
+  const rewards = [
+    `【淫魔精粹】×${essence}`,
+    ...items.map(({ id, count }) => `【${era.get(`itemname:${id}`) || `道具${id}`}】×${count}`),
+  ].join('、');
+  const cost = `${materials} 份素材 + ${gold.toLocaleString('en-US')} G`;
+  return { materials, gold, essence, items, rewards, cost };
+}
+
+function refining_stock() {
+  const materials = ALCHEMY_MATERIALS.map((m) => get_atelier_material(m.idx));
+  const total = materials.reduce((sum, count) => sum + count, 0);
+  const limit = Math.min(
+    total / REFINING.materials,
+    era_flag.money / REFINING.gold,
+    ...REFINING.items.map(({ id, count }) => (99 - (era.get(`item:${id}`) || 0)) / count),
+  );
+  return { materials, total, max: Math.max(0, Math.floor(limit)) };
+}
+
+async function refine_materials() {
+  const { total, max } = refining_stock();
+  if (total < REFINING.materials) {
+    return era.printAndWait(`六类炼金素材总库存不足 ${REFINING.materials} 份，当前合计 ${total} 份！`);
+  }
+  if (era_flag.money < REFINING.gold) {
+    return era.printAndWait(`所持金不足 ${REFINING.gold} G！`);
+  }
+  if (!(max >= 1)) {
+    return era.printAndWait('宝库放不下一整批产物，请先腾出种子和手册残页的存放空间。');
+  }
+  let batches = 1;
+  if (max > 1 && ((era.version && era.version.engine !== undefined) || (era.print && era.print._s))) {
+    era.drawLine();
+    era.print(
+      `请选择【万象大釜 / 灵材百炼】批次：当前素材合计 ${total} 份，资金 ${era_flag.money} G，最多可连炼 ${max} 批：`,
+    );
+    for (const n of [...[1, 5, 10].filter((n) => n < max), max]) {
+      const { cost, rewards } = refining_batch(n);
+      const label = n === max ? '一键满额精炼' : n === 1 ? '精炼' : '连炼';
+      era.printButton(`${label} ${n} 批 / 耗 ${cost}`, n, {
+        title: `消耗 ${cost}，凝练${rewards}。`,
+      });
+    }
+    era.printButton('取消返回', 999, { title: '返回炼金工坊主界面。' });
+    batches = Number(await era.input());
+    if (batches === 999) return;
+    if (!Number.isInteger(batches) || batches < 1 || batches > max) {
+      return era.printAndWait(`本次只能精炼 1 至 ${max} 批，未消耗素材和金币。`);
+    }
+  }
+
+  // 等待选择后重新核对库存与资金；保留原先逐份取最高库存、同量按原顺序的规则。
+  const stock = refining_stock();
+  if (!(batches <= stock.max)) {
+    return era.printAndWait('素材、金币或宝库余量不足，未消耗素材和金币。');
+  }
+  const batch = refining_batch(batches);
+  const left = stock.materials.slice();
+  for (let i = 0; i < batch.materials; ++i) {
+    const idx = left.indexOf(Math.max(...left));
+    if (!(left[idx] >= 1)) return era.printAndWait('素材不足，未消耗素材和金币。');
+    left[idx] -= 1;
+  }
+  ALCHEMY_MATERIALS.forEach((m, i) => {
+    const used = stock.materials[i] - left[i];
+    if (used > 0) add_atelier_material(m.idx, -used);
+  });
+  era_flag.money -= batch.gold;
+  era_exflag.legit_money -= batch.gold;
+  require('#/page/page-treasury').add_succubus_essence(batch.essence);
+  for (const { id, count } of batch.items) {
+    era.set(`item:${id}`, (era.get(`item:${id}`) || 0) + count);
+  }
+  await era.printAndWait(
+    `万象大釜轰鸣运转！消耗 ${batch.materials} 份高库存灵材与 ${batch.gold} G 催化剂，成功凝练出：${batch.rewards}！`,
+  );
+}
+
 /**
  * 渲染并交互【魔城领地·炼金工坊与魔导采集园】主页面（不消耗半日）。
  */
@@ -74,6 +172,10 @@ async function page_atelier() {
     const workshop_count = count_dungeon_workshops();
     const batch_count = get_auto_synthesis_batches(core_lv, mastery_rank);
     const essence = require('#/page/page-treasury').get_succubus_essence();
+    const echo = resonance.status();
+    const echo_status = resonance_status(echo);
+    const echo_detail = `神装 ${resonance.RELICS.length - echo.missing.length}/${resonance.RELICS.length} · 已定向 ${echo.used}/${resonance.LIMIT} 次`;
+    const echo_tip = `重复神装化为残响。每 ${resonance.COST} 点可自选一件本周目未炼成的神装；查看不切换主配方。`;
 
     era.drawLine({ isSolid: true });
     era.print([
@@ -242,8 +344,13 @@ async function page_atelier() {
       ]);
     }
     print_button_grid(recipe_grid, 2);
+    era.printButton(`魔炉残响 ${echo.points} 点 / ${echo_status}　${echo_detail}`, RESONANCE_ACC, {
+      color: resonance.redeemable(echo) ? '#88ffbb' : '#ffca80',
+      title: echo_tip,
+    });
 
     era.drawLine();
+    const preview = refining_batch();
     print_button_grid(
       [
         [
@@ -275,7 +382,7 @@ async function page_atelier() {
           '万象大釜/灵材百炼',
           {
             color: '#ff99ff',
-            title: '每批消耗 50 份溢出素材 + 50,000 G，凝练 淫魔精粹×3 + 力/守之种子各×2 + 命之种子×1 + 健体手册×1，支持多批连炼。',
+            title: `每批消耗 ${preview.cost}，凝练${preview.rewards}，支持多批连炼。`,
           },
         ],
         [
@@ -385,6 +492,18 @@ async function page_atelier() {
           tooltip: `设为自动配方【${r.name}】|每炉 ${cost_per_batch}，${batch_count} 炉共需 ${cost_all}|效果：${r_desc}`,
         };
       });
+      // 只为现代壳层追加手动入口，实际自动配方表仍为六项。
+      atelierRecipes.push({
+        acc: RESONANCE_ACC,
+        name: '魔炉残响 · 手动定向',
+        active: false,
+        locked: false,
+        affordAll: Boolean(resonance.redeemable(echo)),
+        statusLabel: echo_status,
+        costPerBatch: `定向需 ${resonance.COST} 点 / 现有 ${echo.points} 点`,
+        desc: `${echo_detail}。点击查看，不切换主配方。`,
+        tooltip: echo_tip,
+      });
       emit_atelier_stage_ui({
         essence,
         coreLv: core_lv,
@@ -415,83 +534,12 @@ async function page_atelier() {
     if (sel === 999) {
       return 0;
     }
+    if (sel === RESONANCE_ACC) {
+      await resonance_menu();
+      continue;
+    }
     if (sel === 60) {
-      const total_mats = ALCHEMY_MATERIALS.reduce(
-        (acc, m) => acc + get_atelier_material(m.idx),
-        0,
-      );
-      const MAT_COST = 50;
-      const GOLD_COST = 50000;
-      if (total_mats < MAT_COST) {
-        await era.printAndWait(`六类炼金素材总库存不足 ${MAT_COST} 份，当前合计 ${total_mats} 份！`);
-        continue;
-      }
-      if (era_flag.money < GOLD_COST) {
-        await era.printAndWait(`所持金不足 ${GOLD_COST} G！`);
-        continue;
-      }
-      const max_b = Math.min(
-        Math.floor(total_mats / MAT_COST),
-        Math.floor(era_flag.money / GOLD_COST),
-      );
-      let batches = 1;
-      if (max_b > 1 && ((era.version && era.version.engine !== undefined) || (era.print && era.print._s))) {
-        era.drawLine();
-        era.print(
-          `请选择【万象大釜 / 灵材百炼】批次：当前素材合计 ${total_mats} 份，资金 ${era_flag.money} G，最多可连炼 ${max_b} 批：`,
-        );
-        era.printButton('精炼 1 批 / 耗 50 份素材 + 50,000 G', 1, {
-          title: '消耗 50 份溢出素材与 50,000 G，凝练 淫魔精粹×3 + 四大种子/手册×6。',
-        });
-        if (max_b >= 5 && max_b !== 5) {
-          era.printButton('连炼 5 批 / 耗 250 份素材 + 250,000 G', 5, {
-            title: '消耗 250 份溢出素材与 250,000 G，凝练 淫魔精粹×15 + 四大种子/手册×30。',
-          });
-        }
-        if (max_b >= 10 && max_b !== 10) {
-          era.printButton('连炼 10 批 / 耗 500 份素材 + 500,000 G', 10, {
-            title: '消耗 500 份溢出素材与 500,000 G，凝练 淫魔精粹×30 + 四大种子/手册×60。',
-          });
-        }
-        era.printButton(
-          `一键满额精炼 ${max_b} 批 / 耗 ${max_b * MAT_COST} 份素材`,
-          max_b,
-          {
-            title: `消耗 ${max_b * MAT_COST} 份素材与 ${max_b * GOLD_COST} G，满额凝练 ${3 * max_b} 枚精粹与全套种子。`,
-          },
-        );
-        era.printButton('取消返回', 999, { title: '返回炼金工坊主界面。' });
-        const b_sel = Number(await era.input());
-        if (b_sel === 999 || !Number.isFinite(b_sel) || b_sel <= 0) continue;
-        batches = Math.min(max_b, Math.max(1, Math.floor(b_sel)));
-      }
-      let need_deduct = batches * MAT_COST;
-      while (need_deduct > 0) {
-        let best_idx = -1;
-        let best_cnt = 0;
-        for (const m of ALCHEMY_MATERIALS) {
-          const c = get_atelier_material(m.idx);
-          if (c > best_cnt) {
-            best_cnt = c;
-            best_idx = m.idx;
-          }
-        }
-        if (best_idx < 0 || best_cnt <= 0) break;
-        add_atelier_material(best_idx, -1);
-        need_deduct -= 1;
-      }
-      const paid_gold = batches * GOLD_COST;
-      era_flag.money -= paid_gold;
-      era_exflag.legit_money -= paid_gold;
-      const { add_succubus_essence } = require('#/page/page-treasury');
-      add_succubus_essence(3 * batches);
-      era.set('item:414', Math.min(99, (era.get('item:414') || 0) + 2 * batches));
-      era.set('item:415', Math.min(99, (era.get('item:415') || 0) + 2 * batches));
-      era.set('item:416', Math.min(99, (era.get('item:416') || 0) + 1 * batches));
-      era.set('item:418', Math.min(99, (era.get('item:418') || 0) + 1 * batches));
-      await era.printAndWait(
-        `万象大釜轰鸣运转！消耗 ${batches * MAT_COST} 份高库存灵材与 ${paid_gold} G 催化剂，成功凝练出：【淫魔精粹】×${3 * batches}、【力之种子】×${2 * batches}、【守之种子】×${2 * batches}、【命之种子】×${batches}、【健体手册】×${batches}！`,
-      );
+      await refine_materials();
       continue;
     }
     if (sel === 500) {
@@ -629,6 +677,61 @@ async function page_atelier() {
       }
       continue;
     }
+  }
+}
+
+// 定向炼成是手动操作，不改变主炼金阵，也不在换日或连炼中打断玩家。
+const RESONANCE_ACC = 70;
+
+function resonance_status(s) {
+  if (!s.missing.length) return '本周目已集齐';
+  if (!s.remaining) return '本周目次数已用尽';
+  if (s.points < resonance.COST) return `还差 ${resonance.COST - s.points} 点`;
+  const count = resonance.redeemable(s);
+  return count ? `可定向 ×${count}` : '请先腾出库存';
+}
+
+async function resonance_menu() {
+  const { change_screen } = require('#/page/components/screen-change');
+  const { COST, LIMIT, RELICS, BASE_GOLD, FINAL_GOLD } = resonance;
+  for (;;) {
+    await change_screen();
+    const s = resonance.status();
+    const bar = Array.from({ length: s.capacity / COST }, (_, i) => {
+      const filled = Math.min(COST, Math.max(0, s.points - i * COST));
+      return '■'.repeat(filled) + '□'.repeat(COST - filled);
+    }).join('  ');
+    era.print('【魔炉残响 / 定向炼成】', { color: '#ffd700', fontWeight: 'bold' });
+    era.print(`残响 ${bar}  ${s.points} 点 · ${resonance_status(s)}`, { color: '#ffca80' });
+    era.print(`本周目神装 ${RELICS.length - s.missing.length}/${RELICS.length}　已定向 ${s.used}/${LIMIT} 次`);
+    era.print(`每件重复神装化为 1 点残响和 ${BASE_GOLD.toLocaleString('en-US')} G。每炉最多返还 1 枚精粹。`);
+    era.print(`消耗 ${COST} 点自选一件本周目尚未炼成的神装。定向也计入限产，不触发加产。残响不跨周目。`);
+    era.print(`残响攒够剩余名额、次数用尽或已集齐时，重复神装改得 ${FINAL_GOLD.toLocaleString('en-US')} G。自然炼成后多出的每点再补 ${(FINAL_GOLD - BASE_GOLD).toLocaleString('en-US')} G。`);
+    era.drawLine();
+    print_button_grid(RELICS.map((id) => {
+      const name = era.get(`itemname:${id}`) || `装备 ${id}`;
+      const reason = resonance.unavailable(id, s);
+      return [id, `${name} · ${reason || '可炼成'}`, {
+        disabled: Boolean(reason),
+        color: reason ? '#93a1ad' : '#88ffbb',
+        title: [item_help(id), reason || `花费 ${COST} 点残响定向炼成`].filter(Boolean).join('｜'),
+      }];
+    }), 2);
+    era.printButton('返回工坊', 999);
+    const id = await era.input();
+    if (id === 999) return;
+    if (resonance.unavailable(id)) continue;
+
+    const name = era.get(`itemname:${id}`) || `装备 ${id}`;
+    await change_screen();
+    era.print(`花费 ${COST} 点魔炉残响炼成【${name}】？本周目不能再次炼成此件。`);
+    era.printButton('确认炼成', 0);
+    era.printButton('返回选择', 1);
+    if (await era.input() !== 0) continue;
+    const reason = resonance.redeem(id);
+    await era.printAndWait(reason
+      ? `${reason}，未消耗残响。`
+      : `炉火重燃，【${name}】已存入宝库。剩余残响 ${resonance.status().points} 点。`);
   }
 }
 

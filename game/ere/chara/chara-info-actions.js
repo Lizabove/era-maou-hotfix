@@ -76,13 +76,13 @@ function is_able_to_cloth(cid) {
 /**
  * chara_info_restore_state：状态复位（迎击中先离队再清状态）。
  *
- * ere 侧没有任何调用点——为把本文件六个函数移植完整而实现，待将来出现
- * 调用点时接入。
+ * 结束派遣时清除随行工作，保留原驻层供下次选择。
  * @param {number} cid 角色 ID
  */
 function chara_info_restore_state(cid) {
   if ((era.get(`cflag:${cid}:1`) || 0) === 3) {
     party_del(cid);
+    chara(cid).stronghold.迷宫内行动 = 0;
   }
   chara(cid).invasion.状态 = 0;
 }
@@ -409,8 +409,7 @@ async function chara_info_callback(cid) {
     await era.printAndWait(
       `${name_of(0)}使用魔法把${name_of(cid)}传送了回来！`,
     );
-    party_del(cid);
-    chara(cid).invasion.状态 = 0;
+    chara_info_restore_state(cid);
   }
 }
 

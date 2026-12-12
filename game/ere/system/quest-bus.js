@@ -572,7 +572,8 @@ async function check_and_settle_main_quest() {
       if (vignette) {
         for (const line of vignette) era.print(`　${line}`);
       }
-      if ((cur_stage + 1) % 3 === 0) {
+      // 主线霸权点最多 3 点（第 3、6、9 章）；终章不再提示不存在的第 4 点。
+      if ((cur_stage + 1) % 3 === 0 && cur_stage + 1 <= 9) {
         era.print('　★ 霸业进阶嘉奖：您获得了 +1 点【魔王霸权天赋点】（可在能力显示页中加点）。');
       }
       const next_mq = MAIN_QUESTS[cur_stage + 1];
@@ -1033,9 +1034,10 @@ const STATE_CHECKS = {
     return fort_cnt >= 2 && goddess_fallen;
   },
   mq_stage_10: () => flag(92) === 15,
+  // EX_FLAG:2801 是周目日程（读档时至少为 10），不是胜利标记。
+  // 天神宫与救援战使用同一双槽进度；保留在册角色、十图远征两种替代路径。
   mq_stage_11: () =>
-    (era.get('flag:101') || 0) >= 10000 ||
-    (era.get('exflag:2801') || 0) >= 10 ||
+    era_exflag.shrine_progress() >= 50000 ||
     castle_members().includes(34) ||
     castle_members().includes(36) ||
     require('#/system/campaign-roguelike').get_cleared_campaign_count() >= 10,

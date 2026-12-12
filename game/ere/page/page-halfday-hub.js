@@ -11,6 +11,8 @@ const era = require('#/era-electron');
 const { chara } = require('#/facade/chara');
 const { emit_inner_sanctum_stage_ui } = require('#/utils/subpage-ui-payload');
 const era_flag = require('#/era-utils/era-flag');
+const { heaven_access } = require('#/event/ending-state');
+const { era_day_limit, is_sandbox_mode } = require('#/system/merit-rules');
 const { change_screen } = require('#/page/components/screen-change');
 const { SCENE, set_scene, with_scene } = require('#/page/components/scene-background');
 const { chara_callname } = require('#/utils/callname-utils');
@@ -365,15 +367,12 @@ async function run_halfday_hub() {
       );
     }
 
-    const four_realms_fallen =
-      (era.get('flag:82') || 0) > 0 &&
-      (era.get('flag:87') || 0) > 0 &&
-      (era.get('flag:89') || 0) > 0 &&
-      (era.get('flag:91') || 0) > 0;
-    const four_forts_fallen = (era.get('flag:92') || 0) >= 15;
-    const heaven_stage = era.get('exflag:2817') || 0;
-    const heaven_ready = heaven_stage >= 1;
-    const can_coronate = (four_realms_fallen && four_forts_fallen) || heaven_ready;
+    const { stage: heaven_stage, early: can_coronate, deadline } = heaven_access();
+    const privilege_title = '狂王胜绩 / 永久特权说明';
+    const privilege_info = !deadline || can_coronate ? '' :
+      '曾击败狂王，已永久获得天界真结局的到期资格。' +
+      (is_sandbox_mode() ? '沙盒没有期限，不会自动结算。' : `本局第 ${era_day_limit()} 天到期时生效。`) +
+      '主动加冕仍需本局征服四界四堡或开启天界终章。';
     if (heaven_stage >= 2) {
       era.printButton(
         '结束本周目 / 王座轮回',
@@ -392,6 +391,8 @@ async function run_halfday_hub() {
             '主动进入天界终章/万界加冕演出，同时点亮双主线结局图鉴并保存 98 号二周目继承通关档，结束后可选择继续游玩。',
         },
       );
+    } else if (privilege_info) {
+      era.printButton(privilege_title, 8, { title: privilege_info });
     }
 
     era.drawLine();
@@ -491,6 +492,11 @@ async function run_halfday_hub() {
           summary: '进入天界终章加冕演出，点亮双主线结局并保存 98 号继承通关档。',
           tooltip: '主动进入天界终章/万界加冕演出，同时点亮双主线结局图鉴并保存 98 号二周目继承通关档，结束后可选择继续游玩。',
         });
+      } else if (privilege_info) {
+        sanctumCards.push({
+          acc: 8, title: privilege_title, costsTurn: false, tone: 'gold',
+          badge: '仅查看', summary: privilege_info, tooltip: privilege_info,
+        });
       }
       emit_inner_sanctum_stage_ui({
         maouHp: `${get0('base:0:0')}/${get0('maxbase:0:0')}`,
@@ -531,6 +537,10 @@ async function run_halfday_hub() {
     } else if (choice === 7 && is_chronicle_unlocked()) {
       await run_chronicle_menu();
       sub_ret = 0;
+    } else if (choice === 8 && privilege_info) {
+      await change_screen();
+      await era.printAndWait(privilege_info);
+      continue;
     } else if (choice === 8 && can_coronate) {
       const { ending_heaven_final } = require('#/event/event-ending');
       if ((era.get('exflag:2817') || 0) >= 2) {

@@ -74,8 +74,9 @@ async function summon_monster_master(arg = 0, rand = default_rand) {
  * summon_monster：通常/弱召唤，或由指定角色生产怪物。
  * @param {number} [arg=0] 0=通常召唤，-1=弱召唤，正数=生产者角色 ID
  * @param {(n:number)=>number} [rand] RAND:N 随机源
+ * @param {object} [origin] 育儿期满员时沿用生产时的来源，不读取已清空或易主的槽位
  */
-async function summon_monster(arg = 0, rand = default_rand) {
+async function summon_monster(arg = 0, rand = default_rand, origin) {
   era.drawLine();
   let summon_num = 5;
   const master_level = era.get('cflag:0:9') || 0; // CFLAG:MASTER:9 等级
@@ -116,8 +117,8 @@ async function summon_monster(arg = 0, rand = default_rand) {
 
     count = rand(3) + 1;
     if (rand(2) === 0) item = 191 + rand(3);
-    const father = era.get(`cflag:${arg}:111`) || 0; // CFLAG:111 孩子父亲
-    const race = era.get(`talent:${arg}:314`) || 0; // TALENT:314 种族
+    const father = origin ? origin.storedFather : era.get(`cflag:${arg}:111`) || 0;
+    const race = (origin ? origin.mother.talents[314] : era.get(`talent:${arg}:314`)) || 0;
     if (father === 0) {
       item = 191 + rand(3);
     } else if (father === -2 && race === 5) {
@@ -132,9 +133,9 @@ async function summon_monster(arg = 0, rand = default_rand) {
       count += rand(3);
     }
 
-    const name = era.get(`callname:${arg}:-1`) ?? '';
-    const source = era.get(`cflag:${arg}:102`) || 0; // CFLAG:102 妊娠相手
-    const state = era.get(`cflag:${arg}:1`) || 0; // CFLAG:1 角色状态
+    const name = origin ? origin.mother.name : era.get(`callname:${arg}:-1`) ?? '';
+    const source = origin ? origin.source : era.get(`cflag:${arg}:102`) || 0;
+    const state = origin ? origin.state : era.get(`cflag:${arg}:1`) || 0;
     if (state === 9) {
       if ([2, 3, 4, 7].includes(source)) {
         era.print(`${name}生下的孩子被拿到不知何处了。`);

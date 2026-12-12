@@ -32,13 +32,16 @@
 const { quest_report, quest_state_daily } = require('#/system/quest-bus');
 // 【实绩 2026-10-24 P2】每日批量判定
 const { check_achievements } = require('#/system/achievement-bus');
-// 【功勋商店】魔王的时代：结算日 500→1000
-const { era_day_limit } = require('#/system/merit-rules');
+const { era_day_limit, is_sandbox_mode } = require('#/system/merit-rules');
+const { on, TIER } = require('#/system/event/registry');
+const {
+  closed_ending, heaven_access, heaven_final_done, mark_ending, normal_already_paid,
+} = require('#/event/ending-state');
 const era = require('#/era-electron');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { END_FAMILY } = require('#/event/ending-family');
-const { ending_heaven_final, ending_n, heaven_rescue } = require('#/event/event-ending');
+const { ending_heaven_final, ending_n, ending_input, heaven_rescue } = require('#/event/event-ending');
 // 狂王线（2026-10-23）：四门全破 + 金红桃审问 / 狂王城 / END15
 const {
   kyouou_daily,
@@ -132,9 +135,8 @@ function endreset() {
  * 一并删除、2803/2804 的写点也已删除（见函数体内的封存注）。
  */
 function endcheck_main() {
-  // 一周目 500 日 Normal End 门槛：DAY:0 == 500 且主线空闲
-  // （2801 == 0 未起步，或 >= 90 真结局收尾中）→ 置 99。99 同时是分派
-  // 循环的短路条件
+  // 大限当天且主线空闲（2801 == 0 未起步，或 >= 90 真结局收尾中）→ 置 99。
+  // 只作主线进度记录，不是天界结局或继承资格凭证。
   if (
     era_flag.day_count === era_day_limit() &&
     (era_exflag.first_run_deadline === 0 || era_exflag.first_run_deadline >= 90)
@@ -1018,7 +1020,7 @@ async function run_endcheck() {
   // 16 葵希罗线在下面单独处理）。读各线 EX_FLAG，十位 = 小节、
   // 个位 = 0 才演出（防重播，演出函数尾部 += 1 置个位）。
   // 【2026-10-25 拍板 1A】取消 `first_run_deadline !== 99` 对角色线演出的封锁：
-  // 玩家在 500 天选「继续游戏」或先完成某一条大线后，其余女主的剧情段照常可看。
+  // 玩家在终章选「继续游戏」或先完成某一条大线后，其余女主的剧情段照常可看。
   {
     for (const family of [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 21]) {
       // EX_FLAG:(2800+族号) 是动态下标（拼名寻址的读侧），直读 + || 0
@@ -1062,29 +1064,34 @@ async function run_endcheck() {
   // 【实绩】每日批量判定（2026-10-24 P2）
   await check_achievements();
 
-  // 天界线兜底（2026-10-20，天界终章 · 大纲 A + 入口甲）：
-  //   ① 天神宫侵攻度满 10000 而救援战还没演过（正常路径在出兵结算尾已经播了，
-  //      这里兜「进度被别的路径顶满 / 结算被中途退出」）→ heaven_rescue()；
-  //      只在进度满时才跨模块调用（每日空转的路径上不碰演出模块，进度读点
-  //      与终章判定同源：FLAG:101 与 EX_FLAG:101 取大，见 era-exflag.js）；
-  //   ② 救援战已演完（EX_FLAG:2817 == 1）且已到第 500 天 → 天界终章，
-  //      **优先于 ending_n**（否则同一天会先播 Normal End）。
-  // 两者都有内部前置与幂等（见 event/event-ending.js 的函数头注）。
+  await check_deadline();
+}
+
+// 99 号晨档写在主线检查之前。读档只补终局判定，不重跑换日、角色线、悬赏或实绩。
+// 由本模块在 EVENTLOAD 迁移之后处理，避开读档页与结局演出的循环依赖。
+on('EVENTLOAD', async () => {
+  const slot = era_flag.last_load_no;
+  if (slot < 0 || slot > 99) return;
+  if (slot === 99 && normal_already_paid() && !heaven_access().deadline) mark_ending('normal');
+  if (closed_ending() || (era_exflag.heaven_finale_stage === 2 && !heaven_final_done())) {
+    era.print('本周目已结算。请选择下一步。');
+    await ending_input(1000, slot === 98);
+    return;
+  }
+  if (is_sandbox_mode() || era_flag.day_count < era_day_limit() || heaven_final_done()) return;
+  await check_deadline(true);
+}, TIER.LATER);
+
+async function check_deadline(from_load = false) {
+  // 每日兜底与决战结算保持相同的进度门槛。
   if (era_exflag.shrine_progress() >= 50000) {
     await heaven_rescue();
   }
-  const four_realms_done =
-    (era.get('flag:82') || 0) > 0 &&
-    (era.get('flag:87') || 0) > 0 &&
-    (era.get('flag:89') || 0) > 0 &&
-    (era.get('flag:91') || 0) > 0;
-  const four_forts_done = (era.get('flag:92') || 0) >= 15;
-  const he_qualified =
-    (four_realms_done && four_forts_done) ||
-    era_exflag.heaven_finale_stage >= 1 ||
-    (era.get('global:crazylord_truly_beaten') || 0) >= 1;
+  const limit = era_day_limit();
+  if (is_sandbox_mode()) return;
+  const he_qualified = heaven_access().deadline;
 
-  if (era_flag.day_count === era_day_limit()) {
+  if (era_flag.day_count === limit || (from_load && era_flag.day_count > limit)) {
     if (he_qualified) {
       if (era_exflag.heaven_finale_stage < 2) {
         if (era_exflag.heaven_finale_stage < 1) {
@@ -1125,10 +1132,7 @@ async function run_endcheck() {
     } else {
       await ending_n();
     }
-  } else if (
-    era_exflag.heaven_finale_stage === 1 &&
-    era_flag.day_count > era_day_limit()
-  ) {
+  } else if (era_exflag.heaven_finale_stage === 1 && era_flag.day_count > limit) {
     await ending_heaven_final();
   }
   // 尾部无 END31 调用：EX_FLAG:2803（失控奴隶号）的消费者原是 debug_check

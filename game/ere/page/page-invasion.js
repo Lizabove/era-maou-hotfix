@@ -3686,6 +3686,13 @@ function sengen_video_bonus(result, mode = 0, rand = default_rand) {
   return placed;
 }
 
+// 已获得的库存不等于当前正在流行；展示、手动输入和支付都按同一条件判定。
+function has_active_promotion() {
+  return era_exflag.crystal_ball_deployed > 0 &&
+    era_exflag.crystal_ball_popularity > 0 &&
+    era_exflag.crystal_ball_expire > 0;
+}
+
 /**
  * sengen_video：水晶球投放菜单（post_conquest_menu 的 [1000]，进入后
  * RETURN 0）。
@@ -3734,8 +3741,8 @@ async function sengen_video(rand = default_rand) {
         3,
       )}部`,
     );
-    // 两者都非零才显示流行中的数量与剩余天数
-    if (era_exflag.crystal_ball_popularity && era_exflag.crystal_ball_expire) {
+    const active = has_active_promotion();
+    if (active) {
       era.print(
         `${NBSP.repeat(8)}正流行的有${pad_number(
           era_exflag.crystal_ball_popularity,
@@ -3749,8 +3756,10 @@ async function sengen_video(rand = default_rand) {
     if (stock > 0) {
       era.printButton('投放水晶球', 1);
       era.printButton('派奸商投放水晶球', 2);
-      era.printButton('增强流行效果', 3);
-      era.printButton('延长流行时间', 4);
+      if (active) {
+        era.printButton('增强流行效果', 3);
+        era.printButton('延长流行时间', 4);
+      }
     } else {
       era.print('当前没有可以用于投放的水晶球');
     }
@@ -3758,9 +3767,8 @@ async function sengen_video(rand = default_rand) {
     era.printButton('离开', 999);
 
     const result = await number_input();
-    if (stock === 0 && result !== 999) {
-      continue; // （引擎白名单先一步拒收未渲染的 [1]-[4]）
-    }
+    if (stock <= 0 && result !== 999) continue;
+    if ((result === 3 || result === 4) && !has_active_promotion()) continue;
 
     if (result === 1) {
       // 投放
@@ -3885,31 +3893,31 @@ async function sengen_video(rand = default_rand) {
         era.printButton('支付勋章', 2);
       }
       era.printButton('离开', 999);
-      // $INPUT_LOOP_TMP3
+      let pay;
       for (;;) {
-        const pay = await number_input();
-        if (pay === 1 && era_flag.money > 50000) {
-          era.print('犒赏了奸商50000G');
-          era_flag.money -= 50000;
-          era_exflag.legit_money -= 50000;
-          break;
-        }
-        if (pay === 2 && chara(0).event.勋章经验 > 5) {
-          era.print('犒赏了奸商5枚勋章');
-          chara(0).event.勋章经验 -= 5;
-          break;
-        }
-        if (pay === 999) {
-          continue menu; // GOTO INPUT_LOOP
-        }
-        // ELSE → GOTO INPUT_LOOP_TMP3
+        pay = await number_input();
+        if (pay === 999 || !has_active_promotion()) continue menu;
+        if (pay === 1 && era_flag.money > 50000) break;
+        if (pay === 2 && chara(0).event.勋章经验 > 5) break;
       }
-      // ×1.20，1/5 再 ×1.60，1/2 再 ×1.20，封顶 ×2
-      const before = era_exflag.crystal_ball_popularity; // M = EX_FLAG:9012
-      let grown = times(before, 1.2); // TIMES EX_FLAG:9012, 1.20
+      // 按原倍率和截断顺序试算。低流行度可能取整后完全不变，不能收费。
+      const before = era_exflag.crystal_ball_popularity;
+      let grown = times(before, 1.2);
       if (rand(5) === 0) grown = times(grown, 1.6);
       if (rand(2) === 0) grown = times(grown, 1.2);
-      if (grown > before * 2) grown = before * 2;
+      grown = Math.min(grown, before * 2);
+      if (grown <= before) {
+        await era.printAndWait('本次未能提高流行度，未收取金币或勋章。');
+        continue menu;
+      }
+      if (pay === 1) {
+        era_flag.money -= 50000;
+        era_exflag.legit_money -= 50000;
+        era.print('犒赏了奸商50000G');
+      } else {
+        chara(0).event.勋章经验 -= 5;
+        era.print('犒赏了奸商5枚勋章');
+      }
       era_exflag.crystal_ball_popularity = grown;
       era.print('因为剪辑出了更多的版本，投放效果增强了');
       // 支付与效果播报在回菜单换屏前经按键确认（ADR-0009）
@@ -3930,6 +3938,7 @@ async function sengen_video(rand = default_rand) {
       // $INPUT_LOOP_TMP4
       for (;;) {
         const pay = await number_input();
+        if (!has_active_promotion()) continue menu;
         if (pay === 1 && era_flag.money > 50000) {
           era.print('支付了50000G');
           era_flag.money -= 50000;

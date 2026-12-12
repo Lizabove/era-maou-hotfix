@@ -29,6 +29,7 @@ const {
   get_free_random_hero_slots,
 } = require('#/chara/chara-category');
 const { ex_talentname_init } = require('#/chara/chara-ex');
+const { record_birth, SLOT_CHILD_MOTHER_ID } = require('#/chara/lineage-identity');
 const { st_up } = require('#/dungeon/dungeon-lvup');
 const { weapon_restore } = require('#/system/equip/weapon-restore');
 const { chara } = require('#/facade/chara');
@@ -73,6 +74,8 @@ function apply_tables(cid, tables) {
     for (const [idx_str, val] of Object.entries(bucket)) {
       const idx = Number(idx_str);
       if (!Number.isFinite(idx)) continue;
+      // 通信复制的是人物，不复制源档的实例、亲属绑定和未结算的照护交接。
+      if (table === 'cstr' && idx >= 9352 && idx <= 9354) continue;
       era.set(`${table}:${cid}:${idx}`, is_string ? String(val ?? '') : Number(val) || 0);
     }
   }
@@ -153,6 +156,11 @@ function chara_make_inport(rand = default_rand) {
 
   // 全量表回填（含 ex_talent / portcflag / 高位 cflag 等）
   apply_tables(spawn_cid, parsed.tables);
+  const previous_mother = era.get(`cflag:${spawn_cid}:${SLOT_CHILD_MOTHER_ID}`);
+  if (previous_mother > 0) {
+    // 保留原编号供查阅，不按它关联本档同号角色。
+    record_birth(spawn_cid, { cid: previous_mother }, { cid: -1 });
+  }
 
   // 写回唯一通信标记（防止同一名通信勇者二次来袭）
   if (parsed.unique) {

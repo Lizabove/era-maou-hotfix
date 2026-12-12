@@ -4,7 +4,7 @@
  * == 购买流程（EraElectron 没有内置的商品列表命令与购买回调，本文件自备） ==
  *
  * 商店列出 ITEMSALES 不为 0 的商品（名字 + 价格），点编号即买。点中之后
- * 依次做五步：
+ * 普通商品依次做五步；即用服务不预入库，只在选人并生效后按实价结算。
  *
  *   1. 检查 ITEMSALES:BOUGHT 与 ITEMPRICE:BOUGHT（不满足则无声退回输入）；
  *   2. BOUGHT = 选中编号；
@@ -469,7 +469,7 @@ function item_price(id) {
   try {
     if (
       id >= 60 &&
-      id <= 91 &&
+      id <= RING_ITEM &&
       require('#/chara/maou-sovereign-talent').has_maou_talent('4B')
     ) {
       base = Math.max(1, Math.floor(base * 0.8));
@@ -627,7 +627,7 @@ function print_shopitem(mode) {
 /**
  * TFLAG:15（进店时暂存所持金）的 ere 落点：据点期没有 tflag 表，改用
  * 模块内暂存（文件头第 1 条）。item_shop 每次绘制都重置它，购买流程的
- * 取消路径（event_buy/buy_plural/use_item 的退还）读它。
+ * 普通商品取消路径（event_buy/buy_plural 的退还）读它。
  */
 let temp_money = 0;
 
@@ -752,6 +752,8 @@ const PLURAL_ITEMS = [24, 25, 26, 27, 28, 34, 35, 53, 55];
 /** 复数购买的第二段条件 `BOUGHT >= 60 && BOUGHT != 90`（陷阱与戒指） */
 const PLURAL_RANGE_START = 60;
 const PLURAL_EXCLUDE = 90;
+const RING_ITEM = 91; // 货架号；实际库存是 ITEM:300，成交前不预扣
+const RING_LIMIT = 99;
 /**
  * 当场使用型道具（买了立刻选「让谁使用」）。
  *
@@ -783,7 +785,6 @@ const PLURAL_PRICES = {
   35: 1050,
   53: 1000,
   55: 5000,
-  91: 100, // （戒指）
 };
 
 /**
@@ -827,7 +828,7 @@ const SIMPLE_LEDGER = {
 const LEGIT_MONEY_BASE = 8766;
 
 /**
- * 当场使用型道具的退还额（与 yml/Item.yml 的 price 同值）。
+ * 即用型商品的基础价（沿用旧表名，实际扣款以含折扣的 item_price 为准）。
  */
 const USE_REFUNDS = {
   29: 750,
@@ -840,7 +841,7 @@ const USE_REFUNDS = {
 };
 
 /**
- * 购买的五步（文件头）：校验 → BOUGHT → 给货 → 扣钱 → event_buy。
+ * 普通商品先给货扣款；即用服务不占用同编号的宝库库存。
  *
  * 两个校验不通过时**无声退回输入**（guide 的 system-flow「判定失败 →
  * 重新输入」）：本函数直接返回，商店轮重绘同一屏。按钮侧的输入通道只会
@@ -884,9 +885,11 @@ async function purchase(item_id) {
   }
   const prev_bought = era_flag.bought;
   era_flag.bought = item_id; // BOUGHT 设定
-  era.add(`item:${item_id}`, 1); // ITEM 增加
-  era_flag.money -= price; // MONEY 减少
-  add_spend(price); // 【0.5.0】累计消费 +价（解锁进度，退款另记负）
+  if (!USE_ITEMS.includes(item_id) && item_id !== RING_ITEM) {
+    era.add(`item:${item_id}`, 1);
+    era_flag.money -= price;
+    add_spend(price);
+  }
   const ok = await event_buy(item_id, prev_bought);
   if (ok === 1) {
     // 【悬赏】买下一件货（仅确认成交后才记单，防止取消退款白刷悬赏）
@@ -910,28 +913,13 @@ async function event_buy(bought, prev_bought = 0) {
   // 同值，故这里按显式括号保留结构（#517）。
   if (
     PLURAL_ITEMS.includes(bought) ||
-    (bought >= PLURAL_RANGE_START && bought <= 91 && bought !== PLURAL_EXCLUDE)
+    (bought >= PLURAL_RANGE_START && bought <= RING_ITEM && bought !== PLURAL_EXCLUDE)
   ) {
     return buy_plural(bought, prev_bought);
   }
   // その場で使うアイテム
   if (USE_ITEMS.includes(bought)) {
-    // ⚠ **买的时候就把账配平**（否则过日终会被反作弊打）。
-    //
-    // 这些道具是「当场使用型」，原来的账**跨两步**：
-    //   `purchase()`：`money -= price`（legit 不动）
-    //   `apply_use_effect()`：`legit -= …`（money 不动，额同售价）
-    // 两步合起来才平 —— **但玩家买了却在「让谁使用」界面退出（或当日终结算先到）
-    // 时，`MONEY != EX_FLAG:4444 + 8766` 成立** → `EVENTTURNEND` 的
-    // `debug_check` 判定「钱被改过」→ 哥布林炸宝库 + 资金清零 + 随机炸死
-    // 一名奴隶。**【2026-10-22】该判定与整个 debug_check（失控事件）已整段
-    // 封存删除**（见 `event/event-turnend.js` 的「封存记录」），账仍照下面
-    // 配平——不变量的读者只剩结局追加数据（`legit_money`）。
-    //
-    // 现在改成**在买这一步就扣 legit**（额 = 该道具售价，与
-    // `USE_REFUNDS` 逐条同值），并**去掉** `apply_use_effect()`
-    // 里那一笔；退款分支相应地**两边都还**。这样任何时刻不变量都成立。
-    era_exflag.legit_money -= item_price(bought);
+    // 宝库和商店共用物品号。选人阶段不改库存或账本，避免退款被计作收入。
     clear_shop_notice();
     const used_ok = await use_item(bought);
     if (!used_ok) {
@@ -941,7 +929,6 @@ async function event_buy(bought, prev_bought = 0) {
     if (!pending_shop_notice) {
       set_shop_notice(`已完成【${item_name(bought)}】的购买与使用。`);
     }
-    era.set(`item:${bought}`, 0);
     return 1;
   }
 
@@ -1114,19 +1101,16 @@ function quantity_options(d, with_half) {
  *
  * @param {number} bought 道具序号
  * @param {number} d 本次可买的最大数量
+ * @param {number} a 本次结算单价
  * @param {boolean} [with_half] 是否带 `D/2` 那一段（首次 true、重印 false）
  */
-function print_quantity_prompt(bought, d, with_half = true) {
-  let a = PLURAL_PRICES[bought];
-  if (bought >= PLURAL_RANGE_START && bought < PLURAL_EXCLUDE) {
-    a = trap_price(bought);
-  }
+function print_quantity_prompt(bought, d, a, with_half = true) {
   era.print(
     `要买多少${item_name(bought)}？（单价 ${a} 点，当前最多可买 ${d} 个，也可直接在输入框键入 1～${d} 的任意数量）`,
   );
   for (const n of quantity_options(d, with_half)) {
     if (n === 0) {
-      era.printButton('不买了（退钱）', 0);
+      era.printButton(bought === RING_ITEM ? '不买了' : '不买了（退钱）', 0);
     } else if (n === d) {
       // 区分「买空钱包」与「买满持有上限」
       const wallet_limited = (era_flag.money || 0) < (d + 1) * a;
@@ -1235,19 +1219,20 @@ async function use_exp_item(count) {
  */
 /** 复数购买取消时回滚首件预扣与累计消费，并写入取消提示及保留子菜单返回锚点。 */
 function cancel_plural_purchase(bought, prev_bought = 0) {
-  era.set(`item:${bought}`, (era.get(`item:${bought}`) || 0) - 1);
-  era_flag.money = get_temp_money();
-  era_exflag.legit_money = get_temp_money() - LEGIT_MONEY_BASE;
-  // 【2026-10-25 修】累计消费冲回（purchase() 先记过这一件的价）
-  add_spend(-item_price(bought));
+  if (bought !== RING_ITEM) {
+    era.set(`item:${bought}`, (era.get(`item:${bought}`) || 0) - 1);
+    era_flag.money = get_temp_money();
+    era_exflag.legit_money = get_temp_money() - LEGIT_MONEY_BASE;
+    add_spend(-item_price(bought));
+  }
   era_flag.bought = shop_tab_anchor(prev_bought, bought);
   set_shop_notice(`已取消购买【${item_name(bought)}】，未扣款。`, '#b0b0b0');
   return 0;
 }
 
 async function buy_plural(bought, prev_bought = 0) {
-  // 单价
-  let a = PLURAL_PRICES[bought];
+  const ring = bought === RING_ITEM;
+  let a = ring ? item_price(bought) : PLURAL_PRICES[bought];
   if (bought >= PLURAL_RANGE_START && bought < PLURAL_EXCLUDE) {
     // 陷阱段的单价走 trap_price（价表在 DUNGEON_TRAP）
     a = trap_price(bought);
@@ -1260,8 +1245,15 @@ async function buy_plural(bought, prev_bought = 0) {
   //   `item` 是「买完第 1 件之后」的持有数；RESULT 是**总数**（含那 1 件），
   //   于是可持上限应为 `100 - 原持有 = 101 - 当前持有`。原来写 `100 - 当前持有`
   //   会让「买到 100 件」永远差 1 件（最多只能到 99）。
-  const b = Math.max(1, 101 - (era.get(`item:${bought}`) || 0));
-  const c = Math.trunc(era_flag.money / a) + 1;
+  // 戒指例外：按宝库余量和货架折后价报价，避免虚假退款计作收入或触发悬赏。
+  const b = ring ? RING_LIMIT - game.stronghold.装饰戒指
+    : Math.max(1, 101 - (era.get(`item:${bought}`) || 0));
+  const c = Math.trunc(era_flag.money / a) + (ring ? 0 : 1);
+  if (ring && (b <= 0 || c <= 0 || !(a > 0))) {
+    era_flag.bought = shop_tab_anchor(prev_bought, bought);
+    set_shop_notice(b <= 0 ? '装饰戒指库存已满，未扣款。' : '无法购买装饰戒指，未扣款。', '#ffcc66');
+    return 0;
+  }
   let d;
   let e;
   if (b <= c && bought !== 53) {
@@ -1278,11 +1270,9 @@ async function buy_plural(bought, prev_bought = 0) {
     d = maze_level - trap_level;
   }
 
-  // 选项直接挂在当前屏下面（**不换屏**：操作者口径——换屏就看所持金了）。
-  // 代价是上一屏的商品按钮仍在输入白名单里，所以下面的循环只认
-  // `quantity_options` 印出来的那组值，其余一律按误点处理。
+  // 单独换屏，避免货架快捷键被当作购买数量。允许手输任意有效件数。
   await change_screen();
-  print_quantity_prompt(bought, d);
+  print_quantity_prompt(bought, d, a);
 
   /** 输入的返回值（成交分支之后还要用它） */
   let result;
@@ -1299,32 +1289,35 @@ async function buy_plural(bought, prev_bought = 0) {
       result = 0;
     }
     if (!Number.isInteger(result) || result < 0) {
-      era.print(`请输入 1～${d} 之间的整数，或点击「不买了（退钱）」`);
-      print_quantity_prompt(bought, d, false);
+      era.print(`请输入 1～${d} 之间的整数，或输入 0 取消`);
+      print_quantity_prompt(bought, d, a, false);
       continue;
     }
     if (result === 0) {
       return cancel_plural_purchase(bought, prev_bought);
     }
-    if (result < 0) {
-      continue;
+    // 手输超过余量时明确给出可入库数量，即使仅能装入 1 枚也要重新确认。
+    const partial = ring && result > b && b <= c && result <= 100;
+    if (partial) {
+      era.print(`库存只能再放 ${b} 枚装饰戒指，超出部分不收费。`);
+      result = b;
     }
     if (result > d) {
       // 越界：两种文案（E 记的哪一侧吃紧）＋重画提示（按钮重打一遍）
       era.print(e === 0 ? '不能持有这么多' : '哪怕是魔王，也不能赊账啊');
-      print_quantity_prompt(bought, d, false); // 的重画不带 D/2 档
+      print_quantity_prompt(bought, d, a, false); // 的重画不带 D/2 档
       continue;
     }
     // N≥2 先确认一次（2026-10-22 加：手上一个数字就让钱花出去太容易误触——
     // 操作者这次就是「在数量提示里手滑」直接成交的）。确认选项也挂在下面、
     // 不换屏；选「不要」＝整笔回滚到进店快照。
-    if (result > 1) {
+    if (result > 1 || partial) {
       for (;;) {
         era.print(
           `确定买 ${result} 个${item_name(bought)}？（合计 ${a * result} 点）`,
         );
         era.printButton('- 好的', 0);
-        era.printButton('- 不要（退钱）', 1);
+        era.printButton(ring ? '- 不要' : '- 不要（退钱）', 1);
         const ok = await era.input();
         if (ok === 0) {
           break; // 成交
@@ -1334,6 +1327,22 @@ async function buy_plural(bought, prev_bought = 0) {
         }
         era.print('（请点下面的「好的」或「不要」）');
       }
+    }
+    if (ring) {
+      const amount = a * result;
+      const stock = game.stronghold.装饰戒指;
+      if (stock + result > RING_LIMIT || era_flag.money < amount ||
+          item_price(bought) !== a || !era.get(`itemsales:${bought}`)) {
+        era_flag.bought = shop_tab_anchor(prev_bought, bought);
+        set_shop_notice('库存、售价或余额已变化，请重新选购。未扣款。', '#ffcc66');
+        return 0;
+      }
+      game.stronghold.装饰戒指 = stock + result;
+      era_flag.money -= amount;
+      era_exflag.legit_money -= amount;
+      add_spend(amount);
+      set_shop_notice(`已购买【装饰戒指】×${result}（共花费 ${amount} ${MONEY_UNIT}），当前持有 ${stock + result} 枚（上限 ${RING_LIMIT}）。`);
+      return 1;
     }
     if (result === 1) {
       // 买一件（钱在购买流程已扣）：一支一次等键
@@ -1374,28 +1383,9 @@ async function buy_plural(bought, prev_bought = 0) {
     era.set(`itemsales:${bought}`, 1);
   }
 
-  // 指輪（91）：一枚一枚进 ITEM:300，超过 99 的部分原价退还
-  if (bought === 91) {
-    era.set(`item:${bought}`, 0);
-    era.set(`itemsales:${bought}`, 1);
-    game.stronghold.装饰戒指 = game.stronghold.装饰戒指 + result;
-    if ((era.get('item:300') || 0) > 99) {
-      const x = (era.get('item:300') || 0) - 99;
-      era_flag.money += x * 100;
-      era_exflag.legit_money += x * 100;
-      add_spend(-x * 100); // 【2026-10-25 修】退还的戒指也从累计消费里扣回
-      game.stronghold.装饰戒指 = 99;
-      era.print('退还了多余的戒指');
-    }
-  }
-
   if (bought === 55) {
     set_shop_notice(
       `陷阱等级已提升至 Lv${game.stronghold.陷阱等级}（本次购入 ${result} 级）。`,
-    );
-  } else if (bought === 91) {
-    set_shop_notice(
-      `【装饰戒指】当前持有 ${game.stronghold.装饰戒指} 枚（上限 99）。`,
     );
   } else {
     set_shop_notice(
@@ -1403,7 +1393,7 @@ async function buy_plural(bought, prev_bought = 0) {
     );
   }
 
-  // 复数购买的尾段（经验值到手 / 陷阱等级 / 戒指退还）在返回商品屏前
+  // 复数购买的尾段（经验值到手 / 陷阱等级）在返回商品屏前
   // 补一次等键：下一轮商品屏换屏会清掉本屏（ADR-0009）。取消支早已
   // return，这里只在成交后到达；分支内的等键已确认「购买了」，这次
   // 等键只收尾段的新输出，没有则引擎短路
@@ -1422,7 +1412,7 @@ async function buy_plural(bought, prev_bought = 0) {
  * 本函数只管逐轮重画与键位分派，即选人内循环）。
  *
  * @param {number} bought 道具序号（BOUGHT）
- * @returns {Promise<number>} 1 = 已使用 / 0 = 取消退款
+ * @returns {Promise<number>} 1 = 成交并已使用 / 0 = 未成交
  */
 async function use_item(bought) {
   /** #DIM NO_PAGE（缺省 0） */
@@ -1447,19 +1437,7 @@ async function use_item(bought) {
 
     const result = await era.input();
     if (result === 999) {
-      // 取消：吃掉这件道具并按种类退钱（32 号无退项）
-      era.set(`item:${bought}`, 0);
-      // 淫纹刻绘可能吃了研究折扣，退款额按实付价算
-      const refund =
-        bought === YIN_MARK_ITEM ? item_price(bought) : USE_REFUNDS[bought];
-      if (refund !== undefined) {
-        // ⚠ **两边都还** —— 买的时候 `money` 与 `legit` 一起扣了
-        // （见 `event_buy` 的 USE_ITEMS 分支），退款就要一起还回。
-        era_flag.money += refund;
-        add_spend(-refund); // 【0.5.0】退款冲回——不让人靠反复退款刷解锁进度
-        era_exflag.legit_money += refund;
-      }
-      set_shop_notice(`已取消使用【${item_name(bought)}】，资金已退还。`, '#b0b0b0');
+      set_shop_notice(`已取消使用【${item_name(bought)}】，未扣款。`, '#b0b0b0');
       return 0;
     }
     if (result === 1000) {
@@ -1532,9 +1510,18 @@ async function use_item(bought) {
       await era.waitAnyKey();
       continue;
     }
-    const applied = await apply_use_effect(bought, result); // 服务拒绝时继续选人，可取消退款
-    // 【悬赏 2026-10-24 口径修】效果真正生效才算「用过」（拒绝路径 return false）
-    if (applied !== false) await quest_report('item_use');
+    const price = item_price(bought);
+    if (era_flag.money < price) {
+      set_shop_notice('所持金不足，未扣款。', '#ff8888');
+      return 0;
+    }
+    const applied = await apply_use_effect(bought, result);
+    if (applied !== false) {
+      era_flag.money -= price;
+      era_exflag.legit_money -= price;
+      add_spend(price);
+      await quest_report('item_use');
+    }
     await era.waitAnyKey(); // 每支末尾等一次键
     if (applied === false) {
       continue;
@@ -1574,19 +1561,16 @@ async function apply_use_effect(bought, cid) {
     return;
   }
   if (bought === 29) {
-    // （原来这里扣 `legit` —— 已上移到购买分支，买的时候就配平不变量）
     item_detox(cid);
     return;
   }
   if (bought === 30) {
-    // （原来这里扣 `legit` —— 已上移到购买分支，买的时候就配平不变量）
     era.print(`《${name}的体力恢复了1000点》`);
     const max = era.get(`maxbase:${cid}:0`) || 0;
     chara(cid).dungeon.体力 = Math.min(chara(cid).dungeon.体力 + 1000, max);
     return;
   }
   if (bought === 31) {
-    // （原来这里扣 `legit` —— 已上移到购买分支，买的时候就配平不变量）
     era.print(`《${name}的否定宝珠减半了》`);
     const juel = era.get(`juel:${cid}:100`) || 0;
     era.print(` 否定宝珠：${juel} -> ${Math.trunc(juel / 2)}`);
@@ -1595,19 +1579,16 @@ async function apply_use_effect(bought, cid) {
     return;
   }
   if (bought === 33) {
-    // （原来这里扣 `legit` —— 已上移到购买分支，买的时候就配平不变量）
     era.print(`《${name}不再有寿命限制了》`);
     chara(cid).stronghold.寿命 = 0;
     return;
   }
   if (bought === 40) {
-    // （原来这里扣 `legit` —— 已上移到购买分支，买的时候就配平不变量）
     era.print(`《${name}更容易怀孕了》`);
     chara(cid).stronghold.排卵诱发剂 = 1;
     return;
   }
   if (bought === 41) {
-    // （原来这里扣 `legit` —— 已上移到购买分支，买的时候就配平不变量）
     const hair = era.get(`talent:${cid}:311`) || 0;
     if (hair > 200) {
       era.print('……涂上之后似乎没什么效果');

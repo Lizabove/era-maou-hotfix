@@ -8,8 +8,7 @@
  *     母性 155、父性 156、人妻 157、男人婆 79、讨厌男人 82、未熟 135、
  *     娇小 100、男人 122、扶她 121）。EX_TALENT:2（后代）与 EX_TALENT:1 另有前缀。
  *
- *   - **私处封印的清零写给当前 TARGET（era_flag.target）而非 child**：调用点
- *     上 TARGET 即新生成的子代，两者等价，保留既有写法。
+ *   - 子代属性只写 child。代养离巢时 TARGET 不一定是子代。
  *
  *   - **PAIRS 常量表以普通数组承载**，成对展平后按长度的一半遍历。表尾两对
  *     `60,150` 与 `82,143` 保留既有数据——表内 79/82 与 143 同时出现两次不是
@@ -24,7 +23,13 @@
 
 const era = require('#/era-electron');
 const { chara } = require('#/facade/chara');
-const era_flag = require('#/era-utils/era-flag');
+const {
+  SLOT_CHILD_MOTHER_ID,
+  display_of,
+  ensure_identity,
+  maternal_profile,
+  record_birth,
+} = require('#/chara/lineage-identity');
 
 function default_rand(n) {
   return Math.floor(Math.random() * n);
@@ -227,15 +232,16 @@ function resolve_talent_conflicts(cid) {
     214, 215, 216, 217, 218, 219, 221, 222, 200, 201, 202, 203, 205, 206, 207,
     208, 211, 212,
   ];
-  let kept_job = 0;
-  for (const j_id of COMBAT_JOBS) {
-    if (t(j_id)) {
-      if (!kept_job) {
-        kept_job = j_id;
-      } else {
-        set_t(j_id, 0);
-      }
-    }
+  const jobs = COMBAT_JOBS.filter(t);
+  if (jobs.length > 1) {
+    // 旧册封曾只叠加职业。仅在双职和配套素质都还在时采信路线；
+    // 主动转职会清掉旧职业，绝不能按路线号凭空补回。
+    const path = CHILD_EDUCATION[era.get(`cflag:${cid}:${SLOT_CHILD_PATH}`)];
+    const keep_path = jobs.length === 2 && path && jobs.includes(path.job) && t(path.skill) &&
+      era.get(`ex_talent:${cid}:2`) && !era.get(`cflag:${cid}:${SLOT_CHILD_SLAVE_DEMOTED}`) &&
+      !era.get(`cflag:${cid}:9320`) && ![204, 209, 210, 213, 223].some(t);
+    const kept_job = keep_path ? path.job : jobs[0];
+    for (const job of jobs) if (job !== kept_job) set_t(job, 0);
   }
 
   // ── 6. 逐对语义互斥收敛 ──
@@ -322,10 +328,30 @@ const MATERNAL_COMBAT_TALENT_SKIP = new Set([244, 245, 246, 247, 254]);
 const MATERNAL_COMBAT_KEYWORD_FROM = 802;
 const MATERNAL_COMBAT_KEYWORD_TO = 813;
 
-const SLOT_CHILD_MOTHER_ID = 9350;
 const SLOT_PRENATAL_BAPTISM = 9351;
 const SLOT_CHILD_PATH = 9352;
 const SLOT_CHILD_SLAVE_DEMOTED = 9355;
+const CHILD_EDUCATION = {
+  1: { job: 214, skill: 249 }, // 圣骑士、铁壁
+  2: { job: 201, skill: 241 }, // 魔法师、魔术
+  3: { job: 217, skill: 63 }, // 舞娘、献身的
+};
+
+/** 只在玩家确认新册封后切职。保留精英资格、既有技能和晋升奖励记录。 */
+function apply_child_education(cid, path, first_award = true) {
+  const { job, skill } = CHILD_EDUCATION[path];
+  for (let id = 200; id <= 223; id++) {
+    if (id !== 220 && id !== job && era.get(`talent:${cid}:${id}`)) {
+      era.set(`talent:${cid}:${id}`, 0);
+    }
+  }
+  era.set(`cflag:${cid}:9320`, 0); // 与普通转职一致，不再以旧阶职覆盖职业显示
+  era.set(`cflag:${cid}:${SLOT_CHILD_PATH}`, path);
+  era.set(`cflag:${cid}:${SLOT_CHILD_SLAVE_DEMOTED}`, 0);
+  era.set(`ex_talent:${cid}:1`, 1);
+  era.set(`talent:${cid}:${job}`, 1);
+  if (first_award) era.set(`talent:${cid}:${skill}`, 1);
+}
 
 /** 12 位专属女主母亲为女儿提供的标志性血统特征覆写表 */
 const HEROINE_MATERNAL_TRAITS = {
@@ -362,14 +388,60 @@ const BOSS_MATERNAL_TRAITS = {
  * @param {number} mom_cid
  * @returns {{ title: string, hair: number, eye: number, talents: number[] } | null}
  */
-function get_maternal_trait_config(mom_cid) {
+function get_maternal_trait_config(mom_cid, saved_boss) {
   if (!mom_cid || mom_cid <= 0) return null;
   if (HEROINE_MATERNAL_TRAITS[mom_cid]) return HEROINE_MATERNAL_TRAITS[mom_cid];
-  const boss_stage = era.get(`cflag:${mom_cid}:9387`) || 0;
+  const boss_stage = saved_boss ?? era.get(`cflag:${mom_cid}:9387`) ?? 0;
   if (boss_stage >= 1 && boss_stage <= 10 && BOSS_MATERNAL_TRAITS[boss_stage]) {
     return BOSS_MATERNAL_TRAITS[boss_stage];
   }
   return null;
+}
+
+function parent_profile(cid) {
+  const token = ensure_identity(cid);
+  if (!token) return { cid, token: '' };
+  return {
+    ...display_of(cid),
+    token,
+    aptitude: require('#/system/bank-ptj').build_chara_aptitude_map(cid),
+  };
+}
+
+// 剧情暂离会改变 no 的顺序。仅在离开前锁定已确认的旧母系，不推断父亲。
+function pin_legacy_children(mom) {
+  for (const child of era.getAddedCharacters()) {
+    const mother = maternal_profile(child);
+    if (mother?.legacy && mother.live === mom) record_birth(child, parent_profile(mom));
+  }
+}
+
+/** 在育儿交接前保存亲本；离巢时只读快照，空项按 0 处理，不回读已换人的槽。 */
+function snapshot_parent(cid) {
+  const profile = parent_profile(cid);
+  if (!profile.token) return profile;
+  const talents = {};
+  const keywords = {};
+  for (let i = 0; i < 500; ++i) {
+    const value = era.get(`talent:${cid}:${i}`);
+    if (value) talents[i] = value;
+  }
+  for (let i = MATERNAL_COMBAT_KEYWORD_FROM; i <= MATERNAL_COMBAT_KEYWORD_TO; ++i) {
+    const value = era.get(`ex_talent:${cid}:${i}`);
+    if (value) keywords[i] = value;
+  }
+  const blessed = era.get(`cflag:${cid}:${SLOT_PRENATAL_BAPTISM}`) === 1;
+  return { ...profile, talents, keywords, blessed };
+}
+
+function parent_id(parent) {
+  return typeof parent === 'number' ? parent : parent.cid;
+}
+
+function parent_talent(parent, index) {
+  return typeof parent === 'number'
+    ? era.get(`talent:${parent}:${index}`)
+    : parent.talents?.[index] || 0;
 }
 
 /**
@@ -384,19 +456,20 @@ function get_maternal_trait_config(mom_cid) {
  * @returns {number} 本次新传入的项数
  */
 function maternal_combat_legacy(child, mom) {
-  if (!(mom > 0)) return 0;
+  if (!(parent_id(mom) > 0)) return 0;
   let count = 0;
   for (const [from, to] of MATERNAL_COMBAT_TALENT_RANGES) {
     for (let tid = from; tid <= to; tid += 1) {
       if (MATERNAL_COMBAT_TALENT_SKIP.has(tid)) continue;
-      if ((era.get(`talent:${mom}:${tid}`) || 0) === 0) continue;
+      if (!parent_talent(mom, tid)) continue;
       if ((era.get(`talent:${child}:${tid}`) || 0) !== 0) continue;
       era.set(`talent:${child}:${tid}`, 1);
       count += 1;
     }
   }
   for (let ek = MATERNAL_COMBAT_KEYWORD_FROM; ek <= MATERNAL_COMBAT_KEYWORD_TO; ek += 1) {
-    if ((era.get(`ex_talent:${mom}:${ek}`) || 0) === 0) continue;
+    const inherited = typeof mom === 'number' ? era.get(`ex_talent:${mom}:${ek}`) : mom.keywords?.[ek];
+    if (!inherited) continue;
     if ((era.get(`ex_talent:${child}:${ek}`) || 0) !== 0) continue;
     era.set(`ex_talent:${child}:${ek}`, 1);
     count += 1;
@@ -411,6 +484,7 @@ function maternal_combat_legacy(child, mom) {
  * @param {number} parent_a 第一亲本角色 ID
  * @param {number} [parent_b=-1] 第二亲本角色 ID
  * @param {(n: number) => number} [rand] 随机源（透传）
+ * @param {{mother: object, father: object}} [origin] 生产时锁定的双亲快照
  * @returns {number} 子代角色 ID
  */
 function chara_make_inherit(
@@ -418,9 +492,17 @@ function chara_make_inherit(
   parent_a,
   parent_b = -1,
   rand = default_rand,
+  origin,
 ) {
-  if (parent_a < 0) {
-    return child;
+  if (!origin && parent_a < 0) return child;
+  const mother = origin ? origin.mother : parent_profile(parent_a);
+  const father = origin ? origin.father : { cid: parent_b, token: ensure_identity(parent_b) };
+  record_birth(child, mother, father);
+  if (origin) {
+    // 失考的母亲不能用照护者补位；仍可继承确知的另一方。
+    parent_a = mother.cid >= 0 ? mother : father;
+    parent_b = mother.cid >= 0 ? father : -1;
+    if (parent_id(parent_a) < 0) return child;
   }
 
   // 性格／性への関心／乙女心／体質／技術／潔癖度／正直度 等
@@ -443,13 +525,12 @@ function chara_make_inherit(
     era.get(`talent:${child}:122`) || // TALENT:男人
     !era.get(`talent:${child}:0`) // TALENT:处女
   ) {
-    // 写当前 TARGET（era_flag.target），见文件头「移植说明」条
-    chara(era_flag.target).chara.私处封印 = 0;
+    chara(child).chara.私处封印 = 0;
   }
 
   // 恋母情结等
   cmi_mom_complex(child, parent_a, rand);
-  if (parent_b >= 0) {
+  if (parent_id(parent_b) >= 0) {
     cmi_mom_complex(child, parent_b, rand);
   }
 
@@ -473,27 +554,26 @@ function chara_make_inherit(
   }
 
   // 精英特技——只在亲本自身有该素质时逐项继承，且不再带第二亲本
-  if (era.get(`talent:${parent_a}:220`)) {
+  if (parent_talent(parent_a, 220)) {
     // TALENT:精英
     for (let index = 470; index < 489; index += 1) {
-      if (era.get(`talent:${parent_a}:${index}`)) {
+      if (parent_talent(parent_a, index)) {
         cmi_settalent(index, child, parent_a, -1, rand);
       }
     }
   }
-  if (parent_b >= 0 && era.get(`talent:${parent_b}:220`)) {
+  if (parent_id(parent_b) >= 0 && parent_talent(parent_b, 220)) {
     for (let index = 470; index < 489; index += 1) {
-      if (era.get(`talent:${parent_b}:${index}`)) {
+      if (parent_talent(parent_b, index)) {
         cmi_settalent(index, child, parent_b, -1, rand);
       }
     }
   }
 
   // 【v0.6.3 扩充 1：专属女主血统真传与母亲 ID 记录】
-  const mom = parent_a > 0 ? parent_a : parent_b > 0 ? parent_b : -1;
+  const mom = mother.cid;
   if (mom > 0) {
-    era.set(`cflag:${child}:9350`, mom); // 记录生母角色 ID
-    const m_cfg = get_maternal_trait_config(mom);
+    const m_cfg = get_maternal_trait_config(mom, mother.boss || 0);
     if (m_cfg) {
       era.set(`talent:${child}:300`, m_cfg.hair);
       era.set(`talent:${child}:306`, m_cfg.eye);
@@ -506,13 +586,15 @@ function chara_make_inherit(
 
   // 【v1.3.3 扩充 0：母系战斗真传——「战斗特性最多继承 4 个」的固定表上限已解除】
   // 母亲实际持有多少项战斗类素质/战斗关键词，女儿就继承多少项。
-  maternal_combat_legacy(child, mom);
+  maternal_combat_legacy(child, origin ? mother : mom);
 
   // 【v0.6.3 扩充 2：猎场特产/改造上位素质跨代遗传（普通 50% 概率，若母亲接受过魔血胎教 cflag:9351===1 则提升至 80%）】
-  const blessed = mom > 0 && (era.get(`cflag:${mom}:9351`) || 0) === 1;
+  const blessed = mom > 0 && (origin
+    ? mother.blessed
+    : era.get(`cflag:${mom}:${SLOT_PRENATAL_BAPTISM}`) === 1);
   for (const tid of HERITABLE_APEX_TALENTS) {
-    const has_a = parent_a >= 0 && (era.get(`talent:${parent_a}:${tid}`) || 0) !== 0;
-    const has_b = parent_b >= 0 && (era.get(`talent:${parent_b}:${tid}`) || 0) !== 0;
+    const has_a = parent_id(parent_a) >= 0 && parent_talent(parent_a, tid);
+    const has_b = parent_id(parent_b) >= 0 && parent_talent(parent_b, tid);
     if (has_a || has_b) {
       if ((tid === 110 || tid === 130 || tid === 349) && (era.get(`talent:${child}:122`) || 0) !== 0) continue;
       const pass = blessed ? rand(5) > 0 : rand(2) !== 0;
@@ -524,7 +606,7 @@ function chara_make_inherit(
 
   // 【v0.6.3 扩充 3：魔血胎教（cflag:mom:9351 === 1）先天属性与元素觉醒】
   if (blessed) {
-    era.set(`cflag:${mom}:9351`, 0); // 消费本次胎教加成
+    if (!origin) era.set(`cflag:${mom}:${SLOT_PRENATAL_BAPTISM}`, 0); // 代养已在交接时消费
     era.set(`talent:${child}:50`, 1); // 快速学习
     era.set(`talent:${child}:${275 + rand(5)}`, 1); // 随机觉醒五系元素能力者其一
     chara(child).chara.等级 = (chara(child).chara.等级 || 1) + 8;
@@ -549,24 +631,24 @@ function cmi_settalent(
   parent_b = -1,
   rand = default_rand,
 ) {
-  if (parent_b <= 0) {
+  if (parent_id(parent_b) <= 0) {
     if (rand(4)) {
       era.set(
         `talent:${child}:${index}`,
-        era.get(`talent:${parent_a}:${index}`),
+        parent_talent(parent_a, index),
       );
     }
-  } else if (parent_a === 0) {
+  } else if (parent_id(parent_a) === 0) {
     if (rand(3)) {
       era.set(
         `talent:${child}:${index}`,
-        era.get(`talent:${parent_b}:${index}`),
+        parent_talent(parent_b, index),
       );
     }
   } else if (rand(16)) {
     const value = rand(2)
-      ? era.get(`talent:${parent_a}:${index}`)
-      : era.get(`talent:${parent_b}:${index}`);
+      ? parent_talent(parent_a, index)
+      : parent_talent(parent_b, index);
     era.set(`talent:${child}:${index}`, value);
   }
 }
@@ -578,28 +660,28 @@ function cmi_mom_complex(child, parent, rand = default_rand) {
   const child_male = (era.get(`talent:${child}:122`) || 0) !== 0; // TALENT:男人
   const child_futa = (era.get(`talent:${child}:121`) || 0) !== 0; // TALENT:扶她
 
-  if (era.get(`talent:${parent}:82`) && (child_male || child_futa)) {
+  if (parent_talent(parent, 82) && (child_male || child_futa)) {
     // 母亲讨厌男人，孩子是男人——不设情结
-  } else if (era.get(`talent:${parent}:79`) && !child_male && !child_futa) {
+  } else if (parent_talent(parent, 79) && !child_male && !child_futa) {
     // 母亲讨厌女人，孩子是女人——不设情结
   } else {
     // 母性
-    if (era.get(`talent:${parent}:155`) && rand(2)) {
+    if (parent_talent(parent, 155) && rand(2)) {
       era.set(`talent:${child}:140`, 1); // 恋母情结
     }
     // 人妻（rand(3) 恰 == 1 才算命中，与另几处 rand(2) 的真值判定不同）
-    if (era.get(`talent:${parent}:157`) && rand(3) === 1) {
+    if (parent_talent(parent, 157) && rand(3) === 1) {
       era.set(`talent:${child}:140`, 1); // 恋母情结
     }
     // 父性
-    if (era.get(`talent:${parent}:156`) && rand(2)) {
+    if (parent_talent(parent, 156) && rand(2)) {
       era.set(`talent:${child}:141`, 1); // 恋父情结
     }
     // 未熟或娇小 → 按亲本性别分派正太控/萝莉控
-    const parent_male = (era.get(`talent:${parent}:122`) || 0) !== 0; // TALENT:男人
-    const parent_futa = (era.get(`talent:${parent}:121`) || 0) !== 0; // TALENT:扶她
+    const parent_male = (parent_talent(parent, 122) || 0) !== 0; // TALENT:男人
+    const parent_futa = (parent_talent(parent, 121) || 0) !== 0; // TALENT:扶她
     if (
-      (era.get(`talent:${parent}:135`) || era.get(`talent:${parent}:100`)) &&
+      (parent_talent(parent, 135) || parent_talent(parent, 100)) &&
       rand(3) === 1
     ) {
       if (parent_male || parent_futa) {
@@ -645,7 +727,10 @@ module.exports = {
   SLOT_CHILD_PATH,
   SLOT_CHILD_SLAVE_DEMOTED,
   SLOT_PRENATAL_BAPTISM,
+  apply_child_education,
   chara_make_inherit,
+  pin_legacy_children,
+  snapshot_parent,
   cmi_settalent,
   cmi_mom_complex,
   cmi_conflict_check,

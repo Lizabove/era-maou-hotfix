@@ -6332,7 +6332,7 @@ async function kojo_message_palamcng_20(rand = default_rand) {
   }
 
   // 首次高潮反应
-  if (climaxed(target) && kojo.初绝顶 === 0) {
+  if (kojo.本回合初绝顶) {
     await era.printAndWait(
       pick_variant(
         [

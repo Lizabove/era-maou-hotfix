@@ -1103,6 +1103,7 @@ function build_labo_ui_payload(subject_cid, last_notice = null) {
   });
 
   const sensCost = has_maou_talent('2B') ? 9000 : 12000;
+  const hasExtraPreg = Boolean(chara(cid).stronghold.异常妊娠体质);
   const vitalityCards = [
     {
       id: 'magic_resist',
@@ -1178,12 +1179,12 @@ function build_labo_ui_payload(subject_cid, last_notice = null) {
     },
     {
       id: 'extra_preg',
-      title: talent(cid, 280) ? '消除异常妊娠体质' : '赋予异常妊娠体质',
-      current: talent(cid, 280) ? '已持有' : '未持有',
-      costText: talent(cid, 280) ? '35,000 G' : '20,000 G',
+      title: hasExtraPreg ? '消除异常妊娠体质' : '赋予异常妊娠体质',
+      current: hasExtraPreg ? '已持有' : '未持有',
+      costText: hasExtraPreg ? '35,000 G' : '20,000 G',
       desc: '切换魔界异常妊娠体质标记。',
-      acc: talent(cid, 280) ? ACC_DIRECT_BASE + 20 : ACC_DIRECT_BASE + 19,
-      disabled: isMale || (talent(cid, 280) ? money < 35000 : money < 20000),
+      acc: hasExtraPreg ? ACC_DIRECT_BASE + 20 : ACC_DIRECT_BASE + 19,
+      disabled: isMale || money < (hasExtraPreg ? 35000 : 20000),
     },
     {
       id: 'anti_aging',
@@ -1208,6 +1209,8 @@ function build_labo_ui_payload(subject_cid, last_notice = null) {
 
   // ── 4. 禁忌血脉页签（基因拓印 + 魔化体征装卸 + 封印/魂缚/变性/转生） ──
   const geneOptions = build_gene_imprint_options(cid);
+  const isSoulbound = Boolean(chara(cid).stronghold.魂缚);
+  const hasCaptiveMark = Boolean(chara(cid).stronghold.狂王俘虏);
   const bloodlineCards = [
     {
       id: 'gene_imprint',
@@ -1303,21 +1306,21 @@ function build_labo_ui_payload(subject_cid, last_notice = null) {
     },
     {
       id: 'soulbound_toggle',
-      title: talent(cid, 272) ? '魂缚的解咒' : '魂缚的诅咒',
-      current: talent(cid, 272) ? '已魂缚' : '未魂缚',
-      costText: talent(cid, 272) ? '50,000 G' : '10,000 G',
+      title: isSoulbound ? '魂缚的解咒' : '魂缚的诅咒',
+      current: isSoulbound ? '已魂缚' : '未魂缚',
+      costText: isSoulbound ? '50,000 G' : '10,000 G',
       desc: '施加或解除灵魂束缚契约。',
-      acc: talent(cid, 272) ? ACC_DIRECT_BASE + 66 : ACC_DIRECT_BASE + 65,
-      disabled: isMaster || (talent(cid, 272) ? money < 50000 : money < 10000),
+      acc: isSoulbound ? ACC_DIRECT_BASE + 66 : ACC_DIRECT_BASE + 65,
+      disabled: isMaster || money < (isSoulbound ? 50000 : 10000),
     },
     {
       id: 'encharmed_erase',
       title: '狂王俘虏的消去',
-      current: talent(cid, 271) ? '存在印记' : '无印记',
+      current: hasCaptiveMark ? '存在印记' : '无印记',
       costText: '50,000 G',
       desc: '洗去狂王残留在灵魂上的支配印记。',
       acc: ACC_DIRECT_BASE + 67,
-      disabled: isMaster || !talent(cid, 271) || money < 50000,
+      disabled: isMaster || !hasCaptiveMark || money < 50000,
     },
     {
       id: 'trans_sex',
@@ -1604,7 +1607,7 @@ async function handle_labo_modern_action(acc, current_subject, rand, legacy_hand
       case 8: {
         if (isMaster || isEnemy) return warn('该角色不可执行记忆消去。');
         if (era_flag.money < 100000) return warn('金币不足（需要 100,000 G）。');
-        if (cflag(cid, 1) === 10) child_care_change_nurse(cid);
+        if (chara(cid).chara.育儿中) await child_care_change_nurse(cid, rand);
         for (let i = 0; i < 50; i += 1) era.set(`abl:${cid}:${i}`, 0);
         for (let i = 0; i < 4; i += 1) era.set(`mark:${cid}:${i}`, 0);
         for (let i = 0; i <= 100; i += 1) {
@@ -1663,14 +1666,14 @@ async function handle_labo_modern_action(acc, current_subject, rand, legacy_hand
         return warn('刺青模块未就绪。');
       }
       case 19: {
-        if (isMale || talent(cid, 280)) return warn(`${name}无法赋予异常妊娠体质。`);
+        if (isMale || chara(cid).stronghold.异常妊娠体质) return warn(`${name}无法赋予异常妊娠体质。`);
         if (era_flag.money < 20000) return warn('金币不足（需要 20,000 G）。');
         chara(cid).stronghold.异常妊娠体质 = 1;
         pay(20000);
         return ok(`已为【${name}】赋予【异常妊娠体质】（-20,000 G）。`);
       }
       case 20: {
-        if (!talent(cid, 280)) return warn(`${name}未持有异常妊娠体质。`);
+        if (!chara(cid).stronghold.异常妊娠体质) return warn(`${name}未持有异常妊娠体质。`);
         if (era_flag.money < 35000) return warn('金币不足（需要 35,000 G）。');
         chara(cid).stronghold.异常妊娠体质 = 0;
         pay(35000);
@@ -1807,23 +1810,23 @@ async function handle_labo_modern_action(acc, current_subject, rand, legacy_hand
         return ok(`已为【${name}】赋予【${lbl}】（-20,000 G）。`);
       }
       case 65: {
-        if (isMaster || talent(cid, 272)) return warn(`${name}无法施加魂缚。`);
+        if (isMaster || chara(cid).stronghold.魂缚) return warn(`${name}无法施加魂缚。`);
         if (era_flag.money < 10000) return warn('金币不足（需要 10,000 G）。');
         chara(cid).stronghold.魂缚 = 1;
         pay(10000);
         return ok(`已对【${name}】施加【魂缚的诅咒】（-10,000 G）。`);
       }
       case 66: {
-        if (isMaster || !talent(cid, 272)) return warn(`${name}当前没有魂缚。`);
+        if (isMaster || !chara(cid).stronghold.魂缚) return warn(`${name}当前没有魂缚。`);
         if (era_flag.money < 50000) return warn('金币不足（需要 50,000 G）。');
         chara(cid).stronghold.魂缚 = 0;
         pay(50000);
         return ok(`已解除【${name}】的【魂缚】（-50,000 G）。`);
       }
       case 67: {
-        if (isMaster || !talent(cid, 271)) return warn(`${name}没有狂王俘虏印记。`);
+        if (isMaster || !chara(cid).stronghold.狂王俘虏) return warn(`${name}没有狂王俘虏印记。`);
         if (era_flag.money < 50000) return warn('金币不足（需要 50,000 G）。');
-        chara(cid).stronghold.狂王的俘虏 = 0;
+        chara(cid).stronghold.狂王俘虏 = 0;
         pay(50000);
         return ok(`已消除【${name}】身上的【狂王俘虏】印记（-50,000 G）。`);
       }

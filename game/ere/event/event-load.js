@@ -5,7 +5,6 @@
 const era = require('#/era-electron');
 const { begin, STATE } = require('#/system/flow/begin-signal');
 const { on, TIER } = require('#/system/event/registry');
-const maounet_mod = require('#/system/cross-save-sharing');
 const { ex_talentname_init } = require('#/chara/chara-ex');
 const { chara_name_init } = require('#/chara/chara-name-list');
 const { EXTRA_PRESET } = require('#/chara/preset-stats');
@@ -13,6 +12,7 @@ const { resolve_talent_conflicts } = require('#/chara/chara-make-inherit');
 const { relation_rebuild } = require('#/chara/chara-family');
 const { chara } = require('#/facade/chara');
 const era_flag = require('#/era-utils/era-flag');
+const { ensure_run_id } = require('#/event/ending-state');
 const { log_caught_error } = require('#/utils/safe-catch');
 
 /**
@@ -21,7 +21,15 @@ const { log_caught_error } = require('#/utils/safe-catch');
 on(
   'EVENTLOAD',
   async () => {
+    // 通信只在独立工作副本内处理。单独加载共享槽没有关联的主队，不能借用旧 999 档继续游戏。
+    if (era_flag.last_load_no >= 1000 && era_flag.last_load_no < 1020) {
+      await era.printAndWait('这是通信共享档，请载入正常进度后从跨档通信菜单登记。');
+      begin(STATE.TITLE);
+    }
     await era.loadGlobal();
+    if (era_flag.last_load_no >= 0 && era_flag.last_load_no <= 99) {
+      ensure_run_id(era_flag.last_load_no);
+    }
     chara_name_init();
     ex_talentname_init();
     if (
@@ -31,14 +39,6 @@ on(
       try {
         era.endTrain();
       } catch (_) {}
-    }
-
-    if (era_flag.last_load_no === 999) {
-      await maounet_mod.maounet();
-      begin(STATE.SHOP);
-    }
-    if (era_flag.last_load_no >= 1000 && era_flag.last_load_no < 1020) {
-      await maounet_mod.inport_b();
     }
 
     for (const cid of era.getAddedCharacters()) {

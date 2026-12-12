@@ -18,8 +18,8 @@
 const era = require('#/era-electron');
 const { change_screen } = require('#/page/components/screen-change');
 const { call_handler } = require('#/system/event-bus-lite');
-const { begin } = require('#/system/flow/begin-signal');
-const { emit } = require('#/system/event/registry');
+const { begin, STATE, is_begin_signal } = require('#/system/flow/begin-signal');
+const { log_caught_error } = require('#/utils/safe-catch');
 const { chara } = require('#/facade/chara');
 const { game } = require('#/facade/game');
 const era_flag = require('#/era-utils/era-flag');
@@ -172,17 +172,84 @@ function get_record_keyword_names(parsed) {
   return names;
 }
 
-/**
- * 读档（loadData）后的转场补齐：更新 LASTLOAD_NO，重放 EVENTLOAD 事件链，
- * 并把其中的 BEGIN 继续抛给外层状态机。特殊档不经过 page-save-load，
- * 必须在这里补齐。
- */
-async function load_special_save(slot) {
-  if (!(await era.loadData(slot))) return false;
-  era_flag.last_load_no = slot;
-  const next = await emit('EVENTLOAD');
-  if (next !== undefined) begin(next);
-  return true;
+// EraApi.loadData 会替换整个 data 引用，甚至可能在补表时报错后返回 false。
+// 只让通信改动读回的副本；用原表本身恢复，不能靠再读一次磁盘或按名单重建角色。
+function restore_tables(key, original) {
+  try {
+    const active = era.raw()[key];
+    if (active === original) return true;
+    for (const name of Object.keys(active)) {
+      if (!Object.prototype.hasOwnProperty.call(original, name)) delete active[name];
+    }
+    Object.defineProperties(active, Object.getOwnPropertyDescriptors(original));
+    const current = era.raw()[key];
+    return Object.keys(current).length === Object.keys(original).length &&
+      Object.keys(original).every((name) => Object.is(current[name], original[name]));
+  } catch (err) {
+    if (is_begin_signal(err)) throw err;
+    log_caught_error('cross-save-sharing:restore', err);
+    return false;
+  }
+}
+
+async function stop_communication() {
+  await era.printAndWait('通信后无法确认原进度，已停止操作。请返回标题读取正常存档，不要覆盖原档。');
+  begin(STATE.TITLE);
+}
+
+// 特殊槽不是一次正常读档：不派发 EVENTLOAD，不修改上次读档号，也不在外部队伍里打开菜单。
+async function with_communication_copy(work) {
+  const original = era.raw?.().data;
+  if (!original || !era.getAddedCharacters().includes(0)) {
+    await era.printAndWait('无法安全备份当前队伍，已取消通信。');
+    return null;
+  }
+  let failure = '通信备份写入失败，已取消通信。';
+  let result = null;
+  try {
+    if (await era.saveData(BACKUP_SLOT, '通信前备份')) {
+      failure = '通信备份无法读回或与本次进度不一致，已取消通信。';
+      if (await era.loadData(BACKUP_SLOT)) {
+        const copy = era.raw().data;
+        if (copy !== original && JSON.stringify(copy) === JSON.stringify(original)) {
+          failure = '通信过程中发生错误，未能确认结果。原队伍已恢复。';
+          result = await work();
+        }
+      }
+    }
+  } catch (err) {
+    if (is_begin_signal(err)) throw err;
+    log_caught_error('cross-save-sharing:copy', err);
+  } finally {
+    if (!restore_tables('data', original)) await stop_communication();
+  }
+  if (result === null) await era.printAndWait(failure);
+  return result;
+}
+
+// 追加、移除、清空共用同一写入确认。失败时撤销内存变更，避免下一次普通存档顺带提交。
+async function save_roster(records) {
+  const global = era.raw?.().global;
+  const previous = era_global.communication_roster;
+  let saved = false;
+  try {
+    if (global) {
+      set_roster(records);
+      const expected = era_global.communication_roster;
+      saved = (await era.saveGlobal()) && (await era.loadGlobal()) &&
+        era_global.communication_roster === expected;
+    }
+  } catch (err) {
+    if (is_begin_signal(err)) throw err;
+    log_caught_error('cross-save-sharing:roster', err);
+  } finally {
+    if (!saved && global) {
+      if (!restore_tables('global', global)) await stop_communication();
+      era_global.communication_roster = previous;
+    }
+  }
+  if (!saved) await era.printAndWait('通信名册保存或读回失败，未确认本次变更，请检查存档目录。');
+  return saved;
 }
 
 function collect_sparse_table(cid, table, ranges, is_string) {
@@ -228,33 +295,48 @@ function serialize_character(cid) {
   };
 }
 
-/** inport_b：把特殊档中的角色写入公共通信记录，再恢复 999 号操作档。 */
-async function inport_b() {
+/** 只在工作副本里读取外部角色；退出副本、确认主队完整后才提交公共名册。 */
+async function inport_b(slot) {
+  if (!Number.isInteger(slot) || slot < SHARE_SLOT_FIRST || slot > SHARE_SLOT_LAST) {
+    return 0;
+  }
+  const batch = await with_communication_copy(async () => {
+    if (!(await era.loadData(slot))) return false;
+    const ids = era.getAddedCharacters();
+    if (!ids.length || ids.length > 5 || ids.includes(0)) return false;
+    return ids.map(serialize_character);
+  });
+  if (batch === null) return 0;
+  if (!batch) {
+    await era.printAndWait('无法读取有效的共享队伍，请另选共享档。');
+    return false;
+  }
   const records = get_roster();
   const known = new Set(records.map(get_record_unique_id));
   let added = 0;
   let kw_total = 0;
-  for (const cid of era.getAddedCharacters()) {
-    if (records.length >= 100) {
-      await era.printAndWait('从别处来的勇者已经满员，无法追加！');
-      break;
-    }
-    const unique = String(chara(cid).system.通信勇者唯一标记);
+  let skipped = 0;
+  for (const rec of batch) {
+    const unique = get_record_unique_id(rec);
     if (known.has(unique)) continue;
-    const rec = serialize_character(cid);
+    if (records.length >= 100) {
+      skipped += 1;
+      continue;
+    }
     records.push(rec);
     known.add(unique);
     added += 1;
     kw_total += get_record_keyword_names(rec).length;
   }
-  set_roster(records);
+  if (!added) {
+    await era.printAndWait(records.length >= 100 ? '从别处来的勇者已经满员，无法追加！' : '没有可以追加的勇者');
+    return 0;
+  }
+  if (!(await save_roster(records))) return 0;
   await era.printAndWait(
-    added
-      ? `${added}名勇者追加完毕（v2 完整同步：已保留全部战斗词条共 ${kw_total} 项、上位素质与扩展属性）`
-      : '没有可以追加的勇者',
+    `${added}名勇者追加完毕（v2 完整同步：已保留全部战斗词条共 ${kw_total} 项、上位素质与扩展属性）` +
+      (skipped ? `名册已满，另有 ${skipped} 名未登记。` : ''),
   );
-  await era.saveGlobal();
-  await load_special_save(BACKUP_SLOT);
   return added;
 }
 
@@ -275,25 +357,33 @@ async function export_characters(
     SHARE_SLOT_FIRST,
     Math.min(SHARE_SLOT_LAST, Number(share_slot) || SHARE_SLOT_FIRST),
   );
-  const chosen = [...new Set(selected)].slice(0, 5);
-  await era.saveData(BACKUP_SLOT, '数据保存');
   const all = era.getAddedCharacters();
-  const stamp = now();
-  for (const cid of all) {
-    if (chosen.includes(cid)) {
-      chara(cid).system.通信勇者唯一标记 = stamp + cid;
-    } else {
-      era.removeCharacter(cid);
-    }
+  const chosen = [...new Set(selected)].slice(0, 5);
+  if (!Number.isInteger(slot) || !chosen.length ||
+      chosen.some((cid) => cid === 0 || !all.includes(cid) || chara(cid).invasion.状态 !== 0)) {
+    await era.printAndWait('所选队伍或共享槽已失效，未保存共享档。');
+    return 0;
   }
-  await era.saveData(
-    slot,
-    `${new Date(stamp).toLocaleString('zh-CN')} ${team_name}`,
-  );
+  const written = await with_communication_copy(async () => {
+    const stamp = now();
+    for (const cid of all) {
+      if (chosen.includes(cid)) chara(cid).system.通信勇者唯一标记 = stamp + cid;
+      else era.removeCharacter(cid);
+    }
+    const note = `${new Date(stamp).toLocaleString('zh-CN')} ${team_name}`;
+    if (!(await era.saveData(slot, note)) || !(await era.loadData(slot))) return false;
+    const ids = era.getAddedCharacters();
+    return ids.length === chosen.length && chosen.every((cid) =>
+      ids.includes(cid) && chara(cid).system.通信勇者唯一标记 === stamp + cid);
+  });
+  if (written === null) return 0;
+  if (!written) {
+    await era.printAndWait(`SAVE${slot}.sav 写入或读回核对失败，请勿使用未确认的共享档。原队伍已恢复。`);
+    return 0;
+  }
   await era.printAndWait(
     `已经将队伍保存到了 SAVE${slot}.sav（v2 完整技能同步），在其他存档中可以从这个文件召来勇者！`,
   );
-  await load_special_save(BACKUP_SLOT);
   return chosen.length;
 }
 
@@ -362,6 +452,7 @@ async function export_menu() {
 /** inport_a：选择 1000..1019 号共享档并交给 inport_b 登记。 */
 async function inport_a() {
   for (;;) {
+    await change_screen();
     era.drawLine();
     era.print('请选择载入的序号');
     era.drawLine();
@@ -373,11 +464,9 @@ async function inport_a() {
     const result = await era.input();
     if (result === 99) return 0;
     if (result >= 0 && result <= SHARE_SLOT_LAST - SHARE_SLOT_FIRST) {
-      await era.saveData(BACKUP_SLOT, '操作');
       const slot = result + SHARE_SLOT_FIRST;
-      if (await load_special_save(slot)) return 0;
+      if ((await inport_b(slot)) !== false) return 0;
     }
-    await era.clear(1);
   }
 }
 
@@ -420,8 +509,7 @@ async function manage_roster_menu() {
     if (rm_idx >= 0 && rm_idx < records.length) {
       const parsed = parse_roster_record(records[rm_idx]);
       records.splice(rm_idx, 1);
-      set_roster(records);
-      await era.saveGlobal();
+      if (!(await save_roster(records))) continue;
       await era.printAndWait(
         `已从通信名册移除：${parsed ? parsed.callname || parsed.name : `第${rm_idx + 1}条`}。`,
       );
@@ -470,9 +558,7 @@ async function maounet() {
     else if (result === 1) await inport_a();
     else if (result === 5) await manage_roster_menu();
     else if (result === 2) {
-      set_roster([]);
-      await era.saveGlobal();
-      await era.printAndWait('已清除登录的通信勇者信息');
+      if (await save_roster([])) await era.printAndWait('已清除登录的通信勇者信息');
     } else if (result === 3) {
       era.print('请输入允许从其他存档来袭的勇者的等级上限');
       era.print('如果输入小于0的数值，则不会从其他存档共享勇者');

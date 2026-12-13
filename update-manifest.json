@@ -1,19 +1,19 @@
 {
   "schema": 1,
-  "version": 1003004,
+  "version": 1003005,
   "patchRev": 0,
-  "versionName": "1.3.4",
+  "versionName": "1.3.5",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-12T07:29:15.765Z",
+  "publishedAt": "2026-12-13T03:56:32.332Z",
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/b4d7ce4e559f65bb97dae67ce4fae439ac6d8b27/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@b4d7ce4e559f65bb97dae67ce4fae439ac6d8b27/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/b2fccc72a4b631cada4891fa16c38bee5648ba1f/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@b2fccc72a4b631cada4891fa16c38bee5648ba1f/game"
   ],
   "gameUpdateZip": {
-    "sha256": "ef4473bb7a85b5a28d1e02dce7d0aabefa09c2c7ffc1102cc74d4cbbf8a023fa",
-    "size": 10614930,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.3.4/maou-redux-game-update.zip"
+    "sha256": "e00d85c4fd944df3a6bda402f3a7a528dd109b14e199b4579b826003d3b483a8",
+    "size": 10615584,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.3.5/maou-redux-game-update.zip"
   },
   "engineAsar": {
     "sha256": "1aa11c965246babebe0964f98dd6dee998581d68be124242e569deebc25177da",
@@ -88,8 +88,8 @@
       "size": 49596
     },
     "ere/chara/chara-make-inherit.js": {
-      "sha256": "45d3bcde77130a381204e77a9df78e6fc6275d59b8ba99ba0eff97e602a2be8c",
-      "size": 28966
+      "sha256": "012d570cc22ad9cbed672458d627f55bbc489dfc4880a9b8de91ed53aee91ae3",
+      "size": 29537
     },
     "ere/chara/chara-make-inport.js": {
       "sha256": "7bc144172f923f920b0a24baf197c308fe15ca13a3def9a48fb51988abd1f294",
@@ -116,8 +116,8 @@
       "size": 20668
     },
     "ere/chara/chara-portcflag.js": {
-      "sha256": "9e0b69a7ae6ea941ca7c1f2d930f696ee0029d735b2700a22575737b73c23036",
-      "size": 4280
+      "sha256": "e9b07f7d644cb044867c59cca71ae77145ff5aa2f068d8094ec83b9491649ffb",
+      "size": 5841
     },
     "ere/chara/chara-pregnancy.js": {
       "sha256": "c25c8edc2ffe1bcbf6e172fe61d1ef0b8656c0fc92bf0d64d728399fb070c421",
@@ -272,8 +272,8 @@
       "size": 12910
     },
     "ere/data/orange-easter-egg-roster.js": {
-      "sha256": "7ba315222b82de5345398bee7b5215f7dbcf8aa05c6cdcf818f9c333afec636e",
-      "size": 19525
+      "sha256": "ad0f07b77dbd09dec7db76d82f42b4e9fc48228896f182224b55b287e43d0f1e",
+      "size": 19590
     },
     "ere/data/pushdown-lines.js": {
       "sha256": "e36ff7843819d0cc35a38c59b475844bdaee79ed170f7ea1991a2bf2b07d6553",
@@ -504,8 +504,8 @@
       "size": 37054
     },
     "ere/event/daily-living-scenes.js": {
-      "sha256": "6960b201704a32c089f8b165d5735d8801c891169357754d48e95a9c3a70180f",
-      "size": 80681
+      "sha256": "96e415742549eb49a232fab0de439478dfd046e8f73ef9ef57668e01c9556580",
+      "size": 80874
     },
     "ere/event/daily-lulum-castle.js": {
       "sha256": "62d7533a0819875c5efbbfd18069a03692ded87873d683afac69e1c849ab8bc1",
@@ -1300,8 +1300,8 @@
       "size": 6587
     },
     "ere/page/components/chara-info-title.js": {
-      "sha256": "ae2f85859333a26ef1c50d0d10de6df0783d332002279a40c600a9354d18efd4",
-      "size": 18343
+      "sha256": "b18380831c1fc0af645d0f2b62601c31c30cdf76fc87663ea59750a1e7b1f02c",
+      "size": 18460
     },
     "ere/page/components/chara-talents.js": {
       "sha256": "0f3e510f7ed178eda75ab1caa9aa6b9cf020afe36bd5c22b355d36a776941237",
@@ -1408,12 +1408,12 @@
       "size": 67556
     },
     "ere/page/page-chara-info.js": {
-      "sha256": "bd58e991b7dbd7f32ba85c4831297c44eb7c8aa54049293c094245bdd1de6862",
-      "size": 59869
+      "sha256": "753bc6a2404697ebf2a96dba774400400c9be4cd9ed057b0c9be70e1b6d3fd46",
+      "size": 59693
     },
     "ere/page/page-chara-number-swap.js": {
-      "sha256": "5f72a36aa835edb55a9b4300913c204eea031ddafe87e868664d8e84ed2dbc62",
-      "size": 12650
+      "sha256": "294cc7c42516f87908c7b95a3c6b3fc0f961f50c87a1a13afd57516bfd5c1aa9",
+      "size": 11456
     },
     "ere/page/page-chara-talent-condition.js": {
       "sha256": "da48e9a2c6a4dac61fe8964cda76a6222e3f2dce64c4ebd58b4999e6132a7402",
@@ -2068,16 +2068,16 @@
       "size": 2482
     },
     "ere/utils/subpage-ui-payload.js": {
-      "sha256": "8e1fc11aa783b18acce75a2c41d96dcfd3065364b8a43a9743156f00dd725be6",
-      "size": 34352
+      "sha256": "89ce41878c8b38e90f3eec23d02c8a3574d880d626f24995a4e9d08349750240",
+      "size": 34444
     },
     "ere/utils/text-audit.js": {
       "sha256": "a86660537a873bd1efba4a99e2359396332ae42c902f004110bc6414dc53e6bf",
       "size": 26969
     },
     "ere/utils/text-style.js": {
-      "sha256": "31d0082768a226dc009f8379f780c6620dfb26ecf479adb399aed0ae47fab857",
-      "size": 52893
+      "sha256": "fe7f43d8c0af9a71fcc4f2e85989528f9af02847573e1b191670fa9f698c5c33",
+      "size": 53143
     },
     "ere/utils/train-ui-payload.js": {
       "sha256": "e79a1ddf1d6031221b620b47755bb0224f8a21366cb008247a3d68593b89ea7c",
@@ -3216,8 +3216,8 @@
       "size": 23655
     },
     "yml/GameBase.yml": {
-      "sha256": "68b8fe4b91e53ce18db6cd81d12f453b84169a9e38dbec71c297ca30c14d3c92",
-      "size": 76160
+      "sha256": "185d39279c79fd5cb4d798ecb253f03cee1587f7e8d722e95be90c8ace13f922",
+      "size": 76302
     },
     "yml/Global.yml": {
       "sha256": "8c3a6a9cf0e09931b87e6d5e3b2b4104769d129dd16db182fda2135810f87fb0",
@@ -3248,8 +3248,8 @@
       "size": 1888
     },
     "yml/PortCFlag.yml": {
-      "sha256": "7f473086fac6c2d6d7e65933a88d9315b1ace4ac95f3e3248f0e4e9c0c17cd60",
-      "size": 16262
+      "sha256": "36ab2161da749f141194702af040c6015d3d901ccca5952199d28d6b1c7f1906",
+      "size": 16152
     },
     "yml/Source.yml": {
       "sha256": "5735e72118c16b7cf40dce6301a53d05f3cc91dee7cc321c6770c767ee3f7e74",

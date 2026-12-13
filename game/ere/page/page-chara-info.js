@@ -14,9 +14,8 @@
  *     由表头单独打印，不需要「跳过魔王插入位、行数不足补空行」这类序号
  *     世界特有的补丁；
  *   - 「编号」视图的顺序按移植自建的排序编号（#545 返工：number_view_order，
- *     PORTCFLAG:角色:排序编号，默认＝角色 ID）。ere 里 ID 即身份，换号
- *     只交换排序编号这一个值，行内编号格显示的仍是角色 ID（＝可点击可手输的
- *     快捷键），细节与该取舍的依据见 page-chara-number-swap.js 文件头；
+ *     PORTCFLAG:角色:排序编号，默认＝角色 ID）。所有视图均以此号显示和接收
+ *     输入，只在当前页反查角色 ID；角色详情、关系和剧情继续使用真实 ID；
  *   - 名册的页码与排序选择是本函数的局部变量：子流程返回后不归零靠的是
  *     「同一轮循环 continue 重绘」；但**从名册之外重进**（主菜单 → 名单）
  *     会回初值——#391 起的既有取舍，保持不动（#606 曾让包装入口恒回 0、
@@ -50,7 +49,7 @@
  *   - 四个列表的行内彩色片段（爱慕/淫乱/组队/归还/侵攻迎击徽章）用
  *     `{content,color}` 片段数组承载（page-dungeon-info2.js 同款 fragments
  *     写法），颜色写成 `#rrggbb` 十六进制色值；
- *   - 角色行的按钮快捷键 = 角色 ID，与同屏的固定编号（表头 [1200]-[1500]、
+ *   - 角色行的按钮快捷键 = 名册编号，与同屏的固定编号（表头 [1200]-[1500]、
  *     一并积极性 [1600]、换号 [1700]、上一页/返回/下一页 [997]-[999]）共存
  *     ——后代 ID 因此必须落在固定编号之上（chara-pregnancy.js 的
  *     FIRST_CHILD_ID = 100000，issue #560 的决定；静态检查见
@@ -75,8 +74,7 @@
  *     就是 0），不需要代码，仅在注释中说明；
  *   - 换号与统一卖春积极性两个子流程曾按 MOD 内容登记占位；#540 起按
  *     「新增内容照常移植」处理，随 #545 实现真身——换号见
- *     ere/page/page-chara-number-swap.js（含「换号只换排列键」的做法与
- *     依据），统一卖春积极性见 ere/page/page-uniform-bitch-level.js。
+ *     ere/page/page-chara-number-swap.js，统一卖春积极性见 ere/page/page-uniform-bitch-level.js。
  */
 
 // 【悬赏 2026-10-24】事件上报
@@ -102,7 +100,7 @@ const {
   show_button_name_edit,
 } = require('#/chara/chara-name-edit');
 const { random_self_call } = require('#/chara/chara-self-call');
-const { sort_by_number } = require('#/chara/chara-portcflag');
+const { roster_numbers, sort_by_number } = require('#/chara/chara-portcflag');
 const { FILTER_MODE_LABELS, filter_chara_list, get_category_badge, is_random_hero, is_summoned_monster, is_unique_cast, sort_unique_first } = require('#/chara/chara-category');
 const { LOVER_NAMES } = require('#/dungeon/dungeon-lovers');
 const { is_trainable, is_assistable } = require('#/page/page-select-target');
@@ -400,16 +398,16 @@ function favorite_fragment(cid) {
   };
 }
 
-function team_fragment(cid) {
+function team_fragment(cid, numbers) {
   const state = era.get(`cflag:${cid}:1`) || 0;
   const leader = era.get(`cflag:${cid}:533`) || 0;
   const member1 = era.get(`cflag:${cid}:531`) || 0;
   const member2 = era.get(`cflag:${cid}:532`) || 0;
   let content = '';
   if (leader > 0 && member1 === 0 && member2 === 0 && leader !== cid) {
-    content = `队员<${leader}>`;
+    content = `队员<${numbers.get(leader) ?? leader}>`;
   } else if (leader > 0) {
-    content = `队长<${leader}>`;
+    content = `队长<${numbers.get(leader) ?? leader}>`;
   }
   const color = state === 2 ? '#ff6464' : state === 3 ? '#64ffff' : undefined;
   return color ? { content, color } : { content };
@@ -421,11 +419,11 @@ function return_flag_fragment(cid) {
     : { content: '' };
 }
 
-function common_suffix_fragments(cid) {
+function common_suffix_fragments(cid, numbers) {
   return [
     love_lewd_fragment(cid),
     favorite_fragment(cid),
-    team_fragment(cid),
+    team_fragment(cid, numbers),
     return_flag_fragment(cid),
   ];
 }
@@ -436,11 +434,12 @@ function common_suffix_fragments(cid) {
  * 编号按钮的正文为空，编号由引擎按 showAcc 拼成 `[N] `（AGENTS.md 硬约束：
  * 正文自带 `[N]` 会实显成 `[11] [11]`，PR #30；#530 在魔王行、#535 在角色行）。
  * @param {number} cid 角色 ID
+ * @param {number} number 本屏名册编号
  * @param {{content:string,color?:string}} middle_fragment 中段（攻防善恶
  *   或 种族性格）
  * @param {Array<{content:string,color?:string}>} suffix_fragments 尾段
  */
-function print_chara_row(cid, middle_fragment, suffix_fragments) {
+function print_chara_row(cid, number, middle_fragment, suffix_fragments) {
   const badge = show_chara_act(cid);
   const hp = era.get(`base:${cid}:0`) || 0;
   const max_hp = era.get(`maxbase:${cid}:0`) || 0;
@@ -449,7 +448,7 @@ function print_chara_row(cid, middle_fragment, suffix_fragments) {
   era.printMultiColumns([
     {
       type: 'button',
-      accelerator: cid,
+      accelerator: number,
       content: '',
       config: { align: 'left', width: 3 },
     },
@@ -481,16 +480,11 @@ function added_chara_ids() {
 }
 
 /**
- * 名册「编号」视图的排列顺序：按移植自建的排序编号升序（PORTCFLAG:角色:
- * 排序编号，未设＝角色 ID）。名册页 [1700] 的换号只交换这个值，所以「换号」
- * 能看到的净效果就是本视图的行序变化——#545 返工改掉了先前「搬角色数据」
- * 的做法（那个做法把角色 ID 与人对调，与 issue #21「ID 即身份」的约定冲突）。
- * 行内编号格显示的仍是角色 ID（引擎按 showAcc 拼的按钮快捷键），两者不同的
- * 理由见 page-chara-number-swap.js 文件头。
+ * 名册「编号」视图保留原有分组，组内按名册编号排列，详情导航仍使用角色 ID。
  * @returns {number[]} 角色 ID 表
  */
-function number_view_order() {
-  return sort_unique_first(sort_by_number(added_chara_ids()));
+function number_view_order(numbers = roster_numbers()) {
+  return sort_unique_first(sort_by_number(added_chara_ids(), numbers));
 }
 
 function page_slice(ids, no_page) {
@@ -505,8 +499,8 @@ function page_slice(ids, no_page) {
  *   的前一人/后一人导航复用；本视图是「编号」视图，顺序按排序编号
  *   （#545 返工，见 number_view_order）
  */
-function show_chara_info_list(no_page, filter_mode = 0) {
-  const order = filter_chara_list(number_view_order(), filter_mode);
+function show_chara_info_list(no_page, filter_mode = 0, numbers = roster_numbers()) {
+  const order = filter_chara_list(number_view_order(numbers), filter_mode);
   print_master_header();
   let shown_u = false;
   let shown_m = false;
@@ -522,7 +516,9 @@ function show_chara_info_list(no_page, filter_mode = 0) {
       era.print([{ content: ' 【地下监牢 & 随机勇者编队 (1~16号)】', color: '#88ccff' }]);
       shown_r = true;
     }
-    print_chara_row(cid, atk_def_fragment(cid), common_suffix_fragments(cid));
+    print_chara_row(
+      cid, numbers.get(cid), atk_def_fragment(cid), common_suffix_fragments(cid, numbers),
+    );
   }
   return order;
 }
@@ -572,12 +568,12 @@ function build_act_sort_order(act) {
  * @param {number} act 0/1
  * @returns {number[]}
  */
-function show_chara_act_list(no_page, act, filter_mode = 0) {
+function show_chara_act_list(no_page, act, filter_mode = 0, numbers = roster_numbers()) {
   const order = build_act_sort_order(act).filter((cid) => filter_mode === 0 ? true : filter_mode === 1 ? is_unique_cast(cid) : filter_mode === 2 ? is_summoned_monster(cid) : is_random_hero(cid));
   print_master_header();
   for (const cid of page_slice(order, no_page)) {
-    print_chara_row(cid, atk_def_fragment(cid), [
-      ...common_suffix_fragments(cid),
+    print_chara_row(cid, numbers.get(cid), atk_def_fragment(cid), [
+      ...common_suffix_fragments(cid, numbers),
       { content: `[婚：${marriage_bracket_text(cid)}]` },
     ]);
   }
@@ -593,16 +589,16 @@ function show_chara_act_list(no_page, act, filter_mode = 0) {
  * @param {number} no_page 页码
  * @returns {number[]}
  */
-function show_chara_money_list(no_page, filter_mode = 0) {
+function show_chara_money_list(no_page, filter_mode = 0, numbers = roster_numbers()) {
   const order = filter_chara_list(added_chara_ids(), filter_mode).sort(
     (a, b) =>
       (era.get(`cflag:${b}:580`) || 0) - (era.get(`cflag:${a}:580`) || 0),
   );
   print_master_header();
   for (const cid of page_slice(order, no_page)) {
-    print_chara_row(cid, race_mind_fragment(cid), [
+    print_chara_row(cid, numbers.get(cid), race_mind_fragment(cid), [
       { content: ` 所持金：${era.get(`cflag:${cid}:580`) || 0} ` },
-      ...common_suffix_fragments(cid),
+      ...common_suffix_fragments(cid, numbers),
     ]);
   }
   return order;
@@ -616,7 +612,7 @@ function show_chara_money_list(no_page, filter_mode = 0) {
  * @param {number} no_page 页码
  * @returns {number[]}
  */
-function show_chara_debt_list(no_page, filter_mode = 0) {
+function show_chara_debt_list(no_page, filter_mode = 0, numbers = roster_numbers()) {
   const order = filter_chara_list(added_chara_ids(), filter_mode).sort(
     (a, b) =>
       (era.get(`cflag:${a}:582`) || 0) - (era.get(`cflag:${b}:582`) || 0),
@@ -624,9 +620,9 @@ function show_chara_debt_list(no_page, filter_mode = 0) {
   print_master_header();
   for (const cid of page_slice(order, no_page)) {
     const debt = era.get(`cflag:${cid}:582`) || 0;
-    print_chara_row(cid, race_mind_fragment(cid), [
+    print_chara_row(cid, numbers.get(cid), race_mind_fragment(cid), [
       { content: `\u3000负债：${0 - debt} ` },
-      ...common_suffix_fragments(cid),
+      ...common_suffix_fragments(cid, numbers),
     ]);
   }
   return order;
@@ -664,7 +660,7 @@ function print_sort_header_row(filter_mode = 0) {
   era.printButton(`分类筛选：${FILTER_MODE_LABELS[filter_mode]}`, 1800, { title: '在「全部显示」、「★仅看专属角色与魔界眷属」、「◈仅看召唤魔物从者」、「仅看随机勇者(1~16号)」四种名册视图间切换。' });
 }
 
-function build_roster_rows(order, no_page, sort_select) {
+function build_roster_rows(order, no_page, sort_select, numbers) {
   const rows = [
     {
       cid: 0,
@@ -702,26 +698,26 @@ function build_roster_rows(order, no_page, sort_select) {
     const suffixFrags = [];
     if (sort_select === 1300) {
       suffixFrags.push(
-        ...common_suffix_fragments(cid),
+        ...common_suffix_fragments(cid, numbers),
         { content: `[婚：${marriage_bracket_text(cid)}]` },
       );
     } else if (sort_select === 1400) {
       suffixFrags.push(
         { content: `所持金：${era.get(`cflag:${cid}:580`) || 0}` },
-        ...common_suffix_fragments(cid),
+        ...common_suffix_fragments(cid, numbers),
       );
     } else if (sort_select === 1500) {
       const debt = era.get(`cflag:${cid}:582`) || 0;
       suffixFrags.push(
         { content: `负债：${0 - debt}` },
-        ...common_suffix_fragments(cid),
+        ...common_suffix_fragments(cid, numbers),
       );
     } else {
-      suffixFrags.push(...common_suffix_fragments(cid));
+      suffixFrags.push(...common_suffix_fragments(cid, numbers));
     }
     rows.push({
       cid,
-      acc: cid,
+      acc: numbers.get(cid),
       group,
       badge: show_chara_act(cid),
       categoryBadge: get_category_badge(cid),
@@ -763,6 +759,7 @@ async function chara_info() {
   for (;;) {
     // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）
     await change_screen();
+    const numbers = roster_numbers();
     let order;
     with_deferred_flush(() => {
     const filtered_total = filter_chara_list(added_chara_ids(), filter_mode).length;
@@ -774,14 +771,14 @@ async function chara_info() {
     era.drawLine();
 
     if (sort_select === 1300) {
-      order = show_chara_act_list(no_page, sort_act % 2, filter_mode);
+      order = show_chara_act_list(no_page, sort_act % 2, filter_mode, numbers);
     } else if (sort_select === 1400) {
-      order = show_chara_money_list(no_page, filter_mode);
+      order = show_chara_money_list(no_page, filter_mode, numbers);
     } else if (sort_select === 1500) {
-      order = show_chara_debt_list(no_page, filter_mode);
+      order = show_chara_debt_list(no_page, filter_mode, numbers);
     } else {
       sort_select = 1200;
-      order = show_chara_info_list(no_page, filter_mode);
+      order = show_chara_info_list(no_page, filter_mode, numbers);
     }
 
     print_sort_header_row(filter_mode);
@@ -801,7 +798,7 @@ async function chara_info() {
         filterLabel: FILTER_MODE_LABELS[filter_mode],
         filteredTotal: filtered_total,
         total,
-        rows: build_roster_rows(order, no_page, sort_select),
+        rows: build_roster_rows(order, no_page, sort_select, numbers),
       });
     } catch (err) {
       log_caught_error('page/page-chara-info:chara_info:ui', err);
@@ -855,18 +852,19 @@ async function chara_info() {
       if ((no_page + 1) * NUM_PAGE < order.length) no_page += 1;
       continue;
     }
-    if (result === 0 || added_chara_ids().includes(result)) {
-      // 选中角色行的范围判断（ID 语义：0=魔王或已加入角色）。「选中值
-      // 为 0 时改写为魔王号」的分支恒假（魔王号就是 0），无需代码
+    const cid = result === 0
+      ? 0
+      : page_slice(order, no_page).find((id) => numbers.get(id) === result);
+    if (cid !== undefined) {
       // sort_select === 1200 走包装入口（透传内层返回值，见该函数注释）；
       // 其余视图直调内层：两路的返回值都直达回合结束判断
-      if (sort_select !== 1200 && result > 0) {
+      if (sort_select !== 1200 && cid > 0) {
         await quest_report('chara_view');
       }
       const sub_result =
         sort_select === 1200
-          ? await chara_info_individual_wrapped(result)
-          : await chara_info_individual(result, order);
+          ? await chara_info_individual_wrapped(cid)
+          : await chara_info_individual(cid, order);
       if (sub_result === 1) {
         return 1;
       }

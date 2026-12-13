@@ -453,6 +453,8 @@ function apply_orange_easter_egg(cid, tpl) {
   era.set(`exp:${cid}:5`, 0);
   era.set(`exp:${cid}:60`, 0);
   era.set(`exp:${cid}:62`, 0);
+  era.set(`cflag:${cid}:15`, 0);
+  era.set(`cstr:${cid}:3`, '');
   era.set(`cflag:${cid}:16`, -1);
   for (const bad of GUARD_STRIP_TALENTS) {
     era.set(`talent:${cid}:${bad}`, 0);

@@ -23,6 +23,7 @@
 
 const era = require('#/era-electron');
 const { chara } = require('#/facade/chara');
+const { is_random_hero_slot } = require('#/chara/chara-category');
 const {
   SLOT_CHILD_MOTHER_ID,
   display_of,
@@ -189,6 +190,20 @@ function resolve_talent_conflicts(cid) {
       155, 157, 231, 232, 234, 273, 358,
     ]) {
       if (t(fem_t)) set_t(fem_t, 0);
+    }
+  }
+
+  // 预设可能在随机履历生成之后补上处女。兼顾旧档，只清随机生成的
+  // 对象（100：称呼，103：野狗）；性转、再生前的真实履历和初吻均保留。
+  if (t(0) && is_random_hero_slot(cid)) {
+    const { train, stronghold } = chara(cid);
+    if (
+      !stronghold.已性转 &&
+      !stronghold.处女膜已再生 &&
+      [100, 103].includes(train.初体验对象)
+    ) {
+      train.初体验对象 = 0;
+      train.初体验对象名 = '';
     }
   }
 

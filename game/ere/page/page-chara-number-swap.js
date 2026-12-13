@@ -16,26 +16,12 @@
  * swap_chara_numbers 正是这个做法，#545 第 1 轮验收判定它「让角色身份和人
  * 分开」，随之删除）。现在的做法：
  *
- *   - 每个角色多一个**排序编号**（PORTCFLAG:角色:排序编号——移植自建的
- *     扩展表字段，ADR-0001；缺省 0＝未设，读取侧回落角色 ID，见
- *     ere/chara/chara-portcflag.js）。它只是排列键：
- *   - 名册「编号」视图与换号页的候选列表都按它升序排（page-chara-info.js
- *     的 number_view_order、本文件的 swap_candidates）；
- *   - 确认后只调 swap_sort_numbers(first, second)——
- *     交换两个角色的排序编号，**不搬任何角色数据、不改 ID**。
- *
- * 净效果：两名角色在名册里的先后对调，其余一切（名字、数值、素质、关系表、
- * ID 指向）都留在原处。ere 的「编号」就是这个字段。
- *
- * **有意偏离：编号格显示的是角色 ID，不是排序编号。** 引擎按 showAcc 把按钮
- * 快捷键拼成 `[N] ` 前缀（AGENTS.md 硬约束，PR #30），而快捷键必须是角色 ID
- * ——输入分发与白名单都按 ID（名册页的角色行按钮同款）。若把排序编号画进
- * 编号格，屏幕上就会出现一个「敲进去/点下去指向另一个人」的数字，正是本轮
- * 返工要消除的身份错配。因此：看到的号＝敲的号＝角色 ID，排序编号只体现在
- * **行序**上。
+ *   - 名册和换号页都使用 PORTCFLAG:角色:排序编号，未设时回落角色 ID。
+ *     显示号就是按钮快捷键；只在本屏候选里反查真实 ID，再处理选择。
+ *   - 确认后只交换两个显示号，角色数据、剧情与关系引用始终按 ID。
  *
  * 其余移植说明（有意偏离，均注明依据）：
- *   - **编号按钮的快捷键 = 角色 ID**（见上节），与同屏的固定编号
+ *   - 编号按钮的快捷键与同屏的固定编号
  *     （[1999] 结束换号、[2000]/[2001] 翻页、[3000]-[3002]、[4000]/[4001]）
  *     共存——后代 ID 因此必须落在固定编号之上（chara-pregnancy.js 的
  *     FIRST_CHILD_ID = 100000，issue #560 的决定；静态检查见
@@ -65,17 +51,14 @@
  *   - [SP] 标记的判定是纯判定函数（S1 #542 判死范围内，
  *     无法引用真身），此处就地内联：TALENT 165/167-171 或
  *     EX_TALENT 101-104/4。
- *   - **残留差异：换号只在本页与名册「编号」视图可见。** 名册的状态/所持金/
- *     借金三个视图各有自己的排序键，域外读点（调教目标、战斗、囚禁播报等）
- *     也一律按角色 ID 走——序号世界的换号改的是数组下标，那些地方会跟着
- *     变（并列项的先后也随下标顺序变）。要让换号波及那些地方，得把排序编号
- *     推到全库读点，那是另一张票的范围；本轮按验收要求只做名册的排列顺序。
+ *   - 名册按状态、所持金、借金排序时仍显示换过的号，不改变这些视图的排序条件。
  */
 
 const era = require('#/era-electron');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const {
+  roster_numbers,
   sort_by_number,
   swap_sort_numbers,
 } = require('#/chara/chara-portcflag');
@@ -117,7 +100,7 @@ function is_sp(cid) {
  * 历史写法不在本张工单改动面内）。
  * @returns {number[]} 已加入角色 ID（不含魔王）按排序编号升序
  */
-function swap_candidates() {
+function swap_candidates(numbers) {
   const ids = era.getAddedCharacters().filter((cid) => {
     if (cid === 0) return false; // 对象是魔王剃除
     const state = chara(cid).invasion.状态;
@@ -129,13 +112,13 @@ function swap_candidates() {
     );
   });
   // 排列键＝排序编号（换号页的列表也按它排，与名册「编号」视图同一把尺）
-  return sort_by_number(ids);
+  return sort_by_number(ids, numbers);
 }
 
 // 行体：编号按钮 + 姓名/职业/等级（职业取
 // page-select-target.js 的 get_job_name，等级 CFLAG:x:9 是
 // 冒号 + 值左对齐占 4 格——`pad_display` 就是 `%,N,LEFT%` 的等价写法）
-function print_swap_row(cid) {
+function print_swap_row(cid, number) {
   const fragments = [
     {
       content: ` ${name_of(cid)} ${get_job_name(cid)} LV:${pad_display(
@@ -148,7 +131,7 @@ function print_swap_row(cid) {
   era.printMultiColumns([
     {
       type: 'button',
-      accelerator: cid,
+      accelerator: number,
       content: '',
       config: { align: 'left', width: 3 },
     },
@@ -177,48 +160,51 @@ async function chara_number_swap() {
   swap_page: for (;;) {
     // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）
     await change_screen();
-    const total = swap_candidates().length;
+    const numbers = roster_numbers();
+    const candidates = swap_candidates(numbers);
+    const total = candidates.length;
 
     // —— 第一屏 ——
-    era.print('交换角色的排序编号(PS:侵攻与迎击中的角色无法换号)');
-    era.print('请先选择要变换排序的角色');
-    const window_ids = swap_candidates().slice(
+    era.print('交换角色的名册编号（侵攻与迎击中的角色无法换号）');
+    era.print('请先选择要换号的角色');
+    const window_ids = candidates.slice(
       no_page * NUM_PAGE,
       (no_page + 1) * NUM_PAGE,
     );
-    for (const cid of window_ids) print_swap_row(cid);
+    for (const cid of window_ids) print_swap_row(cid, numbers.get(cid));
     era.println();
     era.println();
     era.printButton('上一页', 2000);
     era.printButton('下一页', 2001);
     era.printButton('结束换号', 1999); // #60 简体归一
-    const first = await era.input();
+    const selected = await era.input();
 
-    if (first === 2000) {
+    if (selected === 2000) {
       // 上一页（页首不动，仅重绘）
       if (no_page > 0) no_page -= 1;
       continue;
     }
-    if (first === 2001) {
+    if (selected === 2001) {
       // 下一页
       if ((no_page + 1) * NUM_PAGE <= total) no_page += 1;
       continue;
     }
-    if (first === 1999) {
+    if (selected === 1999) {
       return; // 回到名册分发
     }
-    // 其余输入＝第一屏选中的角色 ID（条件外的编号不可达，见文件头）
+    const first = window_ids.find((cid) => numbers.get(cid) === selected);
+    if (first === undefined) continue;
 
     // —— 第二屏（同一页码窗口，剃除已选的行）——
-    let second = 0; // 第二个角色
+    let second;
     for (;;) {
       // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）
       await change_screen();
-      era.print('要跟那个角色换号呢？');
-      const second_ids = swap_candidates()
+      era.print(`要让 ${name_of(first)} 和哪个角色换号？`);
+      const second_ids = candidates
         .slice(no_page * NUM_PAGE, (no_page + 1) * NUM_PAGE)
         .filter((cid) => cid !== first); // 对象是角色1剃除
-      for (const cid of second_ids) print_swap_row(cid);
+      for (const cid of second_ids) print_swap_row(cid, numbers.get(cid));
       era.println();
       era.println();
       era.printButton('上一页', 3000);
@@ -241,21 +227,24 @@ async function chara_number_swap() {
         // 回第一屏重选（见文件头）——跳到外层循环头
         continue swap_page;
       }
-      second = picked; // 第二个角色＝选中的 ID
+      second = second_ids.find((cid) => numbers.get(cid) === picked);
+      if (second === undefined) continue;
       break;
     }
 
     // —— 确认屏 ——
     await change_screen();
     era.println();
-    era.print(`${name_of(first)}将与${name_of(second)}交换排序编号，确定吗？`);
+    era.print(
+      `[${selected}] ${name_of(first)} 将与 [${numbers.get(second)}] ${name_of(second)} 交换名册编号，确定吗？`,
+    );
     era.printButton('是', 4000);
     era.printButton('否', 4001);
     const confirm = await era.input();
 
     if (confirm === 4000) {
       // 不搬角色数据、不改 ID，只交换排序编号（见文件头）
-      swap_sort_numbers(first, second);
+      swap_sort_numbers(first, second, numbers);
       await era.printAndWait('已完成互换');
       era_flag.target = -1;
       era_flag.assi = -1;

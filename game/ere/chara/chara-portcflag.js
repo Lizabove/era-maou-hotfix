@@ -14,7 +14,7 @@
  *
  * 字段（yml/PortCFlag.yml）：
  *   0 数据版本——加入角色时盖的移植版本戳，只有写入点；
- *   1 排序编号——名册「编号」视图的排列键（#545 返工），默认回落角色 ID。
+ *   1 排序编号——名册及换号页的显示号和快捷键，默认回落角色 ID。
  * 两个字段都直接 era.get/set 具名寻址、不经域门面：portcflag 在
  * tools/facade-names.js 的 PORT_TABLE_OWNERS 里没有属主声明（该文件写明
  * 「第二个字段进来时随字段语义在此声明」，是留给日后并入门面的条件），本字段
@@ -48,8 +48,7 @@ function init_portcflag(cid) {
 }
 
 /**
- * 角色的排序编号（PORTCFLAG:角色:排序编号）：名册「编号」视图与其换号页的
- * 排列键。缺省 0 = 未设 → 回落角色 ID，因此没换过号时顺序就是 ID 序；
+ * 角色的排序编号（PORTCFLAG:角色:排序编号）。缺省 0 = 未设 → 回落角色 ID；
  * 换号也不会写 0（候选不含 0），0 可以安全地当哨兵。
  *
  * @param {number} cid 角色 ID
@@ -57,6 +56,49 @@ function init_portcflag(cid) {
  */
 function sort_number_of(cid) {
   return era.get(`portcflag:${cid}:排序编号`) || cid;
+}
+
+// 名册与换号两屏的固定操作，不可被导入的编号占用。
+const MENU_KEYS = new Set([
+  997, 998, 999, 1200, 1300, 1400, 1500, 1600, 1700, 1800,
+  1999, 2000, 2001, 3000, 3001, 3002, 4000, 4001,
+]);
+
+/**
+ * 按全名册分配唯一的显示号，不能按筛选结果或单页分配。
+ * 换号后若原槽位被释放又招入新人，优先保留换过的号，新人补空号。
+ * 仅在内存中处理冲突，浏览名册不改存档。
+ */
+function roster_numbers() {
+  const ids = era.getAddedCharacters()
+    .filter((id) => id > 0)
+    .sort((a, b) => a - b);
+  const numbers = new Map([[0, 0]]);
+  const used = new Set(MENU_KEYS);
+  for (const cid of ids) {
+    const n = sort_number_of(cid);
+    if (n !== cid && Number.isSafeInteger(n) && n > 0 && !used.has(n)) {
+      numbers.set(cid, n);
+      used.add(n);
+    }
+  }
+  for (const cid of ids) {
+    if (!numbers.has(cid) && !used.has(cid)) {
+      numbers.set(cid, cid);
+      used.add(cid);
+    }
+  }
+  const free = ids.filter((id) => !used.has(id)).reverse();
+  let next = 1;
+  for (const cid of ids) {
+    if (numbers.has(cid)) continue;
+    // 优先补回空出的原号。导入角色 ID 本身与菜单键冲突时另找空号。
+    while (used.has(next)) next += 1;
+    const n = free.pop() ?? next;
+    numbers.set(cid, n);
+    used.add(n);
+  }
+  return numbers;
 }
 
 /**
@@ -68,10 +110,11 @@ function sort_number_of(cid) {
  * 把 b 写成自己的旧值）。
  * @param {number} a 角色 ID
  * @param {number} b 角色 ID
+ * @param {Map<number, number>} [numbers] 当前画面实际使用的编号
  */
-function swap_sort_numbers(a, b) {
-  const a_number = sort_number_of(a);
-  const b_number = sort_number_of(b);
+function swap_sort_numbers(a, b, numbers = roster_numbers()) {
+  const a_number = numbers.get(a) ?? sort_number_of(a);
+  const b_number = numbers.get(b) ?? sort_number_of(b);
   era.set(`portcflag:${a}:排序编号`, b_number);
   era.set(`portcflag:${b}:排序编号`, a_number);
 }
@@ -79,18 +122,19 @@ function swap_sort_numbers(a, b) {
 /**
  * 按排序编号升序排列一份角色 ID 表（并列按 ID 升序，结果与输入顺序无关）。
  * @param {number[]} ids 角色 ID 表
+ * @param {Map<number, number>} [numbers] 当前画面实际使用的编号
  * @returns {number[]} 新数组，不改入参
  */
-function sort_by_number(ids) {
-  return [...ids].sort(
-    (a, b) => sort_number_of(a) - sort_number_of(b) || a - b,
-  );
+function sort_by_number(ids, numbers = roster_numbers()) {
+  const number_of = (cid) => numbers.get(cid) ?? sort_number_of(cid);
+  return [...ids].sort((a, b) => number_of(a) - number_of(b) || a - b);
 }
 
 module.exports = {
   PORT_DATA_VERSION,
   init_portcflag,
   sort_number_of,
+  roster_numbers,
   swap_sort_numbers,
   sort_by_number,
 };

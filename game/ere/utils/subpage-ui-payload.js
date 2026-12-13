@@ -15,6 +15,7 @@ const {
   mark_sidebar_synced,
 } = require('#/utils/hub-ui-payload');
 const { get_hero_name_color } = require('#/utils/hero-rarity');
+const { roster_numbers } = require('#/chara/chara-portcflag');
 const { get_look_info } = require('#/chara/look-info');
 const { build_cloth_visual_payload } = require('#/utils/cloth-visual-map');
 const {
@@ -785,7 +786,7 @@ function build_chara_detail_ui_payload(cid, opts = {}) {
 
   return {
     cid,
-    noText: `NO.${String(cid).padStart(3, '0')}`,
+    noText: `NO.${String(roster_numbers().get(cid) ?? cid).padStart(3, '0')}`,
     name,
     nameColor,
     ageText,

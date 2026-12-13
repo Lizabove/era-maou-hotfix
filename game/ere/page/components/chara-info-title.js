@@ -25,6 +25,7 @@
 const era = require('#/era-electron');
 const { life_bar, vital_bar } = require('#/page/components/chara-bars');
 const { char_body_generate_wapped, cup_size } = require('#/chara/chara-body');
+const { roster_numbers } = require('#/chara/chara-portcflag');
 const { get_look_info } = require('#/chara/look-info');
 const { self_call } = require('#/kojo/kojo-text');
 const { chara_callname, chara_name } = require('#/utils/callname-utils');
@@ -69,7 +70,8 @@ function show_info_title(cid, rand = default_rand) {
   // 见 callname-utils 头注），仍按两个函数取以留住语义分野
   const name = cid === 0 ? chara_name(cid) : chara_callname(cid);
   const color = require('#/utils/hero-rarity').get_hero_name_color(cid);
-  const title = [{ content: `NO.${pad_display(String(cid), 3)} ` }];
+  const number = roster_numbers().get(cid) ?? cid;
+  const title = [{ content: `NO.${pad_display(String(number), 3)} ` }];
   title.push({
     content: pad_display(name, 12),
     title: '当前角色的名字；本页展示该角色已经公开的信息。能力等级、刻印与战斗属性是不同的参数，详细说明见主菜单 [998] 教程与帮助。',

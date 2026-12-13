@@ -1062,12 +1062,14 @@ async function run_senior_persuade_scene(senior_cid, junior_cid) {
     `当着新人的面重赏宠爱 ${s_name}（消耗 1,500 G ➔ ${j_name} 屈服刻印提升、好感+60，${s_name} 好感+80）`,
     3,
     {
+      flush: true, // 三个选项一次显示，不依赖下一次输入刷新
       title:
         '耗 1,500 G 恩威并施：新人屈服刻印+1（最高至Lv2）、顺从Lv0时升至Lv1、好感度+60、恭顺宝珠增加，前辈好感度+80。',
     },
   );
 
-  const choice = await era.input();
+  // 旧的快进输入返回时会清空已登记的快捷键，显式重建三选一规则。
+  const choice = await era.input({ rule: '[123]' });
   const mult = (same_origin ? 1.5 : 1.0) * j_scale;
   era.drawLine();
 

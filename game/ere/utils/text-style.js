@@ -954,15 +954,17 @@ function ensure_turnend_skip_listener() {
         any: true,
         hideInput: true,
         useRule: false,
+        // 右键可能在下一屏按钮已登记、正式 input 尚未到达时推进旧监听。
+        // 隐藏的播报输入不应使这一批新按钮过期。
+        disableBefore: false,
         pauseCapable: true,
         carouselPaused: turnend_paused,
       }),
     );
     active_skip_listener = p;
     p.then((val) => {
-      if (active_skip_listener === p) {
-        active_skip_listener = null;
-      }
+      if (active_skip_listener !== p) return; // 已切到正式输入，忽略迟到的快进回执
+      active_skip_listener = null;
       if (
         val === CAROUSEL_PAUSE_TOKEN &&
         (turnend_auto_pace_depth > 0 || battle_hud_scope_depth > 0)

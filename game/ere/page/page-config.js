@@ -250,6 +250,7 @@ function draw_config_page(page) {
     era.printButton(
       '怀孕分娩功能　　　　　　　当前：' + (getbit(v5, 2) ? 'ON' : 'OFF'),
       2,
+      { title: '有效记录先做受孕初判，再于换日确认。可在角色档案「状态经验」查看当前条件和药效。' },
     );
     era.printButton(
       '勇者自动处刑功能　　　　　当前：' + (getbit(v5, 3) ? 'ON' : 'OFF'),

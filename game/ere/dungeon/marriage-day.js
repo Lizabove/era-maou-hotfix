@@ -3777,7 +3777,7 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
       era.print(`欲情宝珠+${chara(cid).chara.结婚爱情 * 5 * y + 5}`);
       // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
       era.add(`juel:${cid}:5`, chara(cid).chara.结婚爱情 * 5 * y + 5);
-      await era.printAndWait(`施虐、异常经验+${y * 3}`);
+      await era.printAndWait(`施虐、异常经验+${y * 2}`);
       // EXP:cid[33] + = y * 2（变量语义：EXP 族，cid[33] +）
       era.add(`exp:${cid}:33`, y * 2);
       // EXP:cid[50] + = y * 2（变量语义：EXP 族，cid[50] +）
@@ -3848,7 +3848,7 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
       era.print(`欲情宝珠+${chara(cid).chara.结婚爱情 * 5 * y + 5}`);
       // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
       era.add(`juel:${cid}:5`, chara(cid).chara.结婚爱情 * 5 * y + 5);
-      await era.printAndWait(`施虐、异常经验+${y * 3}`);
+      await era.printAndWait(`施虐、异常经验+${y * 2}`);
       // EXP:cid[33] + = y * 2（变量语义：EXP 族，cid[33] +）
       era.add(`exp:${cid}:33`, y * 2);
       // EXP:cid[50] + = y * 2（变量语义：EXP 族，cid[50] +）
@@ -3995,7 +3995,7 @@ async function beast_marriage_day(cid, y = 1) {
       era.print(`绝顶经验+${y}`);
       // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
       era.add(`exp:${cid}:2`, y);
-      await era.printAndWait(`兽奸、异常、被虐经验+${y}`);
+      await era.printAndWait(`兽奸、异常、被虐经验+${y * 2}`);
       // EXP:cid[56] + = y * 2（变量语义：EXP 族，cid[56] +）
       era.add(`exp:${cid}:56`, y * 2);
       // EXP:cid[50] + = y * 2（变量语义：EXP 族，cid[50] +）
@@ -4031,7 +4031,7 @@ async function beast_marriage_day(cid, y = 1) {
       era.print(`绝顶经验+${y}`);
       // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
       era.add(`exp:${cid}:2`, y);
-      await era.printAndWait(`兽奸、异常、被虐经验+${y}`);
+      await era.printAndWait(`兽奸、异常、被虐经验+${y * 2}`);
       // EXP:cid[56] + = y * 2（变量语义：EXP 族，cid[56] +）
       era.add(`exp:${cid}:56`, y * 2);
       // EXP:cid[50] + = y * 2（变量语义：EXP 族，cid[50] +）

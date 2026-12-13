@@ -4433,7 +4433,7 @@ on('SOURCE_CHECK', async () => {
     chara(cid).event.主人避孕套 &&
     condom_ejac_hit()
   ) {
-    era.print('射在避孕套里');
+    era.print('射在避孕套里，本次不计入受孕判定。');
     chara(cid).event.主人避孕套 = 0;
     clear_condom_ejac();
     // 套内精液入库 —— **本移植新增**（AM `SETFLAG_EVENT.ERB:686-691`）。
@@ -4451,7 +4451,7 @@ on('SOURCE_CHECK', async () => {
     chara(cid).train.助手避孕套 &&
     condom_ejac_hit()
   ) {
-    era.print('射在避孕套里');
+    era.print('射在避孕套里，本次不计入受孕判定。');
     chara(cid).train.助手避孕套 = 0;
     clear_condom_ejac();
     era.add('item:44', 1); // 套内精液入库（同上，本移植新增）
@@ -4462,7 +4462,7 @@ on('SOURCE_CHECK', async () => {
   // 顺序执行，照写）
   if (chara(cid).train.助手避孕套 && game.train.助手射精 && era_flag.assi > 0) {
     era.print(
-      `射在避孕套里（${era.get(`callname:${era_flag.assi}:-2`) ?? ''}）`,
+      `射在避孕套里（${era.get(`callname:${era_flag.assi}:-2`) ?? ''}），本次不计入受孕判定。`,
     );
     chara(cid).train.助手避孕套 = 0;
     game.train.助手射精 = 0;
@@ -4763,7 +4763,7 @@ on('SOURCE_CHECK', async () => {
   // 内射链看的是清零后的值（这段顺序不可调整）。TEQUIP:37 属 train，
   // source-check 是 system 域，故跨域写走生成门面。
   if (chara(cid).train.对象避孕套 && tflag(10)) {
-    era.print(`射在避孕套里（${era.get(`callname:${cid}:-2`) ?? ''}）`);
+    era.print(`射在避孕套里（${era.get(`callname:${cid}:-2`) ?? ''}），本次不计入受孕判定。`);
     chara(cid).train.对象避孕套 = 0;
     game.system.对象射精 = 0;
   }

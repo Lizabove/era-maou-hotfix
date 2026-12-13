@@ -17,7 +17,7 @@
 'use strict';
 
 const era = require('#/era-electron');
-const { char_size_generate } = require('#/chara/chara-body');
+const { char_body_generate_wapped, char_size_generate } = require('#/chara/chara-body');
 const { chara_ex } = require('#/chara/chara-ex');
 const {
   family_birth_to_dad,
@@ -117,6 +117,7 @@ function n_flag_clear(cid) {
   if (chara(cid).invasion.状态 === 10) chara(cid).invasion.状态 = 0;
   chara(cid).system.主人膣内射精 = 0;
   chara(cid).event.妊娠相手 = 0;
+  chara(cid).train.异常妊娠部位 = 0;
   chara(cid).system.助手膣内射精 = 0;
   chara(cid).system.对象膣内射精 = 0;
   chara(cid).dungeon.客膣内射精 = 0;
@@ -357,34 +358,44 @@ async function ninsin_aware(cid, rand = default_rand) {
     cv.口内妊娠
   )
     return 0;
-  if (!setting_bit(2)) return 0;
-  const abnormal = chara(cid).stronghold.异常妊娠体质;
-  if ((cv.处女 || cv.私处封印 || cv.男人) && !abnormal) return 0;
-  if (cv.年龄 <= 9) {
-    n_flag_clear(cid);
-    return 0;
-  }
-  const kind = chara(cid).train.异常妊娠部位;
-  if ([1, 2, 3, 4].includes(kind) && !abnormal) return 0;
-  if (kind === 2 && !era.get(`talent:${cid}:121`) && !cv.男人) return 0;
-  if (cv.年龄 <= 14 && rand(5) > 1) {
-    n_flag_clear(cid);
-    return 0;
-  }
-  const chance = chara(cid).stronghold.排卵诱发剂 ? 11 : 5;
-  if (rand(chance) <= 2) {
-    n_flag_clear(cid);
-    return 0;
-  }
-
   const source = chara(cid).event.妊娠相手;
   const due = chara(cid).event.预产日;
-  const long_term = source >= 1 && source <= 4;
-  if (
-    !(source >= 1 && source <= 7) ||
-    due > era_flag.day_count + (long_term ? 54 : 24)
-  )
+  if (source < 1 || source > 7 || due <= 0) return 0;
+  // 只对真实候选播报，区分「保留待确认」和「这次已经结束」。
+  const defer = (reason) => {
+    era.print(`【受孕·换日确认】${name_of(cid)}：${reason}，暂缓确认，保留记录。`);
     return 0;
+  };
+  const fail = (reason) => {
+    era.print(`【受孕·换日确认】${name_of(cid)}：未通过，${reason}。本次记录已清除。`);
+    n_flag_clear(cid);
+    return 0;
+  };
+  if (!setting_bit(2)) return defer('怀孕分娩功能已关闭');
+  // 旧存档可能在隐藏年龄、三围时留下未初始化的年龄。按原生成规则补齐，
+  // 不把 0 当成实际年龄，也不把已有的未熟标记改为可通过。
+  if (!cv.年龄 && !chara(cid).train.未熟) char_body_generate_wapped(cid, rand);
+  const abnormal = chara(cid).stronghold.异常妊娠体质;
+  const limit = require('#/event/event-pregnancy').confirmation_limit(chara(cid));
+  if (limit) return defer(limit);
+  if (cv.年龄 <= 9) return fail('年龄条件不满足');
+  // 普通受孕已落定后，其他指令遗留的临时部位不能把确认永久卡住。
+  if (!abnormal && chara(cid).train.异常妊娠部位 > 0) {
+    chara(cid).train.异常妊娠部位 = 0;
+  }
+  const kind = chara(cid).train.异常妊娠部位;
+  if (kind === 2 && !era.get(`talent:${cid}:121`) && !cv.男人) {
+    return defer('身体条件与记录的部位不符');
+  }
+  if (cv.年龄 <= 14 && rand(5) > 1) return fail('年龄相关判定未通过');
+  const medicated = chara(cid).stronghold.排卵诱发剂;
+  const chance = medicated ? 11 : 5;
+  if (rand(chance) <= 2) {
+    return fail(medicated ? '已计入药效，随机判定仍未命中' : '本次随机判定未命中');
+  }
+
+  const long_term = source >= 1 && source <= 4;
+  if (due > era_flag.day_count + (long_term ? 54 : 24)) return defer('尚未到确认时间');
 
   era.print(`${name_of(cid)}的样子有点奇怪……`);
   if (source === 1) era.print(`${name_of(cid)}好像有了${name_of(0)}的孩子，`);

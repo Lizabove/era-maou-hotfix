@@ -225,6 +225,11 @@ function stc_say_abl(row, cid, id, level) {
  */
 function stc_say_exp(row, cid, id, need) {
   const color = exp_of(cid, id) >= need ? COLOR.true : COLOR.false;
+  if (id === 50) {
+    // 使用「名称：值」格式，让悬停解析器识别词条并显示来源。
+    stc_printc(row, `[异常经验：${exp_of(cid, id)}/${need}]`, color);
+    return;
+  }
   stc_printc(
     row,
     `[${pad_display(exp_label(id), 8)}${pad_left(String(need), 4)}]`,

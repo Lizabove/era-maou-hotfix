@@ -476,9 +476,8 @@ function char_age_generate(cid, rand = default_rand) {
 /**
  * char_body_generate_wapped：生成角色身体数据并写进 CFLAG:451-457。
  *
- * 开局设置（FLAG:5）位 12（显示年龄）与位 15（显示三围）都没开时整体不动
- * ——调用点（chara_init / chara_make / enter_enemy 等）无条件调用，阻断性
- * 检查就在函数开头。
+ * 年龄和三围都隐藏时，若启用了妊娠判定仍须初始化缺失数据。
+ * 仅隐藏显示不重掷已有年龄，也不跳过年龄或未熟判定。
  *
  * 默认年龄由 char_size_generate → char_age_generate 生成；村娘 A（165）与
  * 村娘 B（171）另有固定年龄区间。
@@ -488,7 +487,8 @@ function char_age_generate(cid, rand = default_rand) {
  */
 function char_body_generate_wapped(cid, rand = default_rand) {
   const settings = era.get('flag:5') || 0; // FLAG:5 开局设置位图
-  if (((settings >> 12) & 1) === 0 && ((settings >> 15) & 1) === 0) return;
+  const visible = (settings & ((1 << 12) | (1 << 15))) !== 0;
+  if (!visible && (!(settings & 4) || chara(cid).chara.年龄)) return;
 
   const t = (index) => era.get(`talent:${cid}:${index}`) || 0;
   let age = 0;

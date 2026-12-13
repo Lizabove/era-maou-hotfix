@@ -112,6 +112,14 @@ async function com_ejac_player_sex(rand) {
 
   let b = 0; // B = 射精蓄积量增加量
   const com = era_flag.selectcom || 0;
+  // 90/138 临时使用部位标记。普通指令不能沿用不具备对应体质的旧标记，
+  // 否则本次 TFLAG:38 会漏记，甚至沿用上次指令的文字。
+  if (
+    com !== 90 && com !== 138 && !tal(cid, 340) &&
+    chara(cid).train.异常妊娠部位 > 0
+  ) {
+    chara(cid).train.异常妊娠部位 = 0;
+  }
   // —— 指令位：基础值 ×（顺从 | 侍奉技术 | 侍奉精神）——
   const skill_base = (table) => {
     b = table[Math.min(abl(cid, 12), table.length - 1)];

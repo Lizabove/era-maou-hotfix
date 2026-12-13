@@ -675,7 +675,7 @@ on('SHOW_USERCOM', async (usable = []) => {
   // 【#801】系统提示行：上一次点灰按钮（或手输不可行指令）的理由。
   //   只挂一屏 —— take_hint 读一次即清空，避免连续几屏都顶着同一条旧提示。
   //   位置在指令网格**之前**：SHOW_STATUS 的参数条之后、菜单最上方。
-  const hint = take_hint();
+  let hint = take_hint();
   if (hint) {
     // 【#802】系统提示类（黄），与白回执分开
     era.print(hint, { color: TEXT_COLORS.warn });
@@ -719,28 +719,26 @@ on('SHOW_USERCOM', async (usable = []) => {
   //   把**被调教者**换成助手，原对象退到助手位旁观（她在场参与的指令照旧生效）。
   //   门与数值口径见 system/train/target-swap.js 文件头。
   {
-    let swap_mod = null;
-    let swap_ok = false;
-    try {
-      swap_mod = require('#/system/train/target-swap');
-      swap_ok = swap_mod.guard().ok;
-    } catch (_) {
-      swap_ok = false;
-    }
-    const silent_cid = swap_mod && swap_mod.silent_bystander_cid ? swap_mod.silent_bystander_cid() : 0;
-    if (swap_ok && (era_flag.assi > 0 || silent_cid > 0)) {
-      if (silent_cid > 0) {
+    const swap_mod = require('#/system/train/target-swap');
+    const silent_cid = swap_mod.silent_bystander_cid();
+    const partner = silent_cid || era_flag.assi;
+    if (partner > 0 && era_flag.target > 0) {
+      const verdict = swap_mod.guard();
+      const exhausted = (era.get(`base:${era_flag.target}:1`) || 0) <= 0;
+      if (verdict.ok) {
         submenu.push([
           914,
-          `换回${chara_callname(silent_cid)}`,
-          { title: '不消耗回合；结束与助手的临时一对一时段，把暂离一旁的原对象换回床上。' },
+          silent_cid > 0 ? `换回${chara_callname(silent_cid)}` : '享受一下助手',
+          {
+            title: '不消耗回合。上场者须有体力和气力。气力耗尽或没有助手资格的一方退场休息，不参与后续回合；其余人转为助手。拘束、录像或单人推倒时不能换人。',
+          },
         ]);
-      } else {
-        submenu.push([
-          914,
-          '享受一下助手',
-          { title: '不消耗回合；把床上的对象换成助手。若原对象具助手资格，则退到床边旁观并参与双人/3P；若尚无助手资格，则静默退至一旁不参与任何数值结算（临时开启魔王×助手一对一时段）。要求双方体力气力充足、不在拘束/摄像/单人推倒中。' },
-        ]);
+      }
+      if (!hint && (exhausted || (era.get(`base:${partner}:1`) || 0) <= 0)) {
+        hint = verdict.ok
+          ? '[914] 当前对象气力耗尽，可以换人。退场后不参与后续回合。'
+          : `[914] ${verdict.reason}。`;
+        era.print(hint, { color: TEXT_COLORS.warn });
       }
     }
   }

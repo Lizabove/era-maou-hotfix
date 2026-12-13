@@ -1536,7 +1536,7 @@ const USE_EFFECTS = {
   30: '回复体力',
   31: '否定宝珠减半',
   33: '延续对象的寿命',
-  40: '增加怀孕的几率',
+  40: '提高当日受孕初判和换日确认的通过率，换日后失效',
   41: '使对象开始生长阴毛',
   [YIN_MARK_ITEM]: '刻绘淫纹（首次即Lv2，上限5；3天后定型，调教中持续被动脉动快V）',
 };
@@ -1584,7 +1584,7 @@ async function apply_use_effect(bought, cid) {
     return;
   }
   if (bought === 40) {
-    era.print(`《${name}更容易怀孕了》`);
+    era.print(`《${name}已使用排卵诱发剂。当日受孕初判和换日确认的通过率提高，换日后药效消失。》`);
     chara(cid).stronghold.排卵诱发剂 = 1;
     return;
   }

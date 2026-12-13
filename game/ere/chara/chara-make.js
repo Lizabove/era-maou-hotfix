@@ -312,13 +312,8 @@ async function chara_make(cid, arg1 = 0, arg2 = 0, rand, template_id = cid, chos
   // 一人称の設定（ere/chara/chara-self-call.js 的 #383 实现复用）
   await random_self_call(cid); // #546 起为 async（MODE 1 的输入等待）
 
-  // 年齢/身長表示设定（FLAG:5 位 12/15）时生成身体数据（真身自
-  // #385 起在 ere/chara/chara-body.js；此处只判 FLAG:5，不判身体数据
-  // 是否已有——函数内部的检查条件与此处同源）
-  const settings = era.get('flag:5') || 0; // FLAG:5 开局设置位图
-  if (((settings >> 12) & 1) !== 0 || ((settings >> 15) & 1) !== 0) {
-    char_body_generate_wapped(cid, rand_n); // 生成身体数据
-  }
+  // 由生成器统一判断显示和妊娠设置，隐藏年龄不等于年龄为零。
+  char_body_generate_wapped(cid, rand_n);
 
   // 【2026-10-27 合入云端补丁】魔界诱饵・XP 定向狩猎：若已布置诱饵，按玩家定制
   // 覆写这名新生成随机勇者的种族/出身/发色/瞳色/发型/身材/性格并扣 1 次名额

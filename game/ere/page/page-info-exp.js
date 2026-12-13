@@ -11,6 +11,7 @@
  */
 
 const era = require('#/era-electron');
+const { STATUS_HELP } = require('#/data/hover-descriptions');
 const { chara_callname } = require('#/utils/callname-utils');
 const {
   pad_display,
@@ -132,7 +133,7 @@ function first_experience_bracket(cid) {
 }
 
 /**
- * show_info_exp：非零经验一览（4 列）+ 等级行 + 初吻/初体验括号行。
+ * show_info_exp：非零经验一览（4 列）+ 异常经验来源 + 等级行 + 初吻/初体验括号行。
  *
  * @param {number} cid 调教目标
  */
@@ -143,6 +144,7 @@ function show_info_exp(cid) {
   // EXP 恒 0，被零值检查跳过；ere 侧名字表缺的序号直接跳，等价）
   const keys = era.get('expkeys') || [];
   for (let id = 0; id < 82; id += 1) {
+    if (id === 50 && cid > 0) continue; // 单列来源，零点也可见
     if (!keys.includes(id)) {
       continue;
     }
@@ -165,6 +167,11 @@ function show_info_exp(cid) {
   if (row) {
     era.print(row); // SIF !LINEISEMPTY → PRINTL（收残行）
   }
+  if (cid > 0) {
+    const points = era.get(`exp:${cid}:50`) || 0;
+    era.print(`　[异常经验：${points}] ${STATUS_HELP.异常经验}`);
+  }
+  era.print(require('#/event/event-pregnancy').pregnancy_status(cid));
 
   // 等级行的本级需求/总经验公式（三分支）
   const lv = era.get(`cflag:${cid}:9`) || 0; // CFLAG:9 = 等级

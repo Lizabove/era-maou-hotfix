@@ -32,6 +32,7 @@
 
 const era = require('#/era-electron');
 const { nid } = require('#/chara/chara-family');
+const { char_body_generate_wapped } = require('#/chara/chara-body');
 const { self_kojo } = require('#/kojo/kojo-system');
 const { chara } = require('#/facade/chara');
 const { game } = require('#/facade/game');
@@ -237,6 +238,62 @@ function subjects_of(subject) {
   return era.getAddedCharacters();
 }
 
+// 同一回合可能反复扫描助手与全名册。每人只报一次，以实际初判结果为准。
+function report_check(cid, message, notices, priority = 0) {
+  if (notices && notices.get(cid)?.priority >= priority) return;
+  const line = `【受孕】${chara_callname(cid)}：${message}`;
+  if (notices) notices.set(cid, { line, priority });
+  else era.print(line);
+}
+
+// 以下条件不清除累积量，保持原判定的提前返回顺序。
+function initial_limit(view, kind) {
+  if (view.chara.男人) return '男性角色不参与普通受孕判定';
+  if (view.train.未熟) return '具有【未熟】素质，不能参与初判';
+  if (kind === 5 && !view.chara.动物耳朵) return '此来源要求【动物耳朵】';
+  return '';
+}
+
+function confirmation_limit(view) {
+  if (view.stronghold.异常妊娠体质) return '';
+  if (view.chara.男人) return '男性角色不符合普通确认条件';
+  if (view.chara.私处封印) return '仍有【私处封印】';
+  if (view.chara.处女) return '仍有【处女】素质';
+  return '';
+}
+
+/** 档案只读取当前状态，不调用判定、不生成数据、不消耗随机数。 */
+function pregnancy_status(cid) {
+  const view = chara(cid);
+  const active = ((era.get('flag:5') || 0) & 4) !== 0;
+  const drug = view.stronghold.排卵诱发剂 ? '药效持续至本次换日判定结束' : '未使用排卵诱发剂';
+  const source = view.event.妊娠相手;
+  const pending = source >= 1 && source <= 7;
+  let status;
+  if (view.chara.妊娠) status = '已怀孕，不再初判';
+  else if (view.chara.育儿中) status = '育儿中，不再初判';
+  else if (!active) status = '功能已关闭，可在设置 [2] 开启「怀孕分娩功能」';
+  else if (pending) {
+    const reason = confirmation_limit(view);
+    if (!view.event.预产日) status = '已有初判记录，尚未排定确认';
+    else if (reason) status = `暂缓确认：${reason}`;
+    else if (
+      view.stronghold.异常妊娠体质 && view.train.异常妊娠部位 === 2 &&
+      !era.get(`talent:${cid}:121`) && !view.chara.男人
+    ) {
+      status = '暂缓确认：身体条件与记录的部位不符';
+    } else status = '初判通过，待换日确认';
+  } else {
+    const limit = initial_limit(view, 1) ||
+      (view.event.同族不育 ? '【同族不育】限制同族来源' : '');
+    const hold = confirmation_limit(view);
+    const recorded = [1, 2, 3, 4, 5, 6, 7].some((kind) => pool_of(cid, kind) > 0);
+    status = limit || (recorded ? '已有记录，等待初判' : '暂无有效记录，安全套拦截的那次不计入');
+    if (!limit && hold) status += `；普通确认受限：${hold}`;
+  }
+  return `【受孕条件】${status}　｜　${drug}`;
+}
+
 /**
  * 受胎概率检查（nakadashi_check）。
  *
@@ -248,27 +305,39 @@ function subjects_of(subject) {
  * @param {number} cid 受检角色号
  * @param {number} kind 妊娠相手码（CFLAG:102 的目标值，亦即精液池的下标来源）
  * @param {(n: number) => number} [rand] 随机源
+ * @param {Map} [notices] 本轮按角色归并的提示，直接调用时立即显示
  * @returns {number} 恒 0
  */
-function nakadashi_check(cid, kind, rand = default_rand) {
+function nakadashi_check(cid, kind, rand = default_rand, notices) {
   const view = chara(cid);
+  const pool = pool_of(cid, kind);
   // FLAG:5 bit 2 = 启用妊娠系统：关闭时只清池（「妊娠不可でも膣射のリセット」）
   if (((era.get('flag:5') || 0) & 4) === 0) {
+    if (pool > 0) report_check(cid, '怀孕分娩功能已关闭，本次不判定。', notices);
     clear_pool(cid, kind);
     return 0;
   }
-  // 男か未熟なら関数終了（**不清池**）
-  if (view.chara.男人 || view.train.未熟) return 0;
-  // 兽奸で対象が动物耳朵じゃないなら関数終了（**不清池**）
-  if (kind === 5 && !view.chara.动物耳朵) return 0;
-
-  const pool = pool_of(cid, kind);
-  // 中だしされてないなら関数終了（**不清池**）
   if (pool === 0) return 0;
+  const limit = initial_limit(view, kind);
+  if (limit) {
+    report_check(cid, `${limit}。`, notices);
+    return 0;
+  }
   // 妊娠確定済み・妊娠中・育儿中は清池して終了
   if (view.event.预产日 > 0 || view.chara.妊娠 || view.chara.育儿中) {
+    const state = view.chara.妊娠 ? '已怀孕' : view.chara.育儿中 ? '育儿中' : '已有待确认记录';
+    report_check(cid, `${state}，不重复判定。`, notices);
     clear_pool(cid, kind);
     return 0;
+  }
+
+  // 旧档可能从未开启年龄与三围显示。只在有实际判定时补缺，再检查生成的状态。
+  if (!view.chara.年龄) {
+    char_body_generate_wapped(cid, rand);
+    if (view.train.未熟) {
+      report_check(cid, '具有【未熟】素质，不能参与初判。', notices);
+      return 0;
+    }
   }
 
   // 排卵剤の有無による定数設定：HAIRANZAI = 3 - CFLAG:109 * 2
@@ -289,7 +358,11 @@ function nakadashi_check(cid, kind, rand = default_rand) {
 
   // 上界 = (系数 + TALENT:100 娇小 * 2) * HAIRANZAI
   const upper = (base + view.chara.娇小 * 2) * ovulation;
-  if (rand(upper) <= success) view.event.妊娠相手 = kind;
+  const passed = rand(upper) <= success;
+  if (passed) view.event.妊娠相手 = kind;
+  const outcome = passed ? '初判通过，待换日确认。' : '初判未通过，本次随机判定未命中。';
+  const drug = view.stronghold.排卵诱发剂 ? '（药效已计入）' : '';
+  report_check(cid, outcome + drug, notices, passed ? 2 : 1);
   // 判定を行った膣射のリセット
   clear_pool(cid, kind);
   return 0;
@@ -323,14 +396,19 @@ function clear_pool(cid, kind) {
  * IN_VAGINA_<…> 的共同形状：受检者未妊娠（kin 组另查非同族不育）时按
  * 中出量掷受胎判定。存在性检查在最外层——**不成立时连池都不碰**。
  */
-function run_in_vagina(pair, rand = default_rand) {
+function run_in_vagina(pair, rand = default_rand, notices) {
   if (!gate_ok(pair.iv)) return 0;
   for (const cid of subjects_of(pair.subject)) {
     const view = chara(cid);
     // TALENT:153（妊娠）；kin 组另查 TALENT:158（同族不育）
-    if (view.chara.妊娠) continue;
-    if (pair.kin && view.event.同族不育) continue;
-    nakadashi_check(cid, pair.kind, rand);
+    if (view.chara.妊娠 || (pair.kin && view.event.同族不育)) {
+      if (pool_of(cid, pair.kind) > 0) {
+        const reason = view.chara.妊娠 ? '已怀孕，不再初判。' : '【同族不育】限制了本次来源。';
+        report_check(cid, reason, notices);
+      }
+      continue;
+    }
+    nakadashi_check(cid, pair.kind, rand, notices);
   }
   return 0;
 }
@@ -366,47 +444,34 @@ function run_conception(pair, rand = default_rand) {
 }
 
 for (const pair of PAIRS) {
-  IN_VAGINA[pair.name] = (rand) => run_in_vagina(pair, rand);
+  IN_VAGINA[pair.name] = (rand, notices) => run_in_vagina(pair, rand, notices);
   CONCEPTION_CHECK[pair.name] = (rand) => run_conception(pair, rand);
 }
 
+// 换日扫描时 TARGET 是临时游标。由对象发起的两组只在扫描到原对象时结算，
+// 避免把魔王本人或名册第一人当成亲本。全员组仍由夜间逻辑单独处理。
+function turn_pairs(source_target) {
+  return PAIRS.filter((pair) => {
+    if (pair.subject === 'each') return false;
+    if (pair.father !== 'target') return true;
+    return source_target > 0 && source_target === era_flag.target &&
+      (pair.subject !== 'assi' || source_target !== era_flag.assi);
+  });
+}
+
 /** in_vagina_all：九连调，先过两道指针检查 */
-function in_vagina_all(rand = default_rand) {
+function in_vagina_all(rand = default_rand, source_target = era_flag.target, notices) {
   if (target_out_of_range()) return 0;
   if (assi_out_of_range()) return 0;
-  for (const name of [
-    'm_to_t',
-    'm_to_a',
-    't_to_m',
-    'a_to_t',
-    't_to_a',
-    'd_to_t',
-    'syoku_to_t',
-    'syoku_to_m',
-    'kyouou_to_m',
-  ]) {
-    IN_VAGINA[name](rand);
-  }
+  for (const pair of turn_pairs(source_target)) run_in_vagina(pair, rand, notices);
   return 0;
 }
 
 /** conception_check_all：九连调，检查同 in_vagina_all */
-function conception_check_all(rand = default_rand) {
+function conception_check_all(rand = default_rand, source_target = era_flag.target) {
   if (target_out_of_range()) return 0;
   if (assi_out_of_range()) return 0;
-  for (const name of [
-    'm_to_t',
-    'm_to_a',
-    't_to_m',
-    'a_to_t',
-    't_to_a',
-    'd_to_t',
-    'syoku_to_t',
-    'syoku_to_m',
-    'kyouou_to_m',
-  ]) {
-    CONCEPTION_CHECK[name](rand);
-  }
+  for (const pair of turn_pairs(source_target)) run_conception(pair, rand);
   return 0;
 }
 
@@ -490,6 +555,8 @@ async function child_care_chara(arg) {
 }
 
 module.exports = {
+  pregnancy_status,
+  confirmation_limit,
   check_able_to_child_care,
   child_care_chara,
   conception_check_all,

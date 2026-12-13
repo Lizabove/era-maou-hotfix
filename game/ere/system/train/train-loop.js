@@ -490,7 +490,10 @@ async function execute_command_round(result) {
     const done_com = era_flag.selectcom;
     const is_urethra_com = done_com >= 139 && done_com <= 148;
     const seen = new Set();
+    // 静默退场者仍在引擎训练表内，只保留退场前的数值。
+    const resting = require('#/system/train/target-swap').silent_bystander_cid();
     for (const cid of [era_flag.player, ...era.getCharactersInTrain()]) {
+      if (resting > 0 && cid === resting) continue;
       if (seen.has(cid)) continue;
       seen.add(cid);
       const u_max = era.get(`maxbase:${cid}:11`) || 0;

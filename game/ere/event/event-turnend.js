@@ -77,14 +77,15 @@ on(
   async () =>
     with_turnend_auto_pace(async () => {
       const saved_target = era_flag.target;
+      const notices = new Map();
       for (const cid of era.getAddedCharacters()) {
         era_flag.target = cid;
         await check_sellassiable(cid);
         if (cid > 0) {
           await check_specialskil(cid);
         }
-        in_vagina_all();
-        conception_check_all();
+        in_vagina_all(undefined, saved_target, notices);
+        conception_check_all(undefined, saved_target);
       }
       era_flag.target = saved_target;
 
@@ -96,15 +97,18 @@ on(
         const local = era_flag.target;
         for (const cid of era.getAddedCharacters()) {
           era_flag.target = cid;
-          in_vagina_extra();
+          in_vagina_extra(undefined, notices);
           conception_check_extra();
-          in_vagina_kyouou_to_t();
+          in_vagina_kyouou_to_t(undefined, notices);
           conception_check_kyouou_to_t();
-          in_vagina_ntrd_to_t();
+          in_vagina_ntrd_to_t(undefined, notices);
           conception_check_ntrd_to_t();
         }
         era_flag.target = local;
+      }
 
+      for (const { line } of notices.values()) era.print(line);
+      if (era_flag.time === 1) {
         await with_style('narrative', () => run_event_nextday());
 
         era_flag.day_count += 1;

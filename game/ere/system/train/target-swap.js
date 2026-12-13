@@ -6,12 +6,12 @@
  * 调教中途把**被调教者**换成助手：`TARGET ↔ ASSI`。不换调教者（那是 [902] 换助手上阵）。
  *
  * == 两种旁观形态（v1.0.8 修订） ==
- *   - 若原对象**具备助手资格**（`cflag:0 >= 2`）：原对象退到助手位旁观，保留双人/3P 参与，
+ *   - 若原对象具备助手资格且仍有气力：原对象退到助手位旁观，保留双人/3P 参与，
  *     每回合被动 +300 欲情 / +100 恥情，且按 3B 拿助手经验。
- *   - 若原对象**不具备助手资格**（`cflag:0 < 2`）：进入**静默旁观者模式**——
+ *   - 若原对象不具备助手资格或气力耗尽：进入静默旁观者模式——
  *     `era_flag.assi` 置 0、原对象静默退至一旁，**不参与任何数值结算、不涨被动欲情/恥情、
  *     不触发助手作业与双人/3P 指令**，等同于开一个虚拟时段让魔王×现行助手 1 对 1；
- *     可随时再点 `[914]` 换回原对象，调教结束时自动恢复原 `target`/`assi` 指针。
+ *     体力和气力均为正才可换回，结束时恢复开场组合并结算已完成的回合。
  */
 
 'use strict';
@@ -74,6 +74,11 @@ function begin_session(target) {
 /** 结束调教前记下此刻在场上的 TARGET，并在静默旁观者模式下恢复 assi 指针以便 EVENTEND 正常复位 */
 function note_event_end(target) {
   SESSION.ended_as_target = target > 0 ? target : 0;
+  // 场内 [902]/[912] 需要跟随当前站位；EVENTEND 要把开场组合写回上次人选。
+  if (SESSION.swapped && SESSION.list[0] > 0) {
+    era_flag.target_record = SESSION.list[0];
+    era_flag.assi_record = SESSION.initial_assi;
+  }
   if (SESSION.silent_bystander > 0) {
     if (SESSION.initial_assi > 0 && !era_flag.assi) {
       era_flag.assi = SESSION.initial_assi;
@@ -128,6 +133,7 @@ function is_watcher(cid) {
  * @returns {boolean}
  */
 function assistant_exp_allowed() {
+  if (has_silent_bystander()) return false;
   const assi = assi_cid();
   if (assi <= 0 || !is_watcher(assi)) return true;
   return both_qualified();
@@ -152,15 +158,18 @@ function both_qualified() {
 function guard() {
   const target = era_flag.target;
   const assi = assi_cid();
-  const partner = assi || SESSION.silent_bystander;
+  const partner = SESSION.silent_bystander || assi;
   if (!partner) return { ok: false, reason: '现在没有助手在场' };
   if (target <= 0) return { ok: false, reason: '现在这个对象没法换下床' };
   if (target === partner) return { ok: false, reason: '床上床下是同一个人' };
-  if ((era.get(`base:${target}:0`) || 0) <= 0 || (era.get(`base:${target}:1`) || 0) <= 0) {
-    return { ok: false, reason: `${chara_callname(target)}已经到极限了` };
+  if ((era.get(`base:${target}:0`) || 0) <= 0) {
+    return { ok: false, reason: `${chara_callname(target)}体力耗尽，无法换人` };
   }
-  if ((era.get(`base:${partner}:0`) || 0) <= 0 || (era.get(`base:${partner}:1`) || 0) <= 0) {
-    return { ok: false, reason: `${chara_callname(partner)}已经到极限了` };
+  if ((era.get(`base:${partner}:0`) || 0) <= 0) {
+    return { ok: false, reason: `${chara_callname(partner)}体力耗尽，不能上场` };
+  }
+  if ((era.get(`base:${partner}:1`) || 0) <= 0) {
+    return { ok: false, reason: `${chara_callname(partner)}气力耗尽，不能上场` };
   }
   // 拘束（AM TEQUIP:拘束 ≈ 本作 tequip:44 绳索/拘束）
   if (era.get(`tequip:${target}:44`)) {
@@ -188,52 +197,25 @@ async function swap() {
   if (!guard().ok) return false;
   const from = era_flag.target;
 
-  // ── 分支 A：从静默旁观者模式切回原对象 ──
-  if (SESSION.silent_bystander > 0) {
-    const orig_target = SESSION.silent_bystander;
-    const restored_assi = from;
-    era_flag.target = orig_target;
-    era_flag.assi = restored_assi;
+  // 两个方向都先决定谁能留在助手位。气力耗尽时只能静默退场，
+  // 即使刚刚换回原对象，也不能把耗尽的一方重新挂到 ASSI。
+  const returning = has_silent_bystander();
+  const to = returning ? SESSION.silent_bystander : era_flag.assi;
+  const exhausted = (era.get(`base:${from}:1`) || 0) <= 0;
+  const qualified = (era.get(`cflag:${from}:0`) || 0) >= 2;
+  const restoring_assi = returning && from === SESSION.initial_assi;
+  const silent = exhausted || (!qualified && !restoring_assi);
+
+  era_flag.target = to;
+  era_flag.assi = silent ? 0 : from;
+  if (silent || returning || era_flag.player === to) {
     era_flag.player = 0;
     era_flag.assiplay = 0;
-    era.set('flag:10012', orig_target);
-    era.set('flag:10013', restored_assi);
-    SESSION.silent_bystander = 0;
-    SESSION.silent_partner = 0;
-    switch_passout_context(from, orig_target);
-    clear_group(from);
-    clear_group(orig_target);
-    require('#/system/train/continuous-kiss').clear_kiss(from);
-    require('#/system/train/continuous-kiss').clear_kiss(orig_target);
-    era.set('tflag:40', 0);
-    era.set('tflag:41', 0);
-    era_flag.prevcom = -1;
-    const line = from === 37 ? pick('assistant_out') : '';
-    if (line) era.print(line);
-    else era.print(GENERIC(from, orig_target));
-    return true;
   }
-
-  const to = era_flag.assi;
-  const from_qualified = (era.get(`cflag:${from}:0`) || 0) >= 2;
-
-  // ── 分支 B：原对象不具助手资格 → 静默旁观者（虚拟 1v1） ──
-  if (!from_qualified) {
-    era_flag.target = to;
-    era_flag.assi = 0;
-    era_flag.player = 0;
-    era_flag.assiplay = 0;
-    era.set('flag:10012', to);
-    era.set('flag:10013', 0);
-    SESSION.silent_bystander = from;
-    SESSION.silent_partner = to;
-  } else {
-    // ── 分支 C：原对象具助手资格 → 正常双人旁观 ──
-    era_flag.target = to;
-    era_flag.assi = from;
-    era.set('flag:10012', to);
-    era.set('flag:10013', from);
-  }
+  era.set('flag:10012', to);
+  era.set('flag:10013', era_flag.assi);
+  SESSION.silent_bystander = silent ? from : 0;
+  SESSION.silent_partner = silent ? to : 0;
 
   // 隔离双方失神上下文（保存原对象的 864-898 相位，恢复或清空新对象的），防止昏迷传染
   switch_passout_context(from, to);
@@ -249,9 +231,13 @@ async function swap() {
   SESSION.swapped = true;
   if (!SESSION.list.includes(to)) SESSION.list.push(to);
   // 台词：换上来的人 / 退下去的人
-  const line = to === 37 ? pick('assistant_in') : from === 37 ? pick('assistant_out') : '';
+  if (exhausted) {
+    era.print(`${chara_callname(from)}气力耗尽，退到一旁休息。接下来由${chara_callname(to)}上场。`);
+    return true;
+  }
+  const line = !returning && to === 37 ? pick('assistant_in') : from === 37 ? pick('assistant_out') : '';
   if (line) era.print(line);
-  else if (!from_qualified) {
+  else if (silent) {
     era.print(`你示意${chara_callname(from)}暂且退到一旁静候，独自将${chara_callname(to)}拉到了床上。`);
   } else {
     era.print(GENERIC(from, to));

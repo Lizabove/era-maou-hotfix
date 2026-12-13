@@ -15,8 +15,8 @@
  *     （CFlag.yml/CStr.yml 空名字表 + 引擎 initCharaTable 只抄名字表内
  *     下标，yml/CFlag.yml 头注释实测）。本链路读点已核对全部无行为差异：
  *     CFLAG:9 预设 1 不 > 1（等级段不进）、CFLAG:450 无预设（一人称走
- *     <9 直设，真身逻辑见 chara-self-call.js）、CFLAG:451/453 只在 FLAG:5
- *     位开时被读（窄路径恒 0）。待服装/调教系统读点实现时按 CFlag.yml
+ *     <9 直设，真身逻辑见 chara-self-call.js）、CFLAG:451/453 缺失时由
+ *     身体数据生成器判断是否补齐。待服装/调教系统读点实现时按 CFlag.yml
  *     头注释的指路补名字条目（见 issue #118 评论的定夺）。
  */
 
@@ -32,7 +32,7 @@ const { st_up } = require('#/dungeon/dungeon-lvup');
  * char_init：初始化从预设加入的角色。
  *
  * 窄路径 = 菲娅（ENDING_1 的 addCharacter 35）：等级段不可达（CFLAG:35:9 = 1
- * 不 > 1）、身体数据段不可达（FLAG:5 位 12/15 恒 0），服装段、一人称
+ * 不 > 1）、身体数据取决于显示及妊娠开关，服装段、一人称
  * 走 <9 直设、能力者技能照掷。条件结构对全部角色一致，不可达段体内占位。
  *
  * @param {number} cid 角色 ID
@@ -71,17 +71,9 @@ async function char_init(cid, rand) {
   // 一人称の設定（random_self_call）
   await random_self_call(cid); // #546 起为 async（MODE 1 的输入等待）
 
-  // 年齢/身長显示设定（FLAG:5 位 12/15）且身体数据缺失（CFLAG:451
-  // == 0 || CFLAG:453 == 0）时生成。FLAG:5 是开局设置位图，窄路径恒 0；真身
-  // 自 #385 起在 ere/chara/chara-body.js
-  const settings = era.get('flag:5') || 0; // FLAG:5 开局设置位图
-  if (((settings >> 12) & 1) !== 0 || ((settings >> 15) & 1) !== 0) {
-    if (
-      (era.get(`cflag:${cid}:451`) || 0) === 0 ||
-      (era.get(`cflag:${cid}:453`) || 0) === 0
-    ) {
-      char_body_generate_wapped(cid, rand_n);
-    }
+  // 缺失时由生成器统一检查显示及妊娠设置。
+  if (!chara(cid).chara.年龄 || !chara(cid).chara.身高) {
+    char_body_generate_wapped(cid, rand_n);
   }
 
   // 能力者技能：五系全无时各以 rand_n(40) 独立掷 2.5% 获得。

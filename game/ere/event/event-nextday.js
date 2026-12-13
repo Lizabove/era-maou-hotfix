@@ -1735,6 +1735,9 @@ async function run_event_nextday() {
     soul_dislocation(cid);
   }
 
+  // 当日药效也作用于确认判定，必须在 ninsin_aware 读取后再清零。
+  await pregnancy_mod.ninsin_main();
+
   // 排卵诱发剂效果结束（REPEAT 含 0 号位）：有效则播报 + 清零
   for (const cid of era.getAddedCharacters()) {
     if (chara(cid).stronghold.排卵诱发剂) {
@@ -1746,9 +1749,6 @@ async function run_event_nextday() {
 
   // 熏香の使用回数をクリア（FLAG:61 = 0）
   game.stronghold.每日香料购买数 = 0;
-
-  // 妊娠\出産\育児室関連处理
-  await pregnancy_mod.ninsin_main();
 
   // 出産日播报（FOR LOCAL, 0, CHARANUM 含 0 号位；妊娠 153 / 育儿
   // 中 154；三个 CALL 目前没有调用点（被注释掉），保持不调用——只剩分隔线）。

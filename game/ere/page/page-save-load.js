@@ -302,14 +302,13 @@ function build_save_info() {
  * @param {number} anchor 本界面的入口基准（clear 回它＝清掉列表与按钮）
  */
 async function set_story_name(anchor) {
-  // 清掉列表按钮：引擎在屏幕有按钮时拒收非按钮输入（05-interaction.md:144），
-  // 文本输入前必须清屏（erauma 12-sl 改名段同款；INPUTS 无此限制，
-  // 见文件头「界面写法说明」）
-  await era.clear(era.getLineCount() - anchor);
+  // ModernShell 下仅无参 era.clear() 会触发 notifyShellClear() 退出 SaveLoadStage
+  // 卡片网格，露出正文提示与底部文本输入框。
+  await era.clear();
   // CASE 200 的 DRAWLINE
   era.drawLine();
   // PRINTFORM 请输入一个名称故事：（提示语即此语序）
-  era.print('请输入一个名称故事：');
+  era.print('【为故事命名】请输入一个名称故事（在下方输入框键入后回车；输入 0 消去故事名，最多 32 字）：');
   const current = chara(0).system.故事名;
   if (current.length > 0) {
     // 现名提示。PRINTBUTTON（现名）点击可预填输入框；ere 无
@@ -450,7 +449,7 @@ async function load_game() {
  */
 async function save_game() {
   let pos = 0;
-  const anchor = era.getLineCount();
+  let anchor = era.getLineCount();
 
   // $DRAW_PAGE
   for (;;) {
@@ -504,12 +503,17 @@ async function save_game() {
     } else if (result === 102 && pos + PAGE_LEN < 99) {
       pos += PAGE_LEN;
     } else if (result === 200) {
-      // 为故事命名（内部自管清行，返回后回 DRAW_PAGE）
+      // 为故事命名（内部全清屏以切换出 SaveLoadStage，返回前重置 anchor 重画）
       await set_story_name(anchor);
+      await era.clear();
+      anchor = era.getLineCount();
+      continue;
     } else if (result === 300) {
-      // 删除存档：子界面带走当前页起点，返回新起点（子界面的
-      // 输出行留屏，由本循环尾的清行一并收走——同构）
+      // 删除存档：进入前同样全清屏切出 SaveLoadStage，返回前重置 anchor 重画
       pos = await del_data(pos);
+      await era.clear();
+      anchor = era.getLineCount();
+      continue;
     } else if (result >= 0 && result <= 98) {
       // 槽位（0-98，不含自动存档位）：存在 → 覆盖确认
       const comment = era.get(`global:saves:${result}`);
@@ -589,6 +593,7 @@ async function del_data(pos = -1) {
   if (pos < 0) {
     pos = 0;
   }
+  await era.clear();
   const anchor = era.getLineCount();
 
   // $DRAW_PAGE

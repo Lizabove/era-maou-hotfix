@@ -632,7 +632,7 @@ async function show_personal_chronicle(cid) {
     era.print([
       {
         content: ` 　异界来源：【${isekai_origin}】 ${isekai_title}`,
-        color: '#c788ff',
+        color: '#2ee6c5',
       },
     ]);
   } else if (String(era.get(`cstr:${cid}:95`) || '').startsWith('ee:')) {

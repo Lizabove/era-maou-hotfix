@@ -46,6 +46,7 @@
 
 const era = require('#/era-electron');
 const { add_chara_ex } = require('#/chara/chara-ex');
+const { get_free_random_hero_slots, is_random_hero_slot } = require('#/chara/chara-category');
 const { char_init } = require('#/chara/chara-init');
 const { char_make } = require('#/chara/char-make');
 const { char_custom } = require('#/chara/chara-custom2');
@@ -118,9 +119,25 @@ async function char_create(arg, rand = default_rand) {
   // 只列「还没在场」的预设。原来 8 个勇者 + 10 个精英全列，玩家点进去才被告知
   // 「该角色已在场，无法重复创建」——把已经在城里跑的角色也当作可建选项，等于让人白点。
   // 全体都已建过时不打印空表，直接说清楚（见下方 has_any 分支）。
-  const hero_items = Array.from({ length: 8 }, (_, i) => i + 1)
-    .filter((id) => find_chara(id) < 0)
-    .map((id) => [id, csv_name(id)]);
+  // 从全部 64 席随机勇者槽位（1..16 及 41..88）中为 8 种勇者职阶模板寻找空闲槽位，
+  // 避免 1..8 号被征召/来袭占满后生命摇篮早早报空。
+  const free_hero_slots = get_free_random_hero_slots(false);
+  const hero_slot_map = new Map();
+  const hero_items = [];
+  if (free_hero_slots.length > 0) {
+    const free_set = new Set(free_hero_slots);
+    for (let baseId = 1; baseId <= 8; baseId += 1) {
+      const baseName = csv_name(baseId);
+      const chosen =
+        (free_set.has(baseId) ? baseId : undefined) ??
+        free_hero_slots.find((id) => csv_name(id) === baseName) ??
+        free_hero_slots[0];
+      if (chosen !== undefined) {
+        hero_slot_map.set(baseId, chosen);
+        hero_items.push([baseId, baseName]);
+      }
+    }
+  }
   const elite_items = Array.from({ length: 10 }, (_, i) => i + 201)
     .filter((id) => find_chara(id) < 0)
     // 编号必须跟预设号绑定（201→21、210→30），否则过滤掉一个之后，后面的格子会把编号指向错的预设
@@ -164,6 +181,8 @@ async function char_create(arg, rand = default_rand) {
     let index;
     if (result === 999) {
       return 0;
+    } else if (result >= 1 && result <= 8 && hero_slot_map.has(result)) {
+      index = hero_slot_map.get(result);
     } else if (result >= 1 && result <= 16) {
       index = result;
     } else if (result >= 21 && result <= 30) {
@@ -216,8 +235,8 @@ async function char_append(arg, mode, rand = default_rand) {
   const cid = arg; // 扁平化下角色号 = 预设号
   era_flag.target = cid;
 
-  if (arg >= 1 && arg <= 16) {
-    // 勇者
+  if (is_random_hero_slot(arg)) {
+    // 勇者（1..16 及 41..88 全部 64 席通用槽位）
     if (mode === 1) {
       await char_make(cid, 0, 0, rand);
     }

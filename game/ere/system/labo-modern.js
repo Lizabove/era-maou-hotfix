@@ -1380,7 +1380,28 @@ function build_labo_ui_payload(subject_cid, last_notice = null) {
     {
       id: 'life_cradle',
       title: '生命摇篮 · 定制新角色',
-      current: `当前在城 ${era.getAddedCharacters().length} 人`,
+      current: (() => {
+        const capBonus = era.print && era.print._s ? 48 : 0;
+        let cap = 90 + capBonus;
+        if (game.event.人间界征服完了 === 0) cap = 60 + capBonus;
+        else if (
+          game.event.精灵领域征服完了 === 0 &&
+          game.event.龙山征服完了 === 0 &&
+          game.event.天界征服完了 === 0
+        ) cap = 65 + capBonus;
+        else if (
+          game.event.精灵领域征服完了 * game.event.龙山征服完了 === 0 &&
+          game.event.龙山征服完了 * game.event.天界征服完了 === 0 &&
+          game.event.天界征服完了 * game.event.精灵领域征服完了 === 0
+        ) cap = 70 + capBonus;
+        else if (
+          game.event.精灵领域征服完了 === 0 ||
+          game.event.龙山征服完了 === 0 ||
+          game.event.天界征服完了 === 0
+        ) cap = 75 + capBonus;
+        else if (game.invasion.亲卫队砦侵攻度 < 15) cap = 80 + capBonus;
+        return `当前 ${era.getAddedCharacters().length}/${cap} 人`;
+      })(),
       costText: '500,000 G 起',
       desc: '按自定义种族、外观与素质从零培育一名全新角色。',
       acc: 68,

@@ -1659,10 +1659,10 @@ async function cm_st(cid, rand_n) {
       era.set(`cflag:${cid}:553`, armor_id);
       chara(cid).dungeon.防御力 += armor_def;
       if (hero_lv >= 18) {
-        era.set(`cflag:${cid}:560`, 1); // 高等治疗药水
+        era.set(`cflag:${cid}:560`, 414); // 高等治疗药水
       }
       if (hero_lv >= 38) {
-        era.set(`cflag:${cid}:561`, is_mage ? 8 : 3); // 信仰护盾卷轴 / 巨人之力药水
+        era.set(`cflag:${cid}:561`, is_mage ? 421 : 416); // 信仰护盾卷轴 / 巨人之力药水
       }
     }
   }

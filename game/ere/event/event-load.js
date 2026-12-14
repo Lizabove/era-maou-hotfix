@@ -9,11 +9,22 @@ const { ex_talentname_init } = require('#/chara/chara-ex');
 const { chara_name_init } = require('#/chara/chara-name-list');
 const { EXTRA_PRESET } = require('#/chara/preset-stats');
 const { resolve_talent_conflicts } = require('#/chara/chara-make-inherit');
-const { relation_rebuild } = require('#/chara/chara-family');
+const {
+  clear_non_offspring_family_relations,
+  relation_rebuild,
+} = require('#/chara/chara-family');
 const { chara } = require('#/facade/chara');
 const era_flag = require('#/era-utils/era-flag');
 const { ensure_run_id } = require('#/event/ending-state');
 const { log_caught_error } = require('#/utils/safe-catch');
+
+const LEGACY_RANDOM_KISS_NAMES = new Set([
+  '丈夫', '妻子', '前夫', '前妻', '亡夫', '亡妻',
+  '亲爹', '亲妈', '哥哥', '姐姐', '弟弟', '妹妹',
+  '故乡的恋人', '流氓', '窃贼', '强奸魔',
+  '狩猎少年的痴女', '淫乱女家教', '女暴露狂',
+  '青梅竹马', '男朋友', '女朋友', '初恋',
+]);
 
 /**
  * EVENTLOAD：读档成功后的固定钩子。
@@ -80,6 +91,55 @@ on(
         (era.get(`talent:${cid}:152`) || 0) !== 0
       ) {
         era.set(`talent:${cid}:152`, 0);
+      }
+      // 读档自愈：移除图 7 伊丽莎白 / 图 10 阿斯托莉亚未达洗脑三阶却误带的【魔界傀儡】(376)
+      const post_boss_stage = Number(era.get(`cflag:${cid}:9387`) || 0);
+      if (
+        (post_boss_stage === 7 || post_boss_stage === 10) &&
+        (era.get(`talent:${cid}:376`) || 0) !== 0 &&
+        (era.get(`cflag:${cid}:9391`) || 0) < 85
+      ) {
+        era.set(`talent:${cid}:376`, 0);
+      }
+      // 读档自愈：修复旧版 chara-make 误将 EX 行囊 414/416/421 写成相对偏移 1/3/8（壶虫/肛门虫/乳头夹）
+      if (cid > 0) {
+        const legacy_ex_item_map = { 1: 414, 3: 416, 8: 421 };
+        for (let slot = 560; slot <= 564; slot += 1) {
+          const cur_item = era.get(`cflag:${cid}:${slot}`) || 0;
+          if (legacy_ex_item_map[cur_item]) {
+            era.set(`cflag:${cid}:${slot}`, legacy_ex_item_map[cur_item]);
+          }
+        }
+        // 读档自愈：清洗旧档异界勇者残留的随机品质档位与本地随机勇者误攀的血缘手足关系
+        if ((era.get(`cflag:${cid}:999`) || 0) === 1) {
+          if ((era.get(`cflag:${cid}:9319`) || 0) !== 0) {
+            era.set(`cflag:${cid}:9319`, 0);
+          }
+          clear_non_offspring_family_relations(cid);
+        }
+        // 读档自愈：清洗旧档位面首领 / 异界勇者从 char_make 继承的「处女但有性/生育经验、随机故乡初吻对象」
+        const is_preset_boss_or_isekai =
+          (post_boss_stage >= 1 && post_boss_stage <= 10) ||
+          (era.get(`cflag:${cid}:999`) || 0) === 1;
+        if (is_preset_boss_or_isekai) {
+          if ((era.get(`talent:${cid}:0`) || 0) === 1 && (era.get(`cflag:${cid}:71`) || 0) === 0) {
+            era.set(`exp:${cid}:0`, 0);
+            era.set(`exp:${cid}:5`, 0);
+            era.set(`exp:${cid}:60`, 0);
+            if ((era.get(`cflag:${cid}:15`) || 0) > 0) {
+              era.set(`cflag:${cid}:15`, -1);
+              era.set(`cstr:${cid}:3`, '');
+            }
+          }
+          const kiss_name = era.get(`cstr:${cid}:4`) || '';
+          if (
+            (era.get(`cflag:${cid}:307`) || 0) === 0 &&
+            ((era.get(`cflag:${cid}:10`) || 0) === 0 || LEGACY_RANDOM_KISS_NAMES.has(kiss_name))
+          ) {
+            era.set(`cflag:${cid}:16`, -1);
+            era.set(`cstr:${cid}:4`, '');
+          }
+        }
       }
       if (cid === 37) {
         const prev_job = era.get('talent:37:315') || 0;

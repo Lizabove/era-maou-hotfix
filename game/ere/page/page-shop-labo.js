@@ -2988,41 +2988,39 @@ async function secret_labo(rand = default_rand, opts = {}) {
     } else if (result === 67) {
       await encharmed_erase();
     } else if (result === 68) {
-      // 生命摇篮：勇者数量与上限的六道检查（过了才进 char_create）。
-      // 六支的条件与阈值各支互不相同，有意不抽成表：抽表反而看不清
-      // 「哪一支在拦」
-      if (game.event.人间界征服完了 === 0 && charanum() > 60) {
-        era.print('勇者数量过多');
-        await era.waitAnyKey(); // PRINTW
+      // 生命摇篮：勇者数量与上限的六道检查（与 enter-enemy.js / chara-isekai.js 同口径 +48 席扩容）
+      const cap_bonus = era.print && era.print._s ? 48 : 0;
+      let cradle_limit = 0;
+      if (game.event.人间界征服完了 === 0 && charanum() > 60 + cap_bonus) {
+        cradle_limit = 60 + cap_bonus;
       } else if (
         game.event.精灵领域征服完了 === 0 &&
         game.event.龙山征服完了 === 0 &&
         game.event.天界征服完了 === 0 &&
-        charanum() > 65
+        charanum() > 65 + cap_bonus
       ) {
-        era.print('勇者数量过多');
-        await era.waitAnyKey();
+        cradle_limit = 65 + cap_bonus;
       } else if (
         game.event.精灵领域征服完了 * game.event.龙山征服完了 === 0 &&
         game.event.龙山征服完了 * game.event.天界征服完了 === 0 &&
         game.event.天界征服完了 * game.event.精灵领域征服完了 === 0 &&
-        charanum() > 70
+        charanum() > 70 + cap_bonus
       ) {
-        era.print('勇者数量过多');
-        await era.waitAnyKey();
+        cradle_limit = 70 + cap_bonus;
       } else if (
         (game.event.精灵领域征服完了 === 0 ||
           game.event.龙山征服完了 === 0 ||
           game.event.天界征服完了 === 0) &&
-        charanum() > 75
+        charanum() > 75 + cap_bonus
       ) {
-        era.print('勇者数量过多');
-        await era.waitAnyKey();
-      } else if (game.invasion.亲卫队砦侵攻度 < 15 && charanum() > 80) {
-        era.print('勇者数量过多');
-        await era.waitAnyKey();
-      } else if (charanum() >= MAX_CHARANUM) {
-        era.print('勇者数量过多');
+        cradle_limit = 75 + cap_bonus;
+      } else if (game.invasion.亲卫队砦侵攻度 < 15 && charanum() > 80 + cap_bonus) {
+        cradle_limit = 80 + cap_bonus;
+      } else if (charanum() >= MAX_CHARANUM + cap_bonus) {
+        cradle_limit = MAX_CHARANUM + cap_bonus;
+      }
+      if (cradle_limit > 0) {
+        era.print(`勇者数量过多（当前 ${charanum()}/${cradle_limit} 人，请先释放或处刑部分角色后再使用生命摇篮）`);
         await era.waitAnyKey();
       } else {
         await char_create(0, rand); // CALL CHAR_CREATE(0)（付费定制路径）

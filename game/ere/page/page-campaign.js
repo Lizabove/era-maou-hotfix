@@ -21,6 +21,7 @@ const { chara_make, rand_chara_make } = require('#/chara/chara-make');
 const { add_chara_ex } = require('#/chara/chara-ex');
 const { char_body_generate_wapped } = require('#/chara/chara-body');
 const { resolve_talent_conflicts } = require('#/chara/chara-make-inherit');
+const { clear_non_offspring_family_relations } = require('#/chara/chara-family');
 const { record_wardrobe_unlock } = require('#/system/wardrobe');
 const { get_look_info } = require('#/chara/look-info');
 const { life_list_item } = require('#/page/page-life-list');
@@ -732,7 +733,7 @@ const CAMPAIGN_BOSS_CONFIGS = {
     h: 820,       // 82.0cm
     cup_expect: 'B',
     base_talents: [0, 11, 15, 16, 61, 80, 91, 102, 108, 245],
-    extra_talents: [350, 359, 374, 376, 380],
+    extra_talents: [350, 359, 374, 380],
     abls: { 11: 3, 12: 3, 15: 2 },
     faith: 0,
     karma: -80,
@@ -882,7 +883,7 @@ const CAMPAIGN_BOSS_CONFIGS = {
     h: 920,       // 92.0cm
     cup_expect: 'F',
     base_talents: [0, 15, 50, 91, 92, 102, 104, 106, 108, 245, 277],
-    extra_talents: [181, 232, 348, 349, 350, 352, 376],
+    extra_talents: [181, 232, 348, 349, 350, 352],
     abls: { 0: 3, 1: 3, 2: 3, 3: 3, 11: 3, 12: 4 },
     faith: 50,
     karma: 40,
@@ -909,12 +910,36 @@ function apply_campaign_boss_preset(cid, campaign_id, options = {}) {
   era.set(`cstr:${cid}:60`, cfg.self_pronoun || '我');
   era.set(`cstr:${cid}:31`, cfg.self_pronoun || '我');
 
-  // 2. 清空全部随机素质与能力，杜绝 chara_make 随机残留
+  // 2. 清空全部随机素质、能力、随机性经验、刻印宝珠、初吻初体验与随机家族残留，杜绝 chara_make 残留
   for (let t = 0; t <= 500; t += 1) {
     era.set(`talent:${cid}:${t}`, 0);
   }
   for (let a = 0; a <= 70; a += 1) {
     era.set(`abl:${cid}:${a}`, 0);
+  }
+  for (let e = 0; e <= 100; e += 1) {
+    era.set(`exp:${cid}:${e}`, 0);
+  }
+  for (let m = 0; m <= 10; m += 1) {
+    era.set(`mark:${cid}:${m}`, 0);
+  }
+  for (let j = 0; j <= 100; j += 1) {
+    era.set(`juel:${cid}:${j}`, 0);
+  }
+  era.set(`cflag:${cid}:15`, -1);
+  era.set(`cflag:${cid}:16`, -1);
+  era.set(`cstr:${cid}:3`, '');
+  era.set(`cstr:${cid}:4`, '');
+  for (const fslot of [601, 604, 605, 608, 609, 610]) {
+    era.set(`cflag:${cid}:${fslot}`, 0);
+  }
+  for (let ext = 1; ext < 10; ext += 1) {
+    if ((era.get(`c_relation_sub:${cid}:${ext}`) || 0) !== 0) {
+      era.set(`c_relation_sub:${cid}:${ext}`, 0);
+    }
+  }
+  if (!is_preview) {
+    clear_non_offspring_family_relations(cid);
   }
 
   // 3. 写入职阶、技能、固定性格（口上路由）、肤色、胸围、咒印与固定素质矩阵

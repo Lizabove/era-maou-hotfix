@@ -387,8 +387,41 @@ async function export_characters(
   return chosen.length;
 }
 
+async function choose_export_slot() {
+  for (;;) {
+    await change_screen();
+    era.drawLine();
+    era.print('请选择要保存共享队伍的槽位（SAVE1000 ~ SAVE1019，共 20 个共享槽位）');
+    era.drawLine();
+    for (let index = 0; index <= SHARE_SLOT_LAST - SHARE_SLOT_FIRST; index += 1) {
+      const slot = SHARE_SLOT_FIRST + index;
+      const comment = era.get(`global:saves:${slot}`);
+      era.printButton(
+        `SAVE${slot}.sav：${comment || '（空槽位）'}`,
+        index,
+      );
+    }
+    era.drawLine();
+    era.printButton('取消', 99);
+    const sel = await era.input();
+    if (sel === 99) return null;
+    if (sel >= 0 && sel <= SHARE_SLOT_LAST - SHARE_SLOT_FIRST) {
+      const slot = SHARE_SLOT_FIRST + sel;
+      const comment = era.get(`global:saves:${slot}`);
+      if (comment) {
+        era.print(`SAVE${slot}.sav 已有共享队伍（${comment}），确定要覆盖保存吗？`);
+        era.printButton('确定覆盖', 0);
+        era.printButton('重新选择', 1);
+        if ((await era.input()) !== 0) continue;
+      }
+      return slot;
+    }
+  }
+}
+
 async function export_menu() {
   const selected = [];
+  await change_screen();
   const anchor = era.getLineCount();
   for (;;) {
     for (const cid of era.getAddedCharacters()) {
@@ -432,7 +465,11 @@ async function export_menu() {
         era.printButton('好的', 0);
         era.printButton('不要', 1);
         if ((await era.input()) === 0) {
-          return export_characters(selected, team_name);
+          const target_slot = await choose_export_slot();
+          if (target_slot !== null) {
+            return export_characters(selected, team_name, Date.now, target_slot);
+          }
+          return 0;
         }
       }
     } else if (
@@ -533,7 +570,7 @@ async function maounet() {
       });
     } catch (_) {}
     era.printButton('将奴隶共享到其他存档', 0, {
-      title: '导出最多 5 名在城待机奴隶到 SAVE1000.sav（完整保留全部战斗词条、上位素质、恶堕阶职与属性）。',
+      title: '导出最多 5 名在城待机奴隶到 SAVE1000~1019.sav（共 20 个共享槽位任选，完整保留全部战斗词条、上位素质、恶堕阶职与属性）。',
     });
     era.printButton('从其他存档共享勇者', 1, {
       title: '读取 SAVE1000~1019.sav 并登记到跨档通信名册（v2 完整技能同步）。',
@@ -582,6 +619,7 @@ module.exports = {
   parse_roster_record,
   serialize_character,
   export_characters,
+  choose_export_slot,
   inport_a,
   inport_b,
   maounet,

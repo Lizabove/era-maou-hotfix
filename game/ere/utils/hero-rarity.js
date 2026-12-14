@@ -20,6 +20,7 @@ const UNIQUE_HEROINE_IDS = new Set([17, 20, 21, 22, 23, 24, 31, 32, 33, 34, 35, 
 
 const RARITY_COLORS = Object.freeze({
   unique: '#ff77aa',    // 👑 专属角色（皇家绯樱粉）
+  isekai: '#2ee6c5',    // ✦ 异界勇者（星海青）
   legendary: '#ff9900', // 🟡 橙品传说
   epic: '#c766ff',      // 🟣 紫品天骄
   rare: '#33aaff',      // 🔵 蓝品名家
@@ -28,6 +29,7 @@ const RARITY_COLORS = Object.freeze({
 
 const RARITY_LABELS = Object.freeze({
   unique: '专属角色',
+  isekai: '异界勇者',
   legendary: '橙品传说',
   epic: '紫品天骄',
   rare: '蓝品名家',
@@ -47,13 +49,24 @@ function is_unique_character(cid) {
 }
 
 /**
- * 判断指定角色的品质分级（专属角色返回 'unique'，随机勇者返回四档之一）
+ * 判断指定角色是否为异界召唤/来袭勇者（cflag:cid:999 === 1）
  * @param {number} cid
- * @returns {'unique'|'legendary'|'epic'|'rare'|'common'|null}
+ * @returns {boolean}
+ */
+function is_isekai_character(cid) {
+  if (!cid || cid <= 0) return false;
+  return (era.get(`cflag:${cid}:999`) || 0) === 1;
+}
+
+/**
+ * 判断指定角色的品质分级（专属角色返回 'unique'，异界勇者返回 'isekai'，随机勇者返回四档之一）
+ * @param {number} cid
+ * @returns {'unique'|'isekai'|'legendary'|'epic'|'rare'|'common'|null}
  */
 function get_hero_rarity(cid) {
   if (!cid || cid <= 0) return null;
   if (is_unique_character(cid)) return 'unique';
+  if (is_isekai_character(cid)) return 'isekai';
 
   const explicit_tier = era.get(`cflag:${cid}:${CFLAG_RARITY_TIER}`) || 0;
   if (explicit_tier >= 4) return 'legendary';
@@ -99,6 +112,7 @@ module.exports = {
   RARITY_COLORS,
   RARITY_LABELS,
   is_unique_character,
+  is_isekai_character,
   get_hero_rarity,
   get_hero_name_color,
   get_hero_rarity_label,

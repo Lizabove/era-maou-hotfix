@@ -26,6 +26,7 @@ const { add_chara_ex } = require('#/chara/chara-ex');
 const { resolve_talent_conflicts } = require('#/chara/chara-make-inherit');
 const { init_portcflag } = require('#/chara/chara-portcflag');
 const { char_make } = require('#/chara/char-make');
+const { clear_non_offspring_family_relations } = require('#/chara/chara-family');
 const { wearing_cloth_able, wearing_cloth_all } = require('#/system/train/cloth');
 const { record_wardrobe_unlock } = require('#/system/wardrobe');
 const { call_handler } = require('#/system/event-bus-lite');
@@ -268,8 +269,18 @@ function apply_isekai_preset(cid, preset) {
   era.set(`cstr:${cid}:98`, (preset.hooks && preset.hooks.enter) || preset.intro_line || '');
   chara(cid).stronghold.异界召唤标记 = 1; // cflag:cid:999 = 1
   era.set(`cflag:${cid}:420`, 1);
+  era.set(`cflag:${cid}:9319`, 0); // 清除 char_make 随机品质档位，避免与异界固定阶层冲突或误报橙品
+  clear_non_offspring_family_relations(cid);
+  for (const slot of [601, 608, 609, 610]) {
+    era.set(`cflag:${cid}:${slot}`, 0);
+  }
+  for (let ext = 1; ext < 10; ext += 1) {
+    if ((era.get(`c_relation_sub:${cid}:${ext}`) || 0) !== 0) {
+      era.set(`c_relation_sub:${cid}:${ext}`, 0);
+    }
+  }
 
-  // 2. 清洗随机素质与随机能力，杜绝 char_make 残留冲突
+  // 2. 清洗随机素质、能力与 char_make 随机性经验/初吻初体验残留，杜绝预设角色串味
   for (let t = 0; t <= 299; t += 1) {
     era.set(`talent:${cid}:${t}`, 0);
   }
@@ -286,6 +297,19 @@ function apply_isekai_preset(cid, preset) {
   for (let a = 100; a <= 103; a += 1) {
     era.set(`abl:${cid}:${a}`, 0);
   }
+  for (let e = 0; e <= 100; e += 1) {
+    era.set(`exp:${cid}:${e}`, 0);
+  }
+  for (let m = 0; m <= 10; m += 1) {
+    era.set(`mark:${cid}:${m}`, 0);
+  }
+  for (let j = 0; j <= 100; j += 1) {
+    era.set(`juel:${cid}:${j}`, 0);
+  }
+  era.set(`cflag:${cid}:15`, -1);
+  era.set(`cflag:${cid}:16`, -1);
+  era.set(`cstr:${cid}:3`, '');
+  era.set(`cstr:${cid}:4`, '');
 
   // 3. 写入异界标签、性别、通用性格、职阶、种族与素质表
   era.set(`talent:${cid}:1000`, 1); // 异界素质
@@ -404,7 +428,12 @@ function apply_isekai_preset(cid, preset) {
   if (get_isekai_all_virgin() === 1 && preset.sex !== 'male') {
     era.set(`talent:${cid}:0`, 1);
     era.set(`exp:${cid}:0`, 0);
+    era.set(`exp:${cid}:5`, 0);
+    era.set(`exp:${cid}:60`, 0);
+    era.set(`cflag:${cid}:15`, -1);
     era.set(`cflag:${cid}:16`, -1);
+    era.set(`cstr:${cid}:3`, '');
+    era.set(`cstr:${cid}:4`, '');
   }
 
   // 9. 收尾校验互斥素质冲突

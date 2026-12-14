@@ -135,6 +135,9 @@ function get_category_badge(cid) {
   if (get0(`cflag:${cid}:9387`) >= 1 && get0(`cflag:${cid}:9387`) <= 10) {
     return { content: '★[位面首领]', color: '#ffd787' };
   }
+  if (get0(`cflag:${cid}:999`) === 1) {
+    return { content: '✦[异界]', color: '#2ee6c5' };
+  }
   if (is_summoned_monster(cid)) {
     return { content: '◈[魔物]', color: '#c788ff' };
   }

@@ -709,12 +709,14 @@ function f_check_relevant(a, b) {
 
 function family_register_slave(cid, rand = default_rand) {
   if ((era.get(`cflag:${cid}:9387`) || 0) >= 1) return [0, 0]; // 位面首领不与随机勇者攀亲
+  if ((era.get(`cflag:${cid}:999`) || 0) === 1) return [0, 0]; // 异界勇者不与随机勇者攀亲
   const expected_age = char_age_expect(cid);
   relation_rebuild();
   for (const other of era.getAddedCharacters()) {
     if (other === cid || other === 0) continue;
     if (era.get(`talent:${other}:220`) || era.get(`ex_talent:${other}:2`)) continue; // 后代 / 魔裔
     if ((era.get(`cflag:${other}:9387`) || 0) >= 1) continue; // 位面首领不与随机勇者攀亲
+    if ((era.get(`cflag:${other}:999`) || 0) === 1) continue; // 异界勇者不与随机勇者攀亲
     if (era.get(`talent:${other}:165`) || era.get(`talent:${other}:171`))
       continue; // 村女 A/B
     if (other >= 17 && other <= 40) continue;
@@ -759,7 +761,15 @@ function family_register_slave(cid, rand = default_rand) {
 }
 
 function family_register(cid, rand = default_rand) {
-  if (cid === 0 || era.get(`talent:${cid}:220`) || era.get(`ex_talent:${cid}:2`) || (era.get(`cflag:${cid}:9387`) || 0) >= 1) return [0, 0];
+  if (
+    cid === 0 ||
+    era.get(`talent:${cid}:220`) ||
+    era.get(`ex_talent:${cid}:2`) ||
+    (era.get(`cflag:${cid}:9387`) || 0) >= 1 ||
+    (era.get(`cflag:${cid}:999`) || 0) === 1
+  ) {
+    return [0, 0];
+  }
   const added = era.getAddedCharacters();
   if (era.get(`talent:${cid}:165`)) {
     const other = added.find((id) => era.get(`talent:${id}:171`)) ?? -1;
@@ -774,6 +784,27 @@ function family_register(cid, rand = default_rand) {
   if (cid >= 17 && cid <= 40) return [0, 0];
   relation_rebuild();
   return rf_count(cid) > 0 ? [0, 0] : family_register_slave(cid, rand);
+}
+
+/**
+ * 清理指定角色与其他非魔王后代角色之间随机生成的血缘/手足关系，保留玩家亲生魔裔子女关系。
+ * @param {number} cid
+ */
+function clear_non_offspring_family_relations(cid) {
+  if (cid <= 0) return;
+  relation_rebuild();
+  for (const other of era.getAddedCharacters()) {
+    if (other === cid) continue;
+    // 真实在档生育的魔王后代（魔裔）必须保留，避免误断亲子边
+    if ((era.get(`ex_talent:${other}:2`) || 0) !== 0 || other >= 100000) continue;
+    if (r_get(cid, other) !== 0 || r_get(other, cid) !== 0) {
+      r_set(cid, other, 0);
+      r_set(other, cid, 0);
+    }
+  }
+  era.set(`cflag:${cid}:605`, 0);
+  era.set(`cflag:${cid}:604`, 0);
+  era.set(`talent:${cid}:320`, 0);
 }
 
 function family_print_info(cid) {
@@ -851,6 +882,7 @@ module.exports = {
   relation_debugprint,
   family_register,
   family_register_slave,
+  clear_non_offspring_family_relations,
   family_get,
   family_set_both,
   family_join_to,

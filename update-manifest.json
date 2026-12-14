@@ -1,23 +1,37 @@
 {
   "schema": 1,
-  "version": 1003008,
+  "version": 1003009,
   "patchRev": 0,
-  "versionName": "1.3.8",
+  "versionName": "1.3.9",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-14T05:30:47.194Z",
-  "notes": "热更新新增前置更新公告弹窗与手动确认下载机制（引擎 v5.0.0-maou.10，T3 引擎热更版）",
+  "publishedAt": "2026-12-14T10:23:49.587Z",
+  "notes": "修复近战武器强化实战伤害倍率、侵攻战武器加成，以及阿斯托莉亚爱慕觉醒与条件展示（T1 热更版）",
   "changelog": {
-    "version": 1003008,
-    "versionName": "1.3.8",
+    "version": 1003009,
+    "versionName": "1.3.9",
     "date": "2026-12-14",
-    "title": "热更新前置更新公告弹窗与确认更新机制（T3 引擎热更版）",
+    "title": "武器强化实战伤害修复与阿斯托莉亚爱慕觉醒修复（T1 热更版）",
     "items": [
-      "**更新公告弹窗**：检测到新版本热更时，先弹出更新公告与更新体积摘要，待玩家点击「立即更新」后才开始下载；若跳过了多个版本，会自动汇集展示所有未更新版本的公告记录。",
-      "**暂不更新与角标重开**：点击「暂不更新」可将公告收起至右上角胶囊，随时点击即可重新展开查看公告并触发更新；下载或就绪阶段也保留公告预览。"
+      "**武器强化实战伤害**：修复近战武器（如终焉断罪大剑等无弹药消耗武器）在部分战斗分支因 `cflag:571` 弹药位为 0 而跳过 `伤害强化%` 乘算的问题，现所有非耗弹武器均稳定吃满强化倍率；为大地图侵攻 / 精锐守将战同步接入领军者武器伤害强化倍率。",
+      "**武器战报与拆解提示**：修复 `70..76` / `310..323` 号高阶神兵在战斗日志中误显示为「剑」的问题；武器强化成功与攻防面板拆解 Tooltip 明确标注独立伤害倍率（强化提升 `伤害强化%` 乘区，不修改面板基础攻击力）。",
+      "**阿斯托莉亚与爱慕觉醒修复**：放宽读档与觉醒检测中对「未达三阶洗脑却误带【魔界傀儡】(`talent:376`)」的历史残留自愈，并依据首领咒印自动补全缺失的首领序号标记；退出「能力提升」时立即执行一次特殊素质检查，升满顺从/侍奉或消除反抗刻印后当场觉醒【爱慕】。",
+      "**爱慕条件面板同步**：`爱慕条件` 行与实际判定严格对齐——受洗脑影响提高好感门槛时直接显示 `[好感度 150%]`，受深度侵蚀/魔界傀儡或已持【淫乱】阻断时显式标出锁定原因。"
     ]
   },
   "changelogHistory": [
+    {
+      "version": 1003009,
+      "versionName": "1.3.9",
+      "date": "2026-12-14",
+      "title": "武器强化实战伤害修复与阿斯托莉亚爱慕觉醒修复（T1 热更版）",
+      "items": [
+        "**武器强化实战伤害**：修复近战武器（如终焉断罪大剑等无弹药消耗武器）在部分战斗分支因 `cflag:571` 弹药位为 0 而跳过 `伤害强化%` 乘算的问题，现所有非耗弹武器均稳定吃满强化倍率；为大地图侵攻 / 精锐守将战同步接入领军者武器伤害强化倍率。",
+        "**武器战报与拆解提示**：修复 `70..76` / `310..323` 号高阶神兵在战斗日志中误显示为「剑」的问题；武器强化成功与攻防面板拆解 Tooltip 明确标注独立伤害倍率（强化提升 `伤害强化%` 乘区，不修改面板基础攻击力）。",
+        "**阿斯托莉亚与爱慕觉醒修复**：放宽读档与觉醒检测中对「未达三阶洗脑却误带【魔界傀儡】(`talent:376`)」的历史残留自愈，并依据首领咒印自动补全缺失的首领序号标记；退出「能力提升」时立即执行一次特殊素质检查，升满顺从/侍奉或消除反抗刻印后当场觉醒【爱慕】。",
+        "**爱慕条件面板同步**：`爱慕条件` 行与实际判定严格对齐——受洗脑影响提高好感门槛时直接显示 `[好感度 150%]`，受深度侵蚀/魔界傀儡或已持【淫乱】阻断时显式标出锁定原因。"
+      ]
+    },
     {
       "version": 1003008,
       "versionName": "1.3.8",
@@ -64,29 +78,16 @@
         "**随机勇者**：修复带有【处女】素质却误显示初体验对象的问题。读取旧档时也会清理此类随机记录，保留初吻及性转、再生前的经历。",
         "**劝降剧场**：修复结算时右键快进可能使「恶堕前辈劝降新人」的三个选项失效的问题。"
       ]
-    },
-    {
-      "version": 1003004,
-      "versionName": "1.3.4",
-      "date": "2026-12-12",
-      "title": "跨档通信保护、魔炉残响与存档结算修复（T1 热更版）",
-      "items": [
-        "**存档与通信**：导入、导出先核对备份，只在副本中处理队伍；共享文件与名册写入后读回确认。修复百日结算、继承、读档取消和重复领奖等问题。",
-        "**炼金工坊**：常规炼金、精粹催化和「炉火神工」共用每种神装每周目一件的限制。重复件通常获得 1 点魔炉残响和 1,000 G，同炉最多返还 1 枚精粹。工坊 [70] 每 4 点可自选一件本周目未炼成的神装，每周目最多两次。",
-        "**残响折金**：可用额度已满时，新重复件直接给 2,500 G；自然炼成使额度缩小时，超额存量每点再补 1,500 G。残响不跨周目。修正催化主管加成、灵材百炼产物和日结金额显示。",
-        "**库存与费用**：行囊收缴仅转移实际入库的物品，满仓时留在原位。修复折扣戒指、即用道具、迎击组合费用、重复建设、无效宣传扣费和超限库存回缩。",
-        "**角色与进度**：修复实验室三项状态判定、亲缘与照护归属、职阶切换、重复册封发奖、救援、悬赏进度和两处首次事件。保留击败狂王后的永久到期资格，在内殿 [8] 提供说明，不改变主动加冕条件。"
-      ]
     }
   ],
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/753db5856ddb9a6f7861d225e6dd909eca96f10a/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@753db5856ddb9a6f7861d225e6dd909eca96f10a/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/e8f41bfb593731715f37b99b5b284612f9d15bcf/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@e8f41bfb593731715f37b99b5b284612f9d15bcf/game"
   ],
   "gameUpdateZip": {
-    "sha256": "f296fb5d2f6fecca7e47293b9ac47b99d429af9e22915a4fea02e5e5e21f35eb",
-    "size": 10622078,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.3.8/maou-redux-game-update.zip"
+    "sha256": "bf501edf87704244cf13688725b7b9ca04ba5f5d09a2c24f487da6f7b4435d99",
+    "size": 10622779,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.3.9/maou-redux-game-update.zip"
   },
   "engineAsar": {
     "sha256": "c7e9af9d4754cbd250028ed8ea0061bc6f34d34e2d485c216efadf2fbf48a938",
@@ -213,8 +214,8 @@
       "size": 19332
     },
     "ere/chara/combat-aura-summary.js": {
-      "sha256": "76f376fd1fa88e39b5dd4f4ef99fcdefd4672c244ace434c9bc9dee7f9f2eef2",
-      "size": 27948
+      "sha256": "cff07261951d04057fc1b186b4b996dec22f0212442c033b84de54df47c18d87",
+      "size": 28443
     },
     "ere/chara/lineage-identity.js": {
       "sha256": "ea5ce86903b8f20ff443cc8d73281748a69e6cdc91f139656457a4330b420bb5",
@@ -413,12 +414,12 @@
       "size": 36623
     },
     "ere/dungeon/dungeon-battle.js": {
-      "sha256": "33ebb9a3e9bd555c3b498f5546853b12fbd66954cea62c180f554c09a73b4de2",
-      "size": 82710
+      "sha256": "3b5a147da5e6ea06aeb77b9fdddec7c2a4f1609da1f1985a9ec9ed4e5a4bad5d",
+      "size": 82530
     },
     "ere/dungeon/dungeon-battle2.js": {
-      "sha256": "d342dd57c49688b2a49a9e0878928c0a776b8959001270339a059b37c2a3860a",
-      "size": 73870
+      "sha256": "84e9dff4077f871f9f74b58ffb4b5da7fec1aa8fd4238f682b1fa5d849d57ea9",
+      "size": 73700
     },
     "ere/dungeon/dungeon-captive-scenes.js": {
       "sha256": "a7a16f3349d4a999af177718dd52e7866db9d5e48c13870df0951be47d8c12d9",
@@ -701,8 +702,8 @@
       "size": 14757
     },
     "ere/event/event-load.js": {
-      "sha256": "e1159b45c4c2bf9d0d03b38a4f40a6ab434afc89700a65ff7ee0f69d524f993e",
-      "size": 13262
+      "sha256": "dc6d7fe7edd0dbd28374d51022338854e4b23b3749383bafabf0a81b1bf072a1",
+      "size": 13587
     },
     "ere/event/event-museum.js": {
       "sha256": "a1aeef760b53094cff8f4260a68b623b16ae054f4b2d69c7038a59facaa87016",
@@ -761,8 +762,8 @@
       "size": 4839
     },
     "ere/event/get-specialtalent.js": {
-      "sha256": "67b96d49340d1c0f2b808857be4a964908d200c4dfe4b16fa2406063a103af5a",
-      "size": 51604
+      "sha256": "af7512278584efc7337741baa036256d988decaff2d7cc362f6f267f9353b586",
+      "size": 51690
     },
     "ere/event/governance-scenes.js": {
       "sha256": "e5c5b0225eaf3ef45b7d13151a286da05431246970f4f79d4ab5332ca2966884",
@@ -1409,8 +1410,8 @@
       "size": 3573
     },
     "ere/page/page-ability-up.js": {
-      "sha256": "1a318ae2d8078dc1afda6ce348944a0495f5da4ef3f3298a10b1a7031eeda2a1",
-      "size": 17062
+      "sha256": "d541e24c50d82ad3206e6c9b81585df112b489c9ae2398f0d1a1f1acfc6046a0",
+      "size": 17314
     },
     "ere/page/page-ablup.js": {
       "sha256": "e3043357ec69bd3ff5ef81f033d8dfc5e5b0c56463a0809e248e06c5fe716c6c",
@@ -1489,12 +1490,12 @@
       "size": 11456
     },
     "ere/page/page-chara-talent-condition.js": {
-      "sha256": "bb54b42b2b861684dade375f83865c0c18d3e09f9e039af8fabc3956ec9a796f",
-      "size": 23932
+      "sha256": "3890086bfcc963b7acdc6a048f8e471bd540dae758188837de1a2fda07f99edd",
+      "size": 24562
     },
     "ere/page/page-chara-wardrobe-equip.js": {
-      "sha256": "2fd8c73c88e10cc6c5629b1fc99ea34b3c7b3ee51b290a5d108eb69891a0d542",
-      "size": 66419
+      "sha256": "1c9d4ed1c508d875021fe29cb2c8f4bbd944ad365007bcc89e50fa23aabc29be",
+      "size": 66661
     },
     "ere/page/page-chronicle.js": {
       "sha256": "4559251cd65e8b5053b4becb21833ecbb8bb57e044958f2bc6eaa5ebec39feb6",
@@ -1541,8 +1542,8 @@
       "size": 18720
     },
     "ere/page/page-invasion.js": {
-      "sha256": "18e0ece07bdbce22ce3c65c67a3bf12d0ea2617b686188d701222d53784c4899",
-      "size": 240830
+      "sha256": "17ea9345b389343b6a408f806b39adee0a0bdeffcb859b6e8a1fe3bc0f142654",
+      "size": 241395
     },
     "ere/page/page-isekai-roster.js": {
       "sha256": "d45d13cd42141bd8d297e76a539a05fb6fb9400256815b719cd511e83f2880ce",
@@ -3289,8 +3290,8 @@
       "size": 23655
     },
     "yml/GameBase.yml": {
-      "sha256": "e1b280bd5c747ff7c8d6f6f727e976f107ae9ac6341ef2b2d77ad7e48d116e35",
-      "size": 76824
+      "sha256": "46a81ad2c821c400c1706a3d9b3c7e28b1187afc1d092e20a6e996e4e7baac45",
+      "size": 77080
     },
     "yml/Global.yml": {
       "sha256": "8c3a6a9cf0e09931b87e6d5e3b2b4104769d129dd16db182fda2135810f87fb0",

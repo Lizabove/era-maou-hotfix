@@ -1,19 +1,19 @@
 {
   "schema": 1,
-  "version": 1003006,
+  "version": 1003007,
   "patchRev": 0,
-  "versionName": "1.3.6",
+  "versionName": "1.3.7",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-13T07:38:27.948Z",
+  "publishedAt": "2026-12-14T03:48:07.226Z",
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/c06bbaf6dbf68297b0e90d7ee6f93472dd5f9638/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@c06bbaf6dbf68297b0e90d7ee6f93472dd5f9638/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/08778127ad5d5dc5177a72a5e0d960279383a96a/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@08778127ad5d5dc5177a72a5e0d960279383a96a/game"
   ],
   "gameUpdateZip": {
-    "sha256": "bcc99a602223f6ab1a64067fd5dead53203c5fbc025a2a34d83e2cc8a4d1fff0",
-    "size": 10618960,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.3.6/maou-redux-game-update.zip"
+    "sha256": "533d32556159721f19826a3c0534097309ad6cc63ddf85d6124b65459b52ffb4",
+    "size": 10622028,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.3.7/maou-redux-game-update.zip"
   },
   "engineAsar": {
     "sha256": "1aa11c965246babebe0964f98dd6dee998581d68be124242e569deebc25177da",
@@ -40,12 +40,12 @@
       "size": 25741
     },
     "ere/chara/chara-category.js": {
-      "sha256": "1a62f6a6c9fd9e43b04fcacdd28b54281d4cba1af5c9bc4f7aed875a98f154c7",
-      "size": 149708
+      "sha256": "9d0330bfbc1e1b68e301145058f618f946119ae03826d0931679c923724bab38",
+      "size": 149809
     },
     "ere/chara/chara-custom.js": {
-      "sha256": "454e475acb17fbfb7bdb7af39f87b6d96c30ff1a567f816af38b697a745c962d",
-      "size": 15582
+      "sha256": "1252ce8c42c617976a968e01a7f5a7418a5cd04f94e66572c1bbb2e8468341a8",
+      "size": 16496
     },
     "ere/chara/chara-custom2.js": {
       "sha256": "32606c6566ad0db27deb821cb3273a709a9f147815786e0b6768354d3f7c413a",
@@ -60,8 +60,8 @@
       "size": 9915
     },
     "ere/chara/chara-family.js": {
-      "sha256": "f79f86c0abd541561dc22d56ecb5ea1d246e730be6f345d83d69519f6b107e31",
-      "size": 28067
+      "sha256": "017044f1312595957f644c26083107ccce94c659ae099e88687cb63d66caffac",
+      "size": 29143
     },
     "ere/chara/chara-first-exp.js": {
       "sha256": "7e191b0a00ea230c8b9b1209026ba7ce01b73ddd89339ba8e6a1e02666778e8e",
@@ -80,8 +80,8 @@
       "size": 65095
     },
     "ere/chara/chara-isekai.js": {
-      "sha256": "0902a30bb4dd7a882192d82dd4d8ebe0e703f826de97b8ffc5047107b9010efb",
-      "size": 16593
+      "sha256": "f7ab5984cdfbf3892f015168d37222a0209c0da60343e357f014cbf1d0106866",
+      "size": 17673
     },
     "ere/chara/chara-job-change.js": {
       "sha256": "0d8a991ab8016a69742b5b1606a31b9916cb49799e8325119a85e4e62bc382a5",
@@ -96,8 +96,8 @@
       "size": 7723
     },
     "ere/chara/chara-make.js": {
-      "sha256": "b02895c181402990bb7355ecce517061c2699ccdc25931c4cb307ff9f367dbeb",
-      "size": 97339
+      "sha256": "84e6449b1f44ff9e55cabcdfcc57281eba7104144a4a287199edeac5b2739e0b",
+      "size": 97345
     },
     "ere/chara/chara-marriage.js": {
       "sha256": "d31560d300b412d4e7c7a942c86b5d929083f80b6797da6bc701245b83e56b81",
@@ -628,8 +628,8 @@
       "size": 14757
     },
     "ere/event/event-load.js": {
-      "sha256": "d81f47ac5e4bd486c0dc3efa632147a958edb91da080514f4d33e2a5442eeb94",
-      "size": 10506
+      "sha256": "e1159b45c4c2bf9d0d03b38a4f40a6ab434afc89700a65ff7ee0f69d524f993e",
+      "size": 13262
     },
     "ere/event/event-museum.js": {
       "sha256": "a1aeef760b53094cff8f4260a68b623b16ae054f4b2d69c7038a59facaa87016",
@@ -1400,11 +1400,11 @@
       "size": 10341
     },
     "ere/page/page-campaign.js": {
-      "sha256": "4472330d734c83f18405fdc509cfe0641a013a4902a77b5ff77acf3e7491b850",
-      "size": 94997
+      "sha256": "8562c7cb720989592935f9d5e53a9b6b322027eb3fd9deda65081f841da3bf13",
+      "size": 95838
     },
     "ere/page/page-chara-info-show.js": {
-      "sha256": "086e51bb2be3625507be284bb57c899534477cd18e4b442e0d9e09afc4dc09a7",
+      "sha256": "3141da21030b57c7d7ff75dcd801f68637ad4400ec5ead3ad05f8761ef260200",
       "size": 67556
     },
     "ere/page/page-chara-info.js": {
@@ -1508,16 +1508,16 @@
       "size": 12002
     },
     "ere/page/page-save-load.js": {
-      "sha256": "daeba2c4b75ea12342cd0309f00746fe6f54349baf61b26e1d324c2435ce5ece",
-      "size": 30013
+      "sha256": "2f1e3addc6e11fe15111187264fd629e62ba9c431e56f0b0991ccdaa46af30e4",
+      "size": 30148
     },
     "ere/page/page-select-target.js": {
       "sha256": "5a78cb4739e2431a1d2acd6192e4b209f8b2946e7601a99d4d5b7652726aca7e",
       "size": 15847
     },
     "ere/page/page-shop-labo.js": {
-      "sha256": "c407c5f7cc7d4eb06d4149adb61dc270dda2e743b3d89222cc0c16f30a86ec81",
-      "size": 119188
+      "sha256": "35fda9c203e54cd026897413db5d83a596fffb9a9926d823e244e953ebefe8e6",
+      "size": 119264
     },
     "ere/page/page-shop-siege.js": {
       "sha256": "393918a0e4f6cafef75865d209a42cf7295af5894185ae44f3eb174d94026e02",
@@ -1608,8 +1608,8 @@
       "size": 10626
     },
     "ere/system/cross-save-sharing.js": {
-      "sha256": "a370401f2b70fe081d134935f3e7b1fce26beba8273b4b647e280d19011aaa98",
-      "size": 22077
+      "sha256": "25f8532387a98ee001fba347426429f63a28fc51bdd0249fa73a73653392b7dc",
+      "size": 23423
     },
     "ere/system/dispatch/dispatch-family.js": {
       "sha256": "06381c94cadd4abccae61f54a0bb8daf6aec12127f63b298be5a0c3917d6ea20",
@@ -1684,8 +1684,8 @@
       "size": 16722
     },
     "ere/system/labo-modern.js": {
-      "sha256": "e02774d1db0d4f9ccf2682dccb6982724e46c3ee8fea2efbcc80c2ec311bb19c",
-      "size": 89860
+      "sha256": "ed063e8189101d291de17ee72e06938b4c98ade6d9ab7597f51315b3a11a19ea",
+      "size": 90843
     },
     "ere/system/ledger.js": {
       "sha256": "0a4f713d6d5a9a3dd7f80255a759f8c21cbbb7ea97e1ab119837c2defd371c8c",
@@ -2044,8 +2044,8 @@
       "size": 4103
     },
     "ere/utils/hero-rarity.js": {
-      "sha256": "c344a3dc5bab5541dda23a67cee82b6bdb86af31a209f4bb4936fbb429780eb1",
-      "size": 3582
+      "sha256": "92ddec564f424a41894bcc009aa96d56c1aafa99d9a4c0031486ea1940aa9e65",
+      "size": 4040
     },
     "ere/utils/hover-decorate.js": {
       "sha256": "bc311ee06ee87ff3566404d644407a4c630928c965c184bcc84258765596dca8",
@@ -3216,8 +3216,8 @@
       "size": 23655
     },
     "yml/GameBase.yml": {
-      "sha256": "d0c3ff6334e39affc3ecf1085b8cea4481a75ec8acd626df7507856f84189f96",
-      "size": 76444
+      "sha256": "ea104708c3076c92311c95ac616a95b8fd63a7fe04edc542bc1b5ea196c2bb04",
+      "size": 76676
     },
     "yml/Global.yml": {
       "sha256": "8c3a6a9cf0e09931b87e6d5e3b2b4104769d129dd16db182fda2135810f87fb0",

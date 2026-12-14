@@ -320,6 +320,9 @@ async function step1(cid) {
   const name = chara_callname(cid);
   if (cflag(cid, 2) >= 1000) {
     const erosion = cflag(cid, 9391);
+    if (talent(cid, 376) !== 0 && erosion < 85) {
+      set_talent(cid, 376, 0);
+    }
     const love_req_favor = erosion >= 15 ? 1500 : 1000;
     const love_blocked = erosion >= 50 || talent(cid, 376) !== 0;
     if (
@@ -330,7 +333,7 @@ async function step1(cid) {
       talent(cid, 76) === 0 &&
       talent(cid, 85) === 0 &&
       talent(cid, 184) === 0 &&
-      mark(cid, 2) === 3 &&
+      mark(cid, 2) >= 3 &&
       abl(cid, 16) >= 3
     ) {
       await love_awakening(cid);

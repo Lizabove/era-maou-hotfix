@@ -75,9 +75,17 @@ on(
       if (cid === 36 && (era.get(`talent:${cid}:2`) || 0) !== 0) {
         era.set(`talent:${cid}:2`, 0);
       }
-      // 读档自愈：清洗旧版按名字误打在同名普通 NPC 身上的 cflag:9387（无首领咒印且该图未生擒）
+      // 读档自愈：清洗旧版按名字误打在同名普通 NPC 身上的 cflag:9387（无首领咒印且该图未生擒），
+      // 若持有首领咒印 (361..370) 但漏写 cflag:9387 则补齐。
       const loaded_boss_stage = Number(era.get(`cflag:${cid}:9387`) || 0);
-      if (cid > 0 && cid < 200 && loaded_boss_stage >= 1 && loaded_boss_stage <= 10) {
+      if (cid > 0 && cid < 200 && loaded_boss_stage === 0) {
+        for (let bs = 1; bs <= 10; bs += 1) {
+          if ((era.get(`talent:${cid}:${360 + bs}`) || 0) !== 0) {
+            era.set(`cflag:${cid}:9387`, bs);
+            break;
+          }
+        }
+      } else if (cid > 0 && cid < 200 && loaded_boss_stage >= 1 && loaded_boss_stage <= 10) {
         const seal_slot = 360 + loaded_boss_stage;
         const has_seal = (era.get(`talent:${cid}:${seal_slot}`) || 0) !== 0;
         const stage_captured =
@@ -92,10 +100,10 @@ on(
       ) {
         era.set(`talent:${cid}:152`, 0);
       }
-      // 读档自愈：移除图 7 伊丽莎白 / 图 10 阿斯托莉亚未达洗脑三阶却误带的【魔界傀儡】(376)
+      // 读档自愈：移除未达洗脑三阶却误带的【魔界傀儡】(376)（兼容任意历史残留角色，含图 7 / 图 10 首领）
       const post_boss_stage = Number(era.get(`cflag:${cid}:9387`) || 0);
       if (
-        (post_boss_stage === 7 || post_boss_stage === 10) &&
+        cid > 0 &&
         (era.get(`talent:${cid}:376`) || 0) !== 0 &&
         (era.get(`cflag:${cid}:9391`) || 0) < 85
       ) {

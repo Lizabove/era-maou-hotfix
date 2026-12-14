@@ -53,6 +53,7 @@ const {
 } = require('#/kojo/kojo-system');
 const { equip_check, equip_powerup } = require('#/system/equip/equip-check');
 const { equip_database } = require('#/system/equip/equip-lookup');
+const { EQUIP_WEAPON_NAMES } = require('#/data/equip-database');
 const {
   e_get,
   e_set,
@@ -812,28 +813,7 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
           '暗黑',
         ][w.前缀] ?? ''
       }${
-        {
-          40: '剑',
-          41: '法杖',
-          42: '鞭',
-          43: '匕首',
-          44: '手里剑',
-          45: '箭',
-          46: '权杖',
-          47: '战锤',
-          48: '镰刀',
-          49: '触手',
-          50: '细剑',
-          51: '偃月刀',
-          52: '指虎',
-          53: '神圣复仇者',
-          54: '噬魂黑刃',
-          55: '林地法杖',
-          56: '屠龙骑枪',
-          57: '锋锐战镰',
-          58: '支配权杖',
-          59: '影刃短剑',
-        }[w.识别号] ?? '剑'
+        EQUIP_WEAPON_NAMES[w.识别号] ?? '剑'
       }${w.强度 !== 0 ? `+${w.强度}` : ''}攻击！`;
     }
     era.print(line);
@@ -868,9 +848,11 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
     max_wp,
   );
 
-  // ダメージ変動（弹药 CFLAG:571）
+  // ダメージ変動（非耗弹武器无条件吃满 伤害强化%；耗弹武器校验弹药 CFLAG:571）
   const bullets = era.get(`cflag:${arg0}:571`) || 0;
-  if (bullets > 0) {
+  const ammo_cost = w.弹药消耗 || 0;
+  const needs_ammo = ammo_cost > 0 || (w.弹尽行为 || 0) > 0;
+  if (!needs_ammo || bullets > 0) {
     dmg = Math.floor((dmg * w.伤害强化) / 100);
   } else if (w.弹尽行为 === 1) {
     dmg = Math.floor(dmg / 2);
@@ -886,7 +868,9 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
   }
 
   // CFLAG:571 -= W:10
-  era.set(`cflag:${arg0}:571`, bullets - w.弹药消耗);
+  if (ammo_cost > 0) {
+    era.set(`cflag:${arg0}:571`, Math.max(0, bullets - ammo_cost));
+  }
 
   // 畏怖・隷属処理（CFLAG:130 凌辱记忆怪物号 / 131 深度；无显示开关）
   const trauma_mon = era.get(`cflag:${arg0}:130`) || 0;
@@ -910,10 +894,12 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
     }
     // 0.6.0：2 连击倍率 ×2.0 → ×1.65（与必杀/先制叠加会秒人）
     dmg = Math.floor(dmg * 1.65);
-    era.set(
-      `cflag:${arg0}:571`,
-      (era.get(`cflag:${arg0}:571`) || 0) - w.弹药消耗,
-    );
+    if (ammo_cost > 0) {
+      era.set(
+        `cflag:${arg0}:571`,
+        Math.max(0, (era.get(`cflag:${arg0}:571`) || 0) - ammo_cost),
+      );
+    }
   }
 
   // キャラ補正（与ダメージ）。0.6.0：三层战技的伤害倍率先乘进来（缺省 1 = 无变化）

@@ -962,7 +962,11 @@ async function open_weapon_picker(cid) {
       const next_stored = encode_equip_no(cur_dec.识别号, cur_dec.强度 + 1, cur_dec.前缀);
       chara(cid).chara.武装 = next_stored;
       weapon_restore(cid);
-      await era.printAndWait(`★ 武器强化成功！当前强化等级提升至 +${cur_dec.强度 + 1}！`);
+      const next_rec = { 存储编号: next_stored };
+      equip_database(next_rec);
+      await era.printAndWait(
+        `★ 武器强化成功！当前强化等级提升至 +${cur_dec.强度 + 1}（伤害强化 ${cur_rec.伤害强化}% ➔ ${next_rec.伤害强化}%，实战伤害倍率直接生效，不改动面板基础攻击力）！`,
+      );
       continue;
     }
 

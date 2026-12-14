@@ -414,19 +414,31 @@ function show_talent_condition(cid) {
     end_row(row); // PRINTL
   }
 
-  // —— 爱慕条件（未获得 爱慕 与 求爱 时）——
+  // —— 爱慕条件（未获得 爱慕 与 求爱 时，与 get-specialtalent.js:step1 严格同源）——
   if (t(TALENT_AIBA) === 0 && t(TALENT_FAMILY_GUARD) === 0) {
+    const erosion = era.get(`cflag:${cid}:9391`) || 0;
+    const love_req_favor = erosion >= 15 ? 1500 : 1000;
+    const love_blocked = erosion >= 50 || t(376) !== 0;
+    const has_lust = t(TALENT_INRAN) !== 0;
     stc_lab_tal(row, cid, TALENT_AIBA);
+    if (love_blocked && row.fragments.length > 0) {
+      row.fragments[0] = { ...row.fragments[0], color: COLOR.invalid };
+    }
     stc_printc(
       row,
-      '[好感度 100%]',
-      affection >= 1000 ? COLOR.true : COLOR.false,
+      erosion >= 15 ? '[好感度 150%]' : '[好感度 100%]',
+      affection >= love_req_favor ? COLOR.true : COLOR.false,
     );
     stc_say_abl(row, cid, 10, 3);
     stc_say_abl(row, cid, 16, 3);
     stc_say_mark(row, cid, 2, 3);
     stc_say_exp(row, cid, 21, EXPLV[5]);
     stc_sayno_mark(row, cid, 3);
+    if (love_blocked) {
+      put(row, '[受洗脑侵蚀/魔界傀儡锁定]', COLOR.invalid);
+    } else if (has_lust) {
+      put(row, '[已持淫乱，无法再转爱慕]', COLOR.false);
+    }
     end_row(row);
   }
 

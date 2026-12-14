@@ -384,6 +384,13 @@ async function ability_up_core(arg) {
       // 「TFLAG:25 的调教外通道」节
       yokubo_up_check(era_flag.target, { in_train: false });
       await check_sellassiable(era_flag.target);
+      if (era_flag.target > 0) {
+        try {
+          await require('#/event/get-specialtalent').check_specialskil(era_flag.target, 0);
+        } catch (_) {
+          log_caught_error('page/page-ability-up:check_specialskil', _);
+        }
+      }
       try {
         await require('#/system/quest-bus').quest_state_daily();
       } catch (_) {

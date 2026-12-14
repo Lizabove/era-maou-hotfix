@@ -153,6 +153,8 @@ const { NBSP, pad_left } = require('#/utils/display-width'); // #577：对齐补
 const { with_style } = require('#/utils/text-style');
 const { emit_invasion_ui } = require('#/utils/subpage-ui-payload');
 const { log_caught_error } = require('#/utils/safe-catch');
+const { equip_database } = require('#/system/equip/equip-lookup');
+const { equip_powerup } = require('#/system/equip/equip-check');
 
 /**
  * RESTART 语义的 ere 侧信号（control-flow.md:376-377「回到当前函数开头重新
@@ -2065,6 +2067,15 @@ async function seiei_battle_body(area, state, rand, opts = {}) {
             );
           }
           let total_dmg = damage * (crit ? 4 : 2);
+          const w_inv = { 存储编号: era.get(`cflag:${yusya}:550`) || 0 };
+          if (w_inv.存储编号 <= 0) w_inv.存储编号 = 40;
+          if (equip_database(w_inv)) {
+            equip_powerup(w_inv, yusya);
+            const w_pct = Number(w_inv.伤害强化 || 100);
+            if (w_pct > 0 && w_pct !== 100) {
+              total_dmg = Math.max(1, Math.trunc((total_dmg * w_pct) / 100));
+            }
+          }
           if (round === 0 && ally_first_strike && !enemy_first_strike) {
             total_dmg = Math.trunc(total_dmg * 1.2);
           }

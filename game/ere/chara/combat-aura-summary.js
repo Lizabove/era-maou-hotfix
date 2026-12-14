@@ -15,10 +15,11 @@ const {
   is_non_combatant_wife,
   get_homefront_wife_boons,
 } = require('#/chara/chara-category');
-const { equip_check } = require('#/system/equip/equip-check');
+const { equip_check, equip_powerup } = require('#/system/equip/equip-check');
 const { decode_equip_no, equip_database } = require('#/system/equip/equip-lookup');
 const {
   EQUIP_DATABASE,
+  EQUIP_WEAPON_NAMES,
   EQUIP_ARMOR_NAMES,
   EQUIP_RING_NAMES,
 } = require('#/data/equip-database');
@@ -365,6 +366,16 @@ function get_atk_def_breakdown(cid) {
   if (raw_eff_atk > 0 && (eff_atk !== sim_atk || eff_def !== sim_def)) {
     steps.push(
       `局内战斗磨损/战技临时浮动：满状态基准 攻 ${sim_atk} / 防 ${sim_def} ➔ 当前实时 攻 ${eff_atk} / 防 ${eff_def}`,
+    );
+  }
+
+  const weapon_stored = get0(`cflag:${cid}:550`);
+  const w_rec = { 存储编号: weapon_stored > 0 ? weapon_stored : 40 };
+  if (equip_database(w_rec)) {
+    equip_powerup(w_rec, cid);
+    const wname = EQUIP_WEAPON_NAMES[w_rec.识别号] || '剑';
+    steps.push(
+      `武装【${wname}${w_rec.强度 > 0 ? '+' + w_rec.强度 : ''}】：实战伤害倍率 ${w_rec.伤害强化 || 100}%（独立伤害乘区，不计入面板基础攻击）`,
     );
   }
 

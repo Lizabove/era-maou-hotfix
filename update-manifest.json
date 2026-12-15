@@ -1,26 +1,35 @@
 {
   "schema": 1,
-  "version": 1004001,
+  "version": 1004002,
   "patchRev": 0,
-  "versionName": "1.4.1",
+  "versionName": "1.4.2",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-15T10:36:08.122Z",
-  "notes": "恢复 36 件高阶装备的换装、购买和说明，保护旧档已有强化等级，开放分段强化及五档防具减伤。含 v1.4.0 双卡包 80 人异界勇者名册和跨界图鉴。已被旧版本覆盖的强化等级无法从现档反推，请保留原备份。下载后点击「重载」生效。",
+  "publishedAt": "2026-12-15T15:42:55.772Z",
+  "notes": "修复露露姆等长寿角色在实验室改造后出现负胸围和异常体重的问题。开启体型系统时，升档和降档会按正确方向变化，反复改造不再因舍入而持续减重。不会自动修复旧档中已经异常的数据。下载后点击「重载」生效。",
   "changelog": {
-    "version": 1004001,
-    "versionName": "1.4.1",
+    "version": 1004002,
+    "versionName": "1.4.2",
     "date": "2026-12-15",
-    "title": "高阶装备回归与旧档强化保护（T1 热更版）",
+    "title": "实验室体型改造修复（T1 热更版）",
     "items": [
-      "**旧档保护**：读档、打开装备页和换装时，不再按当前进度降低已有的强化等级。若旧版本已将等级降低并覆盖存档，更新无法推算原值；有旧备份的玩家请先保留备份。",
-      "**高阶装备**：恢复 36 件高阶装备的库存换装、锻造或直购入口及悬停说明。宝库改为显示实际伤害倍率，不再把独立伤害加成计作面板攻击。",
-      "**分段强化**：武器和防具上限从 +5 起，征服人间、精灵、龙脉后依次升至 +10、+15、+20。征服龙脉后，魔王达到 Lv.150、250、350、450 时依次开放 +25、+35、+45、+50。双戒分别保留强化，最高可达 +30。",
-      "**防具减伤**：普通防具上限不变。高阶防具按装备等级分五档，随强化逐步成长，最高可减免 45% 体力伤害和 48% 气力伤害。角色面板与战斗结算使用相同规则。",
-      "**更新提示**：从 v1.3.10 更新也会获得下方 v1.4.0 的 80 人异界勇者名册与跨界图鉴。下载完成后点击「重载」即可生效。游戏版本 1004001，最低支持版本仍为 1000002。"
+      "**长寿角色**：修复露露姆等角色改造后胸围变成负数、体重异常增长的问题。角色实际年龄不变。",
+      "**实验室**：开启体型系统后，现代和旧版界面均保证胸围随升档增加、随降档减少。修复反复改造时体重因舍入持续下降的问题。",
+      "**旧档说明**：本次仅修复后续计算，不自动改写旧档中的异常数值。下载完成后点击「重载」即可生效。游戏版本 1004002，最低支持版本仍为 1000002。"
     ]
   },
   "changelogHistory": [
+    {
+      "version": 1004002,
+      "versionName": "1.4.2",
+      "date": "2026-12-15",
+      "title": "实验室体型改造修复（T1 热更版）",
+      "items": [
+        "**长寿角色**：修复露露姆等角色改造后胸围变成负数、体重异常增长的问题。角色实际年龄不变。",
+        "**实验室**：开启体型系统后，现代和旧版界面均保证胸围随升档增加、随降档减少。修复反复改造时体重因舍入持续下降的问题。",
+        "**旧档说明**：本次仅修复后续计算，不自动改写旧档中的异常数值。下载完成后点击「重载」即可生效。游戏版本 1004002，最低支持版本仍为 1000002。"
+      ]
+    },
     {
       "version": 1004001,
       "versionName": "1.4.1",
@@ -449,13 +458,13 @@
     }
   ],
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/88ec8d5eba3b9489f104d9152561a045398fc037/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@88ec8d5eba3b9489f104d9152561a045398fc037/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/71cad2f0f6f36747eb2bbae969088659aad76f90/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@71cad2f0f6f36747eb2bbae969088659aad76f90/game"
   ],
   "gameUpdateZip": {
-    "sha256": "e79a6598c21751a79062faddecb0015dbe7ad388d0d1a535d90584673aaf22b7",
-    "size": 10724804,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.4.1/maou-redux-game-update.zip"
+    "sha256": "d17e923f4e0b52b791d05932a0a1e2260f6f150f4d32503c31ae47bc17510c51",
+    "size": 10725437,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.4.2/maou-redux-game-update.zip"
   },
   "engineAsar": {
     "sha256": "3ca18cbb8892193380a3bab5785bc67e74836d9b9995038c7d80d1d4e2d9cd1c",
@@ -478,8 +487,8 @@
       "size": 9590
     },
     "ere/chara/chara-body.js": {
-      "sha256": "cfba0cafb9a67457ad748b0b333d43bf32381292ef9b56213384b55e7f460d17",
-      "size": 25741
+      "sha256": "17bfb1ec56aba282fff01f2f0715bd7f99f55462c6e0da8fdcf132954c4393c7",
+      "size": 26906
     },
     "ere/chara/chara-category.js": {
       "sha256": "d318a3f226d021b2f87a00a26e79e196390bc4d9830a4e6cc8378408347f282f",
@@ -1970,8 +1979,8 @@
       "size": 16077
     },
     "ere/page/page-shop-labo.js": {
-      "sha256": "35fda9c203e54cd026897413db5d83a596fffb9a9926d823e244e953ebefe8e6",
-      "size": 119264
+      "sha256": "00e8f2db4a99f90d5c9ea43c1847a23ba1e83f3331b4c4463d3fa462dc5e383c",
+      "size": 119297
     },
     "ere/page/page-shop-siege.js": {
       "sha256": "393918a0e4f6cafef75865d209a42cf7295af5894185ae44f3eb174d94026e02",
@@ -2138,8 +2147,8 @@
       "size": 16722
     },
     "ere/system/labo-modern.js": {
-      "sha256": "ed063e8189101d291de17ee72e06938b4c98ade6d9ab7597f51315b3a11a19ea",
-      "size": 90843
+      "sha256": "3bae726f62c5f3a12180a95e71b49a509af62c254d3e12c61547e3af6eb8dd49",
+      "size": 90876
     },
     "ere/system/ledger.js": {
       "sha256": "0a4f713d6d5a9a3dd7f80255a759f8c21cbbb7ea97e1ab119837c2defd371c8c",
@@ -3670,8 +3679,8 @@
       "size": 23655
     },
     "yml/GameBase.yml": {
-      "sha256": "b1a6dd719c2757b059c8902d5ddf71cab688ee753ffd44b8ab268daaabe21c54",
-      "size": 77546
+      "sha256": "690d3178e704b3f5438b4b2323e8ad9fee438c1d0853801ac9fc1101aa480a70",
+      "size": 77682
     },
     "yml/Global.yml": {
       "sha256": "8c3a6a9cf0e09931b87e6d5e3b2b4104769d129dd16db182fda2135810f87fb0",

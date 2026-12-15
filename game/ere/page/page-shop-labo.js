@@ -419,14 +419,14 @@ async function run_modify(item, rand) {
  * @param {number} cid 角色 ID
  * @param {(n: number) => number} rand 随机源
  */
-function regenerated_bust(cid, rand) {
+function regenerated_bust(cid, rand, direction = 0) {
   if (cid === MASTER) {
     return; // IF T != 0
   }
   if (!bust_regen_enabled()) {
     return; // GETBIT(FLAG:5,12) || GETBIT(FLAG:5,15)
   }
-  const body = char_size_generate(cid, cflag(cid, 451), 1, rand);
+  const body = char_size_generate(cid, cflag(cid, 451), 1, rand, direction);
   chara(cid).chara.体重 = body[3]; // CFLAG:T:454 = RESULT:3
   chara(cid).chara.胸围 = body[4]; // CFLAG:T:455 = RESULT:4
 }
@@ -503,7 +503,7 @@ async function modify_bustup(rand = default_rand) {
       chara(cid).chara.巨乳 = 1;
     }
     pay(cost);
-    regenerated_bust(cid, rand);
+    regenerated_bust(cid, rand, 1);
     // 档位播报在回选人/主菜单屏前经按键确认（ADR-0009）
     await era.waitAnyKey();
     return 1;
@@ -562,7 +562,7 @@ async function modify_bustdown(rand = default_rand) {
       chara(cid).chara.贫乳 = 1;
     }
     pay(10000);
-    regenerated_bust(cid, rand);
+    regenerated_bust(cid, rand, -1);
     // 档位播报在回选人/主菜单屏前经按键确认（ADR-0009）
     await era.waitAnyKey();
     return 1;

@@ -330,9 +330,9 @@ function bust_regen_enabled() {
   return ((settings >> 12) & 1) !== 0 || ((settings >> 15) & 1) !== 0;
 }
 
-function regen_bust(cid, rand) {
+function regen_bust(cid, rand, direction = 0) {
   if (cid === MASTER || !bust_regen_enabled()) return;
-  const body = char_size_generate(cid, cflag(cid, 451), 1, rand);
+  const body = char_size_generate(cid, cflag(cid, 451), 1, rand, direction);
   chara(cid).chara.体重 = body[3];
   chara(cid).chara.胸围 = body[4];
 }
@@ -1544,7 +1544,7 @@ async function handle_labo_modern_action(acc, current_subject, rand, legacy_hand
           chara(cid).chara.巨乳 = 1;
         }
         pay(cost);
-        regen_bust(cid, rand);
+        regen_bust(cid, rand, 1);
         return ok(`已为【${name}】完成丰胸改造，当前档位：${get_bust_label(cid)}（-${cost.toLocaleString()} G）。`);
       }
       case 1: {
@@ -1567,7 +1567,7 @@ async function handle_labo_modern_action(acc, current_subject, rand, legacy_hand
           chara(cid).chara.贫乳 = 1;
         }
         pay(10000);
-        regen_bust(cid, rand);
+        regen_bust(cid, rand, -1);
         return ok(`已为【${name}】完成平胸改造，当前档位：${get_bust_label(cid)}（-10,000 G）。`);
       }
       case 2: {

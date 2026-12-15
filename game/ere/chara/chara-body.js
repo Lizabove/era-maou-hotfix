@@ -193,7 +193,6 @@ function under_bust(cid, height) {
 function char_bust_generate(cid, source_age, height, rand) {
   const t = (index) => era.get(`talent:${cid}:${index}`) || 0;
   let age = source_age;
-  let age_count = 0;
   let difference;
   if (t(116) && age >= 14) {
     difference = age >= 16 ? 5000 + rand(25) * 100 : 2500 + rand(50) * 100;
@@ -210,8 +209,9 @@ function char_bust_generate(cid, source_age, height, rand) {
     t(119) ||
     (age < 16 && !t(135) && !t(109) && !t(116))
   ) {
-    age_count = 16 - age;
+    // 取值和衰减都使用同一段计算年龄，避免长寿角色的衰减系数变成负数。
     age = Math.max(16, Math.min(24, age));
+    const age_count = 16 - age;
     let low = 12500;
     let high = 20000;
     const middle =
@@ -531,14 +531,6 @@ function char_bust_regenerate_wapped(cid, rand = default_rand) {
 }
 
 /**
- * char_size_generate：生成身高、体重、胸围、腰围与臀围。
- * @param {number} cid 角色 ID
- * @param {number} [source_age=0] 人类换算年龄；0 表示委托年龄生成
- * @param {number} [mode=0] 0=全部生成，1=只重算胸围及其体重差
- * @param {(n: number) => number} [rand] 随机源
- * @returns {number[]} [年龄, 种族年龄, 身高, 体重, 胸围, 腰围, 臀围]
- */
-/**
  * 12 位专属女主 + 36 狂王固定体型表（[人类年龄, 种族年龄, 身高×10, 体重×10, 胸围×10, 腰围×10, 臀围×10]）。
  * 2026-11-21 拍板锁死：莉莉(24 姐姐 166.0cm/G) > 玛奥(17 妹妹 163.0cm/A) > 露露姆(37 157.6cm/G)；
  * 狂王(36)与替身葵希罗(34)设定身体数据完全一致（166.0cm/51.0kg/B89.0-W57.0-H88.0）。
@@ -571,11 +563,21 @@ function is_fixed_body_chara(cid) {
   );
 }
 
+/**
+ * char_size_generate：生成身高、体重、胸围、腰围与臀围。
+ * @param {number} cid 角色 ID
+ * @param {number} [source_age=0] 人类换算年龄；0 表示委托年龄生成
+ * @param {number} [mode=0] 0=全部生成，1=只重算胸围及其体重差
+ * @param {(n: number) => number} [rand] 随机源
+ * @param {-1|0|1} [bust_direction=0] 仅实验室升降档传入 1 或 -1，其余重算不限制方向
+ * @returns {number[]} [年龄, 种族年龄, 身高, 体重, 胸围, 腰围, 臀围]
+ */
 function char_size_generate(
   cid,
   source_age = 0,
   mode = 0,
   rand = default_rand,
+  bust_direction = 0,
 ) {
   // 【2026-11-21 专属女主全量固定体型】12 位专属女主 + 36 狂王不走随机重掷，直接返回锁死体型并写 458/459。
   if (mode === 0 && Object.prototype.hasOwnProperty.call(FIXED_HEROINE_BODY, cid)) {
@@ -629,6 +631,18 @@ function char_size_generate(
   if (t(99)) bust_difference -= 2000 + rand(1000);
   if (era.get(`exp:${cid}:60`)) bust_difference += 200 + rand(800); // EXP:60 出产经验
   if (t(130) && t(119)) bust_difference += 8500 + rand(4000);
+  // 固定体型和相邻档位的随机区间可能交叠。按存档精度（0.1 cm）保证方向，
+  // 先校正再算胸围差和体重，不能只改最终显示值。负数旧值不作为升降基准。
+  const lab_resize = mode === 1 && bust_direction !== 0;
+  if (lab_resize) {
+    const previous_bust = era.get(`cflag:${cid}:455`) || 0;
+    let next = int((bust_under + bust_difference) / 100);
+    if (previous_bust > 0 && bust_direction > 0) next = Math.max(next, previous_bust + 1);
+    if (previous_bust > 1 && bust_direction < 0) next = Math.min(next, previous_bust - 1);
+    // 固定体型的旧值可能低于按身高重算的下胸围，差值不能为负。
+    bust_under = Math.min(bust_under, next * 100);
+    bust_difference = next * 100 - bust_under;
+  }
   bust = bust_under + bust_difference;
   era.set(`cflag:${cid}:458`, int(bust_difference / 100));
   era.set(`cflag:${cid}:459`, int(bust_under / 100));
@@ -645,17 +659,16 @@ function char_size_generate(
       hip = Math.max(Math.min(hip, bust + Math.max(age - 12, 0) * 1000), waist);
   }
 
-  let bust_weight = int((bust_under * bust_under) / 100000000);
-  bust_weight = int((bust_weight * bust_difference) / 100000);
-  bust_weight = int((bust_weight * bust_difference) / 100000);
+  const bust_weight = bust_weight_units(bust_under, bust_difference);
+  let previous = 0;
   if (mode === 1) {
-    let previous = int((previous_under * previous_under) / 100000000);
-    previous = int((previous * previous_difference) / 100000);
-    previous = int((previous * previous_difference) / 100000);
-    bust_weight -= previous;
-    era.set('e:1', bust_weight); // E:1 仅胸围变化造成的重量差
+    previous = bust_weight_units(previous_under, previous_difference);
+    era.set('e:1', bust_weight - previous); // E:1 仅胸围变化造成的重量差
   }
-  weight += bust_weight * 250;
+  // 每单位 250 克，存档精度 100 克。实验室先分别折算再相减，避免一升一降各舍去 50 克。
+  weight += lab_resize
+    ? (int(bust_weight * 2.5) - int(previous * 2.5)) * 100
+    : (bust_weight - previous) * 250;
   if (t(314) === 0) race_age = age;
   return [
     age,
@@ -666,6 +679,12 @@ function char_size_generate(
     int(waist / 100),
     int(hip / 100),
   ];
+}
+
+function bust_weight_units(under, difference) {
+  const area = int((under * under) / 100000000);
+  const scaled = int((area * difference) / 100000);
+  return int((scaled * difference) / 100000);
 }
 
 /**

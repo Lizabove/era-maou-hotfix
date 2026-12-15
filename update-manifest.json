@@ -1,25 +1,51 @@
 {
   "schema": 1,
-  "version": 1003010,
+  "version": 1004001,
   "patchRev": 0,
-  "versionName": "1.3.10",
+  "versionName": "1.4.1",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-15T07:59:37.065Z",
-  "notes": "修复八云紫、风见幽香和蕾米莉亚读档后身份、颜色与口上错乱，保留原有咒印和养成进度。区分游戏热更与上游引擎检查，修复检查失败重试跳过公告确认及跨版本公告不完整的问题。本次含引擎 v5.0.0-maou.11，下载完成后点击「立即重启」。",
+  "publishedAt": "2026-12-15T10:36:08.122Z",
+  "notes": "恢复 36 件高阶装备的换装、购买和说明，保护旧档已有强化等级，开放分段强化及五档防具减伤。含 v1.4.0 双卡包 80 人异界勇者名册和跨界图鉴。已被旧版本覆盖的强化等级无法从现档反推，请保留原备份。下载后点击「重载」生效。",
   "changelog": {
-    "version": 1003010,
-    "versionName": "1.3.10",
+    "version": 1004001,
+    "versionName": "1.4.1",
     "date": "2026-12-15",
-    "title": "异界勇者身份与口上、热更确认修复（T3 引擎热更版）",
+    "title": "高阶装备回归与旧档强化保护（T1 热更版）",
     "items": [
-      "**异界勇者**：修复八云紫、风见幽香和蕾米莉亚读档后被误认成位面首领、颜色和口上错乱的问题。读取旧档或导入通信角色时会纠正误标，保留改名、养成进度和原有咒印。",
-      "**远征首领**：不再仅凭咒印补录首领身份。重复征伐的精锐不会冒领首领权能，满员时补录首领也不会遣散异界勇者。",
-      "**更新检查**：左上角「游戏」菜单区分游戏热更公告与上游引擎版本检查。关闭自动游戏检查后仍可用「立即检查热更新」，无法检查时会提示原因。",
-      "**公告与重试**：检查失败后重试会先显示公告，只有已确认下载的同一游戏更新才能直接续试。跨版本更新不再只显示最近五版公告。"
+      "**旧档保护**：读档、打开装备页和换装时，不再按当前进度降低已有的强化等级。若旧版本已将等级降低并覆盖存档，更新无法推算原值；有旧备份的玩家请先保留备份。",
+      "**高阶装备**：恢复 36 件高阶装备的库存换装、锻造或直购入口及悬停说明。宝库改为显示实际伤害倍率，不再把独立伤害加成计作面板攻击。",
+      "**分段强化**：武器和防具上限从 +5 起，征服人间、精灵、龙脉后依次升至 +10、+15、+20。征服龙脉后，魔王达到 Lv.150、250、350、450 时依次开放 +25、+35、+45、+50。双戒分别保留强化，最高可达 +30。",
+      "**防具减伤**：普通防具上限不变。高阶防具按装备等级分五档，随强化逐步成长，最高可减免 45% 体力伤害和 48% 气力伤害。角色面板与战斗结算使用相同规则。",
+      "**更新提示**：从 v1.3.10 更新也会获得下方 v1.4.0 的 80 人异界勇者名册与跨界图鉴。下载完成后点击「重载」即可生效。游戏版本 1004001，最低支持版本仍为 1000002。"
     ]
   },
   "changelogHistory": [
+    {
+      "version": 1004001,
+      "versionName": "1.4.1",
+      "date": "2026-12-15",
+      "title": "高阶装备回归与旧档强化保护（T1 热更版）",
+      "items": [
+        "**旧档保护**：读档、打开装备页和换装时，不再按当前进度降低已有的强化等级。若旧版本已将等级降低并覆盖存档，更新无法推算原值；有旧备份的玩家请先保留备份。",
+        "**高阶装备**：恢复 36 件高阶装备的库存换装、锻造或直购入口及悬停说明。宝库改为显示实际伤害倍率，不再把独立伤害加成计作面板攻击。",
+        "**分段强化**：武器和防具上限从 +5 起，征服人间、精灵、龙脉后依次升至 +10、+15、+20。征服龙脉后，魔王达到 Lv.150、250、350、450 时依次开放 +25、+35、+45、+50。双戒分别保留强化，最高可达 +30。",
+        "**防具减伤**：普通防具上限不变。高阶防具按装备等级分五档，随强化逐步成长，最高可减免 45% 体力伤害和 48% 气力伤害。角色面板与战斗结算使用相同规则。",
+        "**更新提示**：从 v1.3.10 更新也会获得下方 v1.4.0 的 80 人异界勇者名册与跨界图鉴。下载完成后点击「重载」即可生效。游戏版本 1004001，最低支持版本仍为 1000002。"
+      ]
+    },
+    {
+      "version": 1004000,
+      "versionName": "1.4.0",
+      "date": "2026-12-15",
+      "title": "异界勇者双卡包与跨界图鉴",
+      "items": [
+        "**双卡包**：东方 Project 扩充至 60 人，新增蔚蓝档案 20 人。在「召唤 → 异界勇者名册」中可以单独或批量启停自然混入，混入概率默认关闭。",
+        "**跨界图鉴**：共 80 名角色，可按作品、战力档级和在场状态筛选。名册、个人志和目标选择页显示异界身份与职业称号，转职后以当前职业为准。",
+        "**定向召唤**：五档战力分别影响等级、攻防、体气与费用，可消耗金币或精粹召唤至迷宫一层。每半日限一次，在场角色不可重复召唤。",
+        "**兼容性**：旧档与通信导入保留改名和养成记录，仅在缺失战斗关键词时补齐。名册快捷键不再与侧栏存读档冲突。游戏版本 1004000，最低支持版本仍为 1000002。"
+      ]
+    },
     {
       "version": 1003010,
       "versionName": "1.3.10",
@@ -423,13 +449,13 @@
     }
   ],
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/914b223ff7b138e0b5727cf5b030d07630f2bbb3/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@914b223ff7b138e0b5727cf5b030d07630f2bbb3/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/88ec8d5eba3b9489f104d9152561a045398fc037/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@88ec8d5eba3b9489f104d9152561a045398fc037/game"
   ],
   "gameUpdateZip": {
-    "sha256": "3467332787072eaae85d3cece7cc5c8e3c25e3613db117d6315b3252ecb15155",
-    "size": 10623686,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.3.10/maou-redux-game-update.zip"
+    "sha256": "e79a6598c21751a79062faddecb0015dbe7ad388d0d1a535d90584673aaf22b7",
+    "size": 10724804,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.4.1/maou-redux-game-update.zip"
   },
   "engineAsar": {
     "sha256": "3ca18cbb8892193380a3bab5785bc67e74836d9b9995038c7d80d1d4e2d9cd1c",
@@ -496,8 +522,8 @@
       "size": 65095
     },
     "ere/chara/chara-isekai.js": {
-      "sha256": "6bf276aa31ffd59a10f3916dcf676cd1a37681e8942e13a3c6ec0f082ae6db76",
-      "size": 18314
+      "sha256": "45ac7eba973c3c3ee6f18089b05fd0a57c47cdac20d23de455e43fcc8b35230e",
+      "size": 21743
     },
     "ere/chara/chara-job-change.js": {
       "sha256": "0d8a991ab8016a69742b5b1606a31b9916cb49799e8325119a85e4e62bc382a5",
@@ -508,8 +534,8 @@
       "size": 29537
     },
     "ere/chara/chara-make-inport.js": {
-      "sha256": "4f3d090562dd7060e23fba9df9c751c4e43d521cec17117a7258c0cfaee4f312",
-      "size": 7886
+      "sha256": "17253f26862d532c78f21dabf3a924e4c2d08cc94822bf5be3d8f59973f39393",
+      "size": 7925
     },
     "ere/chara/chara-make.js": {
       "sha256": "dbc797c9f31d8c9704f4e229b54c0755bf541ed3ea61a354e3dadbca8f48cd46",
@@ -556,16 +582,20 @@
       "size": 19332
     },
     "ere/chara/combat-aura-summary.js": {
-      "sha256": "cff07261951d04057fc1b186b4b996dec22f0212442c033b84de54df47c18d87",
-      "size": 28443
+      "sha256": "38536a66e5973107af58804867d3b8a57eeed76ba69375e19499823a6f6f6f05",
+      "size": 28308
+    },
+    "ere/chara/isekai-identity.js": {
+      "sha256": "8841e607aa38f1796d17eff4360d07e32d78933bc4d96e0fb390efa687eb61f0",
+      "size": 1522
     },
     "ere/chara/lineage-identity.js": {
       "sha256": "ea5ce86903b8f20ff443cc8d73281748a69e6cdc91f139656457a4330b420bb5",
       "size": 4856
     },
     "ere/chara/look-info.js": {
-      "sha256": "85dbdb8bac62c1949c87873544be9fde6c8cb1163bc277b23ab08892eca6bd5f",
-      "size": 33708
+      "sha256": "5333267a1eb1ad46ab22d3cfc69d710ca1a60b6cc3cf436e8007d13a46a91b01",
+      "size": 34702
     },
     "ere/chara/look.js": {
       "sha256": "ab1a2fb7c5ca22dee1677e2ab031260cefe3aa77b94d9602dcc41fc2a1dbbc8c",
@@ -659,25 +689,33 @@
       "sha256": "eea19f8977e7315cba2c4ac87f0d91fe634091110251075edf72d114a9b096c3",
       "size": 28583
     },
+    "ere/data/equip-progression.js": {
+      "sha256": "3a9bad618c0785a70437827816d59855a336ba323cd52995e6872647a465c6b3",
+      "size": 2835
+    },
     "ere/data/help-topic-catalog.js": {
       "sha256": "87df88adfb99de77b954742192f48f548ce2cc008724e99f9cacb9a921f74e61",
       "size": 27546
     },
     "ere/data/hover-descriptions.js": {
-      "sha256": "6aa95df6e9fea107839471669954310511c9cf4df00871575035a657c4dc78f5",
-      "size": 36882
+      "sha256": "7c4b9dda3c10bce32c2208055c0b5519d4b0fadc53ca72337e7bc5dfb99d88ee",
+      "size": 38653
     },
     "ere/data/isekai-rosters/index.js": {
-      "sha256": "6b6206402ae10a7eccee318200e504da7c55e4836f4ff6969ce6c01460602522",
-      "size": 2186
+      "sha256": "63830afaee602c69fb3ba48623e396d50da059092bfbe896597b08e951df7b65",
+      "size": 2288
     },
     "ere/data/isekai-rosters/pack-01-touhou.js": {
-      "sha256": "928161578462d5d7dc0f935de8e7756f9ce541f22e636f7a1e52462989426759",
-      "size": 98839
+      "sha256": "7d481d5aef0909962569e0e05b69e1aa01e32697406566408bc220b6478539b5",
+      "size": 295303
+    },
+    "ere/data/isekai-rosters/pack-02-blue-archive.js": {
+      "sha256": "7d4ca3e7979a77a6b2aa65ae1441c91cb70f0de79e456c07c373203329e249e7",
+      "size": 99284
     },
     "ere/data/isekai-rosters/schema.js": {
-      "sha256": "33d271882a22b7763e519a9e3184556985f3f9353b101f67524a1659d8498370",
-      "size": 11699
+      "sha256": "d690d0f445e12097ac47c354b8618aef463631c768c7bcfd5ac346a61b850a17",
+      "size": 15133
     },
     "ere/data/menu-sections.js": {
       "sha256": "9fd9132223b59186812b37b858ac1207aa19daeede4a43147e2396cfc6308975",
@@ -748,8 +786,8 @@
       "size": 56447
     },
     "ere/dungeon/combat-skills.js": {
-      "sha256": "dfe43bd00ec0b8df8ec9b56aa63fc4bbbe92b8e2d053d4c2dc15ab37d91bf115",
-      "size": 33627
+      "sha256": "a846a0774de3657c2cb37f8f8475afc57f0f0577528e54a9750b81712382d176",
+      "size": 33389
     },
     "ere/dungeon/dungeon-after.js": {
       "sha256": "1381b0ade6a72798d43716e75c74f036545f864bdcf22572025661a505861d63",
@@ -920,8 +958,8 @@
       "size": 37054
     },
     "ere/event/daily-living-scenes.js": {
-      "sha256": "96e415742549eb49a232fab0de439478dfd046e8f73ef9ef57668e01c9556580",
-      "size": 80874
+      "sha256": "efb02364298f4db05859e3724c8078739478db7f426b9b52e93f23e8e2b34180",
+      "size": 80723
     },
     "ere/event/daily-lulum-castle.js": {
       "sha256": "62d7533a0819875c5efbbfd18069a03692ded87873d683afac69e1c849ab8bc1",
@@ -1836,8 +1874,8 @@
       "size": 24562
     },
     "ere/page/page-chara-wardrobe-equip.js": {
-      "sha256": "1c9d4ed1c508d875021fe29cb2c8f4bbd944ad365007bcc89e50fa23aabc29be",
-      "size": 66661
+      "sha256": "92bc5dbf3cc4b0a5e5d9de8d9e3218d858e9c737fc77a0b9668fe8e146351ff5",
+      "size": 64076
     },
     "ere/page/page-chronicle.js": {
       "sha256": "4559251cd65e8b5053b4becb21833ecbb8bb57e044958f2bc6eaa5ebec39feb6",
@@ -1888,8 +1926,8 @@
       "size": 241395
     },
     "ere/page/page-isekai-roster.js": {
-      "sha256": "d45d13cd42141bd8d297e76a539a05fb6fb9400256815b719cd511e83f2880ce",
-      "size": 12507
+      "sha256": "32e3a47b861745f6848926ccda3017bdd8a37785046d0af906fed3c10a6d5989",
+      "size": 22573
     },
     "ere/page/page-item-shop.js": {
       "sha256": "28436500db4fb340da9d97a4e6790d63ffc92083a402f0cdc54b11963f5d1285",
@@ -1928,8 +1966,8 @@
       "size": 30148
     },
     "ere/page/page-select-target.js": {
-      "sha256": "5a78cb4739e2431a1d2acd6192e4b209f8b2946e7601a99d4d5b7652726aca7e",
-      "size": 15847
+      "sha256": "4ba1389893b186e28aaab8f448374d7dd8cddef3280613cc9b2d606444981aab",
+      "size": 16077
     },
     "ere/page/page-shop-labo.js": {
       "sha256": "35fda9c203e54cd026897413db5d83a596fffb9a9926d823e244e953ebefe8e6",
@@ -1960,8 +1998,8 @@
       "size": 21950
     },
     "ere/page/page-treasury.js": {
-      "sha256": "573272a5f2b9867507827b62b3969574e4c6d97e99b3bbf4a29333c07545a45e",
-      "size": 91162
+      "sha256": "ecef63a58d1bedd3d64703ffa502d1580a5aa96ed4b38974dee90c4b41acce43",
+      "size": 89874
     },
     "ere/page/page-tutorial.js": {
       "sha256": "691d282733698362a842a740bb4f267c96c70f3be329e745e5af2f3d0cb850b0",
@@ -3632,8 +3670,8 @@
       "size": 23655
     },
     "yml/GameBase.yml": {
-      "sha256": "35429a79e1241ac0393a9f0a483b3d453bffc395f7e841660baf40939467e728",
-      "size": 77264
+      "sha256": "b1a6dd719c2757b059c8902d5ddf71cab688ee753ffd44b8ab268daaabe21c54",
+      "size": 77546
     },
     "yml/Global.yml": {
       "sha256": "8c3a6a9cf0e09931b87e6d5e3b2b4104769d129dd16db182fda2135810f87fb0",

@@ -1,14 +1,15 @@
 /**
- * @file 异界勇者（Isekai Roster）多 IP 预设包 Schema 与校验器。
+ * @file 异界勇者（Isekai Roster）多 IP 预设包 Schema 与校验器（v1.3.10 P0 升级版）。
  *
  * 约定：
  *   - 角色不新增 `Chara*.yml`，仅通过 JS 预设写入空闲随机勇者槽位；
- *   - `personality` 严格限定在 17 套通用性格口上白名单（含 1.0.2 新增 385 娇蛮 / 386 三无 / 387 天然 / 388 慵懒）内（禁止专属性格 165/167..171/179）；
+ *   - `personality` 严格限定在 17 套通用性格口上白名单（含 385 娇蛮 / 386 三无 / 387 天然 / 388 慵懒）内（禁止专属性格 165/167..171/179）；
+ *   - 支持各 IP 独立 5 档战力分级（`tier: 1..5`）与 v1.2.0+ 通用战斗关键词预设（`ex_talents: 802..813`）；
  *   - 支持独立门禁 `tools/verify-isekai-rosters.cjs` 对全部预设包做静态表存在性与互斥素质校验。
  */
 'use strict';
 
-/** 17 套通用性格口上白名单（含 1.0.2 新增 385 娇蛮 / 386 三无 / 387 天然 / 388 慵懒）（严禁使用专属性格 165/167..171/179） */
+/** 17 套通用性格口上白名单（含 385 娇蛮 / 386 三无 / 387 天然 / 388 慵懒）（严禁使用专属性格 165/167..171/179） */
 const ALLOWED_PERSONALITIES = Object.freeze([
   160, 161, 162, 163, 164, 166, 172, 173, 174, 175, 176, 177, 178,
   385, 386, 387, 388,
@@ -40,13 +41,34 @@ const PERSONALITY_NAMES = Object.freeze({
   388: '慵懒',
 });
 
+/** v1.2.0+ 12 个通用战斗关键词白名单（EX_TALENT 802..813） */
+const ALLOWED_EX_TALENTS = Object.freeze([
+  802, 803, 804, 805, 806, 807, 808, 809, 810, 811, 812, 813,
+]);
+
+/** 通用战斗关键词中文名称映射 */
+const EX_TALENT_NAMES = Object.freeze({
+  802: '魔攻',
+  803: '坚固',
+  804: '圣盾',
+  805: '2连击',
+  806: '先攻',
+  807: '荆棘',
+  808: '蚀心',
+  809: '破甲',
+  810: '复仇',
+  811: '嗜血',
+  812: '背水',
+  813: '死志',
+});
+
 /**
  * 互斥素质组：
  * - 胸围（109 贫乳 / 110 巨乳 / 114 爆乳 / 116 绝壁 / 119 超乳）
  * - 肤色（244 魔族肌肤 / 253 褐色肌肤 / 255 白皙）
  * - 体型（99 魁梧 / 100 娇小 / 263 小人体型）
- * - 职阶（200..222 含常用与上位职阶）
- * - 性格（160..179）
+ * - 职阶（200..223，不含 213 露露姆专属）
+ * - 性格（160..179 / 385..388）
  */
 const EXCLUSIVE_TALENT_GROUPS = Object.freeze({
   bust: Object.freeze([109, 110, 114, 116, 119]),
@@ -65,6 +87,61 @@ const EXCLUSIVE_TALENT_GROUPS = Object.freeze({
 
 const ALLOWED_SEX = Object.freeze(['female', 'male', 'futa']);
 const ISEKAI_SPAWN_RATES = Object.freeze([0, 15, 30, 50, 100]);
+
+/** 异界勇者默认 5 档战力分级基准（各 IP 包可在 pack.tiers 中覆盖称谓、评述与消耗） */
+const ISEKAI_TIER_CONFIG = Object.freeze({
+  1: Object.freeze({
+    tier: 1,
+    label: '一阶 / 初阵异客',
+    desc: '略胜寻常冒险者一筹的异界来客，适合作为迷宫日常调剂。',
+    lvBonus: 1,
+    statMult: 1.05,
+    hpMult: 1.08,
+    goldCost: 6000,
+    essenceCost: 1,
+  }),
+  2: Object.freeze({
+    tier: 2,
+    label: '二阶 / 历战名手',
+    desc: '身怀绝技、久经战阵的异界好手，战力稳压常规精锐勇者。',
+    lvBonus: 2,
+    statMult: 1.12,
+    hpMult: 1.16,
+    goldCost: 10000,
+    essenceCost: 2,
+  }),
+  3: Object.freeze({
+    tier: 3,
+    label: '三阶 / 破阵主力',
+    desc: '足以独当一面的异界中坚强者，闯入迷宫将带来可观压迫。',
+    lvBonus: 4,
+    statMult: 1.2,
+    hpMult: 1.24,
+    goldCost: 16000,
+    essenceCost: 3,
+  }),
+  4: Object.freeze({
+    tier: 4,
+    label: '四阶 / 霸主统领',
+    desc: '统御一方势力的顶尖强者，举手投足皆带灾厄级威压。',
+    lvBonus: 6,
+    statMult: 1.3,
+    hpMult: 1.34,
+    goldCost: 24000,
+    essenceCost: 4,
+  }),
+  5: Object.freeze({
+    tier: 5,
+    label: '五阶 / 绝巅存在',
+    desc: '立于原世界法则顶端的传说人物，唯有做好迎击恶战的觉悟方可启召。',
+    lvBonus: 8,
+    statMult: 1.42,
+    hpMult: 1.45,
+    goldCost: 35000,
+    essenceCost: 6,
+  }),
+});
+
 const ISEKAI_HOOK_KEYS = Object.freeze([
   'enter',
   'capture',
@@ -85,6 +162,7 @@ const ISEKAI_HOOK_KEY_SET = new Set(ISEKAI_HOOK_KEYS);
 
 const ALLOWED_PERSONALITY_SET = new Set(ALLOWED_PERSONALITIES);
 const FORBIDDEN_PERSONALITY_SET = new Set(FORBIDDEN_PERSONALITIES);
+const ALLOWED_EX_TALENT_SET = new Set(ALLOWED_EX_TALENTS);
 const BUST_SET = new Set(EXCLUSIVE_TALENT_GROUPS.bust);
 const SKIN_SET = new Set(EXCLUSIVE_TALENT_GROUPS.skin);
 const BODY_SET = new Set(EXCLUSIVE_TALENT_GROUPS.body);
@@ -119,6 +197,22 @@ function validate_preset(preset, staticTables = null) {
     errors.push(`key("${preset.key}") 必须以 "<pack>:" 开头`);
   }
 
+  if (preset.race_label !== undefined) {
+    if (typeof preset.race_label !== 'string' || !preset.race_label.trim() || preset.race_label.length > 16) {
+      errors.push('race_label 必须为 1..16 字非空字符串');
+    }
+  }
+  if (preset.job_label !== undefined) {
+    if (typeof preset.job_label !== 'string' || !preset.job_label.trim() || preset.job_label.length > 16) {
+      errors.push('job_label 必须为 1..16 字非空字符串');
+    }
+  }
+  if (preset.tier !== undefined) {
+    if (!Number.isInteger(preset.tier) || preset.tier < 1 || preset.tier > 5) {
+      errors.push(`tier(${preset.tier}) 必须为 1..5 整数`);
+    }
+  }
+
   if (!ALLOWED_PERSONALITY_SET.has(preset.personality)) {
     errors.push(
       `personality(${preset.personality}) 不在 17 套通用性格白名单内` +
@@ -142,6 +236,22 @@ function validate_preset(preset, staticTables = null) {
 
   if (!Array.isArray(preset.talents)) {
     errors.push('talents 必须是数组');
+  }
+
+  if (preset.ex_talents !== undefined) {
+    if (!Array.isArray(preset.ex_talents)) {
+      errors.push('ex_talents 必须是数组');
+    } else {
+      const seenEx = new Set();
+      for (const et of preset.ex_talents) {
+        if (!Number.isInteger(et) || !ALLOWED_EX_TALENT_SET.has(et)) {
+          errors.push(`ex_talents 中的战斗关键词 ID ${et} 不在 802..813 白名单内`);
+        } else if (seenEx.has(et)) {
+          errors.push(`ex_talents 数组存在重复 ID: ${et}`);
+        }
+        seenEx.add(et);
+      }
+    }
   }
 
   const app = preset.appearance;
@@ -333,9 +443,12 @@ module.exports = {
   ALLOWED_PERSONALITIES,
   FORBIDDEN_PERSONALITIES,
   PERSONALITY_NAMES,
+  ALLOWED_EX_TALENTS,
+  EX_TALENT_NAMES,
   EXCLUSIVE_TALENT_GROUPS,
   ALLOWED_SEX,
   ISEKAI_SPAWN_RATES,
+  ISEKAI_TIER_CONFIG,
   ISEKAI_HOOK_KEYS,
   validate_preset,
 };

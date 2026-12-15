@@ -20,10 +20,8 @@ const {
   decode_equip_no,
   equip_database,
 } = require('#/system/equip/equip-lookup');
-const {
-  EQUIP_DATABASE,
-  EQUIP_ARMOR_NAMES,
-} = require('#/data/equip-database');
+const { EQUIP_ARMOR_NAMES } = require('#/data/equip-database');
+const { get_armor_mitigation } = require('#/data/equip-progression');
 const { get_tactical_stance } = require('#/dungeon/battle-hud');
 const { get_homefront_wife_boons } = require('#/chara/chara-category');
 const { log_caught_error } = require('#/utils/safe-catch');
@@ -864,24 +862,16 @@ function apply_armor_and_stance_mitigation(defer, hp_dmg, en_dmg) {
   const armor_code = era.get(`cflag:${defer}:553`) || 0;
   if (armor_code > 0) {
     const dec = decode_equip_no(armor_code);
-    const row = EQUIP_DATABASE[dec.识别号];
     const aname = EQUIP_ARMOR_NAMES[dec.识别号];
-    if (row && aname) {
-      // 防具基础防御力已在 weapon_restore 中计入面板 DEF，此处仅结算温和百分比减伤，不重复扣固定减伤
-      const pct_red = Math.min(
-        22,
-        Math.max(3, Math.floor((100 - (row.防御伤害 || 96)) * 0.7)) + dec.强度,
-      );
+    if (aname) {
+      // 固定防御已计入面板，此处只应用与面板同源的百分比减伤。
+      const { hp: pct_red, en: en_pct_red } = get_armor_mitigation(dec.识别号, dec.强度);
       if (final_hp > 0) {
         final_hp = Math.max(
           1,
           Math.floor((final_hp * (100 - pct_red)) / 100),
         );
       }
-      const en_pct_red = Math.min(
-        24,
-        Math.max(3, Math.floor((100 - (row.气力伤害 || 98)) * 0.7)) + dec.强度,
-      );
       if (final_en > 0) {
         final_en = Math.max(
           1,

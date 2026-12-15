@@ -4,9 +4,9 @@
  *
  * == 挂载点 ==
  *
- * 经 `event/daily-scenes.js` 注册制分发器进 `run_event_newday()` 晨间段尾
- * （晨间三件之后、主线监测之前），每日一次。本模块装载期自注册两场：
- * `register('同屋闲聊', …)` 先、`register('反抗动静', …)` 后。
+ * 本模块装载时向 `event/daily-scenes.js` 注册四场日常：
+ * 午后为同屋闲聊、修罗场与劝降剧场；夜间为反抗动静、寝宫门外争宠。
+ * 各场均参与对应时段的候选调度，不保证触发。
  * 公开入口最外层 try/catch 兜底，日常剧情是增益层，异常绝不上抛。
  *
  * == A3 同屋闲聊（低频重复） ==
@@ -38,7 +38,7 @@
  *     该键已在 yml/PortCFlag.yml 登记（id 23，池接线者预留）；
  *   - 冷却过了再掷 `rand(3) === 0` 才演（低频）；掷空不清冷却，次日再掷；
  *   - 演法：看守来报夜里动静的 2-4 行小场面，收在魔王的一句处置犹豫上；
- *     一次晨间至多演一人。纯演出，不改刻印不改状态。
+ *     一次夜间至多演一人。纯演出，不改刻印不改状态。
  *
  * == 口上口径 ==
  *
@@ -700,7 +700,7 @@ async function render_restless(cid, rand) {
 
 /**
  * A5 反抗者的夜动静：反抗刻印 ≥2 的角色，冷却 5 日、掷中才演，
- * 一次晨间至多一人。纯演出，不改刻印不改状态。公开入口，最外层兜底。
+ * 一次夜间至多一人。纯演出，不改刻印不改状态。公开入口，最外层兜底。
  * @param {(n: number) => number} [rand] 随机源（[0,n) 整数；缺省均匀随机，
  *   测试注入定值序）
  * @returns {Promise<void>}
@@ -1416,8 +1416,8 @@ async function run_family_bond_scene(cid_a, cid_b, rel_info) {
 }
 
 /**
- * 每日晨间自动触发入口（挂载于 daily-scenes.js）：
- * 每 2 日检测一次城内待机阵容，若满足【母女/姐妹同城】、【恶堕前辈劝降新人】或【门外争宠修罗场】则触发一场。
+ * 午后互动候选（挂载于 daily-scenes.js）：逢第 4 的倍数日且至少两人在城待机，
+ * 从符合条件的劝降新人、母女或姐妹同城事件中选一场，当日不重复。
  * @param {(n: number) => number} [rand]
  */
 async function dsc_theater(rand = default_rand) {
@@ -1453,9 +1453,7 @@ async function dsc_theater(rand = default_rand) {
       candidates.push(() => run_senior_persuade_scene(matched_pair[0], matched_pair[1]));
     }
 
-    // 【0.5.9 时段归位】门外争宠修罗场（夜幕降临侍寝翻牌）已正式迁入夜晚结算阶段 dsc_night_rivalry，不在清晨触发
-
-    // 3. 检测【母女/姐妹同城】
+    // 2. 检测【母女/姐妹同城】。门外争宠由夜间的 dsc_night_rivalry 单独处理。
     for (let i = 0; i < pool.length; i += 1) {
       for (let j = i + 1; j < pool.length; j += 1) {
         const kin = detect_kinship(pool[i], pool[j]);
@@ -1667,7 +1665,7 @@ const NIGHT_RIVALRY_LAST_KEY = 'global:dsc_night_rivalry_last';
 
 /**
  * 夜晚结算阶段自动触发：【魔王寝宫门外 · 争宠修罗场】
- * 规则：在城待机已陷落角色 >= 2 人，每周约触发 2~3 次（约 35% 概率，且至少间隔 2 天）。
+ * 规则：至少两名已陷落角色在城待机，至少间隔 4 晚；轮到此候选时有 25% 概率通过抽选。
  * @param {(n: number) => number} [rand]
  */
 async function dsc_night_rivalry(rand = default_rand) {

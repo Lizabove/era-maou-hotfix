@@ -5,7 +5,7 @@
  *   1. 外观皮肤（无数值纯好看）与战斗装备（有数值加攻防）严格分区；
  *   2. 专属衣橱支持主时装（CFLAG:41）与特别配饰（CFLAG:42）无上限永久解锁与 0 G 免费换穿；
  *   3. 装卸武器（550）、防具（553）、戒指（551/552）必调 equip_get 将旧装备退回背包，绝不吞装备；
- *   4. 保留并支持武器/防具/戒指 +1~+10 强化（魔王 LV30 开放，10,000G/级）与武器 9 种附魔前缀；
+ *   4. 武器/防具与双戒按界域和魔王等级分段强化，旧有强化与当前进度分离；
  *   5. 内置【魔界铁匠铺锻造】与【军需官行囊补给 / 俘虏道具收缴】，确保所有新增神兵（353..359）、防具（360..369）与 EX 道具（414..423）均可顺畅获取与装配；
  *   6. 全按钮接入 hover-descriptions.js 的 item_help / ring_help 详细悬停说明。
  */
@@ -47,9 +47,17 @@ const {
   equip_get,
 } = require('#/system/equip/equip-lookup');
 const { usable_equipment } = require('#/system/equip/equip-usable');
+const { equip_powerup } = require('#/system/equip/equip-check');
 const { weapon_restore } = require('#/system/equip/weapon-restore');
 const { ITEM_FIRST_SLOT, ITEM_SLOT_COUNT, return_bag_items } = require('#/system/ex-bag-storage');
 const { EQUIP_DATABASE, EQUIP_ENCHANT, EQUIP_PREFIX_NAMES } = require('#/data/equip-database');
+const {
+  HIGH_EQUIP_REQ_LV,
+  MAX_WEAPON_ARMOR_LV,
+  MAX_RING_LV,
+  high_equip_prices,
+  get_armor_mitigation,
+} = require('#/data/equip-progression');
 const { get_cloth_flavor, get_cloth_look_by_id } = require('#/data/cloth-flavor');
 const { item_help, ring_help } = require('#/utils/hover-help');
 const { tailor_core } = require('#/page/page-tailor');
@@ -70,43 +78,33 @@ const SLOT_SAVED_WEAPON_LV = 9461;
 const SLOT_SAVED_ARMOR_LV = 9462;
 const SLOT_SAVED_RING_A_LV = 9463;
 const SLOT_SAVED_RING_B_LV = 9464;
-const MAX_WEAPON_ARMOR_LV = 15;
-const MAX_RING_LV = 10;
 const clamp_equip_lv = (lv, max) =>
   Math.max(0, Math.min(max, Math.floor(Number(lv) || 0)));
 
-/**
- * 铁匠铺武器/防具强化上限（挂钩界域征服进度）：
- *   - 开局上限 +5
- *   - 征服人间界（flag:82 !== 0）开到 +10
- *   - 征服精灵界（flag:87 >= 1）开到 +15
- *   - 征服龙脉界（flag:89 >= 1）开放终极强化上限（沿用原上限 MAX_WEAPON_ARMOR_LV）
- * @returns {number}
- */
-function get_forge_enhance_cap() {
-  if ((era.get('flag:89') || 0) >= 1) return MAX_WEAPON_ARMOR_LV;
-  if ((era.get('flag:87') || 0) >= 1) return 15;
-  if ((era.get('flag:82') || 0) !== 0) return 10;
-  return 5;
+// 只限制继续强化。高等级不能跳过界域，戒指跳过不增加上限的档位。
+const FORGE_STAGES = [
+  { gear: 5, ring: 5 },
+  { gear: 10, ring: 10, flag: 82, hint: '征服人间界' },
+  { gear: 15, ring: 10, flag: 87, hint: '征服精灵界' },
+  { gear: 20, ring: 15, flag: 89, hint: '征服龙脉界' },
+  { gear: 25, ring: 15, flag: 89, level: 150 },
+  { gear: 35, ring: 20, flag: 89, level: 250 },
+  { gear: 45, ring: 25, flag: 89, level: 350 },
+  { gear: MAX_WEAPON_ARMOR_LV, ring: MAX_RING_LV, flag: 89, level: 450 },
+];
+
+function get_forge_enhance_cap(is_ring = false) {
+  const lv = era.get('cflag:0:9') || 1;
+  const key = is_ring ? 'ring' : 'gear';
+  for (let i = FORGE_STAGES.length - 1; i > 0; i--) {
+    const stage = FORGE_STAGES[i];
+    if (lv < (stage.level || 1)) continue;
+    const progress = era.get(`flag:${stage.flag}`) || 0;
+    if (stage.flag === 82 ? progress !== 0 : progress >= 1) return stage[key];
+  }
+  return FORGE_STAGES[0][key];
 }
 
-/**
- * 获取当前铁匠铺强化上限与下一界域解锁提示。
- * @returns {{ cap: number, is_ultimate: boolean, next_hint: string }}
- */
-function get_forge_enhance_cap_info() {
-  const cap = get_forge_enhance_cap();
-  if ((era.get('flag:89') || 0) >= 1) {
-    return { cap, is_ultimate: true, next_hint: '已开放终极强化上限' };
-  }
-  if ((era.get('flag:87') || 0) >= 1) {
-    return { cap, is_ultimate: false, next_hint: '征服龙脉界后开放终极强化上限' };
-  }
-  if ((era.get('flag:82') || 0) !== 0) {
-    return { cap, is_ultimate: false, next_hint: '征服精灵界后解锁 +15' };
-  }
-  return { cap, is_ultimate: false, next_hint: '征服人间界后解锁 +10' };
-}
 function get_enhance_unit() {
   return require('#/chara/maou-sovereign-talent').has_maou_talent('4B')
     ? 8000
@@ -125,15 +123,42 @@ function has_dragon_forge_discount() {
   return has_discount;
 }
 
-function apply_dragon_forge_discount(cost) {
-  const base = Math.floor(cost);
-  return has_dragon_forge_discount() ? Math.floor(base * 0.5) : base;
+// v1.1.1 的分阶定价：按强化前的槽位等级取费率。展示与扣款共用当次报价。
+const GEAR_RATES = [[45, 80], [35, 35], [25, 15], [15, 6], [10, 2.5], [0, 1]];
+const RING_RATES = [[25, 50], [20, 20], [15, 8], [10, 3], [0, 1]];
+
+function get_enhance_offer(current, is_ring = false) {
+  const cap = get_forge_enhance_cap(is_ring);
+  const key = is_ring ? 'ring' : 'gear';
+  const next = FORGE_STAGES.find((stage) => stage[key] > cap);
+  const unlock = next && (next.hint || `魔王达到 Lv.${next.level}`);
+  const hint = next ? `${unlock}后解锁 +${next[key]}` : '已开放最高档';
+  const required = !is_ring && current >= 10 ? 60 : ENHANCE_LEVEL;
+  const rates = is_ring ? RING_RATES : GEAR_RATES;
+  const [, multiplier] = rates.find(([start]) => current >= start);
+  const discount = has_dragon_forge_discount();
+  const cost = Math.floor(get_enhance_unit() * multiplier * (discount ? 0.5 : 1));
+  const allowed = current < cap && (era.get('cflag:0:9') || 1) >= required;
+  return { current, cap, hint, required, cost, discount, allowed };
+}
+
+function enhance_control(offer, benefit) {
+  const { current, cap, hint, required, cost, discount, allowed } = offer;
+  if (current >= cap) {
+    const retained = current > cap ? `，已保留 +${current}` : '';
+    return { content: `当前上限 +${cap}${retained}｜${hint}`, config: { color: '#ffcc66' } };
+  }
+  return [
+    991,
+    `强化 +${current}➔+${current + 1} / ${cost}G${discount ? '（龙火半价）' : ''}${allowed ? '' : ` 需Lv.${required}`}`,
+    { disabled: !allowed, title: `${benefit}。当前上限 +${cap}，${hint}。需要魔王 Lv.${required}。` },
+  ];
 }
 
 const UNIQUE_WEAPON_IDS = [376];
 const UNIQUE_ARMOR_IDS = [386];
 
-/** 武器铁匠铺锻造定价表（340..359、370..375） */
+/** 武器铁匠铺锻造定价表（含 610..623） */
 const WEAPON_FORGE_PRICES = {
   340: 800,
   341: 800,
@@ -160,9 +185,10 @@ const WEAPON_FORGE_PRICES = {
   373: 11500,
   374: 17500,
   375: 26000,
+  ...high_equip_prices(0),
 };
 
-/** 武器铁匠铺锻造所需魔王最低等级（353..359 / 370..375 高阶神兵需魔王 Lv.25~55+，防止前期直接买神装） */
+/** 普通武器最低等级，高阶档位见 HIGH_EQUIP_REQ_LV。 */
 const WEAPON_FORGE_REQ_LV = {
   353: 35,
   354: 45,
@@ -179,7 +205,7 @@ const WEAPON_FORGE_REQ_LV = {
   375: 55,
 };
 
-/** 防具铁匠铺锻造定价表（360..369、380..385） */
+/** 防具铁匠铺锻造定价表（含 630..641） */
 const ARMOR_FORGE_PRICES = {
   360: 1200,
   361: 2500,
@@ -197,6 +223,7 @@ const ARMOR_FORGE_PRICES = {
   383: 15000,
   384: 21000,
   385: 34000,
+  ...high_equip_prices(2),
 };
 
 /** 防具铁匠铺锻造所需魔王最低等级 */
@@ -219,7 +246,7 @@ const ARMOR_FORGE_REQ_LV = {
   385: 68,
 };
 
-/** 秘宝行正面魔导戒指直购定价表（12 种纯正面戒指） */
+/** 秘宝行正面魔导戒指直购定价表（含 323..332） */
 const RING_SHOP_PRICES = {
   307: 4000, // 怪力戒指（攻击+）
   308: 4000, // 强韧戒指（防御+）
@@ -233,6 +260,7 @@ const RING_SHOP_PRICES = {
   303: 16000, // 加速戒指（速度先手）
   310: 22000, // 成长戒指（额外经验）
   309: 28000, // 支配戒指（收服魔物/深渊惑控共鸣）
+  ...high_equip_prices(1),
 };
 
 /** 秘宝行正面魔导戒指直购所需魔王最低等级 */
@@ -249,6 +277,13 @@ const RING_SHOP_REQ_LV = {
   303: 25,
   310: 35,
   309: 45,
+};
+
+const EQUIP_REQ_LV = {
+  ...WEAPON_FORGE_REQ_LV,
+  ...ARMOR_FORGE_REQ_LV,
+  ...RING_SHOP_REQ_LV,
+  ...HIGH_EQUIP_REQ_LV,
 };
 
 /** EX 战斗消耗品军需官补给定价表（400..423） */
@@ -280,11 +315,6 @@ const EX_SUPPLY_PRICES = {
 };
 
 /**
- * 安全退回旧装备（武器/防具/戒指）：
- *   - 武器槽若只是缺省 40 号白板剑（无强化无前缀）则不刷库存，避免无限白嫖白板剑；
- *   - 其余有效装备一律调 equip_get 退回 item:(300+识别号)。
- */
-/**
  * 修复初始空手角色（如 31 琼 / 32 普林希斯 / 33 嘉德 / 35 菲娅 / 37 露露姆，预设 CFLAG:550 = -1）
  * 在衣橱装武时因 decode_equip_no(-1) 算出 -101000+id 负值导致吞武器且无法装备的缺陷。
  */
@@ -302,7 +332,7 @@ function normalize_weapon_slot(cid) {
 
 /**
  * 清洗并自愈角色战斗装备编码与独立强化记忆槽：
- *   1. 将武器（550）/防具（553）强化强度钳制在 0..15，戒指（551/552）钳制在 0..10；
+ *   1. 仅按存档硬上限 +50 / +30 校验，不按当前界域或魔王等级下调既有强化；
  *   2. 修复旧版 cflag:9381..9384 撞车导致的百位溢出附魔前缀（防具/戒指强制无前缀，武器校验合法前缀）；
  *   3. 仅对非魔王角色（cid > 0）迁移旧记忆槽 9382..9384 到 9462..9464（严禁触碰魔王 cid=0 的远征掩码）。
  */
@@ -362,7 +392,8 @@ function sanitize_equip_slots(cid) {
 
 function return_old_equip(stored, is_weapon = false) {
   if (!stored || stored <= 0) return;
-  if (is_weapon && stored === 40) return;
+  // 卸下后的默认槽仍带强化和前缀，不能因此在再次换装时凭空多退一件。
+  if (is_weapon && decode_equip_no(stored).识别号 === 40) return;
   equip_get({ 存储编号: stored });
 }
 
@@ -485,6 +516,7 @@ async function chara_wardrobe_equip_menu(cid) {
     const w_stored = era.get(`cflag:${cid}:550`) || 0;
     const w_rec = { 存储编号: w_stored > 0 ? w_stored : 40 };
     equip_database(w_rec);
+    equip_powerup(w_rec, cid);
     era.print([
       { content: ' 　武装武器：' },
       ...equip_weapon_spans(w_rec),
@@ -548,13 +580,13 @@ async function chara_wardrobe_equip_menu(cid) {
     era.print(` 　随身行囊：${ex_items.join('　')}`);
 
     era.printButton('更换 / 锻造 / 强化武装武器', 11, {
-      title: '从库存更换趁手武器（旧武器自动退回背包）、在铁匠铺锻造 340~359 / 370~375 神兵，或进行 +1~+10 强化与附魔前缀铭刻。',
+      title: '换装保留槽位强化和前缀。界域与魔王等级逐步开放至 +50，每级提升独立伤害倍率 5 个百分点，不增加面板攻击。',
     });
     era.printButton('更换 / 锻造 / 强化战斗防具（战甲/法袍）', 12, {
-      title: '装备或锻造 360~369 / 380~385 战斗防具（旧防具自动退回背包），直接为角色附加面板防御力（DEF）与受击减伤。',
+      title: '换装保留槽位强化。每级增加 3 点防御，最高 +50；高阶防具按装备档位逐步提升体力与气力减伤。',
     });
     era.printButton('更换 / 强化饰品戒指（槽位 A / B）', 13, {
-      title: '更换或强化两枚魔法戒指（300~322，旧戒指自动退回背包），激活攻击、防御、速度、再生、支配等被动效果。',
+      title: '可从库存换装或在秘宝行直购。两槽独立保留强化，界域与魔王等级逐步开放至 +30。',
     });
     era.printButton('随身 EX 战斗行囊管理（配装 / 军需补给 / 收缴俘虏道具）', 14, {
       title: '管理角色随身 5 格战斗道具（400~423），支持一键收缴城内俘虏战利品入库，或向军需官直购高等治疗药水，高等复原术卷轴等补给。',
@@ -762,22 +794,13 @@ async function open_weapon_picker(cid) {
   for (;;) {
     await change_screen();
     const raw_stored = normalize_weapon_slot(cid);
-    const cur_stored = raw_stored > 0 ? raw_stored : 40;
-    const raw_dec =
-      raw_stored > 0
-        ? decode_equip_no(raw_stored)
-        : {
-            识别号: 40,
-            强度: era.get(`cflag:${cid}:${SLOT_SAVED_WEAPON_LV}`) || 0,
-            前缀: 0,
-          };
-    const cur_dec = {
-      识别号: raw_dec.识别号,
-      强度: clamp_equip_lv(raw_dec.强度, MAX_WEAPON_ARMOR_LV),
-      前缀: raw_dec.前缀,
-    };
+    const cur_stored = raw_stored > 0
+      ? raw_stored
+      : encode_equip_no(40, clamp_equip_lv(era.get(`cflag:${cid}:${SLOT_SAVED_WEAPON_LV}`), MAX_WEAPON_ARMOR_LV));
+    const cur_dec = decode_equip_no(cur_stored);
     const cur_rec = { 存储编号: cur_stored };
     equip_database(cur_rec);
+    equip_powerup(cur_rec, cid);
     const maou_lv = era.get('cflag:0:9') || 1;
 
     era.print(`□ 【${chara_callname(cid)}】武装武器管理与魔界铁匠铺`);
@@ -806,7 +829,7 @@ async function open_weapon_picker(cid) {
       if (count > 0) {
         const w_name = era.get(`itemname:${id}`) || `武器 ${id}`;
         const can_use = usable_equipment(cid, id - 300) === 1;
-        const req_lv = WEAPON_FORGE_REQ_LV[id] || 1;
+        const req_lv = EQUIP_REQ_LV[id] || 1;
         const chara_lv = era.get(`cflag:${cid}:9`) || 1;
         const lv_ok = Math.max(maou_lv, chara_lv) >= req_lv;
         const base_tip = clean_equip_parens(
@@ -832,60 +855,22 @@ async function open_weapon_picker(cid) {
     }
 
     era.drawLine();
-    const weapon_dragon_disc = has_dragon_forge_discount();
-    const weapon_dragon_tag = weapon_dragon_disc ? ' [龙火神匠 −50%]' : '';
-    const weapon_cap_info = get_forge_enhance_cap_info();
-    const weapon_cap = weapon_cap_info.cap;
-    era.print([
-      {
-        content: ` ── 【2. 武器强化与附魔前缀铭刻（当前界域上限 +${weapon_cap}）${weapon_dragon_tag}】 ──`,
-        color: '#ffdd88',
-      },
-    ]);
-    if (maou_lv < ENHANCE_LEVEL) {
-      era.print([
-        {
-          content: ` 　[---] 武器强化与附魔需魔王达到 LV.${ENHANCE_LEVEL} 解锁，当前魔王 LV.${maou_lv}`,
-          color: '#777777',
-        },
-      ]);
-    } else {
-      const enh_row = [];
-      if (cur_dec.强度 < weapon_cap) {
-        const is_mythic = cur_dec.强度 >= 10;
-        const raw_enh_cost = is_mythic ? Math.floor(get_enhance_unit() * 2.5) : get_enhance_unit();
-        const enh_cost = weapon_dragon_disc ? Math.floor(raw_enh_cost * 0.5) : raw_enh_cost;
-        const req_m_lv = is_mythic ? 60 : ENHANCE_LEVEL;
-        const can_enh = maou_lv >= req_m_lv;
-        enh_row.push([
-          991,
-          `${is_mythic ? '神工突破 ' : ''}强化 +${cur_dec.强度}➔+${cur_dec.强度 + 1} / ${enh_cost}G${weapon_dragon_tag}`,
-          {
-            disabled: !can_enh,
-            title: `将当前武器的强化等级 +1（当前界域上限 +${weapon_cap}；${weapon_cap_info.next_hint}），+11~+15 神工突破需魔王 LV.60+，每级额外提供 +5% 伤害强化。`,
-          },
-        ]);
-      } else if (weapon_cap_info.is_ultimate && cur_dec.强度 >= MAX_WEAPON_ARMOR_LV) {
-        enh_row.push({
-          content: ` 　★ 当前武器强化已达神工终极上限 +${MAX_WEAPON_ARMOR_LV}`,
-          config: { color: '#66ff99' },
-        });
-      } else {
-        enh_row.push({
-          content: ` 　[已达当前界域强化上限 +${weapon_cap}｜${weapon_cap_info.next_hint}]`,
-          config: { color: '#ffcc66' },
-        });
-      }
-      enh_row.push([
+    const offer = get_enhance_offer(cur_dec.强度);
+    era.print([{
+      content: ` ── 【2. 武器强化与附魔前缀铭刻（当前上限 +${offer.cap}）】 ──`,
+      color: '#ffdd88',
+    }]);
+    print_button_grid([
+      enhance_control(offer, '每级提高独立伤害倍率 5 个百分点，不增加面板攻击'),
+      [
         992,
-        `附魔前缀：${EQUIP_PREFIX_NAMES[cur_dec.前缀] || '无'} / 免费切换${weapon_dragon_tag}`,
+        `附魔前缀：${EQUIP_PREFIX_NAMES[cur_dec.前缀] || '无'} / 免费切换`,
         {
-          title: '为当前武器铭刻巨型、剧毒、致命、强击、烈火、寒冰、雷霆、魔导、暗黑等附魔前缀，附加元素与伤害特性。',
+          disabled: maou_lv < ENHANCE_LEVEL,
+          title: `魔王达到 Lv.${ENHANCE_LEVEL} 后可免费更换前缀，保留当前强化。`,
         },
-      ]);
-      print_button_grid(enh_row, 2);
-    }
-
+      ],
+    ], 2);
     era.drawLine();
     era.print([{ content: ' ── 【3. 魔界铁匠铺 / 锻造新神兵并立即装备】悬停查看伤/连/破防 ──', color: '#88ddff' }]);
     const forge_grid = Object.entries(WEAPON_FORGE_PRICES).map(([id_str, price]) => {
@@ -894,7 +879,7 @@ async function open_weapon_picker(cid) {
       const eq_id = id - 300;
       const d = EQUIP_DATABASE[eq_id] || {};
       const can_use = usable_equipment(cid, eq_id) === 1;
-      const req_lv = WEAPON_FORGE_REQ_LV[id] || 1;
+      const req_lv = EQUIP_REQ_LV[id] || 1;
       const lv_ok = maou_lv >= req_lv;
       const stat_str = `伤害强化 ${d.伤害强化}% / 连击率 ${d.连击率}% / 破防 ${d.防御伤害}%`;
       const base_tip = clean_equip_parens(
@@ -920,7 +905,7 @@ async function open_weapon_picker(cid) {
           990,
           '卸下当前武器 / 退回背包',
           {
-            title: '将当前装备的武器卸下存入背包，角色恢复默认无强化短剑。',
+            title: '将当前装备退回背包，换回默认短剑，保留本槽的强化和前缀。',
           },
         ],
         [
@@ -950,20 +935,19 @@ async function open_weapon_picker(cid) {
       return;
     }
 
-    if (sel === 991 && maou_lv >= (cur_dec.强度 >= 10 ? 60 : ENHANCE_LEVEL) && cur_dec.强度 < weapon_cap) {
-      const _raw_enh_c = cur_dec.强度 >= 10 ? Math.floor(get_enhance_unit() * 2.5) : get_enhance_unit();
-      const _enh_c = apply_dragon_forge_discount(_raw_enh_c);
-      if (era_flag.money < _enh_c) {
-        await era.printAndWait(`持有资金不足 ${_enh_c} G，无法强化！`);
+    if (sel === 991 && offer.allowed) {
+      if (era_flag.money < offer.cost) {
+        await era.printAndWait(`持有资金不足 ${offer.cost} G，无法强化！`);
         continue;
       }
-      era_flag.money -= _enh_c;
-      era_exflag.legit_money -= _enh_c;
+      era_flag.money -= offer.cost;
+      era_exflag.legit_money -= offer.cost;
       const next_stored = encode_equip_no(cur_dec.识别号, cur_dec.强度 + 1, cur_dec.前缀);
       chara(cid).chara.武装 = next_stored;
       weapon_restore(cid);
       const next_rec = { 存储编号: next_stored };
       equip_database(next_rec);
+      equip_powerup(next_rec, cid);
       await era.printAndWait(
         `★ 武器强化成功！当前强化等级提升至 +${cur_dec.强度 + 1}（伤害强化 ${cur_rec.伤害强化}% ➔ ${next_rec.伤害强化}%，实战伤害倍率直接生效，不改动面板基础攻击力）！`,
       );
@@ -995,7 +979,7 @@ async function open_weapon_picker(cid) {
     if (sel >= 1000 && Object.prototype.hasOwnProperty.call(WEAPON_FORGE_PRICES, sel - 1000)) {
       const item_id = sel - 1000;
       const price = WEAPON_FORGE_PRICES[item_id];
-      const req_lv = WEAPON_FORGE_REQ_LV[item_id] || 1;
+      const req_lv = EQUIP_REQ_LV[item_id] || 1;
       if (!price || maou_lv < req_lv) continue;
       if (era_flag.money < price) {
         await era.printAndWait(`持有资金不足 ${price} G，无法锻造【${era.get(`itemname:${item_id}`)}】！`);
@@ -1042,8 +1026,7 @@ async function open_prefix_picker(cid, slot) {
   };
 
   await change_screen();
-  const prefix_dragon_tag = has_dragon_forge_discount() ? ' [龙火神匠 −50%]' : '';
-  era.print(`□ 选择武器附魔前缀${prefix_dragon_tag} / 悬停查看效果`);
+  era.print('□ 选择武器附魔前缀 / 免费切换，悬停查看效果');
   era.drawLine();
   const prefix_grid = [];
   for (let p = 0; p <= 9; p += 1) {
@@ -1085,13 +1068,12 @@ async function open_armor_picker(cid) {
     if (cur_stored > 0) {
       const a_rec = { 存储编号: cur_stored };
       equip_database(a_rec);
-      const def_base =
-        (EQUIP_DATABASE[a_rec.识别号] && EQUIP_DATABASE[a_rec.识别号].防御力) ||
-        (a_rec.识别号 - 59) * 10;
+      const def_base = a_rec.防御力 || (a_rec.识别号 - 59) * 4;
+      const mit = get_armor_mitigation(a_rec.识别号, cur_dec.强度);
       era.print([
         { content: ' 当前穿戴防具：' },
         ...equip_armor_spans(a_rec),
-        { content: ` / DEF +${def_base + cur_dec.强度 * 3}` },
+        { content: ` / DEF +${def_base + cur_dec.强度 * 3} / 体力减伤 ${mit.hp}% / 气力减伤 ${mit.en}%` },
       ]);
     } else {
       era.print(' 当前穿戴防具：无');
@@ -1111,7 +1093,7 @@ async function open_armor_picker(cid) {
       if (count > 0) {
         const a_name = era.get(`itemname:${id}`) || `防具 ${id}`;
         const d = EQUIP_DATABASE[id - 300] || {};
-        const req_lv = ARMOR_FORGE_REQ_LV[id] || 1;
+        const req_lv = EQUIP_REQ_LV[id] || 1;
         const chara_lv = era.get(`cflag:${cid}:9`) || 1;
         const lv_ok = Math.max(maou_lv, chara_lv) >= req_lv;
         const base_tip = clean_equip_parens(
@@ -1136,53 +1118,20 @@ async function open_armor_picker(cid) {
       print_button_grid(held_armors, 2);
     }
 
-    const armor_cap_info = get_forge_enhance_cap_info();
-    const armor_cap = armor_cap_info.cap;
+    const offer = get_enhance_offer(cur_dec.强度);
     if (cur_stored > 0) {
       era.drawLine();
-      if (maou_lv >= ENHANCE_LEVEL && cur_dec.强度 < armor_cap) {
-        const is_mythic = cur_dec.强度 >= 10;
-        const armor_dragon_disc = has_dragon_forge_discount();
-        const armor_dragon_tag = armor_dragon_disc ? ' [龙火神匠 −50%]' : '';
-        const raw_enh_cost = is_mythic ? Math.floor(get_enhance_unit() * 2.5) : get_enhance_unit();
-        const enh_cost = armor_dragon_disc ? Math.floor(raw_enh_cost * 0.5) : raw_enh_cost;
-        const req_m_lv = is_mythic ? 60 : ENHANCE_LEVEL;
-        const can_enh = maou_lv >= req_m_lv;
-        era.printButton(
-          `${is_mythic ? '神工突破 ' : ''}强化当前防具 +${cur_dec.强度}➔+${cur_dec.强度 + 1} / DEF+3 / ${enh_cost}G${armor_dragon_tag}`,
-          991,
-          {
-            disabled: !can_enh,
-            title: `将当前防具强化等级 +1（当前界域上限 +${armor_cap}；${armor_cap_info.next_hint}），+11~+15 神工突破需魔王 LV.60+，每级额外增加 3 点防御力。`,
-          },
-        );
-      } else if (maou_lv >= ENHANCE_LEVEL && cur_dec.强度 >= armor_cap) {
-        era.print([
-          {
-            content:
-              armor_cap_info.is_ultimate && cur_dec.强度 >= MAX_WEAPON_ARMOR_LV
-                ? ` 　★ 当前防具强化已达神工终极上限 +${MAX_WEAPON_ARMOR_LV}`
-                : ` 　[已达当前界域强化上限 +${armor_cap}｜${armor_cap_info.next_hint}]`,
-            color:
-              armor_cap_info.is_ultimate && cur_dec.强度 >= MAX_WEAPON_ARMOR_LV
-                ? '#66ff99'
-                : '#ffcc66',
-          },
-        ]);
-      } else if (maou_lv < ENHANCE_LEVEL) {
-        era.print([
-          { content: ` 　[---] 防具强化需魔王达到 LV.${ENHANCE_LEVEL} 解锁`, color: '#777777' },
-        ]);
-      }
+      const next = get_armor_mitigation(cur_dec.识别号, cur_dec.强度 + 1);
+      const benefit = `防御力 +3，强化后体力减伤 ${next.hp}%、气力减伤 ${next.en}%`;
+      print_button_grid([enhance_control(offer, benefit)], 1);
     }
-
     era.drawLine();
     era.print([{ content: ' ── 【2. 魔界铁匠铺 / 锻造战斗防具】悬停查看防御力与特效 ──', color: '#88ddff' }]);
     const armor_forge_grid = Object.entries(ARMOR_FORGE_PRICES).map(([id_str, price]) => {
       const id = Number(id_str);
       const a_name = era.get(`itemname:${id}`) || `防具 ${id}`;
       const d = EQUIP_DATABASE[id - 300] || {};
-      const req_lv = ARMOR_FORGE_REQ_LV[id] || 1;
+      const req_lv = EQUIP_REQ_LV[id] || 1;
       const lv_ok = maou_lv >= req_lv;
       const stat_str = `DEF +${d.防御力 || 6}${d.气力回复 ? ` / 气力回复+${d.气力回复}` : ''}`;
       const base_tip = clean_equip_parens(
@@ -1233,15 +1182,13 @@ async function open_armor_picker(cid) {
       await era.printAndWait('已卸下当前防具并退回魔王城背包（防具槽强化等级已为您保留）！');
       return;
     }
-    if (sel === 991 && cur_stored > 0 && maou_lv >= (cur_dec.强度 >= 10 ? 60 : ENHANCE_LEVEL) && cur_dec.强度 < armor_cap) {
-      const _raw_enh_c = cur_dec.强度 >= 10 ? Math.floor(get_enhance_unit() * 2.5) : get_enhance_unit();
-      const _enh_c = apply_dragon_forge_discount(_raw_enh_c);
-      if (era_flag.money < _enh_c) {
-        await era.printAndWait(`持有资金不足 ${_enh_c} G！`);
+    if (sel === 991 && cur_stored > 0 && offer.allowed) {
+      if (era_flag.money < offer.cost) {
+        await era.printAndWait(`持有资金不足 ${offer.cost} G，无法强化！`);
         continue;
       }
-      era_flag.money -= _enh_c;
-      era_exflag.legit_money -= _enh_c;
+      era_flag.money -= offer.cost;
+      era_exflag.legit_money -= offer.cost;
       const next_stored = encode_equip_no(cur_dec.识别号, cur_dec.强度 + 1, cur_dec.前缀);
       era.set(`cflag:${cid}:553`, next_stored);
       era.set('cflag:0:9386', 1);
@@ -1274,7 +1221,7 @@ async function open_armor_picker(cid) {
     if (sel >= 1000 && Object.prototype.hasOwnProperty.call(ARMOR_FORGE_PRICES, sel - 1000)) {
       const item_id = sel - 1000;
       const price = ARMOR_FORGE_PRICES[item_id];
-      const req_lv = ARMOR_FORGE_REQ_LV[item_id] || 1;
+      const req_lv = EQUIP_REQ_LV[item_id] || 1;
       if (!price || maou_lv < req_lv) continue;
       if (era_flag.money < price) {
         await era.printAndWait(`持有资金不足 ${price} G，无法锻造【${era.get(`itemname:${item_id}`)}】！`);
@@ -1384,15 +1331,23 @@ async function pick_single_ring(cid, slot) {
     era.drawLine();
     era.print([{ content: ' ── 【1. 背包库存戒指 / 点击立即佩戴】 ──', color: '#ffdd88' }]);
     const ring_grid = [];
-    for (let id = 300; id <= 322; id += 1) {
+    const wearer_lv = Math.max(maou_lv, era.get(`cflag:${cid}:9`) || 1);
+    for (let id = 300; id <= 332; id += 1) {
       const count = era.get(`item:${id}`) || 0;
       if (count > 0) {
         const r_name = era.get(`itemname:${id}`) || `戒指 ${id}`;
         const r_tip = clean_equip_parens(ring_help(id) || item_help(id) || '');
+        const req_lv = HIGH_EQUIP_REQ_LV[id] || 1;
+        const lv_ok = wearer_lv >= req_lv;
         ring_grid.push([
           id,
-          `${r_name} ×${count}`,
-          { title: `${r_name} / 持有 ${count}${r_tip ? `｜${r_tip}` : ''}` },
+          `${r_name} ×${count}${lv_ok ? '' : ` 需LV.${req_lv}`}`,
+          {
+            disabled: !lv_ok,
+            title: lv_ok
+              ? `${r_name} / 持有 ${count}${r_tip ? `｜${r_tip}` : ''}`
+              : `需魔王或穿戴角色达到 LV.${req_lv}。`,
+          },
         ]);
       }
     }
@@ -1406,7 +1361,7 @@ async function pick_single_ring(cid, slot) {
     const ring_shop_grid = Object.entries(RING_SHOP_PRICES).map(([id_str, price]) => {
       const id = Number(id_str);
       const r_name = era.get(`itemname:${id}`) || `戒指 ${id}`;
-      const req_lv = RING_SHOP_REQ_LV[id] || 1;
+      const req_lv = EQUIP_REQ_LV[id] || 1;
       const lv_ok = maou_lv >= req_lv;
       const r_tip = clean_equip_parens(ring_help(id) || item_help(id) || '');
       return [
@@ -1423,15 +1378,9 @@ async function pick_single_ring(cid, slot) {
     print_button_grid(ring_shop_grid, 2);
     era.drawLine();
     const s_ring_footer = [];
-    if (cur_stored > 0 && maou_lv >= ENHANCE_LEVEL && cur_dec.强度 < 10) {
-      const ring_enh_cost = get_enhance_unit();
-      s_ring_footer.push([
-        991,
-        `强化当前戒指 +${cur_dec.强度}➔+${cur_dec.强度 + 1} / ${ring_enh_cost}G`,
-        { title: '将该槽位戒指的强度 +1，最高 +10。' },
-      ]);
-    }
+    const offer = get_enhance_offer(cur_dec.强度, true);
     if (cur_stored > 0) {
+      s_ring_footer.push(enhance_control(offer, '仅强化当前戒指槽，换装不重置'));
       s_ring_footer.push([
         990,
         '取下当前槽位戒指 / 退回背包',
@@ -1458,21 +1407,20 @@ async function pick_single_ring(cid, slot) {
       await era.printAndWait('已取下戒指并退回背包！');
       return;
     }
-    if (sel === 991 && cur_stored > 0 && maou_lv >= ENHANCE_LEVEL && cur_dec.强度 < 10) {
-      const _enh_c = get_enhance_unit();
-      if (era_flag.money < _enh_c) {
-        await era.printAndWait(`持有资金不足 ${_enh_c} G！`);
+    if (sel === 991 && cur_stored > 0 && offer.allowed) {
+      if (era_flag.money < offer.cost) {
+        await era.printAndWait(`持有资金不足 ${offer.cost} G！`);
         continue;
       }
-      era_flag.money -= _enh_c;
-      era_exflag.legit_money -= _enh_c;
+      era_flag.money -= offer.cost;
+      era_exflag.legit_money -= offer.cost;
       const next_stored = encode_equip_no(cur_dec.识别号, cur_dec.强度 + 1, 0);
       era.set(`cflag:${cid}:${slot}`, next_stored);
       weapon_restore(cid);
       await era.printAndWait(`★ 戒指强化成功！当前强度 +${cur_dec.强度 + 1}！`);
       continue;
     }
-    if (ring_grid.some(([id]) => id === sel)) {
+    if (ring_grid.some(([id, , config]) => id === sel && !config.disabled)) {
       if (
         cur_stored > 0 &&
         cur_dec.识别号 > 0 &&
@@ -1511,7 +1459,7 @@ async function pick_single_ring(cid, slot) {
     if (sel >= 1000 && Object.prototype.hasOwnProperty.call(RING_SHOP_PRICES, sel - 1000)) {
       const item_id = sel - 1000;
       const price = RING_SHOP_PRICES[item_id];
-      const req_lv = RING_SHOP_REQ_LV[item_id] || 1;
+      const req_lv = EQUIP_REQ_LV[item_id] || 1;
       if (!price || maou_lv < req_lv) continue;
       const r_name = era.get(`itemname:${item_id}`) || `戒指 ${item_id}`;
       if (era_flag.money < price) {

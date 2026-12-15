@@ -3,7 +3,7 @@
  *
  * 解决痛点：
  *   1. 原本 `[500] 物品/技能` 仅展示调教道具(0..58)与戒指(300..339)，导致炼金素材、
- *      军械库武器(340..359)、战斗防具(360..369)、能力种子与秘药(400..423)分散在各处无法统一查看；
+ *      军械库武器、战斗防具、能力种子与秘药(400..423)分散在各处无法统一查看；
  *   2. 原本 `力之种子(404)`、`守之种子(405)`、`命之种子(407)`、`心之种子(408)`、`健体手册残页(423)` 等
  *      只能塞进角色随身 5 格行囊等下迷宫触发，无法在据点内直接给角色服用；
  *   3. 原本调教单场累计绝顶 ≥3 次产出的高阶资源【🔮淫魔精粹】(`cflag:0:9430`) 缺乏库存显示与花费出口。
@@ -764,13 +764,40 @@ async function spend_succubus_essence(sel) {
   return false;
 }
 
+// 文字页与现代宝库共用装备表。仓库不绑定角色，只展示未强化的物品属性。
+function build_armory_stock() {
+  const weapons = [];
+  const armors = [];
+  for (const [equipId, data] of Object.entries(EQUIP_DATABASE)) {
+    if (data.部位 !== 0 && data.部位 !== 2) continue;
+    const id = Number(equipId) + 300;
+    const count = era.get(`item:${id}`) || 0;
+    if (count <= 0) continue;
+    const isArmor = data.部位 === 2;
+    const name = era.get(`itemname:${id}`) || `${isArmor ? '防具' : '武器'}${id}`;
+    const stat = isArmor ? `DEF+${data.防御力}` : `伤害倍率 ${data.伤害强化}%`;
+    const label = `${name} ×${count} / ${stat}`;
+    const stock = isArmor ? armors : weapons;
+    stock.push({ label, tooltip: item_help(id) || label });
+  }
+  return { weapons, armors };
+}
+
+function armory_spans(stock) {
+  if (!stock.length) return [{ content: '暂无闲置' }];
+  return stock.map(({ label, tooltip }, i) => ({
+    content: `${i ? '、' : ''}${label}`,
+    title: tooltip,
+  }));
+}
+
 /**
  * 在 `[500] 物品/技能` 面板下方绘制【魔城综合宝库】三大扩展总览与交互按钮：
  *   1. 🧪 魔城炼金素材库（6种素材）+ 🔮 淫魔精粹（cflag:0:9430）及 [701]~[704] 花费入口
  *   2. 🌱 能力种子、秘药与行囊消耗品（item:400..423）—— 点击直接选人服用（支持单次/全部服用）+ [801] 一键收缴待机俘虏行囊
  *   2·补 💊 调教道具库存（item:29/30/31/33/40/41/45，炼金工房产出的当场使用型）—— 点击选人使用，
  *        结算复用 `page-item-shop.js` 的 `apply_use_effect()`（见 TRAIN_ITEM_IDS 注释）
- *   3. ⚔️ 魔城军械库（库存武器 340..359、战斗防具 360..369、持有陷阱 59..89）+ [800] 进入角色装备穿戴/铁匠铺锻造
+ *   3. ⚔️ 魔城军械库（库存武器、防具、陷阱与攻城器械）+ [800] 进入角色装备穿戴/铁匠铺锻造
  */
 function draw_treasury_sections() {
   ensure_atelier_init();
@@ -952,36 +979,8 @@ function draw_treasury_sections() {
   }
   era.drawLine();
 
-  // ── 三、魔城军械库（武器 340..359、防具 360..369、陷阱 59..89） ──
-  const ALL_WEAPON_IDS = [
-    ...Array.from({ length: 20 }, (_, i) => 340 + i),
-    ...Array.from({ length: 7 }, (_, i) => 370 + i),
-    ...Array.from({ length: 14 }, (_, i) => 610 + i),
-  ];
-  const ALL_ARMOR_IDS = [
-    ...Array.from({ length: 10 }, (_, i) => 360 + i),
-    ...Array.from({ length: 7 }, (_, i) => 380 + i),
-    ...Array.from({ length: 12 }, (_, i) => 630 + i),
-  ];
-  const weapon_list = [];
-  for (const id of ALL_WEAPON_IDS) {
-    const cnt = era.get(`item:${id}`) || 0;
-    if (cnt > 0) {
-      const w_name = era.get(`itemname:${id}`) || `武器${id}`;
-      const d = EQUIP_DATABASE[id - 300] || {};
-      const atk_part = d.攻击力 ? ` / ATK+${d.攻击力}` : '';
-      weapon_list.push(`${w_name}×${cnt}${atk_part}${d.伤害强化 ? ` / 伤${d.伤害强化}%` : ''}`);
-    }
-  }
-  const armor_list = [];
-  for (const id of ALL_ARMOR_IDS) {
-    const cnt = era.get(`item:${id}`) || 0;
-    if (cnt > 0) {
-      const a_name = era.get(`itemname:${id}`) || `防具${id}`;
-      const d = EQUIP_DATABASE[id - 300] || {};
-      armor_list.push(`${a_name}×${cnt} / DEF+${d.防御力 || 10}`);
-    }
-  }
+  // ── 三、魔城军械库 ──
+  const { weapons, armors } = build_armory_stock();
   const itemKeys = new Set(era.get('itemkeys') || []);
   const trap_list = [];
   for (let id = 59; id <= 89; id += 1) {
@@ -1008,9 +1007,12 @@ function draw_treasury_sections() {
       fontWeight: 'bold',
     },
   ]);
-  era.print(
-    `　武器：${weapon_list.length > 0 ? weapon_list.join('、') : '暂无闲置'}　|　防具：${armor_list.length > 0 ? armor_list.join('、') : '暂无闲置'}`,
-  );
+  era.print([
+    { content: '　武器：' },
+    ...armory_spans(weapons),
+    { content: '　|　防具：' },
+    ...armory_spans(armors),
+  ]);
   era.print([
     {
       content: `　陷阱：${trap_list.length > 0 ? trap_list.join('、') : '暂无'}　|　攻城器械：${siege_list.length > 0 ? siege_list.join('、') : '暂未建造'}`,
@@ -2134,39 +2136,7 @@ function build_treasury_stage_payload() {
     });
   }
 
-  const ALL_WEAPON_IDS_UI = [
-    ...Array.from({ length: 20 }, (_, i) => 340 + i),
-    ...Array.from({ length: 7 }, (_, i) => 370 + i),
-    ...Array.from({ length: 14 }, (_, i) => 610 + i),
-  ];
-  const ALL_ARMOR_IDS_UI = [
-    ...Array.from({ length: 10 }, (_, i) => 360 + i),
-    ...Array.from({ length: 7 }, (_, i) => 380 + i),
-    ...Array.from({ length: 12 }, (_, i) => 630 + i),
-  ];
-  const weapons = [];
-  for (const id of ALL_WEAPON_IDS_UI) {
-    const cnt = era.get(`item:${id}`) || 0;
-    if (cnt > 0) {
-      const wName = era.get(`itemname:${id}`) || `武器${id}`;
-      const d = EQUIP_DATABASE[id - 300] || {};
-      const atkPart = d.攻击力 ? ` / ATK+${d.攻击力}` : '';
-      weapons.push({
-        label: `${wName} ×${cnt}${atkPart}${d.伤害强化 ? ` / 伤${d.伤害强化}%` : ''}`,
-      });
-    }
-  }
-  const armors = [];
-  for (const id of ALL_ARMOR_IDS_UI) {
-    const cnt = era.get(`item:${id}`) || 0;
-    if (cnt > 0) {
-      const aName = era.get(`itemname:${id}`) || `防具${id}`;
-      const d = EQUIP_DATABASE[id - 300] || {};
-      armors.push({
-        label: `${aName} ×${cnt} / DEF+${d.防御力 || 10}`,
-      });
-    }
-  }
+  const { weapons, armors } = build_armory_stock();
   const itemKeys = new Set(era.get('itemkeys') || []);
   const traps = [];
   if ((era.get('item:90') || 0) > 0) {

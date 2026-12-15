@@ -12,6 +12,12 @@ const {
   TALENT_ALIAS,
   TALENT_HELP,
 } = require('#/data/talent-help');
+const { EQUIP_DATABASE } = require('#/data/equip-database');
+const {
+  HIGH_EQUIP_REQ_LV,
+  MAX_WEAPON_ARMOR_LV,
+  get_armor_mitigation,
+} = require('#/data/equip-progression');
 
 /** 调教指令：简洁一句流悬停说明。键 = 指令号（yml/TrainCommand.yml）。 */
 const COMMAND_DESC = Object.freeze({
@@ -176,8 +182,40 @@ const COMMAND_DESC = Object.freeze({
   218: '消耗魔王 2,000 点体力，向当前调教对象灌注生机，回复其 50% 最大体力与 50% 最大气力（每场调教限用 2 次）。',
 });
 
+// 高阶戒指按实际生效的效果号说明，不能把数据表中的预留攻防列算作面板加成。
+const HIGH_RING_EFFECT_HELP = {
+  1: '提高地下城交锋时的伤害，戒指强度越高，增伤越多。',
+  2: '按戒指强度成比例提高基础攻击和防御。',
+  3: '提高地下城交锋时的先手速度。',
+  4: '提高每半日结算时的体力恢复量。',
+  7: '随戒指强度提高佩戴者的攻击力。',
+  8: '随戒指强度提高佩戴者的防御力。',
+  9: '迎击时可使役所在楼层的魔物。',
+  10: '每半日结算时按戒指强度额外获得战斗经验。',
+};
+const high_item_help = {};
+const high_ring_help = {};
+for (const [id, level] of Object.entries(HIGH_EQUIP_REQ_LV)) {
+  const equipId = Number(id) - 300;
+  const data = EQUIP_DATABASE[equipId];
+  const unlock = `魔王 Lv.${level} 解锁购买。`;
+  if (data.部位 === 0) {
+    high_item_help[id] = unlock +
+      `基础伤害倍率 ${data.伤害强化}%，每强化一级提高 5 个百分点，不直接增加面板攻击。`;
+  } else if (data.部位 === 2) {
+    const { hp, en, hpCap, enCap } = get_armor_mitigation(equipId, 0);
+    high_item_help[id] = unlock +
+      `防御 +${data.防御力}，每强化一级再加 3。体力与气力减伤分别为 ${hp}%、${en}%，` +
+      `强化至 +${MAX_WEAPON_ARMOR_LV} 时达到 ${hpCap}%、${enCap}%。`;
+  } else if (data.部位 === 1 && HIGH_RING_EFFECT_HELP[data.效果]) {
+    high_ring_help[id] = unlock + HIGH_RING_EFFECT_HELP[data.效果];
+  }
+}
+
 /** 商店与宝库所有物品。键 = 物品号（ItemName）。 */
 const ITEM_HELP = Object.freeze({
+  ...high_item_help,
+  ...high_ring_help,
   0: '永久器具，解锁阴蒂震动挑逗指令。',
   1: '永久器具，塞入前穴靠蠕虫持续带来V快感与恐惧，处女会破。',
   2: '永久器具，强力震动抵住阴蒂激发高额C快感并增加爱液润滑。',
@@ -345,8 +383,9 @@ const TRAP_HELP = Object.freeze({
   87: '踩中消耗一个，下套骗光勇者随身盘缠并打击她的士气。',
 });
 
-/** 22 种戒指（91 + 300..320）。 */
+/** 戒指（91、300..332）。 */
 const RING_HELP = Object.freeze({
+  ...high_ring_help,
   91: '纯好看的小饰品，戴着没有属性变化。',
   300: '纯好看的小饰品，戴着没有属性变化。',
   301: '提高佩戴者在战斗里打出去的最终伤害。',

@@ -18,11 +18,11 @@ const {
 const { equip_check, equip_powerup } = require('#/system/equip/equip-check');
 const { decode_equip_no, equip_database } = require('#/system/equip/equip-lookup');
 const {
-  EQUIP_DATABASE,
   EQUIP_WEAPON_NAMES,
   EQUIP_ARMOR_NAMES,
   EQUIP_RING_NAMES,
 } = require('#/data/equip-database');
+const { get_armor_mitigation } = require('#/data/equip-progression');
 const { log_caught_error } = require('#/utils/safe-catch');
 
 function get0(key) {
@@ -545,18 +545,12 @@ function get_ring_and_armor_mitigation_breakdown(cid) {
   const armor_code = get0(`cflag:${cid}:553`);
   if (armor_code > 0) {
     const dec = decode_equip_no(armor_code);
-    const row = EQUIP_DATABASE[dec.识别号];
     const aname = EQUIP_ARMOR_NAMES[dec.识别号];
-    if (row && aname) {
+    if (aname) {
       armor_name = `${aname}${dec.强度 > 0 ? '+' + dec.强度 : ''}`;
-      armor_hp_red = Math.min(
-        22,
-        Math.max(3, Math.floor((100 - (row.防御伤害 || 96)) * 0.7)) + dec.强度,
-      );
-      armor_en_red = Math.min(
-        24,
-        Math.max(3, Math.floor((100 - (row.气力伤害 || 98)) * 0.7)) + dec.强度,
-      );
+      const reduction = get_armor_mitigation(dec.识别号, dec.强度);
+      armor_hp_red = reduction.hp;
+      armor_en_red = reduction.en;
     }
   }
 

@@ -29,6 +29,7 @@ const {
   get_free_random_hero_slots,
 } = require('#/chara/chara-category');
 const { ex_talentname_init } = require('#/chara/chara-ex');
+const { repair_isekai_identity } = require('#/chara/isekai-identity');
 const { record_birth, SLOT_CHILD_MOTHER_ID } = require('#/chara/lineage-identity');
 const { st_up } = require('#/dungeon/dungeon-lvup');
 const { weapon_restore } = require('#/system/equip/weapon-restore');
@@ -157,7 +158,7 @@ function chara_make_inport(rand = default_rand) {
   // 全量表回填（含 ex_talent / portcflag / 高位 cflag 等）
   apply_tables(spawn_cid, parsed.tables);
   // 通信导入不会再经过 EVENTLOAD，旧版误写的首领身份在此同步清理。
-  require('#/chara/chara-isekai').repair_isekai_identity(spawn_cid);
+  repair_isekai_identity(spawn_cid);
   const previous_mother = era.get(`cflag:${spawn_cid}:${SLOT_CHILD_MOTHER_ID}`);
   if (previous_mother > 0) {
     // 保留原编号供查阅，不按它关联本档同号角色。

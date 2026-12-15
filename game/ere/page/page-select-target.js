@@ -17,6 +17,7 @@ const monster_play_mod = require('#/dungeon/monster-play');
 const { change_screen } = require('#/page/components/screen-change');
 const { game } = require('#/facade/game');
 const { chara_callname } = require('#/utils/callname-utils');
+const { get_isekai_preset_of } = require('#/chara/look-info');
 // 打工派遣中的人不在家（2026-10-23 第二步）
 const { ptj_dispatch_state } = require('#/system/bank-ptj');
 const {
@@ -98,6 +99,10 @@ function get_job_name(cid) {
     if (DARK_SHORT[dark_code]) return DARK_SHORT[dark_code];
   }
   const has = (id) => (era.get(`talent:${cid}:${id}`) || 0) !== 0;
+  const isekai_preset = get_isekai_preset_of(cid);
+  if (isekai_preset && isekai_preset.job_label && has(isekai_preset.job)) {
+    return isekai_preset.job_label;
+  }
   if (has(200)) return '战士';
   if (has(201)) return '魔法师';
   if (has(202)) return '神官';

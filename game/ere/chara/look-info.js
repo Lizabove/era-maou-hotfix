@@ -44,6 +44,7 @@
 'use strict';
 
 const era = require('#/era-electron');
+const { get_preset_by_key } = require('#/data/isekai-rosters/index');
 
 /** 语言中立的回退字串 'ERROR'：未登记的 kind 与各 CASEELSE 的默认值 */
 const ERROR = 'ERROR';
@@ -709,6 +710,16 @@ function family_suffix(count, single, label) {
 }
 
 /**
+ * 只读名册，不从外观查询反向加载角色生成流程。旧槽残留的 key 不能单独作为身份依据。
+ * @param {number} cid 角色 ID
+ * @returns {object | null}
+ */
+function get_isekai_preset_of(cid) {
+  if (cid == null || cid <= 0 || !era.get(`cflag:${cid}:999`)) return null;
+  return get_preset_by_key(era.get(`cstr:${cid}:95`));
+}
+
+/**
  * `get_look_info(cid, kind)`（式中函数，#FUNCTIONS）。
  *
  * 调用点一律是式中函数形式（写在表达式里取值），本实现
@@ -799,6 +810,10 @@ function get_look_info(cid, kind) {
       // （标号 $INFO_种族）
       const v = talent(cid, T_种族);
       if (cid === 0 && v === 0) return '魔神（不死魔王）';
+      if (v !== 9) {
+        const isekai_preset = get_isekai_preset_of(cid);
+        if (isekai_preset && isekai_preset.race_label) return isekai_preset.race_label;
+      }
       return RACE_MAP[v] ?? (cid === 0 ? '魔神（不死魔王）' : ERROR);
     }
     case KIND.RACE2: {
@@ -879,7 +894,13 @@ function get_look_info(cid, kind) {
         if (tc === T_精英 && found >= 0 && era.get(`ex_talent:${cid}:2`)) continue;
         if (talent(cid, tc)) found = tc;
       }
-      if (found >= 0) return talentname(found);
+      if (found >= 0) {
+        const isekai_preset = get_isekai_preset_of(cid);
+        if (isekai_preset && isekai_preset.job_label && found === isekai_preset.job) {
+          return isekai_preset.job_label;
+        }
+        return talentname(found);
+      }
       if (cid === 0) return '魔王';
       if (cid === 35) return '王族幼公主';
       return '无';
@@ -1004,9 +1025,12 @@ function get_look_info(cid, kind) {
       }
       return out === '' ? '孤身一人' : out;
     }
-    case KIND.ORIGIN_RACE:
+    case KIND.ORIGIN_RACE: {
       // ：CASEELSE 是 `ARGS = "种族"; RESTART`（本文件头已判等价）
+      const isekai_preset = get_isekai_preset_of(cid);
+      if (isekai_preset && isekai_preset.race_label) return isekai_preset.race_label;
       return RACE_MAP[talent(cid, T_原种族)] ?? get_look_info(cid, KIND.RACE);
+    }
     case KIND.NOW_RACE: {
       const v = talent(cid, T_现种族);
       return inrange(v, 100, 220) && era.get('itemkeys').includes(v)
@@ -1033,5 +1057,6 @@ function get_look_info(cid, kind) {
 
 module.exports = {
   KIND,
+  get_isekai_preset_of,
   get_look_info,
 };

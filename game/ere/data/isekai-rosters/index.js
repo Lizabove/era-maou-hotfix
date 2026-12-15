@@ -9,9 +9,11 @@
 const era_global = require('#/era-utils/era-global');
 
 const pack01Touhou = require('#/data/isekai-rosters/pack-01-touhou');
+const pack02BlueArchive = require('#/data/isekai-rosters/pack-02-blue-archive');
 
 const PACK_MODULES = [
   pack01Touhou,
+  pack02BlueArchive,
 ];
 
 const ISEKAI_PACKS = (() => {

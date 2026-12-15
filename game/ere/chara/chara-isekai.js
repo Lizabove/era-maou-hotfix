@@ -1,25 +1,32 @@
 /**
- * @file 异界勇者系统核心引擎（Isekai Roster Core，2026-11-19）。
+ * @file 异界勇者系统核心引擎（Isekai Roster Core，v1.3.10 P0 升级版）。
  *
  * 设计要点：
  *   - 零 `Chara*.yml` 污染：复用空闲随机勇者槽位（1..16 / 41..88）执行 `addCharacter` + `char_make`，
- *     随后由 `apply_isekai_preset(cid, preset)` 清洗冲突素质并覆写完整人设、三围、衣着与能力；
+ *     随后由 `apply_isekai_preset(cid, preset)` 清洗冲突素质与随机战斗词条，覆写人设、三围、衣着、能力、
+ *     专属战斗关键词（ex_talent:802..813）与 5 档动态追赶乘区；
  *   - 同档防重复：通过 `cstr:${cid}:95` 记录唯一 `preset.key`，`is_isekai_in_castle` 过滤未除名在场角色；
- *   - 兼容 0.1.0+ 旧存档：全局设置落在 `global:10`（默认 `0` 关闭）与 `global:11`（默认空串）。
+ *   - 保留 v1.3.7/v1.3.10 全部修复：独立星海青染色（cflag:9319=0 防误报随机橙品）、防攀亲、防误认首领、读档身份自愈；
+ *   - 兼容 0.1.0+ 旧存档：全局设置落在 `global:10`（默认 `0` 关闭）、`global:11`（默认空串）与 `global:12`（全员处女开关）。
  */
 'use strict';
 
 const era = require('#/era-electron');
 const era_global = require('#/era-utils/era-global');
+const era_flag = require('#/era-utils/era-flag');
 const { chara } = require('#/facade/chara');
-const { is_isekai_character } = require('#/utils/hero-rarity');
+const { repair_isekai_identity } = require('#/chara/isekai-identity');
+const { get_isekai_preset_of } = require('#/chara/look-info');
 const {
   ALLOWED_PERSONALITIES,
+  ALLOWED_EX_TALENTS,
   ISEKAI_SPAWN_RATES,
+  ISEKAI_TIER_CONFIG,
 } = require('#/data/isekai-rosters/schema');
 const {
   get_all_packs,
   get_enabled_presets,
+  get_pack,
   get_preset_by_key,
 } = require('#/data/isekai-rosters/index');
 const { get_free_random_hero_slots } = require('#/chara/chara-category');
@@ -36,13 +43,78 @@ const { log_caught_error } = require('#/utils/safe-catch');
 const MAX_CHARANUM = 90;
 const SUMMON_GOLD_COST = 8000;
 const SUMMON_ESSENCE_COST = 2;
+/** 每半日限召 1 次的时段戳（存放在魔王空闲高段槽 cflag:0:9455：day_count * 2 + time + 1） */
+const CFLAG_ISEKAI_SUMMON_HALF_DAY = 9455;
 
 const ALLOWED_PERSONALITY_SET = new Set(ALLOWED_PERSONALITIES);
+const ALLOWED_EX_TALENT_SET = new Set(ALLOWED_EX_TALENTS);
 const default_rand = (n) => Math.floor(Math.random() * n);
 
 /**
+ * 获取指定 IP 预设包的 5 档战力分级定义（优先读取 pack.tiers 覆盖默认称谓与评述）。
+ * @param {object} pack
+ * @returns {Array<object>}
+ */
+function get_pack_tiers(pack) {
+  const custom = pack && pack.tiers && typeof pack.tiers === 'object' ? pack.tiers : null;
+  const out = [];
+  for (let t = 1; t <= 5; t += 1) {
+    const base = ISEKAI_TIER_CONFIG[t];
+    const ov = custom && (custom[t] || custom[String(t)]);
+    out.push(ov ? { ...base, ...ov, tier: t } : base);
+  }
+  return out;
+}
+
+/**
+ * 读取指定异界勇者预设的战力档级配置（含 IP 自定义称谓、评述、动态乘区与召唤消耗）。
+ * @param {object} preset
+ * @returns {object}
+ */
+function get_isekai_tier_config(preset) {
+  const t = preset && ISEKAI_TIER_CONFIG[preset.tier] ? preset.tier : 3;
+  const base = ISEKAI_TIER_CONFIG[t];
+  const pack = preset && preset.pack ? get_pack(preset.pack) : null;
+  const custom = pack && pack.tiers && (pack.tiers[t] || pack.tiers[String(t)]);
+  return custom ? { ...base, ...custom, tier: t } : base;
+}
+
+/**
+ * 读取指定异界勇者预设的定向召唤消耗与档级摘要。
+ * @param {object} preset
+ * @returns {{ tier: number, label: string, desc: string, lvBonus: number, statMult: number, hpMult: number, gold: number, essence: number }}
+ */
+function get_isekai_summon_cost(preset) {
+  const cfg = get_isekai_tier_config(preset);
+  return {
+    tier: cfg.tier,
+    label: cfg.label,
+    desc: cfg.desc || '',
+    lvBonus: cfg.lvBonus,
+    statMult: cfg.statMult,
+    hpMult: cfg.hpMult,
+    gold: cfg.goldCost,
+    essence: cfg.essenceCost,
+  };
+}
+
+function current_half_day_stamp() {
+  const day = Number(era_flag.day_count) || 0;
+  const time = Number(era_flag.time) || 0;
+  return day * 2 + (time ? 1 : 0) + 1;
+}
+
+function has_summoned_isekai_this_half_day() {
+  return (era.get(`cflag:0:${CFLAG_ISEKAI_SUMMON_HALF_DAY}`) || 0) === current_half_day_stamp();
+}
+
+function mark_summoned_isekai_this_half_day() {
+  era.set(`cflag:0:${CFLAG_ISEKAI_SUMMON_HALF_DAY}`, current_half_day_stamp());
+}
+
+/**
  * 读取全局异界勇者配置（旧档未初始化时安全回落关闭态）。
- * @returns {{ rate: number, enabled_packs: string[] }}
+ * @returns {{ rate: number, enabled_packs: string[], all_virgin: number }}
  */
 function get_isekai_config() {
   const rawRate = Number(era_global.isekai_spawn_rate) || 0;
@@ -138,31 +210,6 @@ function toggle_isekai_all_virgin() {
   return set_isekai_all_virgin(get_isekai_all_virgin() ? 0 : 1);
 }
 
-// 只修身份位，不重新套用预设，保留改名、养成进度和预设自带的咒印。
-function repair_isekai_identity(cid) {
-  if (cid <= 0) return false;
-  if (!is_isekai_character(cid) && !get_preset_by_key(era.get(`cstr:${cid}:95`))) {
-    return false;
-  }
-  if (!era.get(`cflag:${cid}:999`)) chara(cid).stronghold.异界召唤标记 = 1;
-  if (!era.get(`talent:${cid}:1000`)) era.set(`talent:${cid}:1000`, 1);
-  if (era.get(`cflag:${cid}:9387`)) era.set(`cflag:${cid}:9387`, 0);
-  return true;
-}
-
-/**
- * 查找指定 cid 绑定的异界勇者预设（非异界勇者返回 null）。
- * @param {number} cid
- * @returns {object | null}
- */
-function get_isekai_preset_of(cid) {
-  if (cid === undefined || cid === null || cid <= 0) return null;
-  if ((era.get(`cflag:${cid}:999`) || 0) === 0) return null;
-  const key = era.get(`cstr:${cid}:95`) || '';
-  if (!key) return null;
-  return get_preset_by_key(key);
-}
-
 /**
  * 读取异界勇者档位 1 专属钩子台词（morning 为数组时随机抽一条）。
  * @param {number} cid
@@ -255,7 +302,7 @@ function pick_available_isekai_preset(rand_n = default_rand) {
 }
 
 /**
- * 将角色槽位 cid 覆写为指定的异界勇者预设（清洗随机残留与互斥冲突）。
+ * 将角色槽位 cid 覆写为指定的异界勇者预设（清洗随机残留、战斗词条与互斥冲突，施加 5 档挑战乘区）。
  * @param {number} cid
  * @param {object} preset
  * @returns {number} cid
@@ -270,7 +317,7 @@ function apply_isekai_preset(cid, preset) {
     );
   }
 
-  // 1. 身份与异界标记写入
+  // 1. 身份与异界标记写入（保留 v1.3.7 防攀亲与独立染色清除随机品质位）
   era.set(`callname:${cid}:-1`, preset.name);
   era.set(`callname:${cid}:-2`, preset.callname || preset.name);
   era.set(`cstr:${cid}:1`, preset.name);
@@ -283,7 +330,7 @@ function apply_isekai_preset(cid, preset) {
   chara(cid).stronghold.异界召唤标记 = 1; // cflag:cid:999 = 1
   era.set(`cflag:${cid}:9387`, 0);
   era.set(`cflag:${cid}:420`, 1);
-  era.set(`cflag:${cid}:9319`, 0); // 清除 char_make 随机品质档位，避免与异界固定阶层冲突或误报橙品
+  era.set(`cflag:${cid}:9319`, 0); // 清除 char_make 随机品质档位，由 hero-rarity.js 统一走星海青 isekai 色阶
   clear_non_offspring_family_relations(cid);
   for (const slot of [601, 608, 609, 610]) {
     era.set(`cflag:${cid}:${slot}`, 0);
@@ -294,7 +341,7 @@ function apply_isekai_preset(cid, preset) {
     }
   }
 
-  // 2. 清洗随机素质、能力与 char_make 随机性经验/初吻初体验残留，杜绝预设角色串味
+  // 2. 清洗随机素质、能力、随机战斗词条（802..813）与 char_make 随机性经验/初吻初体验残留
   for (let t = 0; t <= 299; t += 1) {
     era.set(`talent:${cid}:${t}`, 0);
   }
@@ -303,6 +350,9 @@ function apply_isekai_preset(cid, preset) {
   }
   for (let t = 480; t <= 500; t += 1) {
     era.set(`talent:${cid}:${t}`, 0);
+  }
+  for (let ek = 802; ek <= 813; ek += 1) {
+    era.set(`ex_talent:${cid}:${ek}`, 0);
   }
   for (let a = 0; a <= 40; a += 1) {
     era.set(`abl:${cid}:${a}`, 0);
@@ -325,7 +375,7 @@ function apply_isekai_preset(cid, preset) {
   era.set(`cstr:${cid}:3`, '');
   era.set(`cstr:${cid}:4`, '');
 
-  // 3. 写入异界标签、性别、通用性格、职阶、种族与素质表
+  // 3. 写入异界标签、性别、通用性格、职阶、种族、素质表与专属战斗词条
   era.set(`talent:${cid}:1000`, 1); // 异界素质
   if (preset.sex === 'male') {
     era.set(`talent:${cid}:121`, 0);
@@ -352,6 +402,13 @@ function apply_isekai_preset(cid, preset) {
 
   for (const tid of preset.talents || []) {
     era.set(`talent:${cid}:${tid}`, 1);
+  }
+  era.set(`talent:${cid}:268`, 1); // 异界勇者统一具备精锐英杰底盘
+
+  for (const et of preset.ex_talents || []) {
+    if (ALLOWED_EX_TALENT_SET.has(et)) {
+      era.set(`ex_talent:${cid}:${et}`, 1);
+    }
   }
 
   // 4. 外貌特征编码 (300..317)
@@ -411,6 +468,27 @@ function apply_isekai_preset(cid, preset) {
     era.set(`cflag:${cid}:14`, 18);
     era.set(`cflag:${cid}:12`, 18);
   }
+
+  // 6.5 异界勇者 5 档挑战强度乘区（锚定 char_make 动态追赶基数）
+  const tierCfg = get_isekai_tier_config(preset);
+  const baseLv = era.get(`cflag:${cid}:9`) || 1;
+  era.set(`cflag:${cid}:9`, baseLv + tierCfg.lvBonus);
+  const maxHp = Math.round((era.get(`maxbase:${cid}:0`) || 2000) * tierCfg.hpMult);
+  const maxMp = Math.round((era.get(`maxbase:${cid}:1`) || 2000) * tierCfg.hpMult);
+  era.set(`maxbase:${cid}:0`, maxHp);
+  era.set(`base:${cid}:0`, maxHp);
+  era.set(`maxbase:${cid}:1`, maxMp);
+  era.set(`base:${cid}:1`, maxMp);
+  const atk = Math.round(
+    (era.get(`cflag:${cid}:13`) || era.get(`cflag:${cid}:11`) || 18) * tierCfg.statMult,
+  );
+  const def = Math.round(
+    (era.get(`cflag:${cid}:14`) || era.get(`cflag:${cid}:12`) || 18) * tierCfg.statMult,
+  );
+  era.set(`cflag:${cid}:13`, atk);
+  era.set(`cflag:${cid}:11`, atk);
+  era.set(`cflag:${cid}:14`, def);
+  era.set(`cflag:${cid}:12`, def);
 
   // 7. 服装与衣橱解锁
   const cloth = app.cloth ?? 101;
@@ -511,6 +589,12 @@ async function summon_isekai_hero(presetOrKey, mode = 'invade', rand = default_r
 module.exports = {
   SUMMON_GOLD_COST,
   SUMMON_ESSENCE_COST,
+  CFLAG_ISEKAI_SUMMON_HALF_DAY,
+  get_pack_tiers,
+  get_isekai_tier_config,
+  get_isekai_summon_cost,
+  has_summoned_isekai_this_half_day,
+  mark_summoned_isekai_this_half_day,
   get_isekai_config,
   set_isekai_rate,
   cycle_isekai_rate,

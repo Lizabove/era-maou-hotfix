@@ -159,6 +159,7 @@ async function chara_make(cid, arg1 = 0, arg2 = 0, rand, template_id = cid, chos
     era.set(`ex_talent:${cid}:${ek}`, 0);
   }
   chara(cid).stronghold.异界召唤标记 = 0;
+  era.set(`cflag:${cid}:9387`, 0); // 复用槽位不继承上一任的首领身份
   era.set(`talent:${cid}:1000`, 0);
   for (const s of [95, 96, 97, 98]) {
     era.set(`cstr:${cid}:${s}`, '');

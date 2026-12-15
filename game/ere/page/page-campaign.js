@@ -12,6 +12,7 @@
 'use strict';
 
 const era = require('#/era-electron');
+const { can_be_campaign_boss, is_isekai_character } = require('#/utils/hero-rarity');
 const { wearing_cloth_able, wearing_cloth_all } = require('#/system/train/cloth');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
@@ -1039,6 +1040,18 @@ function apply_campaign_boss_preset(cid, campaign_id, options = {}) {
   resolve_talent_conflicts(cid);
 }
 
+// 仅补录有独立身份依据的旧首领。改过姓名的角色仍可用预设的固定档案识别。
+function matches_legacy_boss(cid, stage) {
+  const cfg = CAMPAIGN_BOSS_CONFIGS[stage];
+  if (!cfg || !can_be_campaign_boss(cid) || !era.get(`talent:${cid}:${360 + stage}`)) return false;
+  if (is_campaign_boss_captured(stage) &&
+      [chara_callname(cid), era.get(`callname:${cid}:-2`)].includes(cfg.name)) return true;
+  return era.get(`cflag:${cid}:451`) === cfg.age_human &&
+    era.get(`cflag:${cid}:452`) === cfg.age_race &&
+    era.get(`cflag:${cid}:453`) === cfg.height &&
+    era.get(`talent:${cid}:315`) === cfg.origin;
+}
+
 /**
  * 查找城内已生擒的第 campaign_id 图位面首领角色 ID（未生擒或已除名返回 0）。
  * @param {number} campaign_id 1..10
@@ -1049,21 +1062,16 @@ function find_captured_campaign_boss_cid(campaign_id) {
   if (!cfg) return 0;
   const added = era.getAddedCharacters ? era.getAddedCharacters() : [];
   for (const cid of added) {
-    if (cid <= 0 || cid >= 200) continue;
+    if (!can_be_campaign_boss(cid)) continue;
     if (is_pending_removal(cid) || (era.get(`cflag:${cid}:1`) || 0) === -1) continue;
     if ((era.get(`cflag:${cid}:9387`) || 0) === campaign_id) return cid;
   }
-  // 仅允许对「已首通生擒且持有对应首领通行咒印」的旧档角色回填 cflag:9387，
-  // 彻底杜绝前期抓到的同名随机勇者/改名角色被误打首领钢印并提前激活权能 BUFF
-  const seal_slot = 360 + Number(campaign_id);
+  // 旧档查询只在已有生擒记录时补录，咒印还须与姓名或固定档案相符。
   if (is_campaign_boss_captured(campaign_id)) {
     for (const cid of added) {
-      if (cid <= 0 || cid >= 200) continue;
+      if (!can_be_campaign_boss(cid) || era.get(`cflag:${cid}:9387`)) continue;
       if (is_pending_removal(cid) || (era.get(`cflag:${cid}:1`) || 0) === -1) continue;
-      if (
-        (era.get(`talent:${cid}:${seal_slot}`) || 0) !== 0 &&
-        chara_callname(cid) === cfg.name
-      ) {
+      if (matches_legacy_boss(cid, Number(campaign_id))) {
         era.set(`cflag:${cid}:9387`, campaign_id);
         return cid;
       }
@@ -1368,6 +1376,7 @@ async function reward_and_capture_campaign_boss(campaign_id, rand) {
     const evict_candidates = cur_added.filter(
       (c) =>
         is_random_hero(c) &&
+        !is_isekai_character(c) &&
         (era.get(`cflag:${c}:9387`) || 0) === 0 &&
         (era.get(`cflag:${c}:601`) || 0) === 0 &&
         (era.get(`talent:${c}:153`) || 0) === 0 &&
@@ -2109,6 +2118,7 @@ async function heal_missing_cleared_campaign_bosses(rand) {
       const evict_candidates = cur_added.filter(
         (c) =>
           is_random_hero(c) &&
+          !is_isekai_character(c) &&
           (era.get(`cflag:${c}:9387`) || 0) === 0 &&
           (era.get(`cflag:${c}:601`) || 0) === 0 &&
           (era.get(`talent:${c}:153`) || 0) === 0 &&
@@ -2367,6 +2377,7 @@ module.exports = {
   CAMPAIGN_TRAIT_BADGES,
   apply_campaign_boss_preset,
   apply_campaign_slave_theme,
+  matches_legacy_boss,
   find_captured_campaign_boss_cid,
   heal_missing_cleared_campaign_bosses,
   inspect_campaign_boss_panel,

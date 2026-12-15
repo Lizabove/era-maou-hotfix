@@ -44,18 +44,25 @@ const RARITY_LABELS = Object.freeze({
 function is_unique_character(cid) {
   if (!cid || cid <= 0) return false;
   if (UNIQUE_HEROINE_IDS.has(cid)) return true;
+  if (is_isekai_character(cid)) return false;
   const boss_stage = era.get(`cflag:${cid}:9387`) || 0;
   return boss_stage >= 1 && boss_stage <= 10;
 }
 
 /**
- * 判断指定角色是否为异界召唤/来袭勇者（cflag:cid:999 === 1）
+ * 判断指定角色是否为异界召唤/来袭勇者。兼容旧档只带一项来源标记。
  * @param {number} cid
  * @returns {boolean}
  */
 function is_isekai_character(cid) {
   if (!cid || cid <= 0) return false;
-  return (era.get(`cflag:${cid}:999`) || 0) === 1;
+  return era.get(`cflag:${cid}:999`) === 1 || era.get(`talent:${cid}:1000`) === 1;
+}
+
+// 咒印是共享的战斗素质，不能把持印的异界勇者、重复征伐精锐当作唯一首领。
+function can_be_campaign_boss(cid) {
+  return cid > 0 && cid < 200 && !is_isekai_character(cid) &&
+    !era.get(`talent:${cid}:220`);
 }
 
 /**
@@ -100,6 +107,7 @@ function get_hero_name_color(cid) {
 function get_hero_rarity_label(cid) {
   if (!cid || cid <= 0) return '';
   if (UNIQUE_HEROINE_IDS.has(cid)) return '专属女主';
+  if (is_isekai_character(cid)) return RARITY_LABELS.isekai;
   const boss_stage = era.get(`cflag:${cid}:9387`) || 0;
   if (boss_stage >= 1 && boss_stage <= 10) return '位面首领';
   const r = get_hero_rarity(cid);
@@ -113,6 +121,7 @@ module.exports = {
   RARITY_LABELS,
   is_unique_character,
   is_isekai_character,
+  can_be_campaign_boss,
   get_hero_rarity,
   get_hero_name_color,
   get_hero_rarity_label,

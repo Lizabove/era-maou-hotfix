@@ -3,6 +3,7 @@
  */
 
 const era = require('#/era-electron');
+const { can_be_campaign_boss } = require('#/utils/hero-rarity');
 const { begin, STATE } = require('#/system/flow/begin-signal');
 const { on, TIER } = require('#/system/event/registry');
 const { ex_talentname_init } = require('#/chara/chara-ex');
@@ -75,17 +76,20 @@ on(
       if (cid === 36 && (era.get(`talent:${cid}:2`) || 0) !== 0) {
         era.set(`talent:${cid}:2`, 0);
       }
-      // 读档自愈：清洗旧版按名字误打在同名普通 NPC 身上的 cflag:9387（无首领咒印且该图未生擒），
-      // 若持有首领咒印 (361..370) 但漏写 cflag:9387 则补齐。
+      // 先清理旧版把共享咒印当作身份写入的首领编号，再执行首领专属迁移。
+      require('#/chara/chara-isekai').repair_isekai_identity(cid);
       const loaded_boss_stage = Number(era.get(`cflag:${cid}:9387`) || 0);
-      if (cid > 0 && cid < 200 && loaded_boss_stage === 0) {
+      if (!can_be_campaign_boss(cid)) {
+        if (cid > 0 && cid < 200 && loaded_boss_stage) era.set(`cflag:${cid}:9387`, 0);
+      } else if (loaded_boss_stage === 0) {
         for (let bs = 1; bs <= 10; bs += 1) {
-          if ((era.get(`talent:${cid}:${360 + bs}`) || 0) !== 0) {
+          if (era.get(`talent:${cid}:${360 + bs}`) &&
+              require('#/page/page-campaign').matches_legacy_boss(cid, bs)) {
             era.set(`cflag:${cid}:9387`, bs);
             break;
           }
         }
-      } else if (cid > 0 && cid < 200 && loaded_boss_stage >= 1 && loaded_boss_stage <= 10) {
+      } else if (loaded_boss_stage >= 1 && loaded_boss_stage <= 10) {
         const seal_slot = 360 + loaded_boss_stage;
         const has_seal = (era.get(`talent:${cid}:${seal_slot}`) || 0) !== 0;
         const stage_captured =

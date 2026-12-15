@@ -1,6 +1,7 @@
 'use strict';
 
 const era = require('#/era-electron');
+const { can_be_campaign_boss } = require('#/utils/hero-rarity');
 const { is_campaign_boss_captured } = require('#/system/campaign-roguelike');
 
 /**
@@ -112,8 +113,7 @@ function find_boss_cid_by_stage(stage) {
   // 首选：按权威标记 cflag:9387 匹配，且必须具备对应首领咒印或已首通生擒位掩码（防同名路人误触发，同时兼容真首领改爱称）
   for (const cid of added) {
     if (
-      cid > 0 &&
-      cid < 200 &&
+      can_be_campaign_boss(cid) &&
       Number(era.get(`cflag:${cid}:9387`) || 0) === Number(stage) &&
       ((era.get(`talent:${cid}:${seal_slot}`) || 0) !== 0 ||
         is_campaign_boss_captured(stage))
@@ -125,8 +125,8 @@ function find_boss_cid_by_stage(stage) {
   if (is_campaign_boss_captured(stage)) {
     for (const cid of added) {
       if (
-        cid > 0 &&
-        cid < 200 &&
+        can_be_campaign_boss(cid) &&
+        !era.get(`cflag:${cid}:9387`) &&
         (era.get(`talent:${cid}:${seal_slot}`) || 0) !== 0 &&
         (era.get(`callname:${cid}:-1`) === meta.name ||
           era.get(`callname:${cid}:-2`) === meta.name)

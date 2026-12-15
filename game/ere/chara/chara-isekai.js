@@ -12,6 +12,7 @@
 const era = require('#/era-electron');
 const era_global = require('#/era-utils/era-global');
 const { chara } = require('#/facade/chara');
+const { is_isekai_character } = require('#/utils/hero-rarity');
 const {
   ALLOWED_PERSONALITIES,
   ISEKAI_SPAWN_RATES,
@@ -135,6 +136,18 @@ function set_isekai_all_virgin(v) {
 
 function toggle_isekai_all_virgin() {
   return set_isekai_all_virgin(get_isekai_all_virgin() ? 0 : 1);
+}
+
+// 只修身份位，不重新套用预设，保留改名、养成进度和预设自带的咒印。
+function repair_isekai_identity(cid) {
+  if (cid <= 0) return false;
+  if (!is_isekai_character(cid) && !get_preset_by_key(era.get(`cstr:${cid}:95`))) {
+    return false;
+  }
+  if (!era.get(`cflag:${cid}:999`)) chara(cid).stronghold.异界召唤标记 = 1;
+  if (!era.get(`talent:${cid}:1000`)) era.set(`talent:${cid}:1000`, 1);
+  if (era.get(`cflag:${cid}:9387`)) era.set(`cflag:${cid}:9387`, 0);
+  return true;
 }
 
 /**
@@ -268,6 +281,7 @@ function apply_isekai_preset(cid, preset) {
   era.set(`cstr:${cid}:97`, preset.title || '');
   era.set(`cstr:${cid}:98`, (preset.hooks && preset.hooks.enter) || preset.intro_line || '');
   chara(cid).stronghold.异界召唤标记 = 1; // cflag:cid:999 = 1
+  era.set(`cflag:${cid}:9387`, 0);
   era.set(`cflag:${cid}:420`, 1);
   era.set(`cflag:${cid}:9319`, 0); // 清除 char_make 随机品质档位，避免与异界固定阶层冲突或误报橙品
   clear_non_offspring_family_relations(cid);
@@ -506,6 +520,7 @@ module.exports = {
   set_isekai_all_virgin,
   toggle_isekai_all_virgin,
   get_isekai_preset_of,
+  repair_isekai_identity,
   get_isekai_hook,
   emit_isekai_hook,
   find_isekai_cid,

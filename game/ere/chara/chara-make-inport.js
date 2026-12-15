@@ -156,6 +156,8 @@ function chara_make_inport(rand = default_rand) {
 
   // 全量表回填（含 ex_talent / portcflag / 高位 cflag 等）
   apply_tables(spawn_cid, parsed.tables);
+  // 通信导入不会再经过 EVENTLOAD，旧版误写的首领身份在此同步清理。
+  require('#/chara/chara-isekai').repair_isekai_identity(spawn_cid);
   const previous_mother = era.get(`cflag:${spawn_cid}:${SLOT_CHILD_MOTHER_ID}`);
   if (previous_mother > 0) {
     // 保留原编号供查阅，不按它关联本档同号角色。

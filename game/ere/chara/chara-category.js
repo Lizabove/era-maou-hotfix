@@ -29,6 +29,7 @@
 'use strict';
 
 const era = require('#/era-electron');
+const { is_isekai_character } = require('#/utils/hero-rarity');
 const { chara_callname } = require('#/utils/callname-utils');
 const { heart, self_call } = require('#/kojo/kojo-text');
 const { log_caught_error } = require('#/utils/safe-catch');
@@ -68,6 +69,7 @@ function is_inner_circle(cid) {
  */
 function is_unique_heroine(cid) {
   if (UNIQUE_HEROINE_SET.has(cid)) return true;
+  if (is_isekai_character(cid)) return false;
   const boss_stage = get0(`cflag:${cid}:9387`);
   return boss_stage >= 1 && boss_stage <= 10;
 }
@@ -132,11 +134,11 @@ function get_category_badge(cid) {
   if (UNIQUE_HEROINE_SET.has(cid)) {
     return { content: '◆[专属]', color: '#ffd787' };
   }
+  if (is_isekai_character(cid)) {
+    return { content: '✦[异界]', color: '#2ee6c5' };
+  }
   if (get0(`cflag:${cid}:9387`) >= 1 && get0(`cflag:${cid}:9387`) <= 10) {
     return { content: '★[位面首领]', color: '#ffd787' };
-  }
-  if (get0(`cflag:${cid}:999`) === 1) {
-    return { content: '✦[异界]', color: '#2ee6c5' };
   }
   if (is_summoned_monster(cid)) {
     return { content: '◈[魔物]', color: '#c788ff' };
@@ -1678,6 +1680,7 @@ for (const _p of Object.values(CAMPAIGN_BOSS_PROFILES)) {
 }
 
 function get_exclusive_profile(cid) {
+  if (is_isekai_character(cid)) return null;
   const boss_stage = get0(`cflag:${cid}:9387`);
   if (boss_stage >= 1 && boss_stage <= 10 && CAMPAIGN_BOSS_PROFILES[boss_stage]) {
     return CAMPAIGN_BOSS_PROFILES[boss_stage];

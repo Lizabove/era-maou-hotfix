@@ -1,24 +1,43 @@
 {
   "schema": 1,
-  "version": 1004002,
+  "version": 1004003,
   "patchRev": 0,
-  "versionName": "1.4.2",
+  "versionName": "1.4.3",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-15T15:42:55.772Z",
-  "notes": "修复露露姆等长寿角色在实验室改造后出现负胸围和异常体重的问题。开启体型系统时，升档和降档会按正确方向变化，反复改造不再因舍入而持续减重。不会自动修复旧档中已经异常的数据。下载后点击「重载」生效。",
+  "publishedAt": "2026-12-16T03:16:16.858Z",
+  "notes": "- **勇者名额**：异界勇者、首次生擒的位面首领和能识别的生命摇篮定制勇者，优先使用 41～88 号空位，不再占用普通勇者名额。旧档角色不换号。即使 1～16 号已满，只要普通名额和实际空位都还有，仍能鸣钟引诱新勇者。\n- **什么情况算满员**：普通勇者上限仍随征服进度从 16 人逐步升至 24、32、48、64 人。所有勇者仍共用 64 个实际位置。例如开局有 15 名普通勇者和 1 名特殊勇者，还能再引诱 1 名；已有 16 名普通勇者则要先扩编或腾出名额。立即引诱不再额外扣除预购的诱饵次数。\n- **旧档补录对象**：更新后读取旧档，进入「[110] 实验室」。现代界面在左侧选中定制角色，打开「造物工坊」→「生命摇篮 · 补录对象」；经典界面翻到实验室第 3 页，按 [69] 再选角色。选择「初吻对象」或「初体验对象」，按提示填写并确认。两项都缺时分别操作一次，最后记得存档。\n- **补录条件**：补录免费，不改经验或素质，不覆盖已有记录。角色须在城内待机、体力大于 0，且游戏能识别其定制来源或旧版遗漏记录。读档不会自动替你选人。想留给后续首次事件记录，可在有该选项时选「无」；仅把经验设为 0 不会触发记录。\n- **读档与二周目**：修复部分角色线进度在旧档中读不到的问题。切换存档后，露露姆会重新给出建议。二周目不再把同一个人同时列为目标和助手，启程日期从 1 月 1 日开始，自动存档失败时会提示手动保存。\n- **角色档案与口上**：修复个人介绍中两段常识描述缺失，补齐露露姆「生机灌注」专属台词，调整部分重复台词与称呼。\n- **如何更新**：无需开新档。请先保存当前进度，在公告中点「立即更新」，下载完成后按提示重载游戏。",
   "changelog": {
-    "version": 1004002,
-    "versionName": "1.4.2",
-    "date": "2026-12-15",
-    "title": "实验室体型改造修复（T1 热更版）",
+    "version": 1004003,
+    "versionName": "1.4.3",
+    "date": "2026-12-16",
+    "title": "勇者名额调整、生命摇篮旧档补录与二周目修复",
     "items": [
-      "**长寿角色**：修复露露姆等角色改造后胸围变成负数、体重异常增长的问题。角色实际年龄不变。",
-      "**实验室**：开启体型系统后，现代和旧版界面均保证胸围随升档增加、随降档减少。修复反复改造时体重因舍入持续下降的问题。",
-      "**旧档说明**：本次仅修复后续计算，不自动改写旧档中的异常数值。下载完成后点击「重载」即可生效。游戏版本 1004002，最低支持版本仍为 1000002。"
+      "**勇者名额**：异界勇者、首次生擒的位面首领和能识别的生命摇篮定制勇者，优先使用 41～88 号空位，不再占用普通勇者名额。旧档角色不换号。即使 1～16 号已满，只要普通名额和实际空位都还有，仍能鸣钟引诱新勇者。",
+      "**什么情况算满员**：普通勇者上限仍随征服进度从 16 人逐步升至 24、32、48、64 人。所有勇者仍共用 64 个实际位置。例如开局有 15 名普通勇者和 1 名特殊勇者，还能再引诱 1 名；已有 16 名普通勇者则要先扩编或腾出名额。立即引诱不再额外扣除预购的诱饵次数。",
+      "**旧档补录对象**：更新后读取旧档，进入「[110] 实验室」。现代界面在左侧选中定制角色，打开「造物工坊」→「生命摇篮 · 补录对象」；经典界面翻到实验室第 3 页，按 [69] 再选角色。选择「初吻对象」或「初体验对象」，按提示填写并确认。两项都缺时分别操作一次，最后记得存档。",
+      "**补录条件**：补录免费，不改经验或素质，不覆盖已有记录。角色须在城内待机、体力大于 0，且游戏能识别其定制来源或旧版遗漏记录。读档不会自动替你选人。想留给后续首次事件记录，可在有该选项时选「无」；仅把经验设为 0 不会触发记录。",
+      "**读档与二周目**：修复部分角色线进度在旧档中读不到的问题。切换存档后，露露姆会重新给出建议。二周目不再把同一个人同时列为目标和助手，启程日期从 1 月 1 日开始，自动存档失败时会提示手动保存。",
+      "**角色档案与口上**：修复个人介绍中两段常识描述缺失，补齐露露姆「生机灌注」专属台词，调整部分重复台词与称呼。",
+      "**如何更新**：无需开新档。请先保存当前进度，在公告中点「立即更新」，下载完成后按提示重载游戏。"
     ]
   },
   "changelogHistory": [
+    {
+      "version": 1004003,
+      "versionName": "1.4.3",
+      "date": "2026-12-16",
+      "title": "勇者名额调整、生命摇篮旧档补录与二周目修复",
+      "items": [
+        "**勇者名额**：异界勇者、首次生擒的位面首领和能识别的生命摇篮定制勇者，优先使用 41～88 号空位，不再占用普通勇者名额。旧档角色不换号。即使 1～16 号已满，只要普通名额和实际空位都还有，仍能鸣钟引诱新勇者。",
+        "**什么情况算满员**：普通勇者上限仍随征服进度从 16 人逐步升至 24、32、48、64 人。所有勇者仍共用 64 个实际位置。例如开局有 15 名普通勇者和 1 名特殊勇者，还能再引诱 1 名；已有 16 名普通勇者则要先扩编或腾出名额。立即引诱不再额外扣除预购的诱饵次数。",
+        "**旧档补录对象**：更新后读取旧档，进入「[110] 实验室」。现代界面在左侧选中定制角色，打开「造物工坊」→「生命摇篮 · 补录对象」；经典界面翻到实验室第 3 页，按 [69] 再选角色。选择「初吻对象」或「初体验对象」，按提示填写并确认。两项都缺时分别操作一次，最后记得存档。",
+        "**补录条件**：补录免费，不改经验或素质，不覆盖已有记录。角色须在城内待机、体力大于 0，且游戏能识别其定制来源或旧版遗漏记录。读档不会自动替你选人。想留给后续首次事件记录，可在有该选项时选「无」；仅把经验设为 0 不会触发记录。",
+        "**读档与二周目**：修复部分角色线进度在旧档中读不到的问题。切换存档后，露露姆会重新给出建议。二周目不再把同一个人同时列为目标和助手，启程日期从 1 月 1 日开始，自动存档失败时会提示手动保存。",
+        "**角色档案与口上**：修复个人介绍中两段常识描述缺失，补齐露露姆「生机灌注」专属台词，调整部分重复台词与称呼。",
+        "**如何更新**：无需开新档。请先保存当前进度，在公告中点「立即更新」，下载完成后按提示重载游戏。"
+      ]
+    },
     {
       "version": 1004002,
       "versionName": "1.4.2",
@@ -458,13 +477,13 @@
     }
   ],
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/71cad2f0f6f36747eb2bbae969088659aad76f90/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@71cad2f0f6f36747eb2bbae969088659aad76f90/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/76bf999efddc0ea7e00df80b1e4435388ebdd351/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@76bf999efddc0ea7e00df80b1e4435388ebdd351/game"
   ],
   "gameUpdateZip": {
-    "sha256": "d17e923f4e0b52b791d05932a0a1e2260f6f150f4d32503c31ae47bc17510c51",
-    "size": 10725437,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.4.2/maou-redux-game-update.zip"
+    "sha256": "198ab2fde81167e950e7c8e0b4d9eb6d36bc9404a90e5cd130601cb4b3c2e09e",
+    "size": 10747000,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.4.3/maou-redux-game-update.zip"
   },
   "engineAsar": {
     "sha256": "3ca18cbb8892193380a3bab5785bc67e74836d9b9995038c7d80d1d4e2d9cd1c",
@@ -479,8 +498,8 @@
       "size": 3907
     },
     "ere/chara/char-make.js": {
-      "sha256": "ff75775a5ff9217c2b9f08bbcc97098e5d2612ac1e317e6b68f533c2299a1154",
-      "size": 3174
+      "sha256": "ee6dc636f4c179bfb6bab019b4f7b362019634ae881069b0fba086318aadcca4",
+      "size": 3340
     },
     "ere/chara/chara-and-hair.js": {
       "sha256": "618f8a682dec0674b944872aeadfc28e585a938dd8eaf4b6f4d1be9bea206349",
@@ -491,16 +510,16 @@
       "size": 26906
     },
     "ere/chara/chara-category.js": {
-      "sha256": "d318a3f226d021b2f87a00a26e79e196390bc4d9830a4e6cc8378408347f282f",
-      "size": 149958
+      "sha256": "cb9a72df62396dadcca6841e95bd4ee3978e88ff610d61cceb2cf2cd370edcb5",
+      "size": 151472
     },
     "ere/chara/chara-custom.js": {
-      "sha256": "1252ce8c42c617976a968e01a7f5a7418a5cd04f94e66572c1bbb2e8468341a8",
-      "size": 16496
+      "sha256": "462bc0115b20500f5576a6eb59ef7c235d610f3e9829db2e444ed722d6cad681",
+      "size": 16315
     },
     "ere/chara/chara-custom2.js": {
-      "sha256": "32606c6566ad0db27deb821cb3273a709a9f147815786e0b6768354d3f7c413a",
-      "size": 41832
+      "sha256": "996419f864013b0e97d4bbad92978b9710d6cad1856d1a122c4f12d300140a5a",
+      "size": 37329
     },
     "ere/chara/chara-custom3.js": {
       "sha256": "5fa62ca77d3e157d66dc29a18a5e8d63f96d27de74e9f53c7e0d75eb2a131ffe",
@@ -531,24 +550,24 @@
       "size": 65095
     },
     "ere/chara/chara-isekai.js": {
-      "sha256": "45ac7eba973c3c3ee6f18089b05fd0a57c47cdac20d23de455e43fcc8b35230e",
-      "size": 21743
+      "sha256": "664461fd1292717c9e1ae8575e81a4957f4b7fe6fa7c1461da84cf03285ae9a6",
+      "size": 21615
     },
     "ere/chara/chara-job-change.js": {
       "sha256": "0d8a991ab8016a69742b5b1606a31b9916cb49799e8325119a85e4e62bc382a5",
       "size": 49596
     },
     "ere/chara/chara-make-inherit.js": {
-      "sha256": "012d570cc22ad9cbed672458d627f55bbc489dfc4880a9b8de91ed53aee91ae3",
-      "size": 29537
+      "sha256": "b9810d67da893cacbd2afbc73cf538ae6236ed3e84705ce5b9c27717c57f8cb7",
+      "size": 29862
     },
     "ere/chara/chara-make-inport.js": {
-      "sha256": "17253f26862d532c78f21dabf3a924e4c2d08cc94822bf5be3d8f59973f39393",
-      "size": 7925
+      "sha256": "05510ace97a64a4292ed3dbab26f7a1a393b3e1cbc04d43f58d2cdfde237a0dc",
+      "size": 8160
     },
     "ere/chara/chara-make.js": {
-      "sha256": "dbc797c9f31d8c9704f4e229b54c0755bf541ed3ea61a354e3dadbca8f48cd46",
-      "size": 97429
+      "sha256": "a0274357c73b440e11f59ad9ecc040ab1d51151cf6cab1c2c2e1d5cded12c88c",
+      "size": 97560
     },
     "ere/chara/chara-marriage.js": {
       "sha256": "d31560d300b412d4e7c7a942c86b5d929083f80b6797da6bc701245b83e56b81",
@@ -607,8 +626,8 @@
       "size": 34702
     },
     "ere/chara/look.js": {
-      "sha256": "ab1a2fb7c5ca22dee1677e2ab031260cefe3aa77b94d9602dcc41fc2a1dbbc8c",
-      "size": 89228
+      "sha256": "020c7aea1424632c5d523c8d761a12065acc10050a6e6b2c541b27b8c808addf",
+      "size": 89229
     },
     "ere/chara/lulum-repair.js": {
       "sha256": "d66f041cf665ce8c3c819a9c73faf9a43d4e59d226ae664883513cf634ca6377",
@@ -667,8 +686,8 @@
       "size": 20250
     },
     "ere/data/ending-lines/13.js": {
-      "sha256": "07659ac204c006bae9c125d190199c24fb3035199b7fb0ed6de63a3489473f5c",
-      "size": 16217
+      "sha256": "36e2db0eaa837d689065032268cbb6eb5f8ac1acbae85def9a2766285f90a4a6",
+      "size": 16223
     },
     "ere/data/ending-lines/21.js": {
       "sha256": "cff860df6b2f5806b341e7b7c5e8b464eed38d2f37f14d73f5eb2dfabf313108",
@@ -725,6 +744,10 @@
     "ere/data/isekai-rosters/schema.js": {
       "sha256": "d690d0f445e12097ac47c354b8618aef463631c768c7bcfd5ac346a61b850a17",
       "size": 15133
+    },
+    "ere/data/juel-page-slots.js": {
+      "sha256": "11f34a37b7619985131137f71d05afc7772296c140ddb6d6b24e343dfd9e1e62",
+      "size": 287
     },
     "ere/data/menu-sections.js": {
       "sha256": "9fd9132223b59186812b37b858ac1207aa19daeede4a43147e2396cfc6308975",
@@ -1011,8 +1034,8 @@
       "size": 3066
     },
     "ere/event/enter-enemy.js": {
-      "sha256": "d31c536ea19fe214d29f45cc4588ab4e0e9e78d46fedbeefee768955ca50b4f5",
-      "size": 25495
+      "sha256": "148dfa310b1598797c9d11d84d6de7ebb2f5b12ec1bae4dad7149cdee5b25f61",
+      "size": 25492
     },
     "ere/event/event-addict.js": {
       "sha256": "783f532e3a373816674f4ca121d4f3096943b2815b641c6c199674473327d5db",
@@ -1075,8 +1098,8 @@
       "size": 10719
     },
     "ere/event/event-first.js": {
-      "sha256": "12ba7b04989058d0078daa9bbd43d2ce6d03f8685e702eddb50d9d5ed8f67e43",
-      "size": 33833
+      "sha256": "19caba890917a88e3d94aa7a9c133a7aabed77fcb87999f50de2492345eb5602",
+      "size": 33884
     },
     "ere/event/event-grotesque.js": {
       "sha256": "3ca24fa7627b074a2c7587f60af935ae40e3b934cc05cf14f14fe5e574688150",
@@ -1091,8 +1114,8 @@
       "size": 14757
     },
     "ere/event/event-load.js": {
-      "sha256": "cb6cafb9fa0251e49a02436825edabc1050cb6f7403e0cb0695963d1f100365b",
-      "size": 13767
+      "sha256": "3a8f99996137f958905855d43016b44b229f369fa2b1e2393d06d268e40c7904",
+      "size": 14005
     },
     "ere/event/event-museum.js": {
       "sha256": "a1aeef760b53094cff8f4260a68b623b16ae054f4b2d69c7038a59facaa87016",
@@ -1159,36 +1182,36 @@
       "size": 42821
     },
     "ere/event/line-club.js": {
-      "sha256": "5b885f67f049d8728a0fbdabf9d1ffecb6f62058503ec0dc0521aa0726a48100",
-      "size": 9876
+      "sha256": "81142c474fc4c9dccea6a3591cda1bb7636bedfe6d9cc627319520e83aaf18a2",
+      "size": 9878
     },
     "ere/event/line-common.js": {
-      "sha256": "df508ec6908b3606e77b0217b1d81b5088a42628476055d7df88d140c10efcc5",
-      "size": 3865
+      "sha256": "31b0236f9623765104f4915b27f07f117b6319a94f16a5562b95550e2a2b970b",
+      "size": 5487
     },
     "ere/event/line-heart.js": {
-      "sha256": "389d41f1cade68aeb17c43ffa3ff1213099e56d0e6191f4985534ceac3ba86cf",
-      "size": 8372
+      "sha256": "f4f7ae1163910214dbc40e54c4bb832893b952fbf12c7c5ba2a2bf561dd4b1e7",
+      "size": 8374
     },
     "ere/event/line-lily.js": {
-      "sha256": "4b7b7f1b8d1bb37024328c675824aeaa5fd57cc6b77f0fe8cd606be6eae3d6b9",
-      "size": 12941
+      "sha256": "120f16cfab66e1f24d0378d2429f8ac4e5bd707e83f074b6f1c32214d07a67fc",
+      "size": 12947
     },
     "ere/event/line-lulum.js": {
-      "sha256": "d44cef0cca36b4f9443d4496a044c0ab0a190536f4dbaa31a9ba744166f4f71b",
-      "size": 4466
+      "sha256": "76de72bc3ed0954b5fabf9504e9c31b4e6a3adc613044a4adaa80f086c5223d8",
+      "size": 4468
     },
     "ere/event/line-mao.js": {
-      "sha256": "9e55c15000685e83fbf009fde02f2b5959c42b345ecf4abc835ba3c197bab41f",
-      "size": 8606
+      "sha256": "441dfa1f76815ccefb9fa8a4c7169925daa3bc63713ebe3be51057c390931023",
+      "size": 8608
     },
     "ere/event/line-princeth.js": {
-      "sha256": "8660621b8401ec05bf62f2f9719ff286e64bd18d1736933f420b1bdc0f59029a",
-      "size": 7500
+      "sha256": "b32851eb0a02b1cb8b7442709777599b8421cbd00e82481e785da95c71182b69",
+      "size": 7502
     },
     "ere/event/line-qiong.js": {
-      "sha256": "db75169c8b872ab51ae9e55e7b7180b9b484b1de9e1d0c86e76152fc38e8ef3b",
-      "size": 8016
+      "sha256": "d6a619b5bc192a0209caa4f7817f5a9c49de8d60ed23ccffa589dcab4c2ea625",
+      "size": 8018
     },
     "ere/event/source-check.js": {
       "sha256": "3849a544f98a591388715f539a76a30792d19ccacec725ee7861cdf8f9c79024",
@@ -1283,8 +1306,8 @@
       "size": 38027
     },
     "ere/invasion/invasion-bait.js": {
-      "sha256": "8615600bfa54ca84c94ec60c3174f5933c121667bd4d6ab8b37a3127ee7557f5",
-      "size": 23595
+      "sha256": "856450a28e20c3a8088323f3021fcb741720b862ffb144484412c3fe4b1d88c1",
+      "size": 23883
     },
     "ere/invasion/invasion-ravish.js": {
       "sha256": "dc6abb46befa92ce2a096d971cd428963adcb1a732463698c4a054fb9319a818",
@@ -1327,24 +1350,24 @@
       "size": 12426
     },
     "ere/kojo/kojo-k0-tender.js": {
-      "sha256": "088dfbde26538dbc407308e7acf696d27458432006cf452af88bd5099c6d4557",
-      "size": 697684
+      "sha256": "84696df740248bd0dda94e73ef196feec6019fb49cdb621e2fd4713bda19064d",
+      "size": 697717
     },
     "ere/kojo/kojo-k0-thicken.js": {
-      "sha256": "231fee041e69aee32ada849a20a35dc09e3a0824639e8f79bbb5e7280b2aba4b",
-      "size": 173482
+      "sha256": "f5d79967cc59e49b90602c2ecff12fe7664a42c47207e32764ce1ec10b1d7aa1",
+      "size": 168134
     },
     "ere/kojo/kojo-k1-confident.js": {
-      "sha256": "30700b40532c665f6de97951bca421f46aa690e0adebce82e18f80d62f11d382",
-      "size": 709117
+      "sha256": "5aa8653963fa8ccdd996d8a57f5f787ed5743814f71d739fd30ccef463701e42",
+      "size": 709075
     },
     "ere/kojo/kojo-k1-thicken.js": {
-      "sha256": "790cf1f90cab2f36fd7e13c9635605974500bd5ac66ec9fcf6cd9b3cb1f82b9e",
-      "size": 173115
+      "sha256": "eb5928b99bbe21bf57bf8e05cb8a3246748aab023f1215e40dc76b710523d262",
+      "size": 168981
     },
     "ere/kojo/kojo-k10-club.js": {
-      "sha256": "a41ede45de2c1f74e38f81e95e9dfa45cf0c5c50028774db997f4b0c083c27d5",
-      "size": 703815
+      "sha256": "700c126c86e8b799778a6dc0fe6c946b0e5798a97cb29304bae974bc939ca5ae",
+      "size": 703851
     },
     "ere/kojo/kojo-k10-setpieces.js": {
       "sha256": "2568d5794d3522a885b91054bf3f71d524f85bf4931c3e2d05a83567bef72bc5",
@@ -1355,8 +1378,8 @@
       "size": 187583
     },
     "ere/kojo/kojo-k11-lily.js": {
-      "sha256": "8f3137928f3f5b87c1be86c9ed61e9f3ac86ab922988bd14b1941bdba8ebb65e",
-      "size": 1360194
+      "sha256": "7aae1265be43ebdcbee03962db5a74aa769911d4593856acd301ad77281fdc79",
+      "size": 1360175
     },
     "ere/kojo/kojo-k11-setpieces.js": {
       "sha256": "971281a6745d41ab48088b3d26264a38c2bffa8c30b4865753ead8479c574d4a",
@@ -1371,24 +1394,24 @@
       "size": 429341
     },
     "ere/kojo/kojo-k12-thicken.js": {
-      "sha256": "758afa65d497bcec7574c94eda9bd3f07af2e21e7b166997fbd4998cbce1d2e4",
-      "size": 194566
+      "sha256": "59f1af88c2c2622ba10063dfaf3ce5f1de3f31587c4f43a7630e7529e4cac923",
+      "size": 194563
     },
     "ere/kojo/kojo-k13-protector.js": {
-      "sha256": "1a61721a25cbe054755b2336c2cd89fa03283d1f2a0f016447162e036e5be980",
-      "size": 394526
+      "sha256": "c7ae569ec89e60fe1b5b08109a60cac8a51a95036136d633cab2a866577e9142",
+      "size": 394514
     },
     "ere/kojo/kojo-k13-thicken.js": {
-      "sha256": "0d73ca15f6b424ba47401b54bd3323845698e80298282c16202e26754bd58519",
-      "size": 148218
+      "sha256": "3a61e15c4eed6a6d81f8991bfe51b2fd4ca68e9eb68980aed5bb2058661870f1",
+      "size": 148215
     },
     "ere/kojo/kojo-k14-nobleman.js": {
-      "sha256": "bc6c8fb1b95986eb814e67360ec7844be2848ef84203cf92305dcda859d75db4",
-      "size": 397301
+      "sha256": "41e1e8a5e70ffdacc152f577bbf9dcf977e19ce9bf0c8a6e693e5c8571ffd46f",
+      "size": 397304
     },
     "ere/kojo/kojo-k14-thicken.js": {
-      "sha256": "ce916dcabb44dc8d85e2599e0737481b3c566e28e14e5f4c69582ab12788b35d",
-      "size": 189547
+      "sha256": "684d6b0ad2e1ebd572c7986e58c37e2347a4e7e6bbca792c6a9010a77eaf5aa4",
+      "size": 189565
     },
     "ere/kojo/kojo-k15-clever.js": {
       "sha256": "8f173c013aecfd4b75861d4a935081fb94f073097412d51b2ad159b6afb57348",
@@ -1399,28 +1422,28 @@
       "size": 170726
     },
     "ere/kojo/kojo-k16-pious.js": {
-      "sha256": "f1d76bff43448a4f1a20301d4c871212ee945648da7fb64fde2be96fef46d1cb",
-      "size": 518243
+      "sha256": "4ccb3af37815194d20be7a282560b4f326f707292f1cf75f69df4b5320d9a977",
+      "size": 507758
     },
     "ere/kojo/kojo-k16-thicken.js": {
       "sha256": "8fd0285641493a8f0cac089457f1a7d1ccb725cb6fc540fa93f66428e799cc44",
       "size": 168277
     },
     "ere/kojo/kojo-k17-haughty.js": {
-      "sha256": "81a3f069aef0a67677dd90c158a897dad100ed0bb5e6a1952707a938350b2775",
-      "size": 488580
+      "sha256": "ca006b67fd6964f9f6e88d0b70e734208e9d6dc58acc1472513ab9514964ef91",
+      "size": 476649
     },
     "ere/kojo/kojo-k17-thicken.js": {
       "sha256": "e62e980db532e83fe9f125e13d1f6ce788ed969c774f7c99a5085099a011a543",
       "size": 164846
     },
     "ere/kojo/kojo-k18-obsessed.js": {
-      "sha256": "5c43f2253139fd0ae91bbc5ca385fe5541b98f141378794c3ad8f37b1039f482",
-      "size": 567549
+      "sha256": "1a4a21da2abc7970a6ff31eac84a13eecb7e3c4d1642852f330e5fc46802e5c2",
+      "size": 555693
     },
     "ere/kojo/kojo-k18-thicken.js": {
-      "sha256": "15e3a17c04159d2ceb540c7796380c85dbc363f1df89610479f376e08ff6d4fc",
-      "size": 172094
+      "sha256": "d7cdcafb6695b1cc31c4ff835dce933b236b99a7c9086110d938d5e3fd2445f4",
+      "size": 172091
     },
     "ere/kojo/kojo-k19-fia.js": {
       "sha256": "d2a81b31f667f27426d5d60fd69dc1572725741cc00379434f6c6a821a170a73",
@@ -1431,32 +1454,32 @@
       "size": 186584
     },
     "ere/kojo/kojo-k2-thicken.js": {
-      "sha256": "8c4dd7cc95d7ee8e16b8eeae6fdd24af83620e09e51cf2d6b039e023ea5eda20",
-      "size": 191389
+      "sha256": "2b81f739f9d6a5249b212f83837da1c414734ee577720404486d1106a6f93fe5",
+      "size": 187093
     },
     "ere/kojo/kojo-k2-timid.js": {
-      "sha256": "ec9ac3957785996d2700979007d3ecb6f159edbf9c2a9a9d671a9298ce761853",
-      "size": 624954
+      "sha256": "3929b6c3923709e719aa039eddd58e466b77d95ec7f723d7cd2a9678b0cfe31c",
+      "size": 624942
     },
     "ere/kojo/kojo-k20-tsundere.js": {
-      "sha256": "0942dfec8f08f26f56abba08841e276993ba397fa2f1e7373a792736d54b6373",
-      "size": 333431
+      "sha256": "ff112c8cc5e7f822e6d276e8505de7b387939980c29513f085af0b9db8ed988c",
+      "size": 329489
     },
     "ere/kojo/kojo-k21-kuudere.js": {
-      "sha256": "43eba7421c3883e46e3cea42a96e7093d45672901c842f0976e0fa3d8a2479cb",
-      "size": 498790
+      "sha256": "2862f5e5bb61011c9ea4be6fbe0984eea412eaaff2326f3d72ca5383157c9c97",
+      "size": 486331
     },
     "ere/kojo/kojo-k22-genki.js": {
-      "sha256": "aa2b8dff6065fa007d3ea3a6920388e447a7b99c0f23c48193d2d650f80e708e",
-      "size": 389151
+      "sha256": "97d62c184906b9697f2fc263d8238fcff5bd479832797f1a007030e515789857",
+      "size": 384210
     },
     "ere/kojo/kojo-k23-lazy.js": {
-      "sha256": "5b3ef3bd542d980d29dc152fb05c41e045b1b3349b3d0574d3c5bb44a20b1722",
-      "size": 404628
+      "sha256": "513fd6f9546d20504ec67c88b2235c8c7245f8cb90ac849f0d15fb709046a8cd",
+      "size": 397383
     },
     "ere/kojo/kojo-k3-noble.js": {
-      "sha256": "9787b627140a5ec6a9d8c06c39a2dadc4eddbf1ee8f0ccd923788c12c0dc1191",
-      "size": 697751
+      "sha256": "71360eff30721295b651a395663ec6f664dfdb9cf9015e63a319ca184c77b4bd",
+      "size": 697794
     },
     "ere/kojo/kojo-k3-thicken.js": {
       "sha256": "e031234bd9e4a92304f7041092714e189c82743f41874a5060bd659e34bdc49d",
@@ -1475,8 +1498,8 @@
       "size": 200012
     },
     "ere/kojo/kojo-k4-stoic.js": {
-      "sha256": "53c3a3f8fcf6e327f1a584e5f343d01a4939eeee314510089318e2b286f246ec",
-      "size": 395661
+      "sha256": "d7b59a5a84bf1530ff854fb22db658f5dc63a0902e48a595b9904d33b80e46d0",
+      "size": 395714
     },
     "ere/kojo/kojo-k4-thicken.js": {
       "sha256": "cc71aa45e452d8a785f1c4706121e3654a6a86345f625f3763f4a5d12f6ab337",
@@ -1499,12 +1522,12 @@
       "size": 163061
     },
     "ere/kojo/kojo-k6-wicked.js": {
-      "sha256": "30d523314ab73fbcc399aef04b8f5dcd23c64a27da2cf9420d93b0373d577b98",
+      "sha256": "3253264fc262e9587e8f8a9872261bba70cae855e2fb8dec4e186d54051aa69f",
       "size": 736640
     },
     "ere/kojo/kojo-k7-heart.js": {
-      "sha256": "17ab46deb25959b1e893d0454e92a216279a549c60424c9daedb86d42549322b",
-      "size": 856879
+      "sha256": "24d183f72e3af79005f533b56007cab8a0770347c09b669934a44e595e7b5a67",
+      "size": 856906
     },
     "ere/kojo/kojo-k7-setpieces.js": {
       "sha256": "05d0c5db1a2c69905ae682349b69ad5e657bba81ad9b18907d05c297bf93e94e",
@@ -1519,16 +1542,16 @@
       "size": 10221
     },
     "ere/kojo/kojo-k8-spade.js": {
-      "sha256": "e73e55e859ab5deaa19d9f2d21b15d038319b289f3f15a0b35499d2504a86606",
+      "sha256": "8a763c746eaf50e9f574f9f39fa40a8f4743759432230f47f195d1c33f86359a",
       "size": 767851
     },
     "ere/kojo/kojo-k8-thicken.js": {
-      "sha256": "2eb9b77183259fb44cc3c4194ba308fdefd23ebc5588937ee3ae04536002c9f9",
-      "size": 186821
+      "sha256": "189577f78ac1582514f8d9f27b3f9ea09d68bfea3549af0db2ae2755b7dc6723",
+      "size": 186848
     },
     "ere/kojo/kojo-k9-diamond.js": {
-      "sha256": "da660547e6ee3f6eba27ab5a21b095ef3701214495f75a01b7b97a13177fcfdb",
-      "size": 735710
+      "sha256": "a492fc6ec7c7d36305d6d50775d52d3bf867512ba6466bab57b7dddac5860161",
+      "size": 735743
     },
     "ere/kojo/kojo-k9-setpieces.js": {
       "sha256": "a623c903a28a9418c1fa1a459991225a05488432581ddfaa13773c20babef7e8",
@@ -1539,8 +1562,8 @@
       "size": 183084
     },
     "ere/kojo/kojo-k901-qiong.js": {
-      "sha256": "84801493e6be094eaab368fc7fd89ccdf9d30f76944b738eda51825a9c8f8631",
-      "size": 516106
+      "sha256": "1742f8fe7d6f59a2278b91c75e133b8515cbb90bba47d5165c23cbfcac1fcb05",
+      "size": 516193
     },
     "ere/kojo/kojo-k901-setpieces.js": {
       "sha256": "902d47b3fc43d1bfd4c381b10a8675a1e3314ffbf0f33e98b56cf6e754ba63cb",
@@ -1551,28 +1574,28 @@
       "size": 204524
     },
     "ere/kojo/kojo-k902-princeth.js": {
-      "sha256": "9dcf9999328fe4ee2677abe989faa90050523ceac9a430dd6cb7c0b8251e0ee7",
-      "size": 612461
+      "sha256": "1f21576733d08e1703a355305f57ac077c80a0f797b3854a2e3e12ee66f2dcb8",
+      "size": 612503
     },
     "ere/kojo/kojo-k902-setpieces.js": {
       "sha256": "69a4e5370cbc229c4d26c830370f4d7b611aa6e9beec85ad13332ea985d45ad6",
       "size": 11665
     },
     "ere/kojo/kojo-k902-thicken.js": {
-      "sha256": "b0e13ce1d5c1d01691f962547bef02f9bb2e21a846eb9958508b0168df7617e1",
-      "size": 233269
+      "sha256": "62b6445046d9f3f3ccd8655179227444752d0d417f1d9747b2ce55fa88484965",
+      "size": 233308
     },
     "ere/kojo/kojo-k903-garde.js": {
-      "sha256": "d6a35d6846d67609ed7ddd6ecf48eb5cdcc66b4a54816fb9246914ca512ee6fd",
-      "size": 457273
+      "sha256": "9a6c4979277b3580039d952b730d1533853c9c4c29fec93ca313eed425cc8291",
+      "size": 457276
     },
     "ere/kojo/kojo-k903-setpieces.js": {
       "sha256": "c834e8937aaa46eb0d0b4ae4b29ecd416bd6b916656a12fd745beacf63bbd6e8",
       "size": 11129
     },
     "ere/kojo/kojo-k903-thicken.js": {
-      "sha256": "a7ed6eaa3ba794dd70909d4fb759e22134181f349abc7c8276d5125784253c3e",
-      "size": 173029
+      "sha256": "087502232925527c03168611f27404a2045807c6c3daddc5f89d13c8b0231527",
+      "size": 173044
     },
     "ere/kojo/kojo-k904-fia.js": {
       "sha256": "3a47880991958f3df37f161be237d2b7bd2841698a561e3111d49d211544bde5",
@@ -1587,8 +1610,8 @@
       "size": 3014
     },
     "ere/kojo/kojo-k905-lulum.js": {
-      "sha256": "62190d1c7dda02bf5277b1623479753b35cbd0a21c7955a6c3fccbd45fdd09d7",
-      "size": 689115
+      "sha256": "6aa71d1ec37f1b5524600daf71ce4e5505aaf533d6af0089ab48e2983fb57dec",
+      "size": 691299
     },
     "ere/kojo/kojo-k905-setpieces.js": {
       "sha256": "c415ce118827e99c54e3aad98442c7b4a303b9904541a89aecfc63d090929578",
@@ -1611,27 +1634,27 @@
       "size": 115888
     },
     "ere/kojo/kojo-newplay-k10.js": {
-      "sha256": "904998b751fbfb812b25f7b1bbab4403c9a3402efdf2d77329ee1be1c837f890",
-      "size": 146873
+      "sha256": "5929f6233f728d56f22a0eacaabcff8201fdd06c53653487d901381a29dfaeea",
+      "size": 146900
     },
     "ere/kojo/kojo-newplay-k11.js": {
       "sha256": "5cbc0f2bc5762751f52abe2688c0eaca023cd979483a29c1b24a0958d7f3db96",
       "size": 137076
     },
     "ere/kojo/kojo-newplay-k12.js": {
-      "sha256": "662a958e971bb55ea9e53244e5013e610d8d2a41fa69b94a44a7d2682469f9d4",
-      "size": 63039
+      "sha256": "f6899d44135f83f808640a97cf940c410710ca29dfddf446d97f0f43a3d0b6d7",
+      "size": 63054
     },
     "ere/kojo/kojo-newplay-k13.js": {
-      "sha256": "6a643dadcde8c27a1e0bcd4dd13e6deb88edd09a631bc334bc8c9f1b8ad9bf13",
-      "size": 71274
+      "sha256": "bf833e092c780a8efe5a9aaa9aef34b30734f2b87bbb3fb4e92bf000418dd519",
+      "size": 71280
     },
     "ere/kojo/kojo-newplay-k14.js": {
       "sha256": "aefe0674c150f92a72814f5944ffb82cd655d6e5bbffdb623c88f3ae71485113",
       "size": 68034
     },
     "ere/kojo/kojo-newplay-k15.js": {
-      "sha256": "f6de3fcb5270f3e3b7b75286b724dd4023c0919cabd7ec5985a2d3f2ba99b52d",
+      "sha256": "5cf6d4d4dc4d6b5824f7b9af5ff977d7ba4a34bcc776f58ac479b06b8c9495fd",
       "size": 66761
     },
     "ere/kojo/kojo-newplay-k19.js": {
@@ -1659,16 +1682,16 @@
       "size": 93687
     },
     "ere/kojo/kojo-newplay-k7.js": {
-      "sha256": "9529bb19f185a96e9921c2db154b70760453684c03cad2eef62a8c992978f856",
-      "size": 158585
+      "sha256": "d6f31220077d73a551de83a339ad93adcc679d203a1fd5868741d7c507a617da",
+      "size": 158600
     },
     "ere/kojo/kojo-newplay-k8.js": {
       "sha256": "f14592aa4378cfade6c167754e7cbf74fc31744e06ccd94f128c6e4ea2ba71be",
       "size": 127459
     },
     "ere/kojo/kojo-newplay-k9.js": {
-      "sha256": "cf2d2edeb65b9dde5c01caa71f627eba2b736add43cae22692523049045bd2dc",
-      "size": 152583
+      "sha256": "6fb9ad27d1074aa4797c28324e0b42b9e7adb971155c7dd400750e86b3892e0e",
+      "size": 152607
     },
     "ere/kojo/kojo-newplay-k903.js": {
       "sha256": "52812fa39260f1caf136d0ddbbfe64a5a0a257f8b3087e0015aa22259e498a09",
@@ -1803,8 +1826,8 @@
       "size": 17314
     },
     "ere/page/page-ablup.js": {
-      "sha256": "e3043357ec69bd3ff5ef81f033d8dfc5e5b0c56463a0809e248e06c5fe716c6c",
-      "size": 7287
+      "sha256": "d5c75920fdf1fff01db4fa9970d1bbc47b752776a89f3199b3cfe2133595a6b7",
+      "size": 7288
     },
     "ere/page/page-achievement.js": {
       "sha256": "f0930531bf99414cf1918a0467f9d247e9488f209e29ae6f4c155e8e0af0a3bc",
@@ -1863,8 +1886,8 @@
       "size": 10341
     },
     "ere/page/page-campaign.js": {
-      "sha256": "8456d559fbffa067c7eb82be6c674d1dacec5a84d801509268cc5cf553b56851",
-      "size": 96470
+      "sha256": "27392f720d06574274a59e1e27f0f8f331bcb16f52597ef6fc6b3cc489444121",
+      "size": 96576
     },
     "ere/page/page-chara-info-show.js": {
       "sha256": "3141da21030b57c7d7ff75dcd801f68637ad4400ec5ead3ad05f8761ef260200",
@@ -1931,8 +1954,8 @@
       "size": 18720
     },
     "ere/page/page-invasion.js": {
-      "sha256": "17ea9345b389343b6a408f806b39adee0a0bdeffcb859b6e8a1fe3bc0f142654",
-      "size": 241395
+      "sha256": "6b4cb5e1ca217416a21279244744c408019dcbbbd60d3f77efbdaba6dba84e74",
+      "size": 241060
     },
     "ere/page/page-isekai-roster.js": {
       "sha256": "32e3a47b861745f6848926ccda3017bdd8a37785046d0af906fed3c10a6d5989",
@@ -1951,36 +1974,36 @@
       "size": 21954
     },
     "ere/page/page-main-menu.js": {
-      "sha256": "ee6a4e9243225de93f6bf056233b0c3dca01e665f7d70e69a6f3f4ec79c5d47a",
-      "size": 47382
+      "sha256": "06735d2d5395dd8f6989d73cb4d1e59c580330864d3cf99553c39fb9b8b8454c",
+      "size": 48048
     },
     "ere/page/page-merit-shop.js": {
-      "sha256": "4788fc6f499ca1c8af963eec30524e7099073621edd3222dd793f7b43c21441a",
-      "size": 30568
+      "sha256": "cee5263a55aa6ce3eb31db24799473df997a128e81b6c1d4edb8b0166d4b76ba",
+      "size": 30770
     },
     "ere/page/page-monster-shop.js": {
       "sha256": "517fbc71c42b55762bd0f17b74deef3c5d562b1bd473d0688ce2916f498e6e7f",
       "size": 33607
     },
     "ere/page/page-newgame-plus.js": {
-      "sha256": "27a22cfedad91dc31b76abe981f2cec8fc5fd6804e4fd7f8602718892e1f87a4",
-      "size": 21334
+      "sha256": "c9894aaadec4d9fb5f9d64fd4abd59ef8d1efc12c35f407ec98060ff63b79fda",
+      "size": 22239
     },
     "ere/page/page-quest.js": {
       "sha256": "568ed8e0b9319e66bb11c0d494d1c7dba1b3ecce5676980f99f1d2ef18a0073f",
       "size": 12002
     },
     "ere/page/page-save-load.js": {
-      "sha256": "2f1e3addc6e11fe15111187264fd629e62ba9c431e56f0b0991ccdaa46af30e4",
-      "size": 30148
+      "sha256": "8cf6472575d402532d83832b41ca266d351bb90a86c58337cbc61c60aed41a21",
+      "size": 29626
     },
     "ere/page/page-select-target.js": {
       "sha256": "4ba1389893b186e28aaab8f448374d7dd8cddef3280613cc9b2d606444981aab",
       "size": 16077
     },
     "ere/page/page-shop-labo.js": {
-      "sha256": "00e8f2db4a99f90d5c9ea43c1847a23ba1e83f3331b4c4463d3fa462dc5e383c",
-      "size": 119297
+      "sha256": "e4b5ae10075fa2d230696bd8c572112361230c017c14e56c7f5b95d0cfe5c19f",
+      "size": 120252
     },
     "ere/page/page-shop-siege.js": {
       "sha256": "393918a0e4f6cafef75865d209a42cf7295af5894185ae44f3eb174d94026e02",
@@ -2147,16 +2170,16 @@
       "size": 16722
     },
     "ere/system/labo-modern.js": {
-      "sha256": "3bae726f62c5f3a12180a95e71b49a509af62c254d3e12c61547e3af6eb8dd49",
-      "size": 90876
+      "sha256": "60929b822da60ee72e78f887c2a0bebffbe1a0b65dd0cc32ba094e8c669836f6",
+      "size": 91736
     },
     "ere/system/ledger.js": {
       "sha256": "0a4f713d6d5a9a3dd7f80255a759f8c21cbbb7ea97e1ab119837c2defd371c8c",
       "size": 12213
     },
     "ere/system/lulum-advice.js": {
-      "sha256": "2a79a7a90439463c6633c9e1ae5b0dc32b23347bd358927a816bd17419d96a66",
-      "size": 8085
+      "sha256": "099ce8071f001d6f0bf58f6bd3430c2826802239246eee192558b0d460187e06",
+      "size": 7834
     },
     "ere/system/mentor-patrol-sim.js": {
       "sha256": "3379e6e5cb168b73d33f87338a4227e1269a89bd159456bfd2330ef77134f726",
@@ -3679,8 +3702,8 @@
       "size": 23655
     },
     "yml/GameBase.yml": {
-      "sha256": "690d3178e704b3f5438b4b2323e8ad9fee438c1d0853801ac9fc1101aa480a70",
-      "size": 77682
+      "sha256": "969876353fe9f35057838d8dd797a8bcd620221cb3fcdd0551e8e3baaa3a33fc",
+      "size": 77797
     },
     "yml/Global.yml": {
       "sha256": "8c3a6a9cf0e09931b87e6d5e3b2b4104769d129dd16db182fda2135810f87fb0",
@@ -3711,8 +3734,8 @@
       "size": 1888
     },
     "yml/PortCFlag.yml": {
-      "sha256": "36ab2161da749f141194702af040c6015d3d901ccca5952199d28d6b1c7f1906",
-      "size": 16152
+      "sha256": "af04da5decb233f93dbea073ff6c4043c356a9e91febdc095d9fee9876026125",
+      "size": 16502
     },
     "yml/Source.yml": {
       "sha256": "5735e72118c16b7cf40dce6301a53d05f3cc91dee7cc321c6770c767ee3f7e74",

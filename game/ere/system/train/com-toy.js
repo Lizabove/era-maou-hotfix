@@ -1108,14 +1108,17 @@ com_able_family.register(11, async () => {
   ) {
     return deny('器具系过滤开着，或身上挡着');
   }
-  if (
-    tal(cid, 122) ||
-    (tal(cid, 135) && !tal(era_flag.player, 83)) ||
-    !has_item(1) ||
-    assi_vagina_blocked(cid) ||
-    assi_lube_blocked(cid)
-  ) {
-    return deny('对象不合适，或没有壶虫');
+  if (!has_item(1)) {
+    return deny('尚未在商店购买壶虫');
+  }
+  if (tal(cid, 122)) {
+    return deny('对象是男性，无法使用壶虫');
+  }
+  if (tal(cid, 135) && !tal(era_flag.player, 83)) {
+    return deny('对象未熟，需持有【施虐狂】方可使用');
+  }
+  if (assi_vagina_blocked(cid) || assi_lube_blocked(cid)) {
+    return deny('助手代打受处女或润滑不足限制');
   }
   return 1;
 });

@@ -703,19 +703,28 @@ function emit_chara_roster_ui(opts = {}) {
   emit_ui('choices', { charaRoster: data });
 }
 
+function get_chara_detail_page_labels(cid) {
+  if (cid === 0) {
+    return ['概览', '状态经验', '外观装备', '霸权天赋', '个人志'];
+  }
+  try {
+    if (require('#/page/page-chara-personal-route').has_personal_route(cid)) {
+      return ['概览', '状态经验', '外观装备', '素质条件', '个人志', '专属剧情'];
+    }
+  } catch (_) {}
+  return ['概览', '状态经验', '外观装备', '素质条件', '个人志'];
+}
+
 function emit_chara_detail_scene(cid, subPage = 0) {
   const sidebar = build_sidebar_payload();
   const name = chara_callname(cid);
-  const pageLabels =
-    cid === 0
-      ? ['概览', '状态经验', '外观装备', '霸权天赋', '个人志']
-      : ['概览', '状态经验', '外观装备', '素质条件', '个人志'];
-  const idx = Math.max(0, Math.min(4, Number(subPage || 0)));
+  const pageLabels = get_chara_detail_page_labels(cid);
+  const idx = Math.max(0, Math.min(pageLabels.length - 1, Number(subPage || 0)));
   emit_ui('scene', {
     mode: 'subpage',
     subpage: 'chara-detail',
     title: `角色档案 / ${name}`,
-    subtitle: `第 ${idx + 1}/5 页 ${pageLabels[idx]}`,
+    subtitle: `第 ${idx + 1}/${pageLabels.length} 页 ${pageLabels[idx]}`,
   });
   emit_ui('state', { slot: 'sidebar', data: sidebar });
   mark_sidebar_synced();
@@ -742,11 +751,8 @@ function build_chara_detail_ui_payload(cid, opts = {}) {
   const mp = cid === 0 ? chara(0).dungeon.气力 : era.get(`base:${cid}:1`) || 0;
   const maxMp = Math.max(1, era.get(`maxbase:${cid}:1`) || mp || 1);
   const job = get_look_info(cid, '职业') || '无';
-  const subPage = Math.max(0, Math.min(4, Number(opts.subPage || 0)));
-  const pageLabels =
-    cid === 0
-      ? ['概览', '状态经验', '外观装备', '霸权天赋', '个人志']
-      : ['概览', '状态经验', '外观装备', '素质条件', '个人志'];
+  const pageLabels = get_chara_detail_page_labels(cid);
+  const subPage = Math.max(0, Math.min(pageLabels.length - 1, Number(opts.subPage || 0)));
 
   let titleBadge = '';
   try {
@@ -808,11 +814,12 @@ function build_chara_detail_ui_payload(cid, opts = {}) {
     subPage,
     pageLabels,
     canPrevPage: subPage > 0,
-    canNextPage: subPage < 4,
+    canNextPage: subPage < pageLabels.length - 1,
     canPrevChara: Boolean(opts.canPrevChara),
     canNextChara: Boolean(opts.canNextChara),
     sovereignTalent: opts.sovereignTalent || null,
     chronicle: opts.chronicle || null,
+    personalRoute: opts.personalRoute || null,
   };
 }
 
@@ -823,7 +830,7 @@ function emit_chara_detail_ui(cid, opts = {}) {
     mode: 'subpage',
     subpage: 'chara-detail',
     title: `角色档案 / ${data.name}`,
-    subtitle: `第 ${data.subPage + 1}/5 页 ${data.pageLabels[data.subPage]}`,
+    subtitle: `第 ${data.subPage + 1}/${data.pageLabels.length} 页 ${data.pageLabels[data.subPage]}`,
   });
   emit_ui('state', { slot: 'sidebar', data: sidebar });
   mark_sidebar_synced();

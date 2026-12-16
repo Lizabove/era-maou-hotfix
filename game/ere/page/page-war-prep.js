@@ -555,6 +555,9 @@ async function war_prep_menu(opts = {}) {
         continue;
       }
       era.set(`exflag:${EXFLAG_WAR_ADVISOR_CID}`, picked.cid);
+      try {
+        require('#/event/line-expedition-bosses').on_boss_battle_or_advisor(picked.cid);
+      } catch (_) {}
       await era.printAndWait(
         `已指定【${picked.name}】为随行军师（二阶权能${picked.tier2_name}将在本战提供支援）！`,
       );

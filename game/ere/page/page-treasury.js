@@ -686,6 +686,7 @@ async function spend_succubus_essence(sel) {
     );
     if (picked > 0) {
       try {
+        require('#/event/line-expedition-bosses').on_boss_treasury_gift(picked, 'essence', batches);
         const { check_sellassiable } = require('#/system/stronghold/sale');
         const { check_specialskil } = require('#/event/get-specialtalent');
         await check_sellassiable(picked);
@@ -1112,6 +1113,7 @@ async function use_consumable_from_treasury(item_id) {
   era.set(`item:${item_id}`, Math.max(0, held - use_count));
   const result_msg = eff.apply(cid, use_count);
   try {
+    require('#/event/line-expedition-bosses').on_boss_treasury_gift(cid, item_id, use_count);
     for (let u = 0; u < use_count; u += 1) {
       await require('#/system/quest-bus').quest_report('item_use');
     }
@@ -1201,6 +1203,9 @@ async function batch_feed_consumables_menu(initial_cid = 0) {
       if (held <= 0) continue;
       era.set(`item:${r.id}`, 0);
       r.eff.apply(target_cid, held);
+      try {
+        require('#/event/line-expedition-bosses').on_boss_treasury_gift(target_cid, r.id, held);
+      } catch (_) {}
       total_used += held;
       consumed_parts.push(`${r.name}×${held}`);
       selected_ids.delete(r.id);
@@ -1813,6 +1818,9 @@ async function handle_treasury_input(result) {
       era.set(`base:${drinker}:0`, next_hp);
       era.set(`base:${drinker}:1`, next_mp);
       era.add(`cflag:${drinker}:2`, 20);
+      try {
+        require('#/event/line-expedition-bosses').on_boss_treasury_gift(drinker, 'milk', 1);
+      } catch (_) {}
       const drinker_name = chara_callname(drinker);
       const self_note = drinker === chosen.cid ? '（喝下自己的乳汁令她耳根一阵发烫）' : '';
       await era.printAndWait(

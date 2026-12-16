@@ -405,7 +405,7 @@ function build_roster_codex() {
 }
 
 function build_ends_codex() {
-  return Object.entries(ach.ENDS).map(([key, title]) => {
+  const base = Object.entries(ach.ENDS).map(([key, title]) => {
     const isMain = MAIN_END_KEYS.has(key);
     return {
       key,
@@ -415,6 +415,14 @@ function build_ends_codex() {
       lit: ach.is_end_lit(key),
     };
   });
+  const boss = Object.entries(ach.BOSS_ENDS || {}).map(([key, title]) => ({
+    key,
+    title,
+    group: 'boss',
+    groupLabel: '远征首领个人结局',
+    lit: ach.is_end_lit(key),
+  }));
+  return [...base, ...boss];
 }
 
 function build_achievement_stage_payload(opts = {}) {
@@ -453,6 +461,8 @@ function build_achievement_stage_payload(opts = {}) {
   const cmdLit = commands.filter((c) => c.lit).length;
   const rosterLit = roster.filter((r) => r.lit).length;
   const endsLit = ends.filter((e) => e.lit).length;
+  // 实绩「万象终局」继续按基础 28 个正篇结局口径考核，不因新增 20 个首领结局抬高门槛
+  const baseEndsLit = ends.filter((e) => e.group !== 'boss' && e.lit).length;
 
   const metrics = {
     sumTrain,
@@ -462,7 +472,7 @@ function build_achievement_stage_payload(opts = {}) {
     joy3Count,
     monsterStock,
     rosterLit,
-    endsLit,
+    endsLit: baseEndsLit,
     cmdLit,
     talsLit,
   };

@@ -21,7 +21,7 @@ const era = require('#/era-electron');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { heaven_final_done } = require('#/event/ending-state');
-const { ACHIEVEMENTS, ROSTER, ENDS, TALS_TARGET } = require('#/data/achievement-catalog');
+const { ACHIEVEMENTS, ROSTER, ENDS, BOSS_ENDS, TALS_TARGET } = require('#/data/achievement-catalog');
 const { DECLARED_TRAIN_IDS } = require('#/system/train/com-family');
 const { register_handler } = require('#/system/event-bus-lite');
 const { log_caught_error } = require('#/utils/safe-catch');
@@ -144,10 +144,10 @@ function codex_report_cmd(cmd_id) {
   }
 }
 
-/** 结局图鉴：END 演出时点亮（键见 ENDS 表） */
+/** 结局图鉴：END 演出时点亮（键见 ENDS 与 BOSS_ENDS 表） */
 function codex_report_end(key) {
   try {
-    if (ENDS[key] && !g(`end:${key}`)) {
+    if ((ENDS[key] || (BOSS_ENDS && BOSS_ENDS[key])) && !g(`end:${key}`)) {
       gset(`end:${key}`, 1);
     }
   } catch (_) {
@@ -579,6 +579,7 @@ module.exports = {
   ACHIEVEMENTS,
   ROSTER,
   ENDS,
+  BOSS_ENDS,
   TALS_TARGET, // 实绩墙页眉用（目录里素质图鉴的目标值）
   TIER_JADE,
   TIER_NAME,

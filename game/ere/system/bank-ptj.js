@@ -1180,6 +1180,11 @@ async function ptj_shift(cid, job, options = {}) {
     await quest_report('ptj_shift');
     await quest_report('ptj');
   }
+  try {
+    require('#/event/line-expedition-bosses').on_boss_ptj_shift(cid, slot);
+  } catch (_) {
+    log_caught_error('system/bank-ptj:boss_route_hook', _);
+  }
   return {
     ok: true,
     intel_dropped,

@@ -2181,6 +2181,9 @@ async function seiei_battle_body(area, state, rand, opts = {}) {
           );
         }
         chara(yusya).dungeon.战斗经验 += gained;
+        try {
+          require('#/event/line-expedition-bosses').on_boss_battle_or_advisor(yusya);
+        } catch (_) {}
         state._last_ally_hp = chara(yusya).dungeon.体力;
         state._last_ally_en = chara(yusya).dungeon.气力;
         state._last_enemy_hp = 0;
@@ -2256,6 +2259,9 @@ async function seiei_battle_body(area, state, rand, opts = {}) {
           );
         }
         chara(yusya).dungeon.战斗经验 += gained;
+        try {
+          require('#/event/line-expedition-bosses').on_boss_battle_or_advisor(yusya);
+        } catch (_) {}
         state._last_ally_hp = chara(yusya).dungeon.体力;
         state._last_ally_en = chara(yusya).dungeon.气力;
         state._last_enemy_hp = 0;
@@ -4666,6 +4672,9 @@ async function raid_result_section(region, yusya_i, inkou) {
   era_exflag.legit_money += sinkou; // EX_FLAG:4444 +=
   const exp_gain = Math.floor(sinkou / 20); // SINKOU / 20
   chara(yusya_i).dungeon.战斗经验 += exp_gain; // EXP:YUSYA_I:80
+  try {
+    require('#/event/line-expedition-bosses').on_boss_battle_or_advisor(yusya_i);
+  } catch (_) {}
   era.print(`${chara_callname(yusya_i)}获得了${exp_gain}点经验值！`);
   await era.waitAnyKey();
   if (has_expedition_perk(3, true)) {
@@ -4756,6 +4765,9 @@ async function brute_result_section(region, yusya_i, inkou, rand) {
     const brute_exp_cap = Math.max(800, Math.floor(hero_req_exp * 2.5));
     const exp_gain = Math.min(Math.trunc(sinkou / 2), brute_exp_cap);
     chara(yusya_i).dungeon.战斗经验 += exp_gain;
+    try {
+      require('#/event/line-expedition-bosses').on_boss_battle_or_advisor(yusya_i);
+    } catch (_) {}
     era.print(`${chara_callname(yusya_i)}获得了${exp_gain}点经验值！`);
     await era.waitAnyKey();
   } else {
@@ -4768,6 +4780,9 @@ async function brute_result_section(region, yusya_i, inkou, rand) {
     const brute_exp_cap = Math.max(800, Math.floor(hero_req_exp * 2.5));
     const exp_gain = Math.min(Math.trunc(sinkou / 2), brute_exp_cap);
     chara(yusya_i).dungeon.战斗经验 += exp_gain;
+    try {
+      require('#/event/line-expedition-bosses').on_boss_battle_or_advisor(yusya_i);
+    } catch (_) {}
     era.print(`${chara_callname(yusya_i)}获得了${exp_gain}点经验值！`);
     await era.waitAnyKey();
   }

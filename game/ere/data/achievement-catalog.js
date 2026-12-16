@@ -158,4 +158,28 @@ const ACHIEVEMENTS = [
   { id: 61, tier: 3, title: '古龙传世四宝', desc: '集齐龙之山脉王道教化献礼四件套（始祖龙煌枪、苍穹龙皇铠、龙血霸王戒、龙魂逆鳞戒）。', cond: 'dragon_regalia_set' },
 ];
 
-module.exports = { ACHIEVEMENTS, ROSTER, ENDS, TALS_TARGET };
+/** 十阶远征位面首领个人双线结局键表（20 键；单独汇总于图鉴与回想屋，不影响既有 28 结局【万象终局】） */
+const BOSS_ENDS = Object.freeze({
+  boss_1_love: '白露/偏殿安神香',
+  boss_1_lust: '白露/靡靡百花炉',
+  boss_2_love: '克拉拉/终身合伙契',
+  boss_2_lust: '克拉拉/肉偿高利贷',
+  boss_3_love: '奈菲尔/摘纱独舞夜',
+  boss_3_lust: '奈菲尔/蜃楼欢场后',
+  boss_4_love: '薇薇安/核心零距离',
+  boss_4_lust: '薇薇安/过载快感炉',
+  boss_5_love: '椿/永春共生树',
+  boss_5_lust: '椿/丰饶授粉床',
+  boss_6_love: '梅露辛/退圈告白曲',
+  boss_6_lust: '梅露辛/深喉打赏夜',
+  boss_7_love: '伊丽莎白/永夜同棺誓',
+  boss_7_lust: '伊丽莎白/贪精夜宵宴',
+  boss_8_love: '赫尔薇尔/缠尾伴侣礼',
+  boss_8_lust: '赫尔薇尔/握尾熔冰夜',
+  boss_9_love: '乌列尔/改宗新神颂',
+  boss_9_lust: '乌列尔/极乐异端刑',
+  boss_10_love: '阿斯托莉亚/星殿终寂之时',
+  boss_10_lust: '阿斯托莉亚/神格熔融之夜',
+});
+
+module.exports = { ACHIEVEMENTS, ROSTER, ENDS, BOSS_ENDS, TALS_TARGET };

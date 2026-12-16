@@ -350,9 +350,13 @@ function saleitem_check() {
     era.set(`itemsales:${id}`, 1);
   }
 
-  // 已持有的非消耗品下架（条件是「恰好 1 件」）
+  // 已持有的非消耗品下架（持有 >= 1 即下架，且异常多件囤积自动钳位回 1）
   for (let i = 0; i < BASE_SALES_COUNT; i += 1) {
-    if ((era.get(`item:${i}`) || 0) === 1) {
+    const owned = era.get(`item:${i}`) || 0;
+    if (owned > 1) {
+      era.set(`item:${i}`, 1);
+    }
+    if (owned >= 1) {
       era.set(`itemsales:${i}`, 0);
     }
   }
@@ -365,9 +369,13 @@ function saleitem_check() {
     era.set(`itemsales:${VIDEO_TAPE}`, 1);
   }
 
-  // 尿道系工具（本移植新增）：非消耗品，无前置条件，持有即下架
+  // 尿道系工具（本移植新增）：非消耗品，无前置条件，持有 >= 1 即下架并钳位
   for (const id of URETHRA_TOOLS) {
-    era.set(`itemsales:${id}`, (era.get(`item:${id}`) || 0) === 1 ? 0 : 1);
+    const owned = era.get(`item:${id}`) || 0;
+    if (owned > 1) {
+      era.set(`item:${id}`, 1);
+    }
+    era.set(`itemsales:${id}`, owned >= 1 ? 0 : 1);
   }
 
   // 淫纹刻绘（本移植新增的授予入口，见 `YIN_MARK_ITEM` 的注释）：

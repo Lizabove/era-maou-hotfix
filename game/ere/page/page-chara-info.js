@@ -132,6 +132,11 @@ const {
   show_button_temptation,
   temptation,
 } = require('#/chara/chara-temptation');
+const {
+  ack_personal_route_alert,
+  build_personal_route_payload,
+  has_personal_route,
+} = require('#/page/page-chara-personal-route');
 const { show_button_marriage, marriage } = require('#/chara/chara-marriage');
 // 【2026-10-27 合入云端补丁】牢房审讯 [21]（真身：chara/chara-interrogate.js）
 const {
@@ -757,6 +762,9 @@ async function chara_info() {
   let filter_mode = 0;
 
   for (;;) {
+    // 若从带第 6 页的专属角色切到非专属角色，自动钳回第 5 页
+    const max_sub_page = has_personal_route(current) ? 5 : 4;
+    if (sub_page > max_sub_page) sub_page = max_sub_page;
     // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）
     await change_screen();
     const numbers = roster_numbers();
@@ -928,6 +936,9 @@ async function chara_info_individual_core(arg, chara_sort) {
   let sub_page = 0;
 
   for (;;) {
+    // 若从带第 6 页的专属角色切到非专属角色，自动钳回第 5 页
+    const max_sub_page = has_personal_route(current) ? 5 : 4;
+    if (sub_page > max_sub_page) sub_page = max_sub_page;
     // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）
     await change_screen();
     const l_indx = current !== 0 ? chara_sort.indexOf(current) : -1;
@@ -1084,6 +1095,11 @@ async function chara_info_individual_core(arg, chara_sort) {
             '打开【魔王霸权天赋与固有权能枢机】：投入霸权点点亮深渊支配系、黑曜王权系、万魔统帅系（三系三阶二选一共 18 项节点、满额 12 点）魔王专属被动，或免费觉醒已达成条件的魔王固有权能。',
         },
       );
+    } else if (sub_page === 5) {
+      const routePayload = build_personal_route_payload(current);
+      if (routePayload && routePayload.oneTimeAlert) {
+        era.printButton('我知道了（收起本角色提示）', routePayload.oneTimeAlert.ackAcc);
+      }
     } else if (sub_page === 4) {
       // 个人志页没有说话/调教入口，只留「介绍风格」切换
       show_button_intro_style();
@@ -1111,7 +1127,9 @@ async function chara_info_individual_core(arg, chara_sort) {
     const detail_tab_labels =
       current === 0
         ? ['概览', '状态经验', '外观装备', '霸权天赋', '个人志']
-        : ['概览', '状态经验', '外观装备', '素质条件', '个人志'];
+        : has_personal_route(current)
+          ? ['概览', '状态经验', '外观装备', '素质条件', '个人志', '专属剧情']
+          : ['概览', '状态经验', '外观装备', '素质条件', '个人志'];
     era.printMultiColumns(
       detail_tab_labels.map((label, idx) => ({
         type: 'button',
@@ -1128,6 +1146,7 @@ async function chara_info_individual_core(arg, chara_sort) {
     try {
       let sovereignTalent = null;
       let chronicle = null;
+      let personalRoute = null;
       if (sub_page === 3 && current === 0) {
         sovereignTalent =
           require('#/chara/maou-sovereign-talent').build_sovereign_talent_payload();
@@ -1136,6 +1155,8 @@ async function chara_info_individual_core(arg, chara_sort) {
           require('#/page/page-chara-info-show').build_personal_chronicle_payload(
             current,
           );
+      } else if (sub_page === 5 && has_personal_route(current)) {
+        personalRoute = build_personal_route_payload(current);
       }
       emit_chara_detail_ui(current, {
         subPage: sub_page,
@@ -1144,6 +1165,7 @@ async function chara_info_individual_core(arg, chara_sort) {
         canNextChara: l_indx < chara_sort.length - 1,
         sovereignTalent,
         chronicle,
+        personalRoute,
       });
     } catch (err) {
       log_caught_error('page/page-chara-info:individual:ui', err);
@@ -1159,7 +1181,7 @@ async function chara_info_individual_core(arg, chara_sort) {
         if (sub_page > 0) sub_page -= 1;
         continue;
       case 102:
-        if (sub_page < 4) sub_page += 1;
+        if (sub_page < max_sub_page) sub_page += 1;
         continue;
       case 110:
       case 111:
@@ -1167,6 +1189,12 @@ async function chara_info_individual_core(arg, chara_sort) {
       case 113:
       case 114:
         sub_page = result - 110;
+        continue;
+      case 115:
+        if (has_personal_route(current)) sub_page = 5;
+        continue;
+      case 29:
+        ack_personal_route_alert(current);
         continue;
       case 19:
         // 介绍风格：翻转「口上视角」位后原地重绘（不写别的字段）

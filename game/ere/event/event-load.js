@@ -312,6 +312,14 @@ on(
 
     require('#/system/guide-main').migrate_legacy_load();
 
+    // 读档自愈：非消耗型调教器具（0..23 含壶虫 1 / 肛门虫 3 / 乳头夹 8，以及 32/36/43/47）持有超过 1 件时自动收敛为 1 件
+    for (let id = 0; id < 24; id += 1) {
+      if ((era.get(`item:${id}`) || 0) > 1) era.set(`item:${id}`, 1);
+    }
+    for (const id of [32, 36, 43, 47]) {
+      if ((era.get(`item:${id}`) || 0) > 1) era.set(`item:${id}`, 1);
+    }
+
     try {
       await require('#/chara/lulum-repair').ensure_lulum();
     } catch (_) {

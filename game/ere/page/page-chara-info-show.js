@@ -1057,6 +1057,10 @@ async function show_chara_info_body(cid, page, rand, background) {
         // 个人志·魔王城档案页（2026-10-27 合并自云端补丁）
         await show_personal_chronicle(cid);
         break;
+      case 5:
+        // 专属剧情与结局条件页（12 位核心专属女主 + 10 位远征位面首领）
+        require('#/page/page-chara-personal-route').show_personal_route_classic(cid);
+        break;
       default:
         break;
     }

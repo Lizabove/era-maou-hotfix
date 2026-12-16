@@ -13,7 +13,7 @@ const era = require('#/era-electron');
 const era_flag = require('#/era-utils/era-flag');
 const { heaven_final_done } = require('#/event/ending-state');
 const { change_screen } = require('#/page/components/screen-change');
-const { ENDS } = require('#/data/achievement-catalog');
+const { ENDS, BOSS_ENDS } = require('#/data/achievement-catalog');
 const ach = require('#/system/achievement-bus');
 const {
   EXPEDITION_BOSS_PERK_META,
@@ -277,8 +277,11 @@ async function run_chronicle_menu() {
 
   for (;;) {
     await change_screen();
-    const end_keys = Object.keys(ENDS);
-    const end_lit_cnt = end_keys.filter(is_ending_unlocked).length;
+    const base_end_keys = Object.keys(ENDS);
+    const boss_end_keys = Object.keys(BOSS_ENDS);
+    const all_end_keys = [...base_end_keys, ...boss_end_keys];
+    const end_lit_cnt = base_end_keys.filter(is_ending_unlocked).length;
+    const boss_end_lit_cnt = boss_end_keys.filter(is_ending_unlocked).length;
     let boss_awk_cnt = 0;
     for (let s = 1; s <= 10; s += 1) {
       if (is_boss_awaken_unlocked(s)) boss_awk_cnt += 1;
@@ -295,7 +298,7 @@ async function run_chronicle_menu() {
       },
     ]);
     era.print(
-      ` 　※ 第 ${(era.get('flag:551') || 0) + 1} 周目　|　结局回想 ${end_lit_cnt}/${end_keys.length}　|　远征首领 ${boss_awk_cnt}/10　|　日常群像 ${bond_lit_cnt}/12　|　魔裔家谱 ${dynasty_list.length}人`,
+      ` 　※ 第 ${(era.get('flag:551') || 0) + 1} 周目　|　结局回想 ${end_lit_cnt}/${base_end_keys.length}（远征首领 +${boss_end_lit_cnt}/${boss_end_keys.length}）　|　远征首领觉醒 ${boss_awk_cnt}/10　|　日常群像 ${bond_lit_cnt}/12　|　魔裔家谱 ${dynasty_list.length}人`,
     );
     era.drawLine();
 
@@ -303,8 +306,8 @@ async function run_chronicle_menu() {
       [
         [
           TAB_ENDINGS,
-          `${cur_tab === TAB_ENDINGS ? '▶ ' : ''}卷一/结局 ${end_lit_cnt}/${end_keys.length}`,
-          { title: '查看二十八项领域、主线与角色结局解锁进度，点击已解锁条目可重温纪事。' },
+          `${cur_tab === TAB_ENDINGS ? '▶ ' : ''}卷一/结局 ${end_lit_cnt + boss_end_lit_cnt}/${all_end_keys.length}`,
+          { title: '查看领域、主线与角色个人结局解锁进度，点击已解锁条目可重温纪事。' },
         ],
         [
           TAB_BOSS_AWAKEN,
@@ -329,17 +332,18 @@ async function run_chronicle_menu() {
     if (cur_tab === TAB_ENDINGS) {
       era.print('【卷一：结局回想 / 点击已解锁条目可重温结局纪事】');
       print_button_grid(
-        end_keys.map((k, idx) => {
+        all_end_keys.map((k, idx) => {
           const unlocked = is_ending_unlocked(k);
+          const label = ENDS[k] || BOSS_ENDS[k] || k;
           const btn_id = 100 + idx;
           return [
             btn_id,
-            `${unlocked ? '★' : '◇'} ${ENDS[k]}`,
+            `${unlocked ? '★' : '◇'} ${label}`,
             {
               disabled: !unlocked,
               title: unlocked
-                ? `已解锁 / 重温结局【${ENDS[k]}】纪事，不影响当前存档。`
-                : `未达成 / 达成对应结局线后自动点亮【${ENDS[k]}】。`,
+                ? `已解锁 / 重温结局【${label}】纪事，不影响当前存档。`
+                : `未达成 / 达成对应结局线后自动点亮【${label}】。`,
             },
           ];
         }),
@@ -417,11 +421,21 @@ async function run_chronicle_menu() {
     }
 
     // 处理卷一：结局剧场回放
-    if (cur_tab === TAB_ENDINGS && inp >= 100 && inp < 100 + end_keys.length) {
-      const key = end_keys[inp - 100];
+    if (cur_tab === TAB_ENDINGS && inp >= 100 && inp < 100 + all_end_keys.length) {
+      const key = all_end_keys[inp - 100];
       if (is_ending_unlocked(key)) {
         era.drawLine({ isSolid: true });
-        const lines = ENDING_REPLAY_TEXT[key] || [`【结局回想 / ${ENDS[key]}】`];
+        let lines = ENDING_REPLAY_TEXT[key];
+        if (!lines && BOSS_ENDS[key]) {
+          const match = /^boss_(\d+)_(love|lust)$/.exec(key);
+          if (match) {
+            const { get_boss_scene } = require('#/data/ending-lines/expedition-bosses');
+            const master = era.get('callname:0:-1') || era.get('callname:0:-2') || era.get('callname:0:0') || '你';
+            const scene = get_boss_scene(Number(match[1]), match[2] === 'lust' ? 15 : 5, master);
+            lines = [`【个人结局 / ${BOSS_ENDS[key]}】`, ...scene.lines];
+          }
+        }
+        lines = lines || [`【结局回想 / ${ENDS[key] || BOSS_ENDS[key] || key}】`];
         for (const l of lines) {
           era.print(l);
         }

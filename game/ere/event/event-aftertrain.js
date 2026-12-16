@@ -1019,6 +1019,7 @@ async function self_check(rand) {
   // 专属角色上位 AM/YM 素质动态觉醒检查
   try {
     await require('#/event/unique-awakening-events').check_unique_awakenings(target);
+    require('#/event/line-expedition-bosses').on_boss_aftertrain(target);
   } catch (_) {
     log_caught_error('event/event-aftertrain:self_check', _);
   }

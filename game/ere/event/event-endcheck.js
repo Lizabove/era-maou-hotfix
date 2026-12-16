@@ -1056,6 +1056,12 @@ async function run_endcheck() {
         args: [Math.trunc(stage16 / 10)],
       });
     }
+    // 十阶远征位面首领个人双线（cflag:9387 = 1..10）
+    try {
+      await require('#/event/line-expedition-bosses').run_expedition_boss_routes_daily();
+    } catch (_) {
+      /* 保底隔离：首领个人线推进异常不阻断主日切 */
+    }
   }
   // 【悬赏】状态类悬赏的每日检查（2026-10-24 P1）
   // 【2026-10-25 修】必须 await：达成时 settle_current 会 print + waitAnyKey，

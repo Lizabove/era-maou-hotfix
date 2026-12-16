@@ -857,6 +857,7 @@ async function chara_interrogate(cid) {
     );
     const settle_interrogate_quest = async () => {
       try {
+        require('#/event/line-expedition-bosses').on_boss_interrogate(cid);
         await require('#/system/quest-bus').quest_report('interrogate');
         await require('#/system/quest-bus').quest_state_daily();
       } catch (_) {

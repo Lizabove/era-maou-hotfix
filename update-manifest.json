@@ -1,28 +1,39 @@
 {
   "schema": 1,
-  "version": 1004003,
+  "version": 1005000,
   "patchRev": 0,
-  "versionName": "1.4.3",
+  "versionName": "1.5.0",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-16T03:16:16.858Z",
-  "notes": "- **勇者名额**：异界勇者、首次生擒的位面首领和能识别的生命摇篮定制勇者，优先使用 41～88 号空位，不再占用普通勇者名额。旧档角色不换号。即使 1～16 号已满，只要普通名额和实际空位都还有，仍能鸣钟引诱新勇者。\n- **什么情况算满员**：普通勇者上限仍随征服进度从 16 人逐步升至 24、32、48、64 人。所有勇者仍共用 64 个实际位置。例如开局有 15 名普通勇者和 1 名特殊勇者，还能再引诱 1 名；已有 16 名普通勇者则要先扩编或腾出名额。立即引诱不再额外扣除预购的诱饵次数。\n- **旧档补录对象**：更新后读取旧档，进入「[110] 实验室」。现代界面在左侧选中定制角色，打开「造物工坊」→「生命摇篮 · 补录对象」；经典界面翻到实验室第 3 页，按 [69] 再选角色。选择「初吻对象」或「初体验对象」，按提示填写并确认。两项都缺时分别操作一次，最后记得存档。\n- **补录条件**：补录免费，不改经验或素质，不覆盖已有记录。角色须在城内待机、体力大于 0，且游戏能识别其定制来源或旧版遗漏记录。读档不会自动替你选人。想留给后续首次事件记录，可在有该选项时选「无」；仅把经验设为 0 不会触发记录。\n- **读档与二周目**：修复部分角色线进度在旧档中读不到的问题。切换存档后，露露姆会重新给出建议。二周目不再把同一个人同时列为目标和助手，启程日期从 1 月 1 日开始，自动存档失败时会提示手动保存。\n- **角色档案与口上**：修复个人介绍中两段常识描述缺失，补齐露露姆「生机灌注」专属台词，调整部分重复台词与称呼。\n- **如何更新**：无需开新档。请先保存当前进度，在公告中点「立即更新」，下载完成后按提示重载游戏。",
+  "publishedAt": "2026-12-16T12:31:32.640Z",
+  "notes": "v1.5.0：22位女主「专属剧情」图鉴子页、十阶远征首领100幕双线个人剧情与20个个人结局、修复壶虫商店重复上架（含引擎 v5.0.0-maou.12）",
   "changelog": {
-    "version": 1004003,
-    "versionName": "1.4.3",
+    "version": 1005000,
+    "versionName": "1.5.0",
     "date": "2026-12-16",
-    "title": "勇者名额调整、生命摇篮旧档补录与二周目修复",
+    "title": "22 位女主「专属剧情」图鉴子页、十阶远征首领百幕双线个人剧情与「壶虫」修复（全量整包 / 引擎 v5.0.0-maou.12）",
     "items": [
-      "**勇者名额**：异界勇者、首次生擒的位面首领和能识别的生命摇篮定制勇者，优先使用 41～88 号空位，不再占用普通勇者名额。旧档角色不换号。即使 1～16 号已满，只要普通名额和实际空位都还有，仍能鸣钟引诱新勇者。",
-      "**什么情况算满员**：普通勇者上限仍随征服进度从 16 人逐步升至 24、32、48、64 人。所有勇者仍共用 64 个实际位置。例如开局有 15 名普通勇者和 1 名特殊勇者，还能再引诱 1 名；已有 16 名普通勇者则要先扩编或腾出名额。立即引诱不再额外扣除预购的诱饵次数。",
-      "**旧档补录对象**：更新后读取旧档，进入「[110] 实验室」。现代界面在左侧选中定制角色，打开「造物工坊」→「生命摇篮 · 补录对象」；经典界面翻到实验室第 3 页，按 [69] 再选角色。选择「初吻对象」或「初体验对象」，按提示填写并确认。两项都缺时分别操作一次，最后记得存档。",
-      "**补录条件**：补录免费，不改经验或素质，不覆盖已有记录。角色须在城内待机、体力大于 0，且游戏能识别其定制来源或旧版遗漏记录。读档不会自动替你选人。想留给后续首次事件记录，可在有该选项时选「无」；仅把经验设为 0 不会触发记录。",
-      "**读档与二周目**：修复部分角色线进度在旧档中读不到的问题。切换存档后，露露姆会重新给出建议。二周目不再把同一个人同时列为目标和助手，启程日期从 1 月 1 日开始，自动存档失败时会提示手动保存。",
-      "**角色档案与口上**：修复个人介绍中两段常识描述缺失，补齐露露姆「生机灌注」专属台词，调整部分重复台词与称呼。",
-      "**如何更新**：无需开新档。请先保存当前进度，在公告中点「立即更新」，下载完成后按提示重载游戏。"
+      "**角色详情 `[115] 专属剧情` 子页**：12 位核心专属女主与 10 位异界远征首领的角色详情页新增第 6 页「专属剧情」，完整明示【恋慕篇】【淫乱篇】及觉醒分支的每一幕前置条件、当前实时数值进度与各专属指标；每名角色支持一次性的避坑提示确认按钮，查看后点击「我知道了」即可不再重复占位。",
+      "**十阶远征首领百幕双线个人剧情与 20 个个人结局**：为白露、克拉拉、奈菲尔、薇薇安、椿、梅露辛、伊丽莎白、赫尔薇尔、乌列尔、阿斯托莉亚补齐完整双线个人线（恋慕／淫乱各 5 幕，共 100 幕原创剧情演出与 20 个独立个人结局）。好感门槛适配百日 200 动节奏（1,000 → 2,000 → 3,000 → 4,000 → 5,000），配备与打工、魔界银行、宝库赏赐、攻城器械、审讯室、军师出战及调教互动联动的专属积淀指标与各具风味的第 3 幕事件门。",
+      "**万界回想屋与结局图鉴扩展**：通关后「万界回想屋」卷一支持直接重温已点亮的远征首领个人结局，现代界面「结局图鉴」新增「远征首领结局」分类页签（既有 28 个正篇结局的「万象终局」实绩门槛保持不变）。",
+      "**道具「壶虫」商店与调教提示修复**：修复旧档因持有数量异常大于 1 导致商店隔日重新上架「壶虫」的问题，并在读取存档时自动整理同类非消耗性器具库存上限；同时细分调教指令「壶虫」不可用时的提示原因（未购买／对象性别不符／对象未熟缺施虐狂／助手代打限制）。",
+      "**兼容性与更新方式**：游戏版本 `1005000`，最低支持版本仍为 `1000002`（兼容 `v1.0.2`～`v1.4.3` 旧档，无需重开）。本次包含界面与脚本更新（引擎 `v5.0.0-maou.12`），在线热更下载完毕后请点击「立即重启」自动冷替换生效，亦可直接下载 `v1.5.0` Win64 全量整合包游玩。"
     ]
   },
   "changelogHistory": [
+    {
+      "version": 1005000,
+      "versionName": "1.5.0",
+      "date": "2026-12-16",
+      "title": "22 位女主「专属剧情」图鉴子页、十阶远征首领百幕双线个人剧情与「壶虫」修复（全量整包 / 引擎 v5.0.0-maou.12）",
+      "items": [
+        "**角色详情 `[115] 专属剧情` 子页**：12 位核心专属女主与 10 位异界远征首领的角色详情页新增第 6 页「专属剧情」，完整明示【恋慕篇】【淫乱篇】及觉醒分支的每一幕前置条件、当前实时数值进度与各专属指标；每名角色支持一次性的避坑提示确认按钮，查看后点击「我知道了」即可不再重复占位。",
+        "**十阶远征首领百幕双线个人剧情与 20 个个人结局**：为白露、克拉拉、奈菲尔、薇薇安、椿、梅露辛、伊丽莎白、赫尔薇尔、乌列尔、阿斯托莉亚补齐完整双线个人线（恋慕／淫乱各 5 幕，共 100 幕原创剧情演出与 20 个独立个人结局）。好感门槛适配百日 200 动节奏（1,000 → 2,000 → 3,000 → 4,000 → 5,000），配备与打工、魔界银行、宝库赏赐、攻城器械、审讯室、军师出战及调教互动联动的专属积淀指标与各具风味的第 3 幕事件门。",
+        "**万界回想屋与结局图鉴扩展**：通关后「万界回想屋」卷一支持直接重温已点亮的远征首领个人结局，现代界面「结局图鉴」新增「远征首领结局」分类页签（既有 28 个正篇结局的「万象终局」实绩门槛保持不变）。",
+        "**道具「壶虫」商店与调教提示修复**：修复旧档因持有数量异常大于 1 导致商店隔日重新上架「壶虫」的问题，并在读取存档时自动整理同类非消耗性器具库存上限；同时细分调教指令「壶虫」不可用时的提示原因（未购买／对象性别不符／对象未熟缺施虐狂／助手代打限制）。",
+        "**兼容性与更新方式**：游戏版本 `1005000`，最低支持版本仍为 `1000002`（兼容 `v1.0.2`～`v1.4.3` 旧档，无需重开）。本次包含界面与脚本更新（引擎 `v5.0.0-maou.12`），在线热更下载完毕后请点击「立即重启」自动冷替换生效，亦可直接下载 `v1.5.0` Win64 全量整合包游玩。"
+      ]
+    },
     {
       "version": 1004003,
       "versionName": "1.4.3",
@@ -477,19 +488,19 @@
     }
   ],
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/76bf999efddc0ea7e00df80b1e4435388ebdd351/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@76bf999efddc0ea7e00df80b1e4435388ebdd351/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/c6b14ec7c6f603e4bd2d946e6912ae7a1b2cd5c5/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@c6b14ec7c6f603e4bd2d946e6912ae7a1b2cd5c5/game"
   ],
   "gameUpdateZip": {
-    "sha256": "198ab2fde81167e950e7c8e0b4d9eb6d36bc9404a90e5cd130601cb4b3c2e09e",
-    "size": 10747000,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.4.3/maou-redux-game-update.zip"
+    "sha256": "fd60deba68916afa8e89b5e5324601dc2799179cadabdf31d0ca536cf68258a2",
+    "size": 10832577,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.5.0/maou-redux-game-update.zip"
   },
   "engineAsar": {
-    "sha256": "3ca18cbb8892193380a3bab5785bc67e74836d9b9995038c7d80d1d4e2d9cd1c",
-    "size": 60919323,
+    "sha256": "a6cb854ee44ef2eab15fcb539333112048b0cc17a4c89c3e51899ddfab864dc9",
+    "size": 60950068,
     "urls": [
-      "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.3.10/app.asar"
+      "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.5.0/app.asar"
     ]
   },
   "files": {
@@ -546,8 +557,8 @@
       "size": 4621
     },
     "ere/chara/chara-interrogate.js": {
-      "sha256": "ffd43103c6039cad08cd00e789fb03211811acd95a37a04ef04c17f874e60373",
-      "size": 65095
+      "sha256": "93cbbaf12c4837bda412a1b28f1931f1c1ba2b870e99d0d5452eb15aeb4ea230",
+      "size": 65171
     },
     "ere/chara/chara-isekai.js": {
       "sha256": "664461fd1292717c9e1ae8575e81a4957f4b7fe6fa7c1461da84cf03285ae9a6",
@@ -646,8 +657,8 @@
       "size": 10737
     },
     "ere/data/achievement-catalog.js": {
-      "sha256": "2e6b42bf8cbc71ff0489583eb94c7395c5147c6ce6748fa5f029c4ca8504ca47",
-      "size": 12922
+      "sha256": "f46b883f6be13547efe100704ee6f47c216b4f3c569bc7e300a2fd4f538eb60e",
+      "size": 14016
     },
     "ere/data/advice-rules.js": {
       "sha256": "136d18d01ba34abec565cad160c6a0fdc7f3e06130b979ebbe50be8804f578b6",
@@ -708,6 +719,10 @@
     "ere/data/ending-lines/9.js": {
       "sha256": "c8d1a11a704bc1ea5fb36345633a1187963328f11cbd7bcfc970ed29dbab91c7",
       "size": 9638
+    },
+    "ere/data/ending-lines/expedition-bosses.js": {
+      "sha256": "c9dbeca63ec21a5454bcc6d2830ba81e2d68ea22bd1b81c2c211103ba610eb8c",
+      "size": 136135
     },
     "ere/data/ending-scripts.js": {
       "sha256": "99b41d63eab5127396a983ae155d2baeff9472653a328968bcddbbf53006d3d1",
@@ -1042,8 +1057,8 @@
       "size": 18342
     },
     "ere/event/event-aftertrain.js": {
-      "sha256": "cd0e673666dff2ce3a3c111a3256afec77a40e7938ac4f20740ffa907ccbebfc",
-      "size": 37232
+      "sha256": "23372aece5cf7fcd4b9295cbecf86e9c362032f7eb08d1de14b78b3cc880af0b",
+      "size": 37306
     },
     "ere/event/event-autotrain.js": {
       "sha256": "143f2c2288f8c67d9462f8aa2f6cb17f6847a7b37788d37b4b211635daad060c",
@@ -1082,8 +1097,8 @@
       "size": 11666
     },
     "ere/event/event-endcheck.js": {
-      "sha256": "5ff4cc44ba959e3b4c51fa591c0d3b7a8fd24065f9a9186da3e2606dc9e3c81b",
-      "size": 44873
+      "sha256": "408b76cbc028351f898a6b09f38c473d58d8d2f46e5538934140807a15eef2b3",
+      "size": 45138
     },
     "ere/event/event-ending.js": {
       "sha256": "f78f5e8e0a6efb916e10edc9e660eaeb484d6274d2604a031df0781fc050ff94",
@@ -1114,8 +1129,8 @@
       "size": 14757
     },
     "ere/event/event-load.js": {
-      "sha256": "3a8f99996137f958905855d43016b44b229f369fa2b1e2393d06d268e40c7904",
-      "size": 14005
+      "sha256": "34bef24c57661291e1cb98fc4db9421f0c99f7ec45e0174fa0ad9c57a7b6bec5",
+      "size": 14401
     },
     "ere/event/event-museum.js": {
       "sha256": "a1aeef760b53094cff8f4260a68b623b16ae054f4b2d69c7038a59facaa87016",
@@ -1188,6 +1203,10 @@
     "ere/event/line-common.js": {
       "sha256": "31b0236f9623765104f4915b27f07f117b6319a94f16a5562b95550e2a2b970b",
       "size": 5487
+    },
+    "ere/event/line-expedition-bosses.js": {
+      "sha256": "4f580d7961cc2f961b2f5c4a70d49e5d5bf8c02bb149b6ce767a188f397d2b4d",
+      "size": 26348
     },
     "ere/event/line-heart.js": {
       "sha256": "f4f7ae1163910214dbc40e54c4bb832893b952fbf12c7c5ba2a2bf561dd4b1e7",
@@ -1890,16 +1909,20 @@
       "size": 96576
     },
     "ere/page/page-chara-info-show.js": {
-      "sha256": "3141da21030b57c7d7ff75dcd801f68637ad4400ec5ead3ad05f8761ef260200",
-      "size": 67556
+      "sha256": "cf3143625c2c2bcd97b3ebc21352f67a6514e43f8a4870c974a5740598822731",
+      "size": 67770
     },
     "ere/page/page-chara-info.js": {
-      "sha256": "753bc6a2404697ebf2a96dba774400400c9be4cd9ed057b0c9be70e1b6d3fd46",
-      "size": 59693
+      "sha256": "c3fd36ca1a88b378594cf3f2d2f6692ec0dc8496b56586a4908fba7f55d745ee",
+      "size": 61008
     },
     "ere/page/page-chara-number-swap.js": {
       "sha256": "294cc7c42516f87908c7b95a3c6b3fc0f961f50c87a1a13afd57516bfd5c1aa9",
       "size": 11456
+    },
+    "ere/page/page-chara-personal-route.js": {
+      "sha256": "2b1b47b1172cce2a94c35d0f5f5cfd38a32d4d80f5592fb54588571887af18c7",
+      "size": 58861
     },
     "ere/page/page-chara-talent-condition.js": {
       "sha256": "3890086bfcc963b7acdc6a048f8e471bd540dae758188837de1a2fda07f99edd",
@@ -1910,8 +1933,8 @@
       "size": 64076
     },
     "ere/page/page-chronicle.js": {
-      "sha256": "4559251cd65e8b5053b4becb21833ecbb8bb57e044958f2bc6eaa5ebec39feb6",
-      "size": 21437
+      "sha256": "c442d5644fdbf5da26ea2094e1b2f7c5bcafcdae67e214e8bf0bfe75d7a67f76",
+      "size": 22377
     },
     "ere/page/page-clothtype.js": {
       "sha256": "6c5daf017c563c2b0821a84c7ed53fb71976338cd8946d1b98097eed338dcaeb",
@@ -1954,16 +1977,16 @@
       "size": 18720
     },
     "ere/page/page-invasion.js": {
-      "sha256": "6b4cb5e1ca217416a21279244744c408019dcbbbd60d3f77efbdaba6dba84e74",
-      "size": 241060
+      "sha256": "490529947941e05ef95e91fa718eaa958bac05a4dc1a9ecefdef7b7a8d241982",
+      "size": 241639
     },
     "ere/page/page-isekai-roster.js": {
       "sha256": "32e3a47b861745f6848926ccda3017bdd8a37785046d0af906fed3c10a6d5989",
       "size": 22573
     },
     "ere/page/page-item-shop.js": {
-      "sha256": "28436500db4fb340da9d97a4e6790d63ffc92083a402f0cdc54b11963f5d1285",
-      "size": 66557
+      "sha256": "e721c262346d6de10d6488d0f3b42aa26f6c962f556f51f6c098025dad1d0f46",
+      "size": 66768
     },
     "ere/page/page-ledger.js": {
       "sha256": "a07e2f32ed302bd8bd210edb37218cbd3de2d22d7ac56b04060dfe451525c8ca",
@@ -2030,8 +2053,8 @@
       "size": 21950
     },
     "ere/page/page-treasury.js": {
-      "sha256": "ecef63a58d1bedd3d64703ffa502d1580a5aa96ed4b38974dee90c4b41acce43",
-      "size": 89874
+      "sha256": "343a6aecfe10d73618cc92f59cf3e47652e785ad745777fc3df3bb7446d5a984",
+      "size": 90325
     },
     "ere/page/page-tutorial.js": {
       "sha256": "691d282733698362a842a740bb4f267c96c70f3be329e745e5af2f3d0cb850b0",
@@ -2046,12 +2069,12 @@
       "size": 47495
     },
     "ere/page/page-war-prep.js": {
-      "sha256": "4ff2b36604c9b557201aa0aa9c30c17be33b04ab2c2926e542eb299e5bce0da1",
-      "size": 20821
+      "sha256": "1c0b0535f6e921b12eb9fd6b48a1d23d120977023a2ff2819abd29b98fc87ee1",
+      "size": 20943
     },
     "ere/system/achievement-bus.js": {
-      "sha256": "7b7ca5e66cd7360ef198034a0de2f7edb64132ce8b5d598a1a449cba36183abd",
-      "size": 20893
+      "sha256": "2f1ace68f0552a441035fe63f7848a50f64848767148fe338f940304f304b32d",
+      "size": 20966
     },
     "ere/system/atelier-homestead.js": {
       "sha256": "dbdbddccf37998aa1625bc5da77f7e5ed7168dcd77c33176e2c1772d8fc27791",
@@ -2066,8 +2089,8 @@
       "size": 15787
     },
     "ere/system/bank-ptj.js": {
-      "sha256": "187c1d9cd97b367465e905642a30fb901b449aaba83ab5b08904147fc5fa3a70",
-      "size": 56858
+      "sha256": "c67776fdcfb833b1617026d2a1adefb0baf39944ff78fb5d08ad29330446ad4f",
+      "size": 57022
     },
     "ere/system/campaign-roguelike.js": {
       "sha256": "517605b70640f8ca26d8f5cfa51b6165d4b279ad1e6a2f0ad1e6f3bf75b2302d",
@@ -2362,8 +2385,8 @@
       "size": 25490
     },
     "ere/system/train/com-toy.js": {
-      "sha256": "b79b23304aa99e7603e4232f1e191245cd52453473c30da70dcdc8f1e1bcb34b",
-      "size": 56587
+      "sha256": "a61492916ec0e264435903a13983e3203769781d20d62ad7e49a8c17a98f45e3",
+      "size": 56777
     },
     "ere/system/train/com-urethra.js": {
       "sha256": "919a4b4a388f2c32aba83383e4222b1cd1c07ba8ca9a581a3d77d2eee467ef90",
@@ -2506,8 +2529,8 @@
       "size": 10866
     },
     "ere/utils/achievement-ui-payload.js": {
-      "sha256": "a17461d2fb6b4a0fa92cfd10197d343acb46c796e1b75d529cc224eb13c3d732",
-      "size": 16612
+      "sha256": "a50c5a6d191b11e6df4c0c95a83b9dd8090496964d106e031ca5b433b1839029",
+      "size": 17056
     },
     "ere/utils/button-grid.js": {
       "sha256": "21534a77deb30cce8f4ea8b7bd40094e7c540f8f48c2787c45a0d891da8607b8",
@@ -2554,8 +2577,8 @@
       "size": 2482
     },
     "ere/utils/subpage-ui-payload.js": {
-      "sha256": "89ce41878c8b38e90f3eec23d02c8a3574d880d626f24995a4e9d08349750240",
-      "size": 34444
+      "sha256": "a23a7d25d05c6e8bc0c4aa9a0bb5e800248e77e628071a06e6e070ef38fa925e",
+      "size": 34763
     },
     "ere/utils/text-audit.js": {
       "sha256": "a86660537a873bd1efba4a99e2359396332ae42c902f004110bc6414dc53e6bf",
@@ -3702,8 +3725,8 @@
       "size": 23655
     },
     "yml/GameBase.yml": {
-      "sha256": "969876353fe9f35057838d8dd797a8bcd620221cb3fcdd0551e8e3baaa3a33fc",
-      "size": 77797
+      "sha256": "20687bb510769764fcc4d2f7881eb31bfaadf99abd7b29ba39d849f63a830234",
+      "size": 78112
     },
     "yml/Global.yml": {
       "sha256": "8c3a6a9cf0e09931b87e6d5e3b2b4104769d129dd16db182fda2135810f87fb0",
@@ -3734,8 +3757,8 @@
       "size": 1888
     },
     "yml/PortCFlag.yml": {
-      "sha256": "af04da5decb233f93dbea073ff6c4043c356a9e91febdc095d9fee9876026125",
-      "size": 16502
+      "sha256": "97ba5a9af06e2168cc02d5702b7d819f2158d8a5256df354637993c1d18988e6",
+      "size": 16924
     },
     "yml/Source.yml": {
       "sha256": "5735e72118c16b7cf40dce6301a53d05f3cc91dee7cc321c6770c767ee3f7e74",

@@ -762,9 +762,6 @@ async function chara_info() {
   let filter_mode = 0;
 
   for (;;) {
-    // 若从带第 6 页的专属角色切到非专属角色，自动钳回第 5 页
-    const max_sub_page = has_personal_route(current) ? 5 : 4;
-    if (sub_page > max_sub_page) sub_page = max_sub_page;
     // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）
     await change_screen();
     const numbers = roster_numbers();

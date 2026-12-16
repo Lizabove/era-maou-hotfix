@@ -1599,7 +1599,7 @@ const FEMALE_PLAYER_COM_TABLE = {
     ],
     "love": [
       [
-        "「胸口贴着{ADDR}最柔软的地方磨蹭，心跳声都快传过去了吧……舒服吗{heart}」",
+        "「胸口贴着{ADDR}最柔软的地方磨蹭，人家的心跳，隔得这么近，你听得见吗{heart}」",
         "{T}眉眼弯弯地贴紧{P}腿间，轻柔晃动上身让双峰细腻摩挲着花核。"
       ]
     ],
@@ -11074,7 +11074,7 @@ async function dog_kojo_10(rand) {
     if (chara(target).kojo.舔阴 == 0) {
       if (era.get(`talent:${target}:0`) == 1) {
         await era.printAndWait(
-          `「哈啊……？你要用嘴？……等、等等、那里才刚被它弄完……你舔下去的话会尝到的……！」`,
+          `「哈啊……？它还想用嘴？……等、等等、那里才刚被它弄完……再舔下去的话会尝到的……！」`,
         );
       } else {
         await era.printAndWait(`「不要舔……！那种地方、人家自己都不敢看……！」`);
@@ -11097,7 +11097,7 @@ async function dog_kojo_10(rand) {
         (chara(target).kojo.舔阴 <= 4 || game.kojo.口上开关 == 2)
       ) {
         await era.printAndWait(
-          `「唔呼呼……人家想明白了呢：被它弄是没得选、被你舔是自己爬过来的……这一笔、人家可要记在你头上哦……${heart(1)}」`,
+          `「唔呼呼……人家想明白了呢：被它弄是没得选、可这回是人家自己爬过来让它舔的……这一笔、人家可不会记错哦……${heart(1)}」`,
         );
         // CFLAG:302  = 5（变量语义：CFLAG 族，302）
         chara(target).kojo.舔阴 = 5;
@@ -11106,7 +11106,7 @@ async function dog_kojo_10(rand) {
         (chara(target).kojo.舔阴 <= 3 || game.kojo.口上开关 == 2)
       ) {
         await era.printAndWait(
-          `「呜……它弄过的……你还肯舔……人家、人家不知道该觉得脏还是觉得高兴了呢……」`,
+          `「呜……它弄过的……怎么还要舔……人家、人家不知道该觉得脏还是觉得高兴了呢……」`,
         );
         // CFLAG:302  = 4（变量语义：CFLAG 族，302）
         chara(target).kojo.舔阴 = 4;
@@ -11119,7 +11119,7 @@ async function dog_kojo_10(rand) {
         chara(target).kojo.舔阴 = 3;
       } else if (chara(target).kojo.舔阴 <= 1 || game.kojo.口上开关 == 2) {
         await era.printAndWait(
-          `「不要……！人家已经用不着你舔也会自己湿成那样了……你现在做这种事、只是在让人家更难看而已……！」`,
+          `「不要……！人家已经用不着它舔也会自己湿成那样了……现在让它做这种事、只是在让人家更难看而已……！」`,
         );
         // CFLAG:302  = 2（变量语义：CFLAG 族，302）
         chara(target).kojo.舔阴 = 2;
@@ -11271,11 +11271,11 @@ async function dog_kojo_10(rand) {
     if (chara(target).kojo.舔肛 == 0) {
       if (era.get(`talent:${target}:136`) == 1) {
         await era.printAndWait(
-          `「唔呼呼……那种地方也要用舌头吗……已经被它碰过了，你还真是一点都不挑呢……那就随你吧呐……」`,
+          `「唔呼呼……那种地方也要用舌头吗……这家伙还真是一点都不挑呢……那就随它吧呐……」`,
         );
       } else if (era.get(`talent:${target}:76`) == 1) {
         await era.printAndWait(
-          `「唔呼呼……你要舔那里？……啊哈哈、人家可是刚被它弄过后面的哟……想清楚了呢……」`,
+          `「唔呼呼……它还要舔那里？……啊哈哈、人家可是刚被它弄过后面的哟……真是一刻也不肯歇呢……」`,
         );
       } else if (era.get(`talent:${target}:85`) == 1) {
         await era.printAndWait(`「不要……！那里不行……那、那种地方、人家自己都没脸让你看……！」`);
@@ -11324,7 +11324,7 @@ async function dog_kojo_10(rand) {
         chara(target).kojo.舔肛 = 3;
       } else if (chara(target).kojo.舔肛 <= 1 || game.kojo.口上开关 == 2) {
         await era.printAndWait(
-          `「不要……！求你了……那里刚被它用过，现在连舌头都进来的话人家会坏掉的……！」`,
+          `「不要……！求求魔王大人了……那里刚被它用过，现在连舌头都进来的话人家会坏掉的……！」`,
         );
         // CFLAG:310  = 2（变量语义：CFLAG 族，310）
         chara(target).kojo.舔肛 = 2;
@@ -11357,7 +11357,7 @@ async function dog_kojo_10(rand) {
         } else if (era.get(`talent:${target}:76`) == 1) {
           await era.printAndWait(`「唔呼呼……好呀、从后面……人家就不必装出什么表情了嘛。」`);
         } else if (era.get(`talent:${target}:85`) == 1) {
-          await era.printAndWait(`「呜……人家、人家的腰还在抖……你轻一点……」`);
+          await era.printAndWait(`「呜……人家、人家的腰还在抖……让它轻一点……」`);
         } else {
           await era.printAndWait(`「不要……！让我歇一下……人家连站都站不稳了……！」`);
         }

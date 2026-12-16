@@ -4613,7 +4613,7 @@ async function dog_kojo_14(rand) {
         era.get(`talent:${target}:76`) == 1 &&
         (kojo.舔肛 <= 4 || game.kojo.口上开关 == 2)
       ) {
-        await era.printAndWait(`「唔……您舌尖探进来时的温热与畜生截然不同，烫得我腰都软了……」`);
+        await era.printAndWait(`「唔……这畜生舌尖的温热与记忆中截然不同，烫得我腰都软了……」`);
         // CFLAG:310  = 5（变量语义：CFLAG 族，310）
         kojo.舔肛 = 5;
       } else if (
@@ -4735,7 +4735,7 @@ async function dog_kojo_14(rand) {
       if (era.get(`talent:${target}:136`) == 1) {
         await era.printAndWait(`「连后穴也要在这等场合呈给您么……好，我这就松开力气，请魔王大人尽管贯入。」`);
       } else if (era.get(`talent:${target}:76`) == 1) {
-        await era.printAndWait(`「……后庭本是隐秘之处，如今竟也成了伺候您的器皿，真是教人无言以对。」`);
+        await era.printAndWait(`「……后庭本是隐秘之处，如今竟也成了伺候这畜生的器皿，真是教人无言以对。」`);
       } else if (era.get(`talent:${target}:85`) == 1) {
         await era.printAndWait(`「……魔王大人，这般从后庭贯入，实在与处置牲畜无异……可若是您的旨意，我便受着。」`);
       } else {
@@ -4763,7 +4763,7 @@ async function dog_kojo_14(rand) {
         (kojo.背后位肛交 <= 5 || game.kojo.口上开关 == 2)
       ) {
         if (rand_n(2) == 0) {
-          await era.printAndWait(`「唔……后穴被撑得满满的，您还要再往深处探么……」`);
+          await era.printAndWait(`「唔……后穴被撑得满满的，它还要再往深处探么……」`);
         } else {
           await era.printAndWait(`「……魔王大人，我这般俯身抬臀，角度可还顺手？」`);
         }
@@ -5023,7 +5023,7 @@ async function dog_kojo_14(rand) {
         } else if (rand_n(3) == 0) {
           await era.printAndWait(`「……魔王大人，我快撑不住了，请您搭把手。」`);
         } else if (rand_n(2) == 0) {
-          await era.printAndWait(`「……呼，腰上这点迎合的章法，全是被你折腾出来的。」`);
+          await era.printAndWait(`「……呼，腰上这点迎合的章法，全是被它折腾出来的。」`);
         } else {
           await era.printAndWait(`「……还算满意么？若不满意，我便再放慢些。」`);
         }

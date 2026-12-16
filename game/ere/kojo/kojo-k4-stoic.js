@@ -1,4 +1,5 @@
 const { maybe_opener } = require('#/kojo/openers');
+const { dog_ref } = require('#/kojo/dog-ref');
 const { is_assiplay, player_rod_mode, target_is_male } = require('#/kojo/player-anatomy');
 const target = { lazy: true };
 /* eslint-disable no-irregular-whitespace, no-dupe-else-if */
@@ -1160,7 +1161,7 @@ async function kojo_message_com_4(rand) {
         (era0(`cflag:${target}:306`) <= 3 || era0('flag:7') == 2)
       ) {
         await era.printAndWait(
-          `「我的胸部随魔王大人处置……唔，指尖划过乳晕的力道刚好，请继续。」`,
+          `「我的胸部随魔王大人处置……唔，指尖再轻半分就不够了，请继续。」`,
         );
         await era.printAndWait(
           `${target_name}合上双眼，主动挺起胸膛迎合你的掌心，向来平直的声线里逸出克制不住的轻喘。`,
@@ -2983,7 +2984,7 @@ async function kojo_message_com_4(rand) {
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait(
-            `「如何，挤压的力道够么。连我的胸口都被你烫得发红了。」`,
+            `「如何，这样够用力么？连我的胸口都被你烫得发红了。」`,
           );
         } else {
           await era.printAndWait(`「这种柔软的包裹感，让你丧失判断力了么。」`);
@@ -4185,7 +4186,7 @@ async function kojo_message_com_4(rand) {
           (era0(`cflag:${target}:357`) <= 3 || era0('flag:7') == 2)
         ) {
           await era.printAndWait(
-            `${maybe_opener('cheek', target, 0.15)}「上次的力道么……确实刚好压在承受极限上。下次不必手软，可以再重一点。」`,
+            `${maybe_opener('cheek', target, 0.15)}「问我上回重不重么……确实刚好压在承受极限上。下次不必手软，可以再重一点。」`,
           );
           // CFLAG:357  = 4（变量语义：CFLAG 族，357）
           era.set(`cflag:${target}:357`, 4);
@@ -4216,7 +4217,7 @@ async function kojo_message_com_4(rand) {
       mark_first_played();
       if (era0(`talent:${target}:76`) == 1) {
         await era.printAndWait(
-          `「咳……咳……直接顶进咽喉深处。魔王大人的力道，还真是不留余地……唔！」`,
+          `「咳……咳……直接顶进咽喉深处。魔王大人下手还真是不留余地……唔！」`,
         );
       } else if (era0(`abl:${target}:16`) >= 3) {
         await era.printAndWait(
@@ -4308,7 +4309,7 @@ async function dog_kojo_4(rand) {
         era0(`talent:${target}:76`) == 1 &&
         (era0(`cflag:${target}:301`) <= 5 || era0('flag:7') == 2)
       ) {
-        await era.printAndWait(`「畜生的舌头比预想中更有用。这种刺激，倒也不坏。」`);
+        await era.printAndWait(`「${dog_ref(target)}的舌头比预想中更有用。这种刺激，倒也不坏。」`);
         // CFLAG:301  = 6（变量语义：CFLAG 族，301）
         era.set(`cflag:${target}:301`, 6);
       } else if (
@@ -4522,7 +4523,7 @@ async function dog_kojo_4(rand) {
   if (era_flag.selectcom == 9) {
     if (era0(`cflag:${target}:310`) == 0) {
       if (era0(`talent:${target}:136`) == 1) {
-        await era.printAndWait(`「连后穴也要交给你来清理了。过来吧，把舌头伸进去。」`);
+        await era.printAndWait(`「连后穴也要交给它来清理了。过来吧，把舌头伸进去。」`);
       } else if (era0(`talent:${target}:76`) == 1) {
         await era.printAndWait(`「唔……这种位置，居然连狗的舌头都能带来刺激。」`);
       } else if (era0(`talent:${target}:85`) == 1) {

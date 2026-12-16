@@ -16,6 +16,7 @@ const era_exflag = require('#/era-utils/era-exflag');
 const { chara } = require('#/facade/chara');
 const { game } = require('#/facade/game');
 const { char_size_generate } = require('#/chara/chara-body');
+const { missing_first_partners, supplement_first_partner } = require('#/chara/chara-custom2');
 const {
   n_breast_grow,
   n_breast_reverse,
@@ -1334,6 +1335,7 @@ function build_labo_ui_payload(subject_cid, last_notice = null) {
   ];
 
   // ── 5. 造物工坊页签（全局设施 + 闭关特训队列） ──
+  const missing = missing_first_partners(cid);
   const workshopCards = [
     {
       id: 'open_patrol',
@@ -1406,6 +1408,15 @@ function build_labo_ui_payload(subject_cid, last_notice = null) {
       desc: '按自定义种族、外观与素质从零培育一名全新角色。',
       acc: 68,
       disabled: money < 500000,
+    },
+    {
+      id: 'life_partner',
+      title: '生命摇篮 · 补录对象',
+      current: missing.length ? `待补录 ${missing.length} 项` : '无可补录项',
+      costText: '免费',
+      desc: '仅补录定制角色空缺的初吻或初体验对象，不改变经验和素质。',
+      acc: ACC_DIRECT_BASE + 69,
+      disabled: !missing.length,
     },
     {
       id: 'summon_shadow',
@@ -1850,6 +1861,13 @@ async function handle_labo_modern_action(acc, current_subject, rand, legacy_hand
         chara(cid).stronghold.狂王俘虏 = 0;
         pay(50000);
         return ok(`已消除【${name}】身上的【狂王俘虏】印记（-50,000 G）。`);
+      }
+      case 69: {
+        if (cid !== current_subject || !missing_first_partners(cid).length) {
+          return warn('当前角色没有可补录的对象。');
+        }
+        if (await supplement_first_partner(cid)) return ok(`已更新【${name}】的对象记录。`, false);
+        return { subject_cid: cid, notice: null, spent: false };
       }
       case 74: {
         if (isEnemy || talent(cid, 257)) return warn(`${name}已持有魔法耐性或不可改造。`);

@@ -197,7 +197,12 @@ function resolve_talent_conflicts(cid) {
   // 对象（100：称呼，103：野狗）；性转、再生前的真实履历和初吻均保留。
   if (t(0) && is_random_hero_slot(cid)) {
     const { train, stronghold } = chara(cid);
+    // 生命摇篮补录也用 100（自定义姓名）和 103，不能在读档时误删玩家的选择。
+    const custom_record =
+      era.get(`portcflag:${cid}:生命摇篮创建`) === 1 &&
+      (train.初体验对象 === 103 || (train.初体验对象 === 100 && !!train.初体验对象名));
     if (
+      !custom_record &&
       !stronghold.已性转 &&
       !stronghold.处女膜已再生 &&
       [100, 103].includes(train.初体验对象)

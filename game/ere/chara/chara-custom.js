@@ -46,7 +46,7 @@
 
 const era = require('#/era-electron');
 const { add_chara_ex } = require('#/chara/chara-ex');
-const { get_free_random_hero_slots, is_random_hero_slot } = require('#/chara/chara-category');
+const { get_free_special_hero_slots, is_random_hero_slot } = require('#/chara/chara-category');
 const { char_init } = require('#/chara/chara-init');
 const { char_make } = require('#/chara/char-make');
 const { char_custom } = require('#/chara/chara-custom2');
@@ -119,23 +119,12 @@ async function char_create(arg, rand = default_rand) {
   // 只列「还没在场」的预设。原来 8 个勇者 + 10 个精英全列，玩家点进去才被告知
   // 「该角色已在场，无法重复创建」——把已经在城里跑的角色也当作可建选项，等于让人白点。
   // 全体都已建过时不打印空表，直接说清楚（见下方 has_any 分支）。
-  // 从全部 64 席随机勇者槽位（1..16 及 41..88）中为 8 种勇者职阶模板寻找空闲槽位，
-  // 避免 1..8 号被征召/来袭占满后生命摇篮早早报空。
-  const free_hero_slots = get_free_random_hero_slots(false);
-  const hero_slot_map = new Map();
+  // 职阶选择与实际落位分开；即使同职业预设已满，也能用空槽载入玩家选中的模板。
+  const hero_slot = get_free_special_hero_slots()[0];
   const hero_items = [];
-  if (free_hero_slots.length > 0) {
-    const free_set = new Set(free_hero_slots);
+  if (hero_slot) {
     for (let baseId = 1; baseId <= 8; baseId += 1) {
-      const baseName = csv_name(baseId);
-      const chosen =
-        (free_set.has(baseId) ? baseId : undefined) ??
-        free_hero_slots.find((id) => csv_name(id) === baseName) ??
-        free_hero_slots[0];
-      if (chosen !== undefined) {
-        hero_slot_map.set(baseId, chosen);
-        hero_items.push([baseId, baseName]);
-      }
+      if (exist_csv(baseId)) hero_items.push([baseId, csv_name(baseId)]);
     }
   }
   const elite_items = Array.from({ length: 10 }, (_, i) => i + 201)
@@ -181,8 +170,8 @@ async function char_create(arg, rand = default_rand) {
     let index;
     if (result === 999) {
       return 0;
-    } else if (result >= 1 && result <= 8 && hero_slot_map.has(result)) {
-      index = hero_slot_map.get(result);
+    } else if (result >= 1 && result <= 8 && hero_slot) {
+      index = hero_slot;
     } else if (result >= 1 && result <= 16) {
       index = result;
     } else if (result >= 21 && result <= 30) {
@@ -203,7 +192,8 @@ async function char_create(arg, rand = default_rand) {
       target = find_chara(index);
     }
     if (target < 0) {
-      target = await char_append(index, arg);
+      const template = result >= 1 && result <= 8 ? result : index;
+      target = await char_append(index, arg, rand, template);
       if (target < 0) {
         return 0;
       }
@@ -221,15 +211,16 @@ async function char_create(arg, rand = default_rand) {
  * @param {number} arg 预设编号（需保证可用）
  * @param {number} mode 0 = 付费定制 / 1 = 调试登录
  * @param {(n: number) => number} [rand] 随机源
+ * @param {number} [template] 选中的职阶模板；默认与实际角色号相同
  * @returns {Promise<number>} 新角色号；已在场时返回 -1
  */
-async function char_append(arg, mode, rand = default_rand) {
+async function char_append(arg, mode, rand = default_rand, template = arg) {
   // 引擎重复加入同号角色会重建数据，必须在任何初始化之前拒绝。
   if (find_chara(arg) >= 0) {
     await era.printAndWait('该角色已在场，无法重复创建');
     return -1;
   }
-  era.addCharacter(arg);
+  if (!era.addCharacter(template === arg ? arg : [arg, template])) return -1;
   await add_chara_ex(arg);
   const previous_target = era_flag.target;
   const cid = arg; // 扁平化下角色号 = 预设号
@@ -288,6 +279,7 @@ async function char_append(arg, mode, rand = default_rand) {
   }
 
   if (mode === 0) {
+    era.set(`portcflag:${cid}:生命摇篮创建`, 1);
     // 付费路径才问性别与名字
     era.print('请问登陆的角色是什么性别呢？');
     await era.waitAnyKey();

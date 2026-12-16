@@ -51,8 +51,8 @@ const L = require('#/event/line-common');
 const CID = 32;
 
 /** portcflag 键名（yml/PortCFlag.yml，由 INFRA 登记） */
-const DAYS = '普林希斯/相处天数';
-const LEDGER = '普林希斯/账期';
+const DAYS = '普林希斯·相处天数';
+const LEDGER = '普林希斯·账期';
 
 /** 恋慕/淫乱的素质下标（TALENT:85 爱慕 / TALENT:76 淫乱） */
 const T_LOVE = 85;

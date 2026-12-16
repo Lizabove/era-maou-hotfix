@@ -50,7 +50,7 @@ const { chara } = require('#/facade/chara');
 const {
   get_isekai_config,
   pick_available_isekai_preset,
-  apply_isekai_preset,
+  summon_isekai_hero,
 } = require('#/chara/chara-isekai');
 const { apply_preset_stats } = require('#/chara/preset-stats');
 const { char_make, char_make_inport } = require('#/chara/char-make');
@@ -59,10 +59,7 @@ const { family_register } = require('#/chara/chara-family');
 const { char_body_generate_wapped } = require('#/chara/chara-body'); // #385 起真身
 const { show_chara_info } = require('#/page/page-chara-info-show'); // #390 起真身
 const { enterenemy_koujo } = require('#/kojo/kojo-system');
-const {
-  get_unlocked_hero_slots,
-  get_free_random_hero_slots,
-} = require('#/chara/chara-category');
+const { get_free_random_hero_slots } = require('#/chara/chara-category');
 
 /** 在场角色数上限（MAX_CHARANUM = 90） */
 const MAX_CHARANUM = 90;
@@ -169,13 +166,12 @@ async function enter_enemy(arg0 = 0, rand) {
     return 0;
   }
 
-  // キャラのNOを選定——基础 1..16；实机模式下若撞上在场角色，自动从 64 席渐进勇者池的空余槽位中抽取，杜绝空耗回合
+  // 即使低号空着，也要先检查编制：旧档高号的普通勇者同样占用名额。
+  // 异界「自然混入」仍以本次普通来袭能发生为前提；单独定向召唤不走此门槛。
+  const free_slots = get_free_random_hero_slots(true);
   let chara_id = 1 + rand_n(16);
-  if (era.print && era.print._s && get_chara(chara_id) !== -1) {
-    const free_slots = get_free_random_hero_slots(true);
-    if (free_slots.length > 0) {
-      chara_id = free_slots[rand_n(free_slots.length)];
-    }
+  if (!free_slots.includes(chara_id)) {
+    chara_id = free_slots.length ? free_slots[rand_n(free_slots.length)] : 0;
   }
 
   const settings = era.get('flag:5') || 0; // FLAG:5 开局设置位图
@@ -185,7 +181,7 @@ async function enter_enemy(arg0 = 0, rand) {
   let result; // char_make 的返回（角色号）
   let isekai_preset = null;
   // 同号加入会重建现有角色；出售、助手资格和调试设置都不能绕过在场检查。
-  if (get_chara(chara_id) === -1) {
+  if (chara_id !== 0 && get_chara(chara_id) === -1) {
     if (arg0 > 0) {
       // 知り合い確定エントリー
       foreign = false; // LOCAL = 0
@@ -197,9 +193,7 @@ async function enter_enemy(arg0 = 0, rand) {
       const inport = await char_make_inport(1, rand_n);
       if (inport === 0) {
         foreign = false;
-        era.addCharacter(chara_id);
-        await add_chara_ex(chara_id);
-        result = await char_make(chara_id, 0, 0, rand);
+        // 先决定来源，避免普通勇者生成后再转异界，白占低号并消耗预购诱饵。
         const isekai_cfg = get_isekai_config();
         if (
           isekai_cfg.rate > 0 &&
@@ -208,9 +202,17 @@ async function enter_enemy(arg0 = 0, rand) {
         ) {
           const picked = pick_available_isekai_preset(rand_n);
           if (picked) {
-            apply_isekai_preset(result, picked);
-            isekai_preset = picked;
+            const summoned = await summon_isekai_hero(picked, 'invade', rand_n);
+            if (summoned.ok) {
+              result = summoned.cid;
+              isekai_preset = picked;
+            }
           }
+        }
+        if (!isekai_preset) {
+          era.addCharacter(chara_id);
+          await add_chara_ex(chara_id);
+          result = await char_make(chara_id, 0, 0, rand);
         }
       } else {
         foreign = true;
@@ -545,15 +547,7 @@ async function get_enemy(rand) {
   }
 
   // 同号加入会重建现有角色，只从未在场的勇者预设中抽取。
-  const added = era.getAddedCharacters();
-  const allowed_set = new Set(
-    era.print && era.print._s
-      ? get_unlocked_hero_slots(true)
-      : Array.from({ length: 16 }, (_, i) => i + 1),
-  );
-  const candidates = era
-    .getAllCharacters()
-    .filter((cid) => allowed_set.has(cid) && !added.includes(cid));
+  const candidates = get_free_random_hero_slots(true);
   const chara_id =
     candidates.length > 0 ? candidates[rand_n(candidates.length)] : 0;
 

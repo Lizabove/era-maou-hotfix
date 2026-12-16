@@ -79,15 +79,24 @@ function clear_save_exists() {
  * 以及置 `flag:580 = 10` / `flag:583 = 1`（老手/二周目跳过新手引导与 0 号首单强插）。
  */
 function reset_run_progress() {
+  require('#/system/lulum-advice').reset_sticky();
   counter_report_newloop(); // 【实绩】周目数 +1
   reset_ending();
   clear_garde_archive();
   const prev_day = era_flag.day_count || 0;
-  // —— 时间轴：第 0 天 / 上午 / 1 月 / 0 日（与一周目新档同值）——
+  // 开场和 99 自动档早于据点的日期修正，直接写入第 1 日上午。
   era_flag.day_count = 0; // flag:10000
   era_flag.time = 0; // flag:10003（0 = 上午）
   era_flag.month = 1; // flag:10001
-  era_flag.date = 0; // flag:10002
+  era_flag.date = 1; // flag:10002
+  era_flag.weekday = 0;
+
+  // 本局尚未开始调教，不沿用上一局的临时角色或换位状态。
+  era_flag.player = 0;
+  era_flag.assiplay = 0;
+  era_flag.master_backup = 0;
+  era_flag.target_backup = -1;
+  era_flag.assi_backup = -1;
 
   // —— 一周目主线截止（0 = 未起步；Normal End 与终章都能再触发）——
   era_exflag.first_run_deadline = 0; // exflag:2801
@@ -208,7 +217,6 @@ async function ensure_ngplus_base_cast(kept_chara) {
       era.set('cflag:17:16', -1);
       era.set('cflag:17:450', 31);
       char_body_generate_wapped(17);
-      era_flag.target = 17;
     }
     const added_now = era.getAddedCharacters ? era.getAddedCharacters() : [];
     if (!added_now.includes(37)) {
@@ -217,24 +225,25 @@ async function ensure_ngplus_base_cast(kept_chara) {
       init_portcflag(37);
       char_body_generate_wapped(37);
     }
-    const added_final = era.getAddedCharacters ? era.getAddedCharacters() : [];
-    if ((era_flag.assi || -1) > 0 && !added_final.includes(era_flag.assi)) {
-      era_flag.assi = -1;
-    }
-    if ((era_flag.assi || -1) < 1 && added_final.includes(37)) {
-      era_flag.assi = 37;
-      era.set('flag:2', 37);
-    }
-    if ((era_flag.target || -1) > 0 && !added_final.includes(era_flag.target)) {
-      era_flag.target = -1;
-    }
-    if ((era_flag.target || -1) < 1 && added_final.includes(17)) {
-      era_flag.target = 17;
-    }
   } catch (_) {
     /* 增益层：桩环境缺依赖时不阻断 */
     log_caught_error('page/page-newgame-plus:ensure_ngplus_base_cast', _);
   }
+
+  // 先定目标，再复用选人页的助手判定（排除当前目标）。旧档缺现选值时才看历史。
+  const { is_trainable, is_assistable } = require('#/page/page-select-target');
+  const targets = kept_chara ? [era_flag.target, era.get('flag:1'), era_flag.target_record, 17] : [17];
+  era_flag.target = targets.find((cid) => is_trainable(cid) === 0) ?? -1;
+  const solo = kept_chara && era.get('cflag:0:9396') === 1 && era_flag.assi < 1;
+  const assistants = kept_chara ? [era_flag.assi, era.get('flag:2'), era_flag.assi_record, 37] : [37];
+  era_flag.assi = solo ? -1 : assistants.find((cid) =>
+    is_assistable(cid) === 0 && era.get(`cflag:${cid}:9343`) !== 1,
+  ) ?? -1;
+  // 后续候补生成、回合结算及调教结束都会读取对应的记录槽。
+  era.set('flag:1', era_flag.target);
+  era.set('flag:2', era_flag.assi);
+  era_flag.target_record = era_flag.target;
+  era_flag.assi_record = era_flag.assi;
 }
 
 /**
@@ -330,16 +339,10 @@ async function start_second_run() {
     return 0;
   }
 
-  // 离开商店前清屏并切换为故事过场场景，防止宿命俘虏选人及二周目开场残留「功勋商店」舞台态
-  try {
-    await era.clear();
-    emit_story_scene_ui('二周目 / 轮回启程');
-  } catch (err) {
-    log_caught_error('page/page-newgame-plus:scene_transition', err);
-  }
-
   // ③.6 未勾选的继承域 → 清回初始（必须在重置之前，对载入全量做减法）
   apply_inheritance_choices(cart.inherit);
+  // 通关档从 98 号槽直接载入，不经过 EVENTLOAD。只迁移确实继承的旧角色。
+  if (cart.inherit.chara) require('#/event/line-common').migrate_line_flags();
   // ④ 重置本局进度（时间轴、四界、天神宫、各线、悬赏板）
   reset_run_progress();
   // ④.1 保底班底（未勾选角色时补回玛奥17与露露姆37，防空城死档）
@@ -387,6 +390,13 @@ async function start_second_run() {
       era.set('cflag:0:9381', 0);
     }
   }
+  // 在日期和班底重置后再生成故事页头，避免把通关日显示为启程日。
+  try {
+    await era.clear();
+    emit_story_scene_ui('二周目 / 轮回启程');
+  } catch (err) {
+    log_caught_error('page/page-newgame-plus:scene_transition', err);
+  }
   // ④.5 买断件、宿命俘虏生成、全员刻印盖章 + 原子扣玉并落 global.sav
   const { spent } = await apply_merit_purchases(cart);
 
@@ -394,8 +404,7 @@ async function start_second_run() {
   let auto_saved = false;
   try {
     if (typeof era.saveData === 'function') {
-      await auto_save();
-      auto_saved = true;
+      auto_saved = await auto_save();
     }
   } catch (err) {
     log_caught_error('page/page-newgame-plus:auto_save', err);
@@ -414,6 +423,8 @@ async function start_second_run() {
           ? `（本次结算消耗 ${spent} 枚魔玉，二周目开局继承状态已自动保存至 99 号自动存档。）`
           : '（二周目开局继承状态已自动保存至 99 号自动存档。）',
       );
+    } else {
+      era.print('（99 号自动存档失败，请进入据点后立即手动存档。）');
     }
     await era.waitAnyKey();
   });

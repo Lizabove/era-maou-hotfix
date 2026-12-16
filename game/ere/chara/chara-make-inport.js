@@ -27,6 +27,8 @@ const { char_body_generate_wapped } = require('#/chara/chara-body');
 const {
   is_random_hero_slot,
   get_free_random_hero_slots,
+  get_free_special_hero_slots,
+  is_special_hero_occupant,
 } = require('#/chara/chara-category');
 const { ex_talentname_init } = require('#/chara/chara-ex');
 const { repair_isekai_identity } = require('#/chara/isekai-identity');
@@ -103,7 +105,8 @@ function chara_make_inport(rand = default_rand) {
     if (st) existing_stamps.add(Number(st));
   }
 
-  const free_random_slots = get_free_random_hero_slots(false);
+  const free_random_slots = get_free_random_hero_slots(true);
+  const free_special_slots = get_free_special_hero_slots();
   const candidates = [];
 
   const roster = get_roster();
@@ -117,14 +120,16 @@ function chara_make_inport(rand = default_rand) {
     // 同一唯一标记的角色已在场则不重复导入
     if (parsed.unique && existing_stamps.has(parsed.unique)) continue;
 
-    // 确定落位槽：优先使用原编号；若是随机勇者槽且原位已占，允许借用空闲随机槽
+    // 特殊来源优先使用高号，普通勇者须有进度名额。固定角色仍只能用原位。
     let spawn_cid = parsed.cid;
-    if (added_set.has(spawn_cid)) {
-      if (is_random_hero_slot(parsed.cid) && free_random_slots.length > 0) {
-        spawn_cid = free_random_slots[0];
-      } else {
-        continue;
-      }
+    if (is_random_hero_slot(parsed.cid)) {
+      const free = is_special_hero_occupant(spawn_cid, parsed.tables)
+        ? free_special_slots
+        : free_random_slots;
+      if (!free.length) continue;
+      if (!free.includes(spawn_cid)) spawn_cid = free[0];
+    } else if (added_set.has(spawn_cid)) {
+      continue;
     }
 
     candidates.push({ parsed, spawn_cid });

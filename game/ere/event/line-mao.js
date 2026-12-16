@@ -46,8 +46,8 @@ const CID = 17;
 const SISTER = 24;
 
 /** portcflag 键名（yml/PortCFlag.yml 登记，INFRA 侧）：只在这里写一次 */
-const DAYS = '玛奥/相处天数';
-const CHORES = '玛奥/差事';
+const DAYS = '玛奥·相处天数';
+const CHORES = '玛奥·差事';
 
 /** 好感（CFLAG:2）与四个能力读点（ABL：10 顺从 / 11 欲望 / 16 侍奉精神 / 17 露出癖） */
 const FAVOR = 2;

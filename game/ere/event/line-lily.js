@@ -56,9 +56,9 @@ const CID = 24;
 const MAO = 17;
 
 /* 三档值（稿第四节的 760-762，改落 portcflag 名；名字必须与 yml 逐字一致） */
-const P_CLUMSY = '莉莉/土气';
-const P_HOMESICK = '莉莉/归乡念';
-const P_MAO_SNAP = '莉莉/姐姐当时';
+const P_CLUMSY = '莉莉·土气';
+const P_HOMESICK = '莉莉·归乡念';
+const P_MAO_SNAP = '莉莉·姐姐当时';
 
 /* 复用既有 cflag，一个都不新开 */
 const C_AFFECTION = 2; // 好感
@@ -259,7 +259,7 @@ async function daily() {
   let clumsy = L.pflag(CID, P_CLUMSY);
   if (
     (start === 10 || start === 110) &&
-    L.pflag(CID, '莉莉/相处天数') === 0 &&
+    L.pflag(CID, '莉莉·相处天数') === 0 &&
     clumsy === 0
   ) {
     clumsy = 100;
@@ -276,7 +276,7 @@ async function daily() {
   let homesick = L.pflag(CID, P_HOMESICK);
   if (L.cflag(CID, C_PUBLIC)) {
     homesick += 5;
-    L.add_pflag(CID, '莉莉/卖身', 1);
+    L.add_pflag(CID, '莉莉·卖身', 1);
   }
   if (!L.present(MAO)) {
     homesick += 1;
@@ -285,7 +285,7 @@ async function daily() {
   L.set_pflag(CID, P_HOMESICK, homesick);
 
   // `莉莉·相处天数` 放在写点最后：起手判定靠它还认得出「第一天」
-  L.add_pflag(CID, '莉莉/相处天数', 1);
+  L.add_pflag(CID, '莉莉·相处天数', 1);
 
   // ==== 换线（稿第七节） ====
 

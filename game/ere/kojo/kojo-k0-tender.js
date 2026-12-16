@@ -3719,7 +3719,7 @@ async function dog_kojo_0(rand) {
             `搂住压在身上的野狗，${target_name}热情地与它唇舌交缠。`,
           );
           await era.printAndWait(
-            `「唔……舌头再伸进来一点……哈啊，光是被你这样吻着，就快受不了了……」`,
+            `「唔……舌头再伸进来一点……哈啊，光是被它这样吻着，就快受不了了……」`,
           );
           await era.printAndWait(
             `${target_name}含住${dog_ref(target, 'tender')}的舌头，像是侍奉一般细致地吸吮着。`,
@@ -3793,7 +3793,7 @@ async function dog_kojo_0(rand) {
   if (era_flag.selectcom === 9) {
     if ((era.get(`cflag:${target}:310`) || 0) === 0) {
       if (era.get(`talent:${target}:136`) === 1) {
-        await era.printAndWait(`「狗狗大人……你在舔${sc()}那种不干净的地方……嗯啊……」`);
+        await era.printAndWait(`「狗狗大人……怎么在舔${sc()}那种不干净的地方……嗯啊……」`);
         await era.printAndWait(
           `后穴忽然被舔弄，${target_name}有些不安地红了脸，下意识挣了挣。`,
         );
@@ -3873,7 +3873,7 @@ async function dog_kojo_0(rand) {
         era.get(`mark:${target}:2`) === 3 &&
         ((era.get(`cflag:${target}:310`) || 0) <= 2 || era.get('flag:7') === 2)
       ) {
-        await era.printAndWait(`「求你了……至少别舔那种地方……」`);
+        await era.printAndWait(`「求求了……至少别让它舔那种地方……」`);
         // CFLAG:310  = 3（变量语义：CFLAG 族，310）
         era.set(`cflag:${target}:310`, 3);
       } else if (
@@ -4012,7 +4012,7 @@ async function dog_kojo_0(rand) {
             `野狗沉下身子，胀硬的兽茎顺滑地整根没入${target_name}的花穴。`,
           );
           await era.printAndWait(
-            `「啊……好烫！狗狗大人的东西，真是太棒了！」`,
+            `「啊……好烫！${dog_ref(target, 'tender')}的东西，真是太棒了！」`,
           );
           await era.printAndWait(
             `${target_name}熟练地摆动腰肢迎合着每一次冲撞，呻吟声越发高亢。`,
@@ -4077,7 +4077,7 @@ async function dog_kojo_0(rand) {
           `丝毫不顾身下人的抗拒，野狗从背后猛地贯入${target_name}的后穴，随即急促抽插起来。`,
         );
         await era.printAndWait(
-          `「啊！进来了……狗狗大人的东西，在肠子里搅得好深！」`,
+          `「啊！进来了……${dog_ref(target, 'tender')}的东西，在肠子里搅得好深！」`,
         );
         await era.printAndWait(
           `伴着${target_name}压抑不住的痛呼与喘息，野狗越发凶猛地撞击起来。`,
@@ -4107,7 +4107,7 @@ async function dog_kojo_0(rand) {
           );
           await era.printAndWait(`「好大，好烫……嗯啊，腰自己就跟着动起来了♪」`);
           await era.printAndWait(
-            `${maybe_opener('cheek', target, 0.15)}「狗狗大人，再重一点欺负后穴吧……${target_name}的屁股就是为了承接你而存在的呢♪」`,
+            `${maybe_opener('cheek', target, 0.15)}「让狗狗大人再重一点欺负后穴吧……${target_name}的屁股就是为了承接它而存在的呢♪」`,
           );
         } else if (rand_n(2) === 0) {
           await era.printAndWait(`「狗狗大人♪请尽情使用${sc()}的后穴吧。」`);
@@ -4289,7 +4289,7 @@ async function dog_kojo_0(rand) {
     if ((era.get(`cflag:${target}:332`) || 0) === 0) {
       if (era.get(`talent:${target}:136`) === 1) {
         await era.printAndWait(
-          `「狗狗大人的东西……带着野兽的气味，闻起来好诱人啊♪」`,
+          `「${dog_ref(target, 'tender')}的东西……带着野兽的气味，闻起来好诱人啊♪」`,
         );
         await era.printAndWait(
           `${target_name}把脸凑到野狗下腹前，小心翼翼地轻嗅起来。`,
@@ -4321,7 +4321,7 @@ async function dog_kojo_0(rand) {
         ((era.get(`cflag:${target}:332`) || 0) <= 6 || era.get('flag:7') === 2)
       ) {
         if (rand_n(2) === 0) {
-          await era.printAndWait(`「哈啊……好粗大，狗狗大人的东西……」`);
+          await era.printAndWait(`「哈啊……好粗大，${dog_ref(target, 'tender')}的东西……」`);
           await era.printAndWait(
             `${target_name}痴迷地吞吐着野狗的阴茎，灵巧的舌尖细细挑逗着顶端。`,
           );
@@ -4513,7 +4513,7 @@ async function dog_kojo_0(rand) {
             `仿佛要将野狗榨干一般，${target_name}格外认真地上下摆动起腰肢。`,
           );
           await era.printAndWait(
-            `「哈啊……里面好舒服……最喜欢狗狗大人的东西了！」`,
+            `「哈啊……里面好舒服……最喜欢${dog_ref(target, 'tender')}的东西了！」`,
           );
         } else {
           await era.printAndWait(`「我要把狗狗大人的精液全都榨出来哦♪」`);
@@ -4860,7 +4860,7 @@ async function dog_kojo_0(rand) {
           await era.printAndWait(
             `「${sc()}依然全心全意地爱着狗狗大人……接下来，同样为大家献上${sc()}与狗狗大人的交配实况。」`,
           );
-          await era.printAndWait(`${maybe_opener('cheek', target, 0.15)}「狗狗大人的东西，果然是世上最棒的呢♪」`);
+          await era.printAndWait(`${maybe_opener('cheek', target, 0.15)}「${dog_ref(target, 'tender')}的东西，果然是世上最棒的呢♪」`);
           await era.printAndWait(
             `「让大家好好见识一下你有多厉害吧，${sc()}最爱的狗狗大人♪」`,
           );
@@ -6835,7 +6835,7 @@ async function kojo_message_com_0(rand) {
       // A感覚Lv3以上＋A鈍感
       if (a_sense >= 3 && a_insensible) {
         await era.printAndWait(
-          `原本迟钝的后穴已被开发得敏感异常，在你的指尖下微微张合。`,
+          `起初几乎毫无知觉的地方，如今竟敏感至此，在你的指尖下微微张合。`,
         );
       }
       await era.printAndWait(`${target_name}双颊潮红，在后庭传来的陌生快感里失了神。`);
@@ -7502,7 +7502,7 @@ async function kojo_message_com_0(rand) {
       // V感覚Lv3以上＋V鈍感
       if (v_sense >= 3 && v_insensible) {
         await era.printAndWait(
-          `${target_name}原本迟钝的私处已被开发得极为敏锐，贪婪地裹住${player_name}的指节迎合着每一次抽动。`,
+          `${target_name}轻轻一颤，往日迟钝的感觉早已褪去，贪婪地裹住${player_name}的指节迎合着每一次抽动。`,
         );
       }
       kojo.插入手指 = 5;
@@ -9384,7 +9384,7 @@ async function kojo_message_com_0(rand) {
 
           if (v_sense >= 3 && v_insensible) {
             await era.printAndWait(
-              `${target_name}原本迟钝的私处已被开发出敏锐的快感，俯身承接着身后的挺进，湿热地裹住了${player_name}的阳具。`,
+              `${target_name}对每一分轻重都敏锐得很，俯身承接着身后的挺进，湿热地裹住了${player_name}的阳具。`,
             );
           } else if (v_insensible) {
             await era.printAndWait(
@@ -9455,7 +9455,7 @@ async function kojo_message_com_0(rand) {
 
         if (v_insensible) {
           await era.printAndWait(
-            `${target_name}原本迟钝的私处已被开发出敏锐的快感，趴伏在榻上顺从地吞没了${player_name}从身后顶入的阳具。`,
+            `${target_name}敏锐地察觉到那一点变化，趴伏在榻上顺从地吞没了${player_name}从身后顶入的阳具。`,
           );
         }
         kojo.背后位 = 4;
@@ -9533,7 +9533,7 @@ async function kojo_message_com_0(rand) {
 
           if (v_sense >= 3 && v_insensible) {
             await era.printAndWait(
-              `${target_name}原本迟钝的私处已被开发出敏锐的快感，她环紧你的脖颈，在近在咫尺的起伏中弓起脊背，柔顺地含住了${player_name}的阳具。`,
+              `${target_name}再也找不回最初那份迟钝了，她环紧你的脖颈，在近在咫尺的起伏中弓起脊背，柔顺地含住了${player_name}的阳具。`,
             );
           }
         } else {
@@ -9827,7 +9827,7 @@ async function kojo_message_com_0(rand) {
 
           if (v_insensible) {
             await era.printAndWait(
-              `${target_name}的私处本就不易起感觉，由下顶入的异物感令她紧锁眉头，在怀里发出压抑的痛哼。`,
+              `${target_name}本来就很难从中得到快感，由下顶入的异物感令她紧锁眉头，在怀里发出压抑的痛哼。`,
             );
           } else {
             await era.printAndWait(
@@ -10024,7 +10024,7 @@ async function kojo_message_com_0(rand) {
 
         if (v_sense >= 3 && v_insensible) {
           await era.printAndWait(
-            `${target_name}原本迟钝的私处已被开发出敏锐的快感，倚在怀里随抽送起伏，甘美的颤栗一阵阵漫过全身。`,
+            `${target_name}连呼吸都变得细碎起来，倚在怀里随抽送起伏，甘美的颤栗一阵阵漫过全身。`,
           );
         } else if (v_insensible) {
           await era.printAndWait(
@@ -10354,7 +10354,7 @@ async function kojo_message_com_0(rand) {
 
           if (a_insensible) {
             await era.printAndWait(
-              `${target_name}原本迟钝的后穴早已被调教成极易动情的敏感之地，每一次抽送都带来绵绵不绝的欢愉。`,
+              `${target_name}已经习惯了这一切，最初的麻木不觉间消散了，每一次抽送都带来绵绵不绝的欢愉。`,
             );
           }
         }
@@ -10436,7 +10436,7 @@ async function kojo_message_com_0(rand) {
             `「明明讨厌这种姿势……唔……可后面为什么会这么舒服……快停下……」`,
           );
           await era.printAndWait(
-            `${target_name}原本迟钝的后穴已被开发出敏锐的快感，俯身承受着身后的抽送，口中忍不住逸出破碎的娇喘。`,
+            `${target_name}已不像最初那样迟钝，连细微的动作都能察觉，俯身承受着身后的抽送，口中忍不住逸出破碎的娇喘。`,
           );
         } else {
           await era.printAndWait(
@@ -11483,7 +11483,7 @@ async function kojo_message_com_0(rand) {
 
           if (v_insensible) {
             await era.printAndWait(
-              `${target_name}的私处本就不易起感觉，沉腰吞入后的生硬异物感令她忍不住发出了痛苦的闷哼。`,
+              `${target_name}试了几次依然找不到感觉，沉腰吞入后的生硬异物感令她忍不住发出了痛苦的闷哼。`,
             );
           } else {
             await era.printAndWait(`${target_name}紧蹙眉头，勉强忍耐着深处的胀痛。`);
@@ -11711,7 +11711,7 @@ async function kojo_message_com_0(rand) {
 
           if (v_sense >= 3 && v_insensible) {
             await era.printAndWait(
-              `${target_name}原本迟钝的私处已被开发出敏锐的快感，为了品尝这份亲密欢愉，她眉眼含笑地上下起伏着腰肢。`,
+              `${target_name}已渐渐尝到了其中的甜头，为了品尝这份亲密欢愉，她眉眼含笑地上下起伏着腰肢。`,
             );
           } else if (v_sense >= 3) {
             await era.printAndWait(

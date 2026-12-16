@@ -21,20 +21,13 @@ const era = require('#/era-electron');
 const era_flag = require('#/era-utils/era-flag');
 const { BAND, LINES, RULES, TUTORIAL_BOOST_DAYS, URGENT, fill } = require('#/data/advice-rules');
 const { CHAPTERS } = require('#/data/help-topic-catalog');
+const juel_page_slots = require('#/data/juel-page-slots');
 
 /** 引导十段走完（flag:580）才算「可以给每日建议」 */
 const GUIDE_STEPS = 10;
 
 /** 粘滞缓存：key = `${day}:${slot}` */
 let sticky = { id: '', key: '' };
-
-/**
- * 能力值提升页「保有珠一览」显示的 12 个珠槽（`page/page-ablup.js` 的
- * `show_juel`：count 0..11 → 0,1,2,14,4..10,100；3→14、11→100）。
- * 推荐算法要用同一张表，否则会推荐玩家去一个「看起来一点都没有」的页面。
- * 改 `show_juel` 的映射时必须同步这里。
- */
-const JUEL_PAGE_SLOTS = Object.freeze([0, 1, 2, 14, 4, 5, 6, 7, 8, 9, 10, 100]);
 
 const num = (key) => era.get(key) || 0;
 
@@ -81,7 +74,8 @@ function read_state() {
   let juel = 0;
   const roster = era.getAddedCharacters ? era.getAddedCharacters() : [];
   if (target && roster.includes(target)) {
-    for (const slot of JUEL_PAGE_SLOTS) juel += num(`juel:${target}:${slot}`);
+    const visible = juel_page_slots(era.get(`cstr:${target}:7`));
+    for (const slot of visible) juel += num(`juel:${target}:${slot}`);
   }
 
   const hasEngineering = num('talent:0:384') === 1;
@@ -229,7 +223,7 @@ function debug_lines() {
   ];
 }
 
-/** 测试用：清空粘滞 */
+/** 在读档或换周目时清空；同一局内的普通页面重绘不重置。 */
 function reset_sticky() {
   sticky = { id: '', key: '' };
 }

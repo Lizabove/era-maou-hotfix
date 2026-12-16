@@ -5259,7 +5259,7 @@ async function dog_kojo_903(rand) {
         await era.printAndWait(
           `${target_name}的肛穴在野狗的舔舐下渐渐覆盖上了一层泛着光的唾液`,
         );
-        await era.printAndWait(`「哈……好难为情啊……但是你喜欢的话……就舔吧～♪」`);
+        await era.printAndWait(`「哈……好难为情啊……这小狗狗喜欢的话……就随它舔吧～♪」`);
         await era.printAndWait(
           `似乎有点不习惯肛门被野兽舔舐的感觉，${target_name}的呻吟中还夹杂着些许不安`,
         );
@@ -5302,7 +5302,7 @@ async function dog_kojo_903(rand) {
           );
         } else {
           await era.print(
-            `「可以哦，随你喜欢的舔吧♪唔……你就这么喜欢这里吗～♪」`,
+            `「可以哦，随它舔吧♪唔……这小家伙就这么喜欢这里吗～♪」`,
           );
           await era.printAndWait(
             `${target_name}被野狗舔着肛门周围的褶皱，宽大的舌头更进一步的刺到了肛门里面`,
@@ -6038,7 +6038,7 @@ async function dog_kojo_903(rand) {
             `一天使一狗的交合处随着腰部动作发出淫荡的咕啾咕啾声，无与伦比的快感让${target_name}成为了渴求性交的雌兽`,
           );
           await era.printAndWait(
-            `「听到了吗小狗狗，你的肉棒……也在说着喜欢本宫的小穴呢……♪」`,
+            `「听到了吗？小狗狗的肉棒……也在说着喜欢本宫的小穴呢……♪」`,
           );
           await era.printAndWait(
             `${target_name}低下头向野狗送上亲吻，唾液交换时的滋滋声和交合的咕啾声显得十分合拍`,
@@ -6098,7 +6098,7 @@ async function dog_kojo_903(rand) {
         if (rand_n(4) == 0) {
           await era.print(`「本宫准你看着本宫的腰。是恩赏哦，乖乖谢恩吧～♪」`);
         } else if (rand_n(3) == 0) {
-          await era.printAndWait(`「唔…………小狗狗的肉棒，今天也很有精神呢～本宫很中意你哦～♪」`);
+          await era.printAndWait(`「唔…………小狗狗的肉棒，今天也很有精神呢～本宫很中意哦～♪」`);
         } else if (rand_n(2) == 0) {
           await era.printAndWait(`「明明是被畜生弄，本宫的身体却擅自热起来……真是、真是可恨啊～♪」`);
         } else {

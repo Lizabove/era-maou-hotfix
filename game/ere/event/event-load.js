@@ -39,6 +39,9 @@ on(
       begin(STATE.TITLE);
     }
     await era.loadGlobal();
+    // 同一天、同一时段也可能是另一份存档。只在实际读入后清空，取消读档不影响当前推荐。
+    require('#/system/lulum-advice').reset_sticky();
+    require('#/event/line-common').migrate_line_flags();
     if (era_flag.last_load_no >= 0 && era_flag.last_load_no <= 99) {
       ensure_run_id(era_flag.last_load_no);
     }

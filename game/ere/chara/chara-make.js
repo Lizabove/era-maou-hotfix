@@ -100,11 +100,12 @@ const { log_caught_error } = require('#/utils/safe-catch');
  *   缺省均匀随机，测试注入定值序
  * @param {number} [template_id] 复制预设时的预设号；通常角色等于 cid
  * @param {number} [chosen_gender] 显式性别（1 男性、2 女性、3 扶她）；不改变后代路径
+ * @param {{skip_bait?: boolean}} [options] 特殊来源或单独付费引诱不消耗预购诱饵
  * @returns {Promise<number>} 角色号
  */
 const default_chara_rand = (n) => Math.floor(Math.random() * n);
 
-async function chara_make(cid, arg1 = 0, arg2 = 0, rand, template_id = cid, chosen_gender) {
+async function chara_make(cid, arg1 = 0, arg2 = 0, rand, template_id = cid, chosen_gender, options) {
   const rand_n = rand ?? default_chara_rand;
   const offspring = (era.get(`ex_talent:${cid}:2`) || 0) !== 0; // EX_TALENT:2 后代
 
@@ -319,7 +320,7 @@ async function chara_make(cid, arg1 = 0, arg2 = 0, rand, template_id = cid, chos
   // 【2026-10-27 合入云端补丁】魔界诱饵・XP 定向狩猎：若已布置诱饵，按玩家定制
   // 覆写这名新生成随机勇者的种族/出身/发色/瞳色/发型/身材/性格并扣 1 次名额
   //（真身：ere/invasion/invasion-bait.js 的 apply_bait_to_chara；未激活时立即 return）
-  if (!offspring && !elite) {
+  if (!offspring && !elite && !options?.skip_bait) {
     try {
       call_handler('invasion:apply_bait', cid, rand_n, false);
     } catch (_) {

@@ -37,8 +37,8 @@ const { faith } = require('#/chara/chara-stats');
 const L = require('#/event/line-common');
 
 const CID = 31;
-const DAY = '琼/相处天数';
-const NET = '琼/信仰净差';
+const DAY = '琼·相处天数';
+const NET = '琼·信仰净差';
 const FAITH = 152;
 const DAY_CAP = 40;
 

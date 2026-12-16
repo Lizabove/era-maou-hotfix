@@ -21,8 +21,8 @@ const era_exflag = require('#/era-utils/era-exflag');
 const L = require('#/event/line-common');
 
 const CID = 37;
-const DAYS = '露露姆/相处天数';
-const NOTES = '露露姆/笔记';
+const DAYS = '露露姆·相处天数';
+const NOTES = '露露姆·笔记';
 
 const T_LOVE = 85;
 const T_LUST = 76;

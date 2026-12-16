@@ -37,7 +37,7 @@ const era = require('#/era-electron');
 const { chara_callname } = require('#/utils/callname-utils');
 const { karma } = require('#/chara/chara-stats');
 const { family_print_info } = require('#/chara/chara-family');
-const { get_look_info } = require('#/chara/look-info');
+const { get_look_info, KIND } = require('#/chara/look-info');
 const { heart, pick_tier, self_call } = require('#/kojo/kojo-text');
 const { chara } = require('#/facade/chara');
 const { get_exclusive_profile, is_inner_circle } = require('#/chara/chara-category');
@@ -1732,7 +1732,7 @@ async function look_info(cid) {
     let flag = 0; // 跨战斗/日常两段连续使用的局部标志
     if (t(cid, 281) > 0) {
       s.add(kojo ? '战斗' : '【战斗】 ');
-      s.hl(get_look_info(cid, '常识改变【战斗】'));
+      s.hl(get_look_info(cid, KIND.COMMON_SENSE_BATTLE));
       flag = 1;
     }
     if (t(cid, 283) > 0) {
@@ -1742,7 +1742,7 @@ async function look_info(cid) {
         s.add(' ');
       }
       s.add(kojo ? '日常' : '【日常】 ');
-      s.hl(get_look_info(cid, '常识改变【日常】'));
+      s.hl(get_look_info(cid, KIND.COMMON_SENSE_DAILY));
       flag = 1;
     }
     if (kojo) {

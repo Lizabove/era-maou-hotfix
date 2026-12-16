@@ -12,6 +12,37 @@
  */
 const era = require('#/era-electron');
 
+// 旧版误将部分“·”改成“/”。引擎会把后者保存为独立字符串键，而非 PortCFlag 的数字槽。
+const LINE_FIELDS = {
+  17: ['玛奥·相处天数', '玛奥·差事'],
+  20: ['金红桃·相处天数', '金红桃·差事', '金红桃·告解'],
+  23: ['白梅花·相处天数', '白梅花·手记'],
+  24: ['莉莉·相处天数', '莉莉·卖身', '莉莉·土气', '莉莉·归乡念', '莉莉·姐姐当时'],
+  31: ['琼·相处天数', '琼·信仰净差'],
+  32: ['普林希斯·相处天数', '普林希斯·账期'],
+  37: ['露露姆·相处天数', '露露姆·笔记'],
+};
+
+function migrate_line_flags() {
+  for (const cid of era.getAddedCharacters()) {
+    const fields = LINE_FIELDS[cid];
+    if (!fields || pflag(cid, '角色线旧键迁移')) continue;
+    let found = false;
+    for (const name of fields) {
+      const old = pflag(cid, name.replace('·', '/'));
+      if (!Number.isSafeInteger(old) || old === 0) continue;
+      found = true;
+      const current = pflag(cid, name);
+      // 城务日常也会读写登记槽。历史计数可能重叠，只取已达到的较高进度，
+      // 不相加、不执行结算。分支、可重置的琼线天数等保留已有非零登记值。
+      const keep_higher = (name.endsWith('·相处天数') && cid !== 31) || name === '露露姆·笔记';
+      if (current === 0 || (keep_higher && old > current)) set_pflag(cid, name, old);
+    }
+    // 旧键原值留存；新槽按剧情归零后，下一次读档也不能再倒灌。
+    if (found) set_pflag(cid, '角色线旧键迁移', 1);
+  }
+}
+
 /** 在场判定（与 event-endcheck.js:65-67 的 get_chara 同义：列表包含即在场） */
 function present(cid) {
   if (!era.getAddedCharacters().includes(cid)) return false;
@@ -99,6 +130,7 @@ function step_to(stage, next) {
 }
 
 module.exports = {
+  migrate_line_flags,
   present,
   cflag,
   set_cflag,

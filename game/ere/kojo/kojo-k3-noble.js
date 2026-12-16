@@ -11565,7 +11565,7 @@ async function dog_kojo_3(rand) {
           `「明明只是一条野狗……偏偏身子却不争气地起了反应……」`,
         );
       } else {
-        await era.printAndWait(`「住手！你这畜生究竟在舔哪里……！」`);
+        await era.printAndWait(`「住手！这畜生究竟在舔哪里……！」`);
       }
       // CFLAG:TARGET:306  = 1（变量语义：CFLAG 族，TARGET:306）
       kojo.胸爱抚 = 1;
@@ -11898,7 +11898,7 @@ async function dog_kojo_3(rand) {
         era.get(`abl:${target}:2`) >= 3 &&
         (kojo.背后位 <= 3 || game.kojo.口上开关 === 2)
       ) {
-        await era.printAndWait(`「我才……才没有因为畜生的东西而感到愉悦呢……」`);
+        await era.printAndWait(`「我才……才没有因为${dog_ref(target, 'haughty')}的东西而感到愉悦呢……」`);
         // CFLAG:322  = 4（变量语义：CFLAG 族，322）
         kojo.背后位 = 4;
       } else if (
@@ -11999,7 +11999,7 @@ async function dog_kojo_3(rand) {
         (kojo.背后位肛交 <= 2 || game.kojo.口上开关 === 2)
       ) {
         await era.printAndWait(
-          `「用畜生的东西做这等脏事……我才绝不会有任何感觉……」`,
+          `「用${dog_ref(target, 'haughty')}的东西做这等脏事……我才绝不会有任何感觉……」`,
         );
         // CFLAG:328  = 3（变量语义：CFLAG 族，328）
         kojo.背后位肛交 = 3;

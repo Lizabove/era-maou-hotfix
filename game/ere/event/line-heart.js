@@ -40,9 +40,9 @@ const L = require('#/event/line-common');
 const CID = 20;
 
 /** 相处天数（每日 +1，冻结期也涨） */
-const KEY_DAYS = '金红桃/相处天数';
+const KEY_DAYS = '金红桃·相处天数';
 /** 告解标记（段 2 / 12 写；本文件只读，作爱慕归位的先决条件） */
-const KEY_CONFESS = '金红桃/告解';
+const KEY_CONFESS = '金红桃·告解';
 
 /**
  * 每日推进。顺序照设计稿第五节的七步，**不可调换**：

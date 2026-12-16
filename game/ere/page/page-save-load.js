@@ -256,8 +256,7 @@ function push_last_save_no(idx) {
  *   TARGET >= 1 时 ` 正在调教:名字 `（名字左对齐宽 14）否则 24 个空格 →
  *   有故事名时追加 `『故事名』`。
  *
- * 读档备注的副作用：FLAG:1/FLAG:2 >= 0 时把 TARGET/ASSI 指针改回前回调教
- * 目标/助手（FLAG 缺省 0 也满足 >= 0，新档上等于把指针归零）。
+ * 备注只读当前选择，不从 FLAG:1/FLAG:2 还原上次调教的角色。
  *
  * @returns {string} 备注正文（不含时间戳前缀）
  */
@@ -269,18 +268,11 @@ function build_save_info() {
     `第${pad_left(String(era_flag.day_count + 1), 2)}日${day_half}`,
     11,
   );
-  // 指针改写副作用（见函数头注释）
-  if ((era.get('flag:1') || 0) >= 0) {
-    era_flag.target = era.get('flag:1') || 0;
-  }
-  if ((era.get('flag:2') || 0) >= 0) {
-    era_flag.assi = era.get('flag:2') || 0;
-  }
   // PUTFORM LV{CFLAG:MASTER:9,4,RIGHT}（魔王等级，右对齐宽 4）
   text += `LV${pad_left(String(era.get('cflag:0:9') || 0), 4)}`;
   // TARGET >= 1 → ` 正在调教:%SAVESTR:TARGET,14,LEFT% `（首尾各一
   // 半角空格）；ELSE → %"",24%（24 个空格）
-  if (era_flag.target >= 1) {
+  if (era_flag.target >= 1 && era.getAddedCharacters().includes(era_flag.target)) {
     // SAVESTR:TARGET → callname 的 -1 下标（#5 决议；引擎里 callname:<号> 不
     // 带下标读到的是整个名字表对象——必须用 chara_callname 读 -1）
     const target_name = chara_callname(era_flag.target);
@@ -569,10 +561,7 @@ async function save_game() {
  *   - **无输出、无确认**：日推进的输出流不被打断（无此功能，无
  *     先例可循；覆盖旧自动档无条件进行——手动档的覆盖确认是玩家动作
  *     的护栏，自动档没有玩家动作）；
- *   - build_save_info 的指针改写副作用（SIF FLAG:1/FLAG:2 >= 0 →
- *     TARGET/ASSI）随调用发生——与 SAVEINFO 的调用语义一致，且
- *     本函数的调用点（run_event_newday 入口）之后回合结算会重设同一对
- *     指针（turnend-settle.js:753-758），无实害。
+ *   - 与手动存档一样，生成备注不改动任何角色指针。
  *
  * @returns {Promise<boolean>} era.saveData 的返回值
  */

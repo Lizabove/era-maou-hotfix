@@ -69,6 +69,7 @@ async function lulum_entrance() {
 }
 
 on('EVENTFIRST', async () => {
+  require('#/system/lulum-advice').reset_sticky();
   // 自建（#136 返工，非源 EVENTFIRST 的行）：存读档指针的初值
   // -1（flag:10018-10028，已登记 yml/Flag.yml 保留区）。登记后引擎
   // resetData/fillData 会为已声明序号赋 0——0 是有效槽号（0 号槽会被误

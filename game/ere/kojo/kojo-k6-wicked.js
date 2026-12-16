@@ -10747,7 +10747,7 @@ async function kojo_message_com_6(rand) {
           );
         } else if (era.get(`talent:${target}:110`) || 0) {
           await era.printAndWait(
-            `「盯这么紧干什么……被你看久了，${sc()}反倒觉得胸口发痒……唔咕、哈啊……」`,
+            `「盯这么紧干什么……被你看久了，${sc()}反倒觉得胸口发痒……喂，别真移开眼啊！」`,
           );
           await era.printAndWait(
             `${target_name}嘴上抱怨着，手下却熟练地用巨乳夹紧肉棒，边揉边舔，神情颇为受用。`,
@@ -12070,7 +12070,7 @@ async function dog_kojo_6(rand) {
         (era.get(`talent:${target}:136`) || 0) === 1 &&
         (kojo.爱抚 <= 6 || game.kojo.口上开关 === 2)
       ) {
-        await era.printAndWait(`「过来，乖乖把舌头伸出来。伺候好了，今天算你头功。」`);
+        await era.printAndWait(`「过来，乖乖把舌头伸出来。伺候好了，今天就算头功。」`);
         // CFLAG:301  = 7（变量语义：CFLAG 族，301）
         kojo.爱抚 = 7;
       } else if (
@@ -12183,7 +12183,7 @@ async function dog_kojo_6(rand) {
         (era.get(`talent:${target}:76`) || 0) === 1 &&
         (kojo.胸爱抚 <= 4 || game.kojo.口上开关 === 2)
       ) {
-        await era.printAndWait(`「舔得倒挺卖力，行吧，今天便宜你了。可别咬出血。」`);
+        await era.printAndWait(`「舔得倒挺卖力，行吧，今天便宜这家伙了。可别咬出血。」`);
         // CFLAG:306  = 5（变量语义：CFLAG 族，306）
         kojo.胸爱抚 = 5;
       } else if (
@@ -12279,7 +12279,7 @@ async function dog_kojo_6(rand) {
       if ((era.get(`talent:${target}:136`) || 0) === 1) {
         await era.printAndWait(`${maybe_opener('profile', target, 0.15)}「后头也要舔？鼻子倒灵，想尝就凑近点。」`);
       } else if ((era.get(`talent:${target}:76`) || 0) === 1) {
-        await era.printAndWait(`「连后庭都不放过？行啊，只要你受得了这味道，随便。」`);
+        await era.printAndWait(`「连后庭都不放过？行啊，只要它受得了这味道，随便。」`);
       } else if ((era.get(`talent:${target}:85`) || 0) === 1) {
         await era.printAndWait(`「……连那儿都放狗来舔？你的趣味真是越来越偏门了。」`);
       } else {
@@ -12346,7 +12346,7 @@ async function dog_kojo_6(rand) {
         } else if ((era.get(`talent:${target}:85`) || 0) === 1) {
           await era.printAndWait(`${maybe_opener('breath', target, 0.15)}「又放狗出来……你是不是觉得我拿你没办法？」`);
         } else {
-          await era.printAndWait(`「滚下去！谁准你骑到我背上的，肮脏的畜生！」`);
+          await era.printAndWait(`「滚下去！谁准这畜生骑到我背上的！」`);
         }
       }
       // CFLAG:322  = 1（变量语义：CFLAG 族，322）
@@ -12454,7 +12454,7 @@ async function dog_kojo_6(rand) {
         (kojo.背后位肛交 <= 6 || game.kojo.口上开关 === 2)
       ) {
         if (rand_n(2) === 0) {
-          await era.printAndWait(`「哈啊……撑得好满，后穴都被你顶开花了……再用点劲！」`);
+          await era.printAndWait(`「哈啊……撑得好满，后穴都被它顶开花了……再用点劲！」`);
         } else {
           await era.printAndWait(
             `「怎么样，${sc()}的后门夹得够紧吧？别光顾着喘，快点射进来！」`,

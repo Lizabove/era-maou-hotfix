@@ -1,4 +1,4 @@
-const { is_non_combatant_wife, get_homefront_wife_boons } = require('#/chara/chara-category');
+const { is_non_combatant_wife, get_homefront_wife_boons, get_free_random_hero_slots } = require('#/chara/chara-category');
 const {
   has_expedition_perk,
   is_combat_perk_active,
@@ -3218,24 +3218,18 @@ function hero_cap_reached() {
  * 这与 `event/enter-enemy.js` 的「同号加入会重建现有角色」是同一个坑（那边早已改成
  * 只从空位里抽，见 `get_enemy`）。这里同样只挑空位：
  *   1. 先试 `CHALLENGE_AREAS` 指定的预设号（空着就用它，保持原本的立绘/名字池）；
- *   2. 全被占了就退到 1-16 里的任意空位；
- *   3. 16 位全满 → 返回 0，调用点改走「没抓住」分支，绝不覆盖在队角色。
+ *   2. 全被占了就退到当前进度允许的任意空位；
+ *   3. 编制已满 → 返回 0，调用点取消捕获，绝不覆盖在队角色。
  * @param {number|number[]} job 地区表里的预设号（或其数组）
  * @param {(n: number) => number} rand 随机源
  * @returns {number} 可用的角色号；0 = 勇者位已满
  */
 function pick_capture_slot(job, rand) {
-  const occupied = new Set(era.getAddedCharacters());
+  const free = get_free_random_hero_slots(true);
   const preferred = Array.isArray(job) ? job : [job];
   for (const id of preferred) {
-    if (id >= 1 && id <= 16 && !occupied.has(id)) {
+    if (free.includes(id)) {
       return id;
-    }
-  }
-  const free = [];
-  for (let id = 1; id <= 16; id += 1) {
-    if (!occupied.has(id)) {
-      free.push(id);
     }
   }
   if (free.length === 0) {
@@ -3397,22 +3391,19 @@ async function invasion_event_challenge(
     }
     const roll = rand(10);
     // 人数上限七分支：命中即 LOCAL = 0 → 开挂取胜不成立
-    const local = hero_cap_reached() ? 0 : roll;
+    const full = hero_cap_reached();
+    const local = full ? 0 : roll;
+    // 先检查容量再使用道具；满员不是掷骰失败，不应白扣 3000 G。
+    const capture_slot = choice === 1 && !full ? pick_capture_slot(job, rand) : 0;
+    if (choice === 1 && capture_slot === 0) {
+      era.print(`然而${info.foe}趁乱挣脱了束缚、${info.leave}。`);
+      era.print('当前没有可用的勇者位，这一趟没能带回新的俘虏，未花费金钱。');
+      await era.waitAnyKey();
+      return 0;
+    }
     // 开挂取胜
     if (choice === 1 && local >= 2) {
       era.print(`魔王和${info.foe}的战斗开始了。`);
-      // 【2026-10-27 修】先挑空位再演出：原来直接 addCharacter(job)，job 撞上在队角色
-      // 会把那位「就地改造」成刚抓到的敌人（详见 pick_capture_slot 的注释）。
-      const capture_slot = pick_capture_slot(job, rand);
-      if (capture_slot === 0) {
-        era.print(`然而${info.foe}趁乱挣脱了束缚、${info.leave}。`);
-        era.print('地下城里的勇者位已经塞满了，这一趟没能带回新的俘虏。'); // PRINTFORML（空行）
-        era.print('金钱-3000。'); // PRINTFORMW
-        await era.waitAnyKey();
-        era_flag.money -= 3000;
-        era_exflag.legit_money -= 3000;
-        return 0;
-      }
       // 的 PRINTFORM 与 PRINTDATAL 的第一行同显示行（归并见文件头）
       const items = printdata(rand, [
         [

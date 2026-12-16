@@ -1652,7 +1652,7 @@ const FEMALE_PLAYER_COM_TABLE = {
     ],
     "love": [
       [
-        "「既是你开口，我便替你揉开……指腹贴着这里时呼吸乱了呢，{ADDR}{heart}」",
+        "「既是你开口，我便替你揉开……指腹一贴到这里，{ADDR}的气息就乱了{heart}」",
         "{T}收敛了惯常的冷冽，指尖放轻力气，在{P}柔软花瓣间细细打圈爱抚。"
       ]
     ],
@@ -1756,7 +1756,7 @@ const FEMALE_PLAYER_COM_TABLE = {
     ],
     "love": [
       [
-        "「唔咕……呼吸快被你夺走了……但只要是你想要，再按紧些我也受得住，{ADDR}{heart}」",
+        "「唔咕……呼吸快被你夺走了……但只要是你想要，就再按紧些吧，{ADDR}，我还受得住{heart}」",
         "{T}黑眸微湿，放弃所有抵抗，顺着按压将唇舌紧贴花核与花径深处反复吸吮。"
       ]
     ],
@@ -1808,7 +1808,7 @@ const FEMALE_PLAYER_COM_TABLE = {
     ],
     "love": [
       [
-        "「嗯啾……连最深处都交给我舔舐吗……很甜，我不会漏掉一滴的，{ADDR}{heart}」",
+        "「嗯啾……连最深处都交给我舔舐吗……很甜。{ADDR}放心，一滴也不会漏下{heart}」",
         "{T}伏在{P}腿间，神情专注而柔和，舌尖深入花径细细舔弄。"
       ]
     ],
@@ -1828,7 +1828,7 @@ const FEMALE_PLAYER_COM_TABLE = {
   "125": {
     "lewd": [
       [
-        "「一边舔着你的花核，一边在自己腿心揉弄……嗯啾、连忍者的自制力都彻底崩坏了呢{heart}」",
+        "「一边舔着你的花核，一边在自己腿心揉弄……嗯啾、我这忍者多年的定力，全白练了{heart}」",
         "{T}俯首贪婪地吸吮{P}腿心，另一只手探向自己湿润花瓣飞快揉按，黑眸一片迷离。"
       ]
     ],
@@ -1914,7 +1914,7 @@ const DILDO_PLAYER_COM_TABLE = {
     ],
     "love": [
       [
-        "「虽是道具，既绑在你身上，我便用心伺候……这样上下揉动可还舒坦，{ADDR}{heart}」",
+        "「虽是道具，既绑在你身上，我便用心伺候……{ADDR}，这样的轻重可还合意{heart}」",
         "{T}收敛冷意，手指轻柔而有力地顺着光滑硅胶表面来回推揉。"
       ]
     ],
@@ -1960,7 +1960,7 @@ const DILDO_PLAYER_COM_TABLE = {
   "33": {
     "lewd": [
       [
-        "「腿根与花唇死死夹住这根假阳具来回滑动，每一下都震得你绑带发颤呢，{ADDR}{heart}」",
+        "「腿根与花唇死死夹住这根假阳具来回滑动，{ADDR}，绑带也跟着一下一下地颤哩{heart}」",
         "{T}黑眸微漾，并紧修长双腿夹住光滑的假阳具，腰肢利落而缠绵地前后磨蹭。"
       ]
     ],
@@ -12449,7 +12449,7 @@ async function dog_kojo_8(rand) {
         ); // 处女
       } else {
         await era.printAndWait(
-          '「唔……被那畜生弄得还不够，你还要来舔……你到底想把我弄成什么样……啊啊……！」',
+          '「唔……那畜生还没闹够吗，怎么又来舔……到底要把我弄成什么样……啊啊……！」',
         ); // それ以外
       }
       kojo.舔阴 = 1;
@@ -12460,7 +12460,7 @@ async function dog_kojo_8(rand) {
     ) {
       // 牝犬
       await era.printAndWait(
-        `「舔吧，舔干净一点……我身上现在全是${dog_ref(target)}的东西，你也不嫌弃……呵呵呵。」`,
+        `「舔吧，舔干净一点……我身上现在全是${dog_ref(target)}的东西，它自己倒也不嫌弃……呵呵呵。」`,
       );
       kojo.舔阴 = 6;
     } else if (
@@ -12469,7 +12469,7 @@ async function dog_kojo_8(rand) {
     ) {
       // 淫乱
       await era.printAndWait(
-        `「啊啊……你的舌头……比那畜生舒服多了……再、再深一点……${heart(1)}」`,
+        `「啊啊……它的舌头……竟然这么舒服……再、再深一点……${heart(1)}」`,
       );
       kojo.舔阴 = 5;
     } else if (
@@ -12678,7 +12678,7 @@ async function dog_kojo_8(rand) {
     ) {
       // 牝犬
       await era.printAndWait(
-        `「舔吧……舔干净……我身上哪里都是你的了……${heart(1)}」`,
+        `「舔吧……舔干净……反正我也躲不掉了……${heart(1)}」`,
       );
       kojo.舔肛 = 6;
     } else if (
@@ -12687,7 +12687,7 @@ async function dog_kojo_8(rand) {
     ) {
       // 淫乱
       await era.printAndWait(
-        `${maybe_opener('profile', target, 0.15)}「啊啊……好舒服……那里也行……你舔的地方我都喜欢……${heart(1)}」`,
+        `${maybe_opener('profile', target, 0.15)}「啊啊……好舒服……那里也行……它舔的地方我都喜欢……${heart(1)}」`,
       );
       kojo.舔肛 = 5;
     } else if (
@@ -12696,7 +12696,7 @@ async function dog_kojo_8(rand) {
     ) {
       // 爱慕
       await era.printAndWait(
-        `「呜……好羞……可是你的舌头……我没想过要推开……${heart(1)}」`,
+        `「呜……好羞……可是它的舌头……我没想过要推开……${heart(1)}」`,
       );
       kojo.舔肛 = 4;
     } else if (
@@ -13269,7 +13269,7 @@ async function dog_kojo_8(rand) {
     ) {
       // 牝犬＋侍奉精神Lv5
       await era.printAndWait(
-        `「你不用动……我来就好……我的舌头会让你舒服的……${heart(1)}」`,
+        `「别乱动……我来就好……我的舌头会让它舒服的……${heart(1)}」`,
       );
       kojo.肛门侍奉 = 6;
     } else if (

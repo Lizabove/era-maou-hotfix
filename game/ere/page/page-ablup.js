@@ -15,6 +15,7 @@
  */
 
 const era = require('#/era-electron');
+const juel_page_slots = require('#/data/juel-page-slots');
 const { decide_ablup } = require('#/system/train/ablup');
 const { pad_left } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 const { print_button_grid } = require('#/utils/button-grid');
@@ -41,8 +42,7 @@ function show_juel(cid) {
   const juels = [];
   const fetish = era.get(`cstr:${cid}:7`);
   const male = era.get(`talent:${cid}:122`);
-  const juel_ids = [0, 1, 2, 14, 4, 5, 6, 7, 8, 9, 10, 100, 16, 17];
-  if (fetish) juel_ids.push(15);
+  const juel_ids = juel_page_slots(fetish);
 
   for (let count = 0; count < juel_ids.length; count += 1) {
     const idx = juel_ids[count];

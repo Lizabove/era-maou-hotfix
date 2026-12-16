@@ -443,3 +443,13 @@
   id: 87
   name: "kept_milk_bottles"
   type: "number"
+# 旧版斜杠键已合并到 30..47；角色线主动清零后不得再次从旧键补回。
+"角色线旧键迁移":
+  id: 88
+  name: "line_key_migration"
+  type: "number"
+# 1 = 通过生命摇篮付费定制。旧档缺少来源时不按角色号、职业或品质猜测。
+"生命摇篮创建":
+  id: 89
+  name: "cradle_created"
+  type: "number"

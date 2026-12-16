@@ -12,7 +12,7 @@
 'use strict';
 
 const era = require('#/era-electron');
-const { can_be_campaign_boss, is_isekai_character } = require('#/utils/hero-rarity');
+const { can_be_campaign_boss } = require('#/utils/hero-rarity');
 const { wearing_cloth_able, wearing_cloth_all } = require('#/system/train/cloth');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
@@ -26,7 +26,15 @@ const { clear_non_offspring_family_relations } = require('#/chara/chara-family')
 const { record_wardrobe_unlock } = require('#/system/wardrobe');
 const { get_look_info } = require('#/chara/look-info');
 const { life_list_item } = require('#/page/page-life-list');
-const { sort_unique_first, is_non_combatant_wife } = require('#/chara/chara-category');
+const {
+  sort_unique_first,
+  is_non_combatant_wife,
+  get_free_random_hero_slots,
+  get_free_special_hero_slots,
+  is_random_hero,
+  is_random_hero_slot,
+  is_special_hero_occupant,
+} = require('#/chara/chara-category');
 const { change_screen } = require('#/page/components/screen-change');
 const { SCENE, with_scene } = require('#/page/components/scene-background');
 const { emit_ui } = require('#/utils/ui-bridge');
@@ -1366,17 +1374,18 @@ async function reward_and_capture_campaign_boss(campaign_id, rand) {
     );
   }
 
-  // 2. 查找当前已解锁 64 席随机勇者池中的空闲槽位生成首领或上位素质精锐俘虏
-  const { get_free_random_hero_slots, is_random_hero } = require('#/chara/chara-category');
-  const free_slots = get_free_random_hero_slots(true);
+  // 唯一首领先取空闲高号；重复通关的精锐俘虏仍受普通编制限制。
+  const free_slots = first_boss_capture
+    ? get_free_special_hero_slots()
+    : get_free_random_hero_slots(true);
 
   if (free_slots.length === 0 && first_boss_capture) {
     // 【P0修复】首次生擒唯一位面首领时若64席随机勇者栏位已满，自动遣散/赎金折算1名未沦陷且未婚的普通随机勇者俘虏腾出栏位，杜绝唯一首领丢失
     const cur_added = era.getAddedCharacters ? era.getAddedCharacters() : [];
     const evict_candidates = cur_added.filter(
       (c) =>
-        is_random_hero(c) &&
-        !is_isekai_character(c) &&
+        is_random_hero_slot(c) && is_random_hero(c) &&
+        !is_special_hero_occupant(c) &&
         (era.get(`cflag:${c}:9387`) || 0) === 0 &&
         (era.get(`cflag:${c}:601`) || 0) === 0 &&
         (era.get(`talent:${c}:153`) || 0) === 0 &&
@@ -1410,11 +1419,13 @@ async function reward_and_capture_campaign_boss(campaign_id, rand) {
     return 0;
   }
 
-  const boss_cid = pick(free_slots, rand_n);
+  const boss_cid = first_boss_capture ? free_slots[0] : pick(free_slots, rand_n);
   era.addCharacter(boss_cid);
   await add_chara_ex(boss_cid);
   era.set('flag:402', 1);
-  await chara_make(boss_cid, -1, cfg.make_race ?? 0, rand, boss_cid);
+  await chara_make(boss_cid, -1, cfg.make_race ?? 0, rand, boss_cid, undefined, {
+    skip_bait: first_boss_capture,
+  });
   era.set('flag:402', 0);
 
   if (!first_boss_capture) {
@@ -2094,10 +2105,8 @@ async function auto_advance_campaign_step(rand = default_rand) {
  * 自动巡检并补发旧存档因 64 席随机勇者满员而漏抓的已通关位面首领（如 save8.sav 第 8 图赫尔薇尔）。
  */
 async function heal_missing_cleared_campaign_bosses(rand) {
-  const rand_n = rand ?? default_rand;
   const cleared_mask = get_cleared_campaign_mask();
   if (cleared_mask <= 0) return;
-  const { get_free_random_hero_slots, is_random_hero } = require('#/chara/chara-category');
 
   for (let s = 1; s <= 10; s += 1) {
     if ((cleared_mask & (1 << s)) === 0) continue;
@@ -2112,13 +2121,13 @@ async function heal_missing_cleared_campaign_bosses(rand) {
     const cfg = CAMPAIGN_BOSS_CONFIGS[s];
     if (!cfg) continue;
 
-    let free_slots = get_free_random_hero_slots(true);
+    let free_slots = get_free_special_hero_slots();
     if (free_slots.length === 0) {
       const cur_added = era.getAddedCharacters ? era.getAddedCharacters() : [];
       const evict_candidates = cur_added.filter(
         (c) =>
-          is_random_hero(c) &&
-          !is_isekai_character(c) &&
+          is_random_hero_slot(c) && is_random_hero(c) &&
+          !is_special_hero_occupant(c) &&
           (era.get(`cflag:${c}:9387`) || 0) === 0 &&
           (era.get(`cflag:${c}:601`) || 0) === 0 &&
           (era.get(`talent:${c}:153`) || 0) === 0 &&
@@ -2138,11 +2147,11 @@ async function heal_missing_cleared_campaign_bosses(rand) {
     }
     if (free_slots.length === 0) continue;
 
-    const boss_cid = pick(free_slots, rand_n);
+    const boss_cid = free_slots[0];
     era.addCharacter(boss_cid);
     await add_chara_ex(boss_cid);
     era.set('flag:402', 1);
-    await chara_make(boss_cid, -1, cfg.make_race ?? 0, rand, boss_cid);
+    await chara_make(boss_cid, -1, cfg.make_race ?? 0, rand, boss_cid, undefined, { skip_bait: true });
     era.set('flag:402', 0);
     mark_campaign_boss_captured(s);
     apply_campaign_boss_preset(boss_cid, s, { preview: false });

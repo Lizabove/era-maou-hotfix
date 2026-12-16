@@ -19667,7 +19667,7 @@ async function kojo_message_com_11(rand) {
               }
               case 0: {
                 await era.printAndWait(
-                  `「咕呣……咕呣${heart(1)}…… 感觉如何，魔王大人……要射精的话……记得说一声哦${heart(1)}」`,
+                  `「魔王大人，觉得怎么样呀${heart(1)}……要射精的话……记得说一声哦${heart(1)}」`,
                 );
                 await era.printAndWait(
                   `${target_name}将${master_name}的阴茎含在嘴里吸吮着，用灵巧的舌头借着唾液搅拌着。`,

@@ -27,6 +27,12 @@ const { get_look_info } = require('#/chara/look-info');
 const { char_body_generate_wapped } = require('#/chara/chara-body');
 const { chara_callname } = require('#/utils/callname-utils');
 const { resolve_talent_conflicts } = require('#/chara/chara-make-inherit');
+const {
+  get_free_random_hero_slots,
+  get_random_hero_pool_cap,
+  is_random_hero_slot,
+  is_special_hero_occupant,
+} = require('#/chara/chara-category');
 const { log_caught_error } = require('#/utils/safe-catch');
 
 const SLOT_CHARGES = 9300;
@@ -220,8 +226,8 @@ function apply_bait_to_chara(cid, rand = default_rand, force = false) {
   if (!force && charges <= 0) {
     return;
   }
-  // 排除魔王自己、后代（EX_TALENT:2）、特殊唯一剧情角色（17..40）
-  if (cid === 0 || (cid >= 17 && cid <= 40) || (era.get(`ex_talent:${cid}:2`) || 0) !== 0) {
+  // 仅对普通勇者生成生效；同一模板内的特殊角色按来源排除。
+  if (!is_random_hero_slot(cid) || is_special_hero_occupant(cid) || era.get(`ex_talent:${cid}:2`)) {
     return;
   }
 
@@ -570,22 +576,25 @@ async function invasion_bait_menu(rand = default_rand) {
         toast = `资金不足 ${cost_lure} G，无法立即引诱目标勇者。`;
         continue;
       }
-      // 寻找当前已解锁 64 席勇者池中尚未在场的空余勇者槽位
-      const { get_free_random_hero_slots } = require('#/chara/chara-category');
       const free_slots = get_free_random_hero_slots(true);
       if (free_slots.length === 0) {
-        toast = '当前地下城与据点内的 1~16 号随机勇者编制已满，请先处置或调教现有人选。';
+        toast = get_free_random_hero_slots(false).length
+          ? `当前随机勇者编制已满（已解锁 ${get_random_hero_pool_cap()} 席），请推进征服进度或先腾出名额。`
+          : '勇者槽位已全部占满，请先腾出空位。';
         continue;
       }
-      era_flag.money -= cost_lure;
-      era_exflag.legit_money -= cost_lure;
       const picked_cid = free_slots[rand(free_slots.length)];
       const { add_chara_ex } = require('#/chara/chara-ex');
       const { char_make } = require('#/chara/char-make');
       const { show_chara_info } = require('#/page/page-chara-info-show');
-      era.addCharacter(picked_cid);
+      if (!era.addCharacter(picked_cid)) {
+        toast = '无法生成目标勇者，未收取引诱费用。';
+        continue;
+      }
+      era_flag.money -= cost_lure;
+      era_exflag.legit_money -= cost_lure;
       await add_chara_ex(picked_cid);
-      await char_make(picked_cid, 0, 0, rand);
+      await char_make(picked_cid, 0, 0, rand, undefined, picked_cid, { skip_bait: true });
       // 强制应用一次当前诱饵配置（不扣减常规剩余次数）
       era.set('cflag:0:9309', 1);
       apply_bait_to_chara(picked_cid, rand, true);

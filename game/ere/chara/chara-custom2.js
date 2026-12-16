@@ -37,23 +37,17 @@
  *     event 域的预产日/孩子父亲（`cflag` 的 110/111）——一律经
  *     `chara(cid).<域>` 的具名访问器；域内下标（`talent` 的 chara 属主下标、
  *     `cflag` 的 9 号）裸寻址即合法，读全部放行（#70）。
- *   - **随机源提成 `rand` 形参**（chara-init.js 先例）：
- *     `RAND:3`、`RAND:6`、`RAND:2` 三处。
+ *   - **随机源提成 `rand` 形参**（chara-init.js 先例），新建时透传给经验初始化。
  *   - **`EX_FLAG:4444` 与 `MONEY`**：`era_exflag.legit_money`（非作弊资金）
  *     与 `era_flag.money`；两者同步扣款是既有写法。
  *   - **`char_bust_regenerate_wapped` 落真身（#406）**：真身在
  *     `ere/chara/chara-body.js`，随
  *     `rand` 形参一并从 `char_custom_talent_deal` 传入。
  *   - **空输入（`INPUTS`）按 #567 的决定处理**：0 视为
- *     空输入、走同一问卷的「随机生成。」支；两处提示行后各
- *     补一句「（输入 0 随机生成）」——有意偏离既有文案，判断条件与依据见
+ *     空输入，新建时随机生成、补录时取消。判断条件与依据见
  *     ere/utils/input-text.js。
- *   - **选项升格为按钮**（#572）：chara_first_xp 的六处选项行
- *     与 char_custom 的最终确认
- *     改 `era.printButton`（PR #53 通则，正文不写 [编号] 前缀）。
- *     选项全部按钮化：input() 只回传本轮已打印按钮的快捷键，「输入错误，
- *     请重新开始」等越界支在实机不可达，保留为防御分支，不为它们造用例
- *     ——逐处说明见 chara_first_xp 的 JSDoc 与各处注释。
+ *   - **选项升格为按钮**（#572）：对象问卷与最终确认均用
+ *     `era.printButton`（PR #53 通则，正文不写 [编号] 前缀）。
  *     **一处例外**：初吻部位一问保留 `useRule: false`——那四个编号的
  *     显示是有条件的（SIF）、受理是无条件的，
  *     收紧白名单会锁死「未显示但照收」的 201/301（见该处注释）。
@@ -62,6 +56,8 @@
 'use strict';
 
 const era = require('#/era-electron');
+const { is_random_hero_slot } = require('#/chara/chara-category');
+const { is_isekai_character } = require('#/utils/hero-rarity');
 const { cm_base, cm_kind, cm_cloth, cm_ns_exp } = require('#/chara/chara-make');
 const { random_self_call } = require('#/chara/chara-self-call');
 const {
@@ -673,9 +669,10 @@ function char_custom_talent_page(page = 0, mode = 0, cid = era_flag.target) {
  * 缺几项就打几行。
  *
  * @param {number} cid 角色 ID
+ * @param {(n: number) => number} [rand] 经验初始化的随机源
  * @returns {Promise<number>} 0 = 完备（并触发 chara_first_xp）；1 = 还需设定
  */
-async function talent_empty_check(cid) {
+async function talent_empty_check(cid, rand = default_rand) {
   let has_personality = false; // CHECK:1
   let has_job = false; // CHECK:2
   for (let index = 0; index < 300; index += 1) {
@@ -711,7 +708,7 @@ async function talent_empty_check(cid) {
     EMPTY_CHECK_TALENTS.every(([index]) => talent(cid, index) !== 0) &&
     !elite_needs_race;
   if (complete) {
-    await chara_first_xp(cid);
+    await chara_first_xp(cid, rand);
     era.print('人物设定完成'); // PRINTW
     await era.waitAnyKey();
     return 0;
@@ -723,297 +720,165 @@ async function talent_empty_check(cid) {
 
 // —— chara_first_xp ——
 
-/** 初吻位置的四个可选项（GROUPMATCH 列表） */
-const KISS_POSITIONS = [1, 201, 301, 401];
-/** 野狗（995）的三个部位码：LOCAL += 1/2/3 → 996/997/998 */
-const DOG_POSITIONS = [1, 2, 3];
+// 菜单编号和存档编码不同：996 随机、997 自定义、998 无，不能直接落盘。
+// 尤其 16=998 是既有特殊对象；只有 15=998 才可能是旧问卷漏转的「无」。
+const KISS_SPECIAL = { 993: '狂王', 994: '怪物', 995: '野狗', 999: '触手' };
+const SEX_SPECIAL = { 101: '蠕虫', 102: '触手生物', 103: '野狗', 104: '怪物', 105: '狂王' };
+const KISS_POSITIONS = { 1: '唇', 201: '阴茎', 301: '私处', 401: '肛门' };
+const DOG_POSITIONS = { 1: '肛门', 2: '阴茎', 3: '嘴' };
 
-/**
- * chara_first_xp：初吻与初体验的对象、部位、名称的问卷。
- *
- * 选择项旧写法是**列排版文本 + `INPUT`**，不是
- * `PRINTBUTTON`——#572 起按 PR #53 通则升格为按钮（正文不写 [编号] 前缀，
- * 引擎按 showAcc 自动拼）。此前的处置是「保持文本行，免得
- * 「输入错误，请重新开始」这些校验支变成不可达」（page-life-list.js 的
- * select_yes_no 先例）：改为按钮后白名单就是显示出来的编号，越界输入由
- * 引擎当场拒收（弹「输入不合法」）——那些缺省处理支因此结构性不可达，
- * 保留结构不补用例（page-ability-up.js 文件头同款登记）。**例外一处**：初吻
- * 部位一问保留 `useRule: false`——那四个编号的显示是有条件的、
- * 受理是无条件的，属「允许输入未显示编号」的既有行为，按 #572 的要求
- * 保住路径。免费文本支
- * （`INPUTS` 与 `[997] 自定义输入`）
- * 不受影响：它们是各自独立的 `era.input()`，与按钮轮不共用白名单。
- *
- * @param {number} cid 角色 ID
- * @param {(n: number) => number} [rand] `RAND:2` 的随机源
- * @returns {Promise<number>} 0（恒 `RETURN 0`）
- */
-async function chara_first_xp(cid, rand = default_rand) {
-  // $LOOP2 —— 问卷整体的重来点（「输入错误」「还是改一下吧」都回到这里）
-  xp_loop: for (;;) {
-    let kiss = 0; // LOCAL：初吻对象编码
-    let kiss_name = ''; // LOCALS：初吻对象的称呼
-    let sex = 0; // LOCAL:1：初体验对象编码
-    let sex_name = ''; // LOCALS:1：初体验对象的称呼
-
-    // 四项产物先写初值（本段每次重来都重置）
-    chara(cid).train.初吻对象 = kiss; // CFLAG:16
-    chara(cid).train.初吻对象名 = kiss_name; // CSTR:4
-    chara(cid).train.初体验对象 = sex; // CFLAG:15
-    chara(cid).train.初体验对象名 = sex_name; // CSTR:3
-    if ((era.get(`ex_talent:${cid}:2`) || 0) !== 0) {
-      return 0; // SIF EX_TALENT:ARG:2 RETURN 0（后代不问）
-    }
-
-    era.print('设定初体验');
-    era.print('初吻对象是？');
-    // 的九项 → 按钮（PR #53 通则，正文不写 [编号]；#572）
-    era.printButton('不明', 0);
+/** 只收集选择，不写角色数据。返回 null 表示取消；code=null 表示新建时随机生成。 */
+async function ask_first_partner(kiss, supplement = false, can_wait = true) {
+  const label = kiss ? '初吻' : '初体验';
+  const special = kiss ? KISS_SPECIAL : SEX_SPECIAL;
+  for (;;) {
+    era.print(`${label}对象是？`);
+    if (kiss) era.printButton('不明（已发生）', 0);
     era.printButton('魔王', 1);
-    era.printButton('狂王', 993);
-    era.printButton('怪物', 994);
-    era.printButton('野狗', 995);
-    era.printButton('触手', 999);
-    era.printButton('随机', 996);
+    for (const [key, text] of Object.entries(special)) {
+      era.printButton(text, Number(key));
+    }
+    if (!supplement) era.printButton('随机', 996);
     era.printButton('自定义输入', 997);
-    era.printButton('无', 998);
-    kiss = await era.input();
-
-    // SELECTCASE LOCAL
-    if (kiss === 1) {
-      // 魔王：先问部位
+    if (can_wait) {
+      era.printButton(kiss || supplement ? '无（留待首次发生时记录）' : '无（暂不指定对象）', 998);
+    }
+    if (supplement) era.printButton('取消', 1000);
+    const choice = await era.input();
+    if (supplement && choice === 1000) return null;
+    if (!supplement && choice === 996) return { code: null, name: '' };
+    if (can_wait && choice === 998) return { code: kiss ? -1 : 0, name: '' };
+    if (kiss && choice === 0) return { code: 0, name: '' };
+    if (kiss && choice === 995) {
       era.print('初吻位置是？');
-      // 的四行选项 → 按钮（PR #53 通则，正文不写 [编号]；#572）。
-      // **保留 useRule: false**（#572 审查返工）：显示是有条件的（
-      // SIF），受理是无条件的（`IF GROUPMATCH(RESULT,1,201,301,401)`）
-      // ——女性魔王键入 201、男性魔王键入 301，照收且落盘编码与部位词
-      // 都不同。收紧白名单会把这两条路径锁死，故与流放/公开处刑的 100、
-      // ENDING 发色的 11 同款处置（先例 event-museum.js:83-85）。
-      era.printButton('唇', 1);
-      if (talent(0, T_扶她) || talent(0, T_男人)) {
-        era.printButton('阴茎', 201); // （魔王的性别决定选项）
+      for (const [key, text] of Object.entries(DOG_POSITIONS)) {
+        era.printButton(text, Number(key));
       }
-      if (!talent(0, T_男人)) {
-        era.printButton('私处', 301);
-      }
-      era.printButton('肛门', 401);
-      const position = await era.input({ useRule: false });
-      if (groupmatch(position, KISS_POSITIONS)) {
-        kiss_name = chara_callname(0); // %SAVESTR:MASTER%
-        kiss = position;
-      } else {
-        era.print('输入错误，请重新开始。');
-        continue xp_loop; // GOTO LOOP2
-      }
-    } else if (kiss === 995) {
-      // 野狗：部位码加到 995 上（996/997/998）
-      era.print('初吻位置是？');
-      era.printButton('肛门', 1);
-      era.printButton('阴茎', 2);
-      era.printButton('嘴', 3);
       const position = await era.input();
-      if (groupmatch(position, DOG_POSITIONS)) {
-        kiss += position; // LOCAL += RESULT
-      } else {
-        era.print('输入错误，请重新开始。');
-        continue xp_loop;
-      }
-    } else if (kiss === 996) {
-      kiss = -1; // 随机
-    } else if (kiss === 997) {
-      // 自定义输入：$LOOP3 覆盖「名字」与「部位」两步
-      kiss_input: for (;;) {
-        era.print('输入初吻对象（留空将会随机生成）：');
-        // ere 侧补的输入 0 说明（#567：引擎不受理空提交，0 是「不输入」的可达形式）
-        era.print('（输入 0 随机生成初吻对象）');
-        kiss_name = input_text(await era.input({ useRule: false })); // INPUTS + RESULTS
-        const length = strlens(kiss_name);
-        if (length > 16) {
-          era.print(`太长，请使用全角八字以下。`);
-          continue kiss_input; // GOTO LOOP3
-        }
-        if (length > 0) {
-          era.print(`新建人物初吻对象为${kiss_name}。`);
-        } else {
-          era.print('随机生成。');
-          kiss = -1;
-        }
-        if (kiss !== -1) {
-          era.print('初吻位置是？');
-          // 的四项 → 按钮（同上）
-          era.printButton('唇', 1);
-          era.printButton('阴茎', 201);
-          era.printButton('私处', 301);
-          era.printButton('肛门', 401);
-          const position = await era.input();
-          if (groupmatch(position, KISS_POSITIONS)) {
-            kiss_name = chara_callname(0);
-            kiss = position;
-          } else {
-            era.print('输入错误，请重新开始。');
-            continue kiss_input; // GOTO LOOP3
-          }
-        }
-        break;
-      }
-    } else if (kiss === 0) {
-      // 不明：编码 0，不做别的
-    } else if (kiss === 993) {
-      // 狂王
-    } else if (kiss === 994) {
-      // 怪物
-    } else if (kiss === 999) {
-      // 触手
-    } else if (kiss === 998) {
-      kiss = -2; // 无
-    } else {
-      era.print('输入错误，请重新开始。');
-      continue xp_loop;
-    }
-
-    // 初体验对象：只对非処女问
-    if (!talent(cid, 0)) {
-      era.print('初体验对象是？');
-      // 的九项 → 按钮（同上）
-      era.printButton('魔王', 1);
-      era.printButton('蠕虫', 101);
-      era.printButton('触手生物', 102);
-      era.printButton('野狗', 103);
-      era.printButton('怪物', 104);
-      era.printButton('狂王', 105);
-      era.printButton('随机', 996);
-      era.printButton('自定义输入', 997);
-      era.printButton('无', 998);
-      sex = await era.input();
-      if (sex === 1) {
-        // 魔王
-      } else if (sex === 101) {
-        // 蠕虫
-      } else if (sex === 102) {
-        // 触手生物
-      } else if (sex === 996) {
-        sex = -1; // 随机
-      } else if (sex === 997) {
-        // 自定义输入（$LOOP4，只重问名字）
+      if (Object.hasOwn(DOG_POSITIONS, position)) return { code: 995 + position, name: '' };
+    } else if (Object.hasOwn(special, choice)) {
+      return { code: choice, name: '' };
+    } else if (choice === 1 || choice === 997) {
+      const master = choice === 1;
+      let name = chara_callname(0);
+      if (!master) {
         for (;;) {
-          era.print('输入初体验对象（留空将会随机生成）：');
-          // ere 侧补的输入 0 说明（#567：引擎不受理空提交，0 是「不输入」的可达形式）
-          era.print('（输入 0 随机生成初体验对象）');
-          sex_name = input_text(await era.input({ useRule: false }));
-          const length = strlens(sex_name);
-          if (length > 16) {
-            era.print('太长，请使用全角八字以下。');
-            continue; // GOTO LOOP4
-          }
-          if (length > 0) {
-            era.print(`新建人物初体验对象为${sex_name}。`);
-          } else {
-            era.print('随机生成。');
-            sex = -1;
-          }
-          break;
+          era.print(`输入${label}对象（输入 0 ${supplement ? '取消' : '随机生成'}）：`);
+          name = input_text(await era.input({ useRule: false }));
+          if (!name) return supplement ? null : { code: null, name: '' };
+          if (strlens(name) <= 16) break;
+          era.print('太长，请使用全角八字以下。');
         }
-      } else if (sex === 998) {
-        // 无
-      } else if (sex === 103) {
-        // 野狗
-      } else if (sex === 104) {
-        // 怪物
-      } else if (sex === 105) {
-        // 狂王
-      } else {
-        era.print('输入错误，请重新开始。');
-        continue xp_loop; // GOTO LOOP2
       }
-    }
-
-    // A = ARG；非后代补 CM_NS_EXP 的经验初始化
-    if ((era.get(`ex_talent:${cid}:2`) || 0) === 0) {
-      await cm_ns_exp(cid, rand);
-    }
-    if (kiss !== -1) {
-      chara(cid).train.初吻对象 = kiss;
-      chara(cid).train.初吻对象名 = kiss_name;
-    }
-    if (sex !== -1) {
-      chara(cid).train.初体验对象 = sex;
-      chara(cid).train.初体验对象名 = sex_name;
-    }
-
-    // 初吻对象的回显
-    era.print('　'); // （全角空格）
-    if (chara(cid).train.初吻对象 > -1) {
-      if (chara(cid).train.初吻对象 === 0) {
-        era.print('[初吻对象：不明]');
-      } else if (chara(cid).train.初吻对象 === 992) {
-        // 992 在本问卷里取不到（选项里没有它，各支写下的
-        // 编码也到不了 992）——保留既有写法，无对应测试
-        era.print(`[初吻对象：${chara(cid).train.初吻对象名}]`);
-      } else if (chara(cid).train.初吻对象 === 993) {
-        era.print('[初吻对象：狂王]');
-      } else if (chara(cid).train.初吻对象 === 994) {
-        era.print('[初吻对象：怪物]');
-      } else if (chara(cid).train.初吻对象 === 995) {
-        era.print('[初吻对象：怪物的阴茎]');
-      } else if (chara(cid).train.初吻对象 === 996) {
-        era.print('[初吻对象：野狗的肛门]');
-      } else if (chara(cid).train.初吻对象 === 997) {
-        era.print('[初吻对象：野狗的阴茎]');
-      } else if (chara(cid).train.初吻对象 === 998) {
-        era.print('[初吻对象：野狗的嘴]');
-      } else if (chara(cid).train.初吻对象 === 999) {
-        era.print('[初吻对象：触手]');
-      } else {
-        let tail;
-        if (rand(2)) {
-          tail = '唇]'; // （掷中即唇，不再看编码）
-        } else if (chara(cid).train.初吻对象 < 100) {
-          tail = '唇]';
-        } else if (chara(cid).train.初吻对象 < 300) {
-          tail = '阴茎]';
-        } else if (chara(cid).train.初吻对象 < 400) {
-          tail = '私处]';
-        } else if (chara(cid).train.初吻对象 < 500) {
-          tail = '肛门]';
-        } else {
-          tail = ']'; // ENDIF 之后直接跟闭括号，500 以上无部位词
-        }
-        era.print(`[初吻对象：${chara(cid).train.初吻对象名}的${tail}`);
+      if (!kiss) return { code: master ? 1 : 100, name };
+      era.print('初吻位置是？');
+      for (const [key, text] of Object.entries(KISS_POSITIONS)) {
+        if (master && key === '201' && !talent(0, T_扶她) && !talent(0, T_男人)) continue;
+        if (master && key === '301' && talent(0, T_男人)) continue;
+        era.printButton(text, Number(key));
       }
+      // #572：魔王部位保留旧版手输未显示编号的兼容行为。
+      const position = master ? await era.input({ useRule: false }) : await era.input();
+      if (Object.hasOwn(KISS_POSITIONS, position)) return { code: position, name };
     }
+    era.print('输入错误，请重新开始。');
+  }
+}
 
-    // 初体验对象的回显
-    if (chara(cid).train.初体验对象 > 0) {
-      const local = chara(cid).train.初体验对象 - 1; // LOCAL = CFLAG:15 - 1
-      if (chara(cid).train.初体验对象 === 101) {
-        era.print('[初体验对象：蠕虫]');
-      } else if (chara(cid).train.初体验对象 === 102) {
-        era.print('[初体验对象：触手生物]');
-      } else if (chara(cid).train.初体验对象 === 103) {
-        era.print('[初体验对象：野狗]');
-      } else if (chara(cid).train.初体验对象 === 104) {
-        era.print('[初体验对象：怪物]');
-      } else if (chara(cid).train.初体验对象 === 105) {
-        era.print('[初体验对象：狂王]');
-      } else if (local === 0) {
-        // %SAVESTR:LOCAL% —— LOCAL 此处为 0 / 1（CFLAG:15=1 或 2），
-        // SAVESTR:0 是魔王的称呼（#5 决议：SAVESTR:x ↔ callname:x:-1）
-        era.print(`[初体验对象：${chara_callname(local)}]`);
-      } else {
-        era.print(`[初体验对象：${chara(cid).train.初体验对象名}]`);
-      }
-    }
+function partner_text(kiss, code, name) {
+  if (!kiss) return code <= 0 ? '未指定' : SEX_SPECIAL[code] || name;
+  if (code < 0) return '尚未发生';
+  if (code === 0) return '不明';
+  if (code >= 996 && code <= 998) return `野狗的${DOG_POSITIONS[code - 995]}`;
+  if (KISS_SPECIAL[code]) return KISS_SPECIAL[code];
+  // 随机生成也可能给出 101，含义与手选 201 相同。
+  return `${name}的${KISS_POSITIONS[code === 101 ? 201 : code]}`;
+}
 
+function set_first_partner(cid, kiss, { code, name }) {
+  const train = chara(cid).train;
+  if (kiss) {
+    train.初吻对象 = code;
+    train.初吻对象名 = name;
+  } else {
+    train.初体验对象 = code;
+    train.初体验对象名 = name;
+  }
+}
+
+/** 仅新建时初始化经验。重选和随机生成均不把菜单编号当成实际对象。 */
+async function chara_first_xp(cid, rand = default_rand) {
+  if (era.get(`ex_talent:${cid}:2`)) return 0;
+  const train = chara(cid).train;
+  for (;;) {
+    era.print('设定初体验');
+    const kiss = await ask_first_partner(true);
+    const sex = talent(cid, 0) ? { code: 0, name: '' } : await ask_first_partner(false);
+
+    // cm_ns_exp 以 0 + 空名为随机生成的起点；仅保留明确选了随机的结果。
+    const blank = { code: 0, name: '' };
+    set_first_partner(cid, true, blank);
+    set_first_partner(cid, false, blank);
+    await cm_ns_exp(cid, rand);
+    if (kiss.code !== null) set_first_partner(cid, true, kiss);
+    if (sex.code !== null) set_first_partner(cid, false, sex);
+
+    era.print(`[初吻对象：${partner_text(true, train.初吻对象, train.初吻对象名)}]`);
+    era.print(`[初体验对象：${partner_text(false, train.初体验对象, train.初体验对象名)}]`);
     era.print('这样就可以了吗？');
-    // 的两项 → 按钮（同上）
     era.printButton('好的', 0);
     era.printButton('还是改一下吧', 1);
-    const answer = await era.input();
-    if (answer === 1) {
-      continue xp_loop; // GOTO LOOP2
-    }
-    return 0;
+    if ((await era.input()) === 0) return 0;
   }
+}
+
+/** 旧档没有创建标记，只认旧问卷独有的错码 + 对应空名，不凭低编号或零经验推定。 */
+function missing_first_partners(cid) {
+  if (
+    !(is_random_hero_slot(cid) || (cid >= 201 && cid <= 210)) ||
+    !era.getAddedCharacters().includes(cid) ||
+    !(era.get(`base:${cid}:0`) > 0) || era.get(`cflag:${cid}:1`) ||
+    era.get(`ex_talent:${cid}:2`) || is_isekai_character(cid) ||
+    era.get(`cflag:${cid}:9387`)
+  ) return [];
+  const train = chara(cid).train;
+  const old_kiss = train.初吻对象 === -2 && !train.初吻对象名;
+  const old_sex = train.初体验对象 === 998 && !train.初体验对象名;
+  if (!old_kiss && !old_sex && era.get(`portcflag:${cid}:生命摇篮创建`) !== 1) return [];
+  const missing = [];
+  if (old_kiss || (train.初吻对象 === -1 && !train.初吻对象名)) missing.push(1);
+  if (old_sex || ([-1, 0].includes(train.初体验对象) && !train.初体验对象名)) missing.push(2);
+  return missing;
+}
+
+/** 只补本次确认的缺项；不重新初始化经验、素质、价格或另一项记录。 */
+async function supplement_first_partner(cid) {
+  const missing = missing_first_partners(cid);
+  if (!missing.length) return false;
+  era.print(`为【${chara_callname(cid)}】补录哪一项？`);
+  if (missing.includes(1)) era.printButton('初吻对象', 1);
+  if (missing.includes(2)) era.printButton('初体验对象', 2);
+  era.printButton('取消', 999);
+  const choice = await era.input();
+  if (!missing.includes(choice)) return false;
+
+  const kiss = choice === 1;
+  // 仅在仍可能首次发生时才允许恢复待记录；已有经历只能显式补名字或取消。
+  const can_wait = kiss
+    ? !era.get(`exp:${cid}:96`) && !era.get(`cflag:${cid}:307`)
+    : (talent(cid, 0) || talent(cid, 1)) && !era.get(`cflag:${cid}:71`) &&
+      [0, 5, 60].every((i) => !era.get(`exp:${cid}:${i}`));
+  const partner = await ask_first_partner(kiss, true, can_wait);
+  if (!partner) return false;
+  era.print(`【${chara_callname(cid)}】${kiss ? '初吻' : '初体验'}对象：${partner_text(kiss, partner.code, partner.name)}`);
+  era.printButton('确认', 0);
+  era.printButton('取消', 1);
+  if ((await era.input()) !== 0 || !missing_first_partners(cid).includes(choice)) return false;
+
+  // 补完旧错码后仍可处理另一缺项；浏览、取消和读档均不改写来源。
+  era.set(`portcflag:${cid}:生命摇篮创建`, 1);
+  set_first_partner(cid, kiss, partner);
+  return true;
 }
 
 // —— char_custom ——
@@ -1097,7 +962,7 @@ async function char_custom(cid, mode, rand = default_rand) {
       if (result === 999) {
         // 确定
         if (mode === 0) {
-          if ((await talent_empty_check(cid)) === 1) {
+          if ((await talent_empty_check(cid, rand)) === 1) {
             continue draw; // GOTO DRAW_PAGE
           }
           if (talent(cid, T_种族) === 9) {
@@ -1219,5 +1084,7 @@ module.exports = {
   print_single_talent,
   talent_empty_check,
   chara_first_xp,
+  missing_first_partners,
+  supplement_first_partner,
   char_custom,
 };

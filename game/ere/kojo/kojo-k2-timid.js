@@ -4155,7 +4155,7 @@ async function kojo_message_com_2(rand) {
                 `${target_name}乖巧地趴伏在床褥上，红着脸将臀部抬起。`,
               );
               await era.printAndWait(
-                `「主人……好开心……${sc()}的第一次能交给你，我真的好开心……${heart(1)}」`,
+                `「嗯……主人，能把第一次交给你，${sc()}真的好开心……${heart(1)}」`,
               );
               await era.printAndWait(
                 `${target_name}含着安心又喜悦的泪水，温顺地接纳了你。`,

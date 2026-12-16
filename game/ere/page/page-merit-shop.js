@@ -588,6 +588,11 @@ function apply_inheritance_choices(sel) {
     }
     era_flag.target = -1;
     era_flag.assi = -1;
+    era.set('flag:1', -1);
+    era.set('flag:2', -1);
+    era_flag.target_record = -1;
+    era_flag.assi_record = -1;
+    era.set('cflag:0:9396', 0); // 新班底不继承上一局的「亲自上阵」
     // 角色线值随人走（2805-2816 与 2821 露露姆线；2810/2817 由 reset 另清，重复无害）
     for (let f = 2805; f <= 2816; f += 1) era.set(`exflag:${f}`, 0);
     era.set('exflag:2821', 0);

@@ -29,7 +29,7 @@ const {
   get_pack,
   get_preset_by_key,
 } = require('#/data/isekai-rosters/index');
-const { get_free_random_hero_slots } = require('#/chara/chara-category');
+const { get_free_special_hero_slots } = require('#/chara/chara-category');
 const { add_chara_ex } = require('#/chara/chara-ex');
 const { resolve_talent_conflicts } = require('#/chara/chara-make-inherit');
 const { init_portcflag } = require('#/chara/chara-portcflag');
@@ -558,24 +558,19 @@ async function summon_isekai_hero(presetOrKey, mode = 'invade', rand = default_r
     return { ok: false, reason: '城内与迷宫角色总数已达上限，请先清理空位。' };
   }
 
-  let freeSlots = get_free_random_hero_slots(true);
-  if (freeSlots.length === 0) {
-    freeSlots = get_free_random_hero_slots(false);
-  }
-  if (freeSlots.length === 0) {
-    return { ok: false, reason: '随机勇者槽位已全部占满，请先释放或处刑部分勇者。' };
+  const slot = get_free_special_hero_slots()[0];
+  if (!slot || !era.addCharacter(slot)) {
+    return { ok: false, reason: '没有可用的勇者槽位，请先释放部分角色。' };
   }
 
-  const slot = freeSlots[0];
   const chosenGender = preset.sex === 'male' ? 1 : preset.sex === 'futa' ? 3 : 2;
-  era.addCharacter(slot);
   await add_chara_ex(slot);
   try {
     init_portcflag(slot);
   } catch (err) {
     log_caught_error('chara/chara-isekai:init_portcflag', err);
   }
-  await char_make(slot, preset.personality, 0, rand, chosenGender, slot);
+  await char_make(slot, preset.personality, 0, rand, chosenGender, slot, { skip_bait: true });
   apply_isekai_preset(slot, preset);
 
   chara(slot).dungeon.侵攻阶层 = 1;

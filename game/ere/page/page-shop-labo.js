@@ -142,6 +142,8 @@ const { life_list } = require('#/page/page-life-list');
 const { change_screen } = require('#/page/components/screen-change');
 const { char_size_generate } = require('#/chara/chara-body');
 const { char_create } = require('#/chara/chara-custom');
+const { missing_first_partners, supplement_first_partner } = require('#/chara/chara-custom2');
+const { print_button_grid } = require('#/utils/button-grid');
 const { add_chara_ex, DECLARED_CHARA_IDS } = require('#/chara/chara-ex');
 const {
   MAX_CHARANUM,
@@ -2804,6 +2806,9 @@ function labo_page3() {
     '- 生命摇篮　             （起价500000点，按素质加价，上百万是正常的）',
     68,
   );
+  if (era.getAddedCharacters().some((cid) => missing_first_partners(cid).length)) {
+    era.printButton('- 生命摇篮 · 补录对象（免费）', 69);
+  }
   era.printButton('- 魔城领地/炼金工坊       （不占时段 / 自动炼成与采集）', 88);
   era.printButton('- 魔导洗脑手术 & 助手闭关特训 （消反抗刻印 / 催化素质 / 委托四狂）', 89);
 }
@@ -3024,6 +3029,17 @@ async function secret_labo(rand = default_rand, opts = {}) {
         await era.waitAnyKey();
       } else {
         await char_create(0, rand); // CALL CHAR_CREATE(0)（付费定制路径）
+      }
+    } else if (result === 69) {
+      const eligible = era.getAddedCharacters().filter((cid) => missing_first_partners(cid).length);
+      if (!eligible.length) continue;
+      await change_screen();
+      era.print('选择需要补录初吻或初体验对象的定制角色。');
+      print_button_grid(eligible.map((cid) => [cid, chara_callname(cid)]), 3);
+      era.printButton('取消', 999);
+      const selected = await era.input();
+      if (eligible.includes(selected) && await supplement_first_partner(selected)) {
+        await print_wait(`已更新【${chara_callname(selected)}】的对象记录。`);
       }
     } else if (ST_UP_MENU[result] !== undefined) {
       // 能力值强化四档（C = 5000 与 B 现置后进 st_up_labo）

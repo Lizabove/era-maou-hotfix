@@ -23,10 +23,12 @@ const { chara_name_define, cn_rebuild } = require('#/chara/chara-name');
  * @param {number} [arg1] 种族设定（缺省 0）
  * @param {(n: number) => number} [rand] RAND:N 随机源（透传）
  * @param {number} [chosen_gender] 显式性别（1 男性、2 女性、3 扶她）；缺省沿用全局抽选
+ * @param {number} [template_id] 生成模板号
+ * @param {{skip_bait?: boolean}} [options] 特殊来源或单独付费引诱不消耗预购诱饵
  * @returns {Promise<number>} 角色号
  */
-async function char_make(cid, arg0 = 0, arg1 = 0, rand, chosen_gender, template_id) {
-  return chara_make(cid, arg0, arg1, rand, template_id ?? cid, chosen_gender);
+async function char_make(cid, arg0 = 0, arg1 = 0, rand, chosen_gender, template_id, options) {
+  return chara_make(cid, arg0, arg1, rand, template_id ?? cid, chosen_gender, options);
 }
 
 /**

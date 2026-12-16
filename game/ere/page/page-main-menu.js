@@ -158,6 +158,20 @@ function reset_out_of_range_pointers() {
   if (!added.includes(era_flag.assi)) {
     era_flag.assi = -1;
   }
+  // 旧自动档可能把同一人存进两席。仅清理无效记录，避免回合结算再次还原。
+  const last_target = era.get('flag:1');
+  const last_assi = era.get('flag:2');
+  if (last_target > 0 && !added.includes(last_target)) era.set('flag:1', -1);
+  if (last_assi > 0 && (last_assi === last_target || !added.includes(last_assi))) {
+    era.set('flag:2', -1);
+  }
+  if (era_flag.target_record > 0 && !added.includes(era_flag.target_record)) {
+    era_flag.target_record = -1;
+  }
+  if (era_flag.assi_record > 0 &&
+      (era_flag.assi_record === era_flag.target_record || !added.includes(era_flag.assi_record))) {
+    era_flag.assi_record = -1;
+  }
 }
 
 /**

@@ -4804,7 +4804,7 @@ async function dog_kojo_13(rand) {
         era0(`talent:${target}:136`) == 1 &&
         (kojo.爱抚 <= 6 || game.kojo.口上开关 == 2)
       ) {
-        await era.printAndWait(`「啊，再多舔一舔也没关系哦……乖孩子，${sc()}最喜欢你这样黏人了呢♪」`);
+        await era.printAndWait(`「啊，再多舔一舔也没关系哦……乖孩子，${sc()}最喜欢这样黏人的孩子了呢♪」`);
         // CFLAG:301  = 7（变量语义：CFLAG 族，301）
         kojo.爱抚 = 7;
       } else if (
@@ -4975,7 +4975,7 @@ async function dog_kojo_13(rand) {
         era0(`talent:${target}:136`) == 1 &&
         (kojo.接吻 <= 5 || game.kojo.口上开关 == 2)
       ) {
-        await era.printAndWait(`「呵呵，小家伙舔得这么起劲呀……好啦好啦，这次由${sc()}好好回吻你吧♪」`);
+        await era.printAndWait(`「呵呵，小家伙舔得这么起劲呀……好啦好啦，这次由${sc()}回个吻吧♪」`);
         // CFLAG:307  = 6（变量语义：CFLAG 族，307）
         kojo.接吻 = 6;
       } else if (
@@ -5400,7 +5400,7 @@ async function dog_kojo_13(rand) {
         if (rand_n(3) == 0) {
           await era.printAndWait(`${maybe_opener('gaze', target, 0.15)}「乖孩子，老老实实躺好哦……今天由${sc()}在上面好好伺候你♪」`);
         } else if (rand_n(2) == 0) {
-          await era.printAndWait(`「别急着乱顶嘛，快慢都由${sc()}来掌握，保证让你舒舒服服的哦♪」`);
+          await era.printAndWait(`「别急着乱顶嘛，快慢都由${sc()}来掌握，乖乖听话才舒服哦♪」`);
         } else {
           await era.printAndWait(`「您就安安心心在旁边看着吧，${sc()}会把这孩子照顾得服服帖帖的♪」`);
         }
@@ -5485,7 +5485,7 @@ async function dog_kojo_13(rand) {
         era0(`abl:${target}:16`) >= 5 &&
         (kojo.肛门侍奉 <= 5 || game.kojo.口上开关 == 2)
       ) {
-        await era.printAndWait(`「乖孩子，别乱扭屁股哦……${sc()}这就用舌头帮你好好清理干净呢♪」`);
+        await era.printAndWait(`「乖孩子，别乱扭屁股哦……${sc()}这就用舌头帮忙清理干净呢♪」`);
         // CFLAG:338  = 6（变量语义：CFLAG 族，338）
         kojo.肛门侍奉 = 6;
       } else if (

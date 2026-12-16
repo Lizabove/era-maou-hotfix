@@ -39,8 +39,8 @@ const L = require('#/event/line-common');
 const CID = 23;
 
 /** 计数器键名（PortCFlag.yml 具名条目，INFRA 登记） */
-const PAGE = '白梅花/手记';
-const DAYS = '白梅花/相处天数';
+const PAGE = '白梅花·手记';
+const DAYS = '白梅花·相处天数';
 
 /**
  * 手记页数门槛：线值**十位那一档** → 需要的页数。

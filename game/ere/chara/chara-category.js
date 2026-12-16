@@ -43,7 +43,7 @@ const FILTER_MODE_LABELS = {
   0: '全部显示（★专属 ➔ ◈魔物 ➔ 勇者）',
   1: '★仅看专属角色与魔界眷属',
   2: '◈仅看召唤魔物从者',
-  3: '仅看随机勇者（1~16号）',
+  3: '仅看随机勇者',
 };
 
 const get0 = (k) => era.get(k) || 0;
@@ -1913,21 +1913,41 @@ function get_random_hero_pool_cap() {
 }
 
 /**
- * 返回当前已解锁的随机勇者预设槽位列表（兼容仅注册 1..16 的单测夹具）。
+ * 返回已注册的勇者模板。进度决定普通勇者人数，不是可使用的最大角色号。
+ * 已占位的普通勇者（包括高号）优先计入人数，旧档特殊角色不改号、也不吞名额。
  * @param {boolean} [respect_progression=true]
+ * @param {Set<number>} [occupied] 本次分配使用的在场角色快照
  * @returns {number[]}
  */
-function get_unlocked_hero_slots(respect_progression = true) {
-  const cap = respect_progression ? get_random_hero_pool_cap() : 64;
-  const target = RANDOM_HERO_SLOT_IDS.slice(0, cap);
-  if (typeof era.getAllCharacters === 'function') {
-    const all_defined = new Set(era.getAllCharacters() || []);
-    if (all_defined.size > 0) {
-      const filtered = target.filter((id) => all_defined.has(id));
-      if (filtered.length > 0) return filtered;
-    }
+function get_unlocked_hero_slots(
+  respect_progression = true,
+  occupied = new Set(era.getAddedCharacters?.() || []),
+) {
+  const registered = era.getAllCharacters?.();
+  const defined = Array.isArray(registered) ? new Set(registered) : null;
+  const slots = RANDOM_HERO_SLOT_IDS.filter((id) => !defined || defined.has(id));
+  if (!respect_progression) return slots;
+
+  const normal = slots.filter((id) => occupied.has(id) && !is_special_hero_occupant(id));
+  const empty = slots.filter((id) => !occupied.has(id));
+  return normal.concat(empty).slice(0, get_random_hero_pool_cap());
+}
+
+/** 在场人物和通信快照共用来源判定；不依据高号、职业、品质或远征咒印猜测。 */
+function is_special_hero_occupant(cid, tables) {
+  if (tables) {
+    // 通信记录只有数字下标，PortCFlag:89 = 生命摇篮创建。
+    const stage = tables.cflag?.[9387];
+    if (tables.cflag?.[999] === 1 || tables.talent?.[1000] === 1 ||
+        (stage >= 1 && stage <= 10) || tables.portcflag?.[89] === 1) return true;
+  } else if (is_isekai_character(cid) || is_unique_heroine(cid) ||
+      get0(`portcflag:${cid}:生命摇篮创建`) === 1) {
+    return true;
   }
-  return target;
+  // 旧摇篮两项同时选「无」才留下这组错码与两个空名。只读兼容，不自动补标或改号。
+  const read = (table, key) => tables ? tables[table]?.[key] : era.get(`${table}:${cid}:${key}`);
+  return read('cflag', 16) === -2 && read('cflag', 15) === 998 &&
+    !read('cstr', 4) && !read('cstr', 3);
 }
 
 /**
@@ -1936,10 +1956,15 @@ function get_unlocked_hero_slots(respect_progression = true) {
  * @returns {number[]}
  */
 function get_free_random_hero_slots(respect_progression = true) {
-  const occupied = new Set(
-    typeof era.getAddedCharacters === 'function' ? era.getAddedCharacters() || [] : [],
-  );
-  return get_unlocked_hero_slots(respect_progression).filter((id) => !occupied.has(id));
+  const occupied = new Set(era.getAddedCharacters?.() || []);
+  return get_unlocked_hero_slots(respect_progression, occupied).filter((id) => !occupied.has(id));
+}
+
+/** 先从 88 倒序使用扩展模板，扩展区用尽时才允许使用空闲基础位。 */
+function get_free_special_hero_slots() {
+  const free = get_free_random_hero_slots(false).reverse();
+  const expanded = free.filter((id) => id > 16);
+  return expanded.length ? expanded : free;
 }
 
 module.exports = {
@@ -1948,6 +1973,8 @@ module.exports = {
   get_random_hero_pool_cap,
   get_unlocked_hero_slots,
   get_free_random_hero_slots,
+  get_free_special_hero_slots,
+  is_special_hero_occupant,
   NON_COMBATANT_WIFE_IDS,
   is_non_combatant_wife,
   get_homefront_wife_boons,

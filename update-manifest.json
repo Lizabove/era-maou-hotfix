@@ -1,26 +1,33 @@
 {
   "schema": 1,
-  "version": 1005000,
+  "version": 1005001,
   "patchRev": 0,
-  "versionName": "1.5.0",
+  "versionName": "1.5.1",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-16T12:31:32.640Z",
-  "notes": "v1.5.0：22位女主「专属剧情」图鉴子页、十阶远征首领100幕双线个人剧情与20个个人结局、修复壶虫商店重复上架（含引擎 v5.0.0-maou.12）",
+  "publishedAt": "2026-12-16T13:35:02.650Z",
+  "notes": "v1.5.1：紧急修复打开角色名册/能力详情时报错 current is not defined 的问题（T1 纯脚本热更，重载生效）",
   "changelog": {
-    "version": 1005000,
-    "versionName": "1.5.0",
+    "version": 1005001,
+    "versionName": "1.5.1",
     "date": "2026-12-16",
-    "title": "22 位女主「专属剧情」图鉴子页、十阶远征首领百幕双线个人剧情与「壶虫」修复（全量整包 / 引擎 v5.0.0-maou.12）",
+    "title": "修复打开能力详情名册报错（T1 热更版）",
     "items": [
-      "**角色详情 `[115] 专属剧情` 子页**：12 位核心专属女主与 10 位异界远征首领的角色详情页新增第 6 页「专属剧情」，完整明示【恋慕篇】【淫乱篇】及觉醒分支的每一幕前置条件、当前实时数值进度与各专属指标；每名角色支持一次性的避坑提示确认按钮，查看后点击「我知道了」即可不再重复占位。",
-      "**十阶远征首领百幕双线个人剧情与 20 个个人结局**：为白露、克拉拉、奈菲尔、薇薇安、椿、梅露辛、伊丽莎白、赫尔薇尔、乌列尔、阿斯托莉亚补齐完整双线个人线（恋慕／淫乱各 5 幕，共 100 幕原创剧情演出与 20 个独立个人结局）。好感门槛适配百日 200 动节奏（1,000 → 2,000 → 3,000 → 4,000 → 5,000），配备与打工、魔界银行、宝库赏赐、攻城器械、审讯室、军师出战及调教互动联动的专属积淀指标与各具风味的第 3 幕事件门。",
-      "**万界回想屋与结局图鉴扩展**：通关后「万界回想屋」卷一支持直接重温已点亮的远征首领个人结局，现代界面「结局图鉴」新增「远征首领结局」分类页签（既有 28 个正篇结局的「万象终局」实绩门槛保持不变）。",
-      "**道具「壶虫」商店与调教提示修复**：修复旧档因持有数量异常大于 1 导致商店隔日重新上架「壶虫」的问题，并在读取存档时自动整理同类非消耗性器具库存上限；同时细分调教指令「壶虫」不可用时的提示原因（未购买／对象性别不符／对象未熟缺施虐狂／助手代打限制）。",
-      "**兼容性与更新方式**：游戏版本 `1005000`，最低支持版本仍为 `1000002`（兼容 `v1.0.2`～`v1.4.3` 旧档，无需重开）。本次包含界面与脚本更新（引擎 `v5.0.0-maou.12`），在线热更下载完毕后请点击「立即重启」自动冷替换生效，亦可直接下载 `v1.5.0` Win64 全量整合包游玩。"
+      "**能力详情入口修复**：修复 `page-chara-info.js` 名册主屏 `chara_info()` 中误残留的详情页第 6 页钳位代码导致打开角色名册／能力详情时抛出 `ReferenceError: current is not defined` 崩溃的问题；详情页内切换角色时的第 6 页自动钳位逻辑保留并已通过模拟实机冒烟测试。",
+      "**更新方式**：纯脚本 T1 热更（游戏版本 `1005001`，最低支持版本仍为 `1000002`，无需更新引擎 `app.asar`）；在更新公告弹窗点击「立即更新」，下载完成后点击「重载」即可立即恢复使用。"
     ]
   },
   "changelogHistory": [
+    {
+      "version": 1005001,
+      "versionName": "1.5.1",
+      "date": "2026-12-16",
+      "title": "修复打开能力详情名册报错（T1 热更版）",
+      "items": [
+        "**能力详情入口修复**：修复 `page-chara-info.js` 名册主屏 `chara_info()` 中误残留的详情页第 6 页钳位代码导致打开角色名册／能力详情时抛出 `ReferenceError: current is not defined` 崩溃的问题；详情页内切换角色时的第 6 页自动钳位逻辑保留并已通过模拟实机冒烟测试。",
+        "**更新方式**：纯脚本 T1 热更（游戏版本 `1005001`，最低支持版本仍为 `1000002`，无需更新引擎 `app.asar`）；在更新公告弹窗点击「立即更新」，下载完成后点击「重载」即可立即恢复使用。"
+      ]
+    },
     {
       "version": 1005000,
       "versionName": "1.5.0",
@@ -488,13 +495,13 @@
     }
   ],
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/c6b14ec7c6f603e4bd2d946e6912ae7a1b2cd5c5/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@c6b14ec7c6f603e4bd2d946e6912ae7a1b2cd5c5/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/818d7b34aa1ca20762e58db8c51a9fd4b1d353da/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@818d7b34aa1ca20762e58db8c51a9fd4b1d353da/game"
   ],
   "gameUpdateZip": {
-    "sha256": "fd60deba68916afa8e89b5e5324601dc2799179cadabdf31d0ca536cf68258a2",
-    "size": 10832577,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.5.0/maou-redux-game-update.zip"
+    "sha256": "84ca693fd9cfc63a11b401a4de6cbf776ee6928a4aaec852c353c840d2d56c0f",
+    "size": 10832642,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.5.1/maou-redux-game-update.zip"
   },
   "engineAsar": {
     "sha256": "a6cb854ee44ef2eab15fcb539333112048b0cc17a4c89c3e51899ddfab864dc9",
@@ -1913,8 +1920,8 @@
       "size": 67770
     },
     "ere/page/page-chara-info.js": {
-      "sha256": "c3fd36ca1a88b378594cf3f2d2f6692ec0dc8496b56586a4908fba7f55d745ee",
-      "size": 61008
+      "sha256": "4461ebf15366e72abaf57b70eec565f07171382a53edecc1c1ac6ab4ff923007",
+      "size": 60802
     },
     "ere/page/page-chara-number-swap.js": {
       "sha256": "294cc7c42516f87908c7b95a3c6b3fc0f961f50c87a1a13afd57516bfd5c1aa9",
@@ -3725,8 +3732,8 @@
       "size": 23655
     },
     "yml/GameBase.yml": {
-      "sha256": "20687bb510769764fcc4d2f7881eb31bfaadf99abd7b29ba39d849f63a830234",
-      "size": 78112
+      "sha256": "328fa3a9358431a8cb3cb236b28ce76f0f96502c81d9aecd41b0a5a78751b87f",
+      "size": 78301
     },
     "yml/Global.yml": {
       "sha256": "8c3a6a9cf0e09931b87e6d5e3b2b4104769d129dd16db182fda2135810f87fb0",

@@ -1,5 +1,5 @@
 /**
- * @file 异界勇者名册管理与定向召唤页面（page-isekai-roster.js，v1.3.10 P2-R2 多 IP 界面升级版）。
+ * @file 异界勇者名册管理、跨包筛选与定向召唤。
  *
  * 挂载入口：
  *   1. `[120] 召唤` -> `[2] 异界勇者名册`
@@ -43,6 +43,75 @@ const PAGE_SIZE = 12;
 // 总控台和图鉴共用页签编号，避免点亮侧栏的保存（200）和读取（300）。
 const ALL_PACKS_ACC = 700;
 const FIRST_PACK_ACC = 701;
+const FILTERS = [
+  { acc: 811, label: '性格', values: c => [c.personality], name: id => PERSONALITY_NAMES[id] || `性格#${id}` },
+  { acc: 812, label: '战斗词条', values: c => c.ex_talents || [], name: id => EX_TALENT_NAMES[id] || `词条#${id}` },
+  { acc: 813, label: '阵营', values: c => [c.race_label || '未标注'], name: value => value },
+];
+
+// 名册行和混入开关沿用旧编号，扩展至 116 后避开账本、存读档、页签和分页键。
+const list_acc = n => n < 116 ? n : 1000 + n;
+
+function button(accelerator, content, width, active = false) {
+  return {
+    type: 'button',
+    accelerator,
+    content: active ? `◆ ${content}` : content,
+    config: { width, title: content, color: active ? '#2ee6c5' : undefined },
+  };
+}
+
+// 引擎只处理单格宽度，不会替调用方拆行。每行 1/2/3 格分别占 24/12/8 列。
+function print_grid(items) {
+  for (let i = 0; i < items.length; i += 3) {
+    const row = items.slice(i, i + 3);
+    era.printMultiColumns(row.map(item => button(item.acc, item.label, 24 / row.length, item.active)));
+  }
+}
+
+// 基于当前 IP 的完整名册统计，其他筛选即使组合出空集也能在这里改选。
+async function choose_filter(filter, allList, selected) {
+  const counts = new Map();
+  for (const ch of allList) {
+    for (const value of new Set(filter.values(ch))) {
+      counts.set(value, (counts.get(value) || 0) + 1);
+    }
+  }
+  const values = [...counts.keys()];
+  const pages = Math.max(1, Math.ceil(values.length / PAGE_SIZE));
+  let page = Math.max(0, Math.floor(values.indexOf(selected) / PAGE_SIZE));
+  for (;;) {
+    await change_screen();
+    const options = values.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+    with_deferred_flush(() => {
+      emit_generic_subpage_ui({
+        subpage: 'isekai-roster',
+        title: `筛选 / ${filter.label}`,
+        bannerCrest: MONSTER_CRESTS.hero_roster,
+        quickActions: [{ acc: 999, label: '取消', isExit: true }],
+      });
+      era.print(`选择${filter.label}（第 ${page + 1}/${pages} 页，括号内为当前 IP 范围人数）`);
+      era.drawLine();
+      print_grid(options.map((value, i) => ({
+        acc: i + 1,
+        label: `${filter.name(value)}（${counts.get(value)}）`,
+        active: value === selected,
+      })));
+      era.drawLine();
+      const width = pages > 1 ? 6 : 12;
+      const actions = [button(820, '不限' + filter.label, width)];
+      if (pages > 1) actions.push(button(900, '上一页', width), button(901, '下一页', width));
+      actions.push(button(999, '取消', width));
+      era.printMultiColumns(actions);
+    });
+    const res = await era.input();
+    if (res === 999) return selected;
+    if (res === 820) return undefined;
+    if (res >= 1 && res <= options.length) return options[res - 1];
+    if (res === 900) page = (page + pages - 1) % pages;
+    if (res === 901) page = (page + 1) % pages;
+  }
+}
 
 /** @returns {string} 供设定页 [32] 使用的状态摘要 */
 function isekai_config_status_text() {
@@ -251,6 +320,7 @@ async function isekai_pack_detail_menu(initialPack, rand) {
   let activePackId = initialPack && initialPack.id ? initialPack.id : '__ALL__';
   let selectedTier = 0; // 0 = 全部，1..5 = 指定档级
   let stateFilter = 0; // 0 = 全部，1 = 仅可召唤，2 = 仅已在场
+  const selected = new Map(); // 仅本次打开图鉴有效，详情返回和切包不丢条件。
   let page = 0;
 
   for (;;) {
@@ -264,15 +334,11 @@ async function isekai_pack_detail_menu(initialPack, rand) {
       : packs.reduce((acc, p) => acc.concat(p.characters || []), []);
     const tiers = activePack ? get_pack_tiers(activePack) : get_generic_tiers();
 
-    let list =
-      selectedTier === 0
-        ? allList
-        : allList.filter((c) => (c.tier || 3) === selectedTier);
-    if (stateFilter === 1) {
-      list = list.filter((c) => !is_isekai_in_castle(c.key));
-    } else if (stateFilter === 2) {
-      list = list.filter((c) => is_isekai_in_castle(c.key));
-    }
+    const list = allList.filter(c => {
+      if (selectedTier && (c.tier || 3) !== selectedTier) return false;
+      if (!FILTERS.every(f => !selected.has(f) || f.values(c).includes(selected.get(f)))) return false;
+      return !stateFilter || is_isekai_in_castle(c.key) === (stateFilter === 2);
+    });
     const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
     if (page >= totalPages) page = 0;
     const start = page * PAGE_SIZE;
@@ -297,32 +363,19 @@ async function isekai_pack_detail_menu(initialPack, rand) {
       }
       era.drawLine({ isSolid: true });
 
-      // 顶部多 IP 页签横向切换栏
-      const tabCols = [
+      // 按注册顺序分行；页签号不随换行重排。
+      print_grid([
         {
-          type: 'button',
-          accelerator: ALL_PACKS_ACC,
-          content: `${activePackId === '__ALL__' ? '◆ ' : ''}全部 IP (${packs.reduce((s, p) => s + (p.characters || []).length, 0)})`,
-          config: {
-            width: 6,
-            color: activePackId === '__ALL__' ? '#2ee6c5' : undefined,
-          },
+          acc: ALL_PACKS_ACC,
+          label: `全部 IP (${packs.reduce((s, p) => s + (p.characters || []).length, 0)})`,
+          active: !activePack,
         },
-      ];
-      for (let i = 0; i < packs.length; i += 1) {
-        const p = packs[i];
-        const isCurrent = activePackId === p.id;
-        tabCols.push({
-          type: 'button',
-          accelerator: FIRST_PACK_ACC + i,
-          content: `${isCurrent ? '◆ ' : ''}${p.name.split('（')[0]} (${(p.characters || []).length})`,
-          config: {
-            width: 9,
-            color: isCurrent ? '#2ee6c5' : undefined,
-          },
-        });
-      }
-      era.printMultiColumns(tabCols);
+        ...packs.map((p, i) => ({
+          acc: FIRST_PACK_ACC + i,
+          label: `${p.name.split('（')[0]} (${(p.characters || []).length})`,
+          active: activePackId === p.id,
+        })),
+      ]);
       era.drawLine();
 
       if (activePack) {
@@ -373,6 +426,13 @@ async function isekai_pack_detail_menu(initialPack, rand) {
       });
       era.printMultiColumns(tierColsRow1);
       era.printMultiColumns(tierColsRow2);
+      era.printMultiColumns([
+        ...FILTERS.map(f => {
+          const label = selected.has(f) ? f.name(selected.get(f)) : '不限';
+          return button(f.acc, `${f.label}：${label}`, f.acc === 811 ? 6 : 7, selected.has(f));
+        }),
+        button(814, '重置筛选', 4),
+      ]);
 
       if (activeTierMeta && activeTierMeta.desc) {
         era.print(
@@ -396,7 +456,7 @@ async function isekai_pack_detail_menu(initialPack, rand) {
           // 名册行是不可换行的按钮；长称号、性格和档级全名保留在提示与详情卡。
           era.printButton(
             `${stateTag} ${originTag}T${tier.tier} ${ch.name}（${get_race_job_label(ch)}）${kwText}`,
-            idx + 1,
+            list_acc(idx + 1),
             { title: `${ch.title} | ${pName} | ${tier.label} | 战斗词条：${kwText}` },
           );
         }
@@ -466,6 +526,24 @@ async function isekai_pack_detail_menu(initialPack, rand) {
       page = 0;
       continue;
     }
+    const filter = FILTERS.find(f => f.acc === res);
+    if (filter) {
+      const current = selected.get(filter);
+      const value = await choose_filter(filter, allList, current);
+      if (value !== current) {
+        if (value === undefined) selected.delete(filter);
+        else selected.set(filter, value);
+        page = 0;
+      }
+      continue;
+    }
+    if (res === 814) {
+      selected.clear();
+      selectedTier = 0;
+      stateFilter = 0;
+      page = 0;
+      continue;
+    }
     if (totalPages > 1 && res === 900) {
       page = (page + totalPages - 1) % totalPages;
       continue;
@@ -474,9 +552,8 @@ async function isekai_pack_detail_menu(initialPack, rand) {
       page = (page + 1) % totalPages;
       continue;
     }
-    if (res >= 1 && res <= list.length) {
-      await isekai_character_detail_menu(list[res - 1], rand);
-    }
+    const chosen = slice.find((_, i) => list_acc(start + i + 1) === res);
+    if (chosen) await isekai_character_detail_menu(chosen, rand);
   }
 }
 
@@ -566,7 +643,7 @@ async function isekai_roster_menu(rand) {
             },
             {
               type: 'button',
-              accelerator: 100 + i,
+              accelerator: list_acc(100 + i),
               content: enabled ? '停用混入' : '启用混入',
               config: { width: 4 },
             },
@@ -604,8 +681,9 @@ async function isekai_roster_menu(rand) {
       await isekai_pack_detail_menu(null, rand);
       continue;
     }
-    if (res >= 100 && res < 100 + packs.length) {
-      toggle_isekai_pack(packs[res - 100].id);
+    const toggle = packs.find((_, i) => list_acc(100 + i) === res);
+    if (toggle) {
+      toggle_isekai_pack(toggle.id);
       await save_global_safe();
       continue;
     }

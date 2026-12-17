@@ -38,12 +38,23 @@ on(
       await era.printAndWait('这是通信共享档，请载入正常进度后从跨档通信菜单登记。');
       begin(STATE.TITLE);
     }
-    await era.loadGlobal();
+    const globalLoaded = await era.loadGlobal();
     // 同一天、同一时段也可能是另一份存档。只在实际读入后清空，取消读档不影响当前推荐。
     require('#/system/lulum-advice').reset_sticky();
     require('#/event/line-common').migrate_line_flags();
     if (era_flag.last_load_no >= 0 && era_flag.last_load_no <= 99) {
+      // 仅采信档内原有的周目标识；不得把载入时临时补出的 ID 当作历史通关凭证。
+      let notice = '';
+      if (globalLoaded !== false) {
+        try {
+          notice = await require('#/system/achievement-bus').reconcile_legacy_jade();
+        } catch (err) {
+          log_caught_error('event/event-load:jade', err);
+          notice = '旧档魔玉对账未完成，余额未更改。请检查存档目录后重新读档。';
+        }
+      }
       ensure_run_id(era_flag.last_load_no);
+      if (notice) await era.printAndWait(notice);
     }
     chara_name_init();
     ex_talentname_init();

@@ -20,7 +20,9 @@
 const era = require('#/era-electron');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
-const { heaven_final_done } = require('#/event/ending-state');
+const {
+  heaven_final_done, grant_jade_once, HEAVEN_JADE, confirmed_heaven_run, old_settlement_amount,
+} = require('#/event/ending-state');
 const { ACHIEVEMENTS, ROSTER, ENDS, BOSS_ENDS, TALS_TARGET } = require('#/data/achievement-catalog');
 const { DECLARED_TRAIN_IDS } = require('#/system/train/com-family');
 const { register_handler } = require('#/system/event-bus-lite');
@@ -545,11 +547,70 @@ async function check_achievements() {
   return granted;
 }
 
-/**
- * 扣魔玉（功勋商店用；余额不足返回 false 不扣）。
- * @param {number} n
- * @returns {boolean}
- */
+// v1.5.1 及以前的对账快照，不随以后新增成就或商店调价而变化。
+const LEGACY_JADE_TIERS = [[0, 11, 1], [12, 21, 2], [22, 30, 3], [31, 36, 5], [37, 60, 1], [61, 61, 3]];
+const LEGACY_BUYOUTS = {
+  vip: 3, regulars: 4, heroes: 6, golden: 6, era: 8, patron: 10, unleash: 15,
+  blackmarket: 6, scholar: 8, maso: 4, nymph: 4, anal: 4, milk: 4, lewd: 6, beloved: 6,
+};
+
+function legacy_jade_statement(balance, receipts) {
+  let achievements = 0;
+  for (const [first, last, value] of LEGACY_JADE_TIERS) {
+    for (let id = first; id <= last; id++) {
+      if (achieved(id)) achievements += value;
+    }
+  }
+  let buyouts = 0;
+  for (const [key, price] of Object.entries(LEGACY_BUYOUTS)) {
+    // 已买断但暂停仍算已支付；不把它当作需要退还的一次性消费。
+    if (g('merit_own:' + key)) buyouts += price;
+  }
+  const endings = Object.values(receipts).reduce((sum, r) => sum + old_settlement_amount(r), 0);
+  const refund = Math.max(0, achievements + endings - buyouts - balance);
+  return { balance, achievements, endings, buyouts, refund };
+}
+
+// 读普通档、从 98 直接继承、天界终章共用。只核算有记录的收入，不按周目次数猜消费。
+// 全局补偿仅一次；旧天界结算档另按原周目 ID 补发，两者与余额一同保存。
+async function reconcile_legacy_jade({ finale = false } = {}) {
+  const marker = g('jade_budget_v1');
+  const heaven = confirmed_heaven_run();
+  if (finale && !heaven) throw Error('天界结算缺少有效周目标识');
+  if (marker && !heaven && !finale) return '';
+  const before = g('medal');
+  const receipts = g('ending_jade');
+  if (!Number.isSafeInteger(before) || before < 0 ||
+      (receipts && (typeof receipts !== 'object' || Array.isArray(receipts)))) {
+    throw Error('魔玉余额或结算收据异常，未改写');
+  }
+  const statement = marker ? null : legacy_jade_statement(before, receipts || {});
+  const refund = statement?.refund || 0;
+  const notices = [];
+  try {
+    if (statement) gset('jade_budget_v1', statement);
+    if (refund) {
+      gset('medal', before + refund);
+      notices.push(`【旧档补偿】返还历次轮回预算差额 ${refund} 枚魔玉（仅一次）。`);
+    }
+    const awarded = heaven && grant_jade_once(HEAVEN_JADE, amount => {
+      if (!jade_add(amount)) throw Error('天界保底入账失败');
+      notices.push(`【天界终章】魔玉 +${amount} 枚，本周目结局保底合计 ${HEAVEN_JADE} 枚。`);
+      return true;
+    });
+    if (finale && !awarded) notices.push('本周目的天界保底已结算，不再重复领取。');
+    if ((statement || awarded || finale) && await era.saveGlobal() === false) {
+      throw Error('魔玉结算未能写入全局存档');
+    }
+  } catch (error) {
+    gset('medal', before);
+    gset('ending_jade', receipts);
+    gset('jade_budget_v1', marker);
+    throw error;
+  }
+  return notices.join(' ');
+}
+
 /** 加魔玉（功勋商店退款等罕见路径；模板键与 g/gset 同源） */
 function jade_add(n) {
   try {
@@ -627,6 +688,7 @@ module.exports = {
     cmd_total: () => DECLARED_TRAIN_IDS.length,
   },
   jade: () => g('medal'),
+  reconcile_legacy_jade,
   jade_add,
   spend_jade,
 };

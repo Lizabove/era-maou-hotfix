@@ -1267,8 +1267,12 @@ async function ending_heaven_final() {
   call_handler('ach:codex_end', 'normal');
   call_handler('ach:codex_end', 'heaven_final');
   try {
-    if (era.saveGlobal) await era.saveGlobal();
-  } catch (_) {}
+    const notice = await require('#/system/achievement-bus').reconcile_legacy_jade({ finale: true });
+    era.print(notice);
+  } catch (err) {
+    log_caught_error('event/event-ending:heaven_jade', err);
+    era.print('【天界终章】魔玉结算保存失败，未确认入账。请检查存档目录，保留本局存档以便重新结算。');
+  }
   // 通关档（98 号槽；99 是每日自动存档，不碰；硬核模式按规则不写入 98 号二周目继承档）
   const is_hardcore = (era.get('exflag:9031') || 0) === 3;
   if (is_hardcore) {

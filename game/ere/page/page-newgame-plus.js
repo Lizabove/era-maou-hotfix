@@ -1,8 +1,8 @@
 /**
  * @file 二周目入口：从 98 号结算档进入功勋商店。
  *
- * 操作者拍板：**丙 全带**——角色（含剧情角色）、等级、好感、金钱、道具全部
- * 继承；只重置**本局进度**（时间轴、四界侵攻/征服、天神宫、终章阶段）。
+ * 按勾选项目继承，重置本局进度。只有新买断扣永久魔玉，
+ * 继承和招募共享本轮预算，下次开局按永久余额重新计算。
  *
  * == 流程 ==
  *
@@ -17,7 +17,7 @@
  *      - 玩家主动选「取消并返回标题」→ `resetData()` 清场、零扣玉并返回 `0`（falsy），
  *        标题画面回到主循环（不误进一周目新档）；
  *      - 玩家选「启程」→ 清理商店场景 → 执行未勾选域清零与进度重置 → 生成候补与盖章 →
- *        原子扣玉落 `global.sav` → 立刻 `auto_save()` 落 99 号自动档 → 返回 true，
+ *        买断与启停变更落 `global.sav` → 立刻 `auto_save()` 落 99 号自动档 → 返回 true，
  *        调用方 `begin(STATE.SHOP)` 直接进据点主菜单。
  *
  * **不重跑开局设置**（first-setting 的五个问答）也不重跑开场叙事：那些是
@@ -45,7 +45,7 @@ const {
   auto_save,
 } = require('#/page/page-save-load');
 // 【实绩 2026-10-24 P2】周目计数
-const { counter_report_newloop } = require('#/system/achievement-bus');
+const { counter_report_newloop, jade, reconcile_legacy_jade } = require('#/system/achievement-bus');
 const { with_style } = require('#/utils/text-style');
 const { emit_story_scene_ui } = require('#/utils/subpage-ui-payload');
 // 【功勋商店 2026-10-24 P3】二周目开局兑换
@@ -252,7 +252,7 @@ async function ensure_ngplus_base_cast(kept_chara) {
  * 成功时**不改转场**——由调用方（page-title.js）`begin(STATE.SHOP)`；
  * 这样本函数可以被静默驱动（探针/mock）而不必捕获 BeginSignal。
  *
- * @returns {Promise<boolean | 0>} true = 已开启二周目；0 = 玩家在功勋商店主动取消返回标题；false = 无有效通关档（走一周目新档）
+ * @returns {Promise<boolean | 0>} true = 已开启二周目；0 = 取消或结算失败，返回标题；false = 无有效通关档（走一周目新档）
  */
 async function start_second_run() {
   // ⓪ 现行会话若为硬核模式（exflag:9031 === 3），直接拦截二周目继承/功勋转生
@@ -331,8 +331,18 @@ async function start_second_run() {
     }
   }
   const boss_awaken_snapshot = { cap_mask: snap_cap_mask, awk_mask: snap_awk_mask };
-  // ③.5 功勋商店（草稿事务化：未启程前不扣玉不落盘，支持主动取消返回标题）
-  const cart = await merit_shop();
+  // ③.5 读 98 不经 EVENTLOAD。先独立核对旧账，取消购物也不会丢失补偿。
+  let initialNotice;
+  try {
+    initialNotice = await reconcile_legacy_jade();
+  } catch (err) {
+    log_caught_error('page/page-newgame-plus:legacy_jade', err);
+    era.print('【旧档魔玉核对失败】本次未扣款。请检查全局存档后再试，即将返回标题。');
+    await era.waitAnyKey();
+    era.resetData();
+    return 0;
+  }
+  const cart = await merit_shop(initialNotice);
   if (!cart) {
     // 玩家主动选择「取消并返回标题」：清掉临时载入的 98 号槽内存态，零扣玉返回 0
     era.resetData();
@@ -397,8 +407,19 @@ async function start_second_run() {
   } catch (err) {
     log_caught_error('page/page-newgame-plus:scene_transition', err);
   }
-  // ④.5 买断件、宿命俘虏生成、全员刻印盖章 + 原子扣玉并落 global.sav
-  const { spent } = await apply_merit_purchases(cart);
+  // ④.5 买断与启停保存失败时，商店已撤销本单；不要写入 99 号自动档。
+  let settlement;
+  try {
+    settlement = await apply_merit_purchases(cart);
+  } catch (err) {
+    log_caught_error('page/page-newgame-plus:merit_settlement', err);
+    era.print('【功勋商店结算失败】本次未扣款，未写入 99 号自动存档，即将返回标题。');
+    await era.waitAnyKey();
+    era.resetData();
+    return 0;
+  }
+  const { spent, budgetUsed } = settlement;
+  const balance = jade();
 
   // ④.6 二周目开局立即落 99 号自动存档，杜绝重载/闪退后「魔玉已扣但继承进度全失」
   let auto_saved = false;
@@ -417,14 +438,12 @@ async function start_second_run() {
     era.print('上一轮的终章已经落幕，你在功勋商店签下了新的轮回血契。');
     era.print('露露姆早已将王座与调教室擦拭一新，等待着你开启新一轮的征途。');
     era.print('四大界域的征服旗帜已经重置，新的猎物正在门外等候。');
+    era.print(`永久魔玉：本次买断扣 ${spent} 枚，余额 ${balance} 枚。`);
+    era.print(`本轮预算：继承和招募占用 ${budgetUsed} 点，剩 ${balance - budgetUsed} 点。下次按永久余额重置，不累积。`);
     if (auto_saved) {
-      era.print(
-        spent > 0
-          ? `（本次结算消耗 ${spent} 枚魔玉，二周目开局继承状态已自动保存至 99 号自动存档。）`
-          : '（二周目开局继承状态已自动保存至 99 号自动存档。）',
-      );
+      era.print('（二周目开局继承状态已自动保存至 99 号自动存档。）');
     } else {
-      era.print('（99 号自动存档失败，请进入据点后立即手动存档。）');
+      era.print('（99 号自动存档失败，不影响已保存的买断项。请进入据点后立即手动存档。）');
     }
     await era.waitAnyKey();
   });

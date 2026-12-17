@@ -21,7 +21,6 @@
  */
 
 const era = require('#/era-electron');
-const { with_music } = require('#/page/components/scene-music');
 const {
   SCENE,
   set_scene,

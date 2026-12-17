@@ -743,7 +743,7 @@ async function show_personal_chronicle(cid) {
 
   if (cid !== 0) {
     era.print([{ content: ' ▌【魔王城职司与副业评定】', color: BANNER_COLOR }]);
-    // CFLAG:1700-1709 = 职种 400-409 的熟练度槽（system/bank-ptj.js
+    // CFLAG:1700-1709 = 职种 400-409 的熟练度槽（chara/chara-stats.js
     // 的 PTJ_MASTERY_SLOT_BASE，改槽位请以那边为准）
     const JOB_NAMES = [
       [1700, '风俗侍奉'],

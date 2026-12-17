@@ -66,7 +66,7 @@ function draw_page(pages, index) {
   era.drawLine({ isSolid: true });
   era.print(`魔王成就墙（${index + 1}/${pages.length} 页）`);
   era.drawLine();
-  era.print(`魔玉：${ach.jade()} 枚（二周目开局的功勋商店可用）`);
+  era.print(`永久魔玉：${ach.jade()} 枚（仅新买断扣除；继承与招募共用每轮重置的预算）`);
   const c = ach.counts;
   era.print(
     `图鉴：名鉴 ${c.codex_lit()}/${ach.ROSTER.length}　异闻勇者 ${c.ee_hero_recruited()}/${c.ee_hero_total()}（遇 ${c.ee_hero_seen()}）　` +

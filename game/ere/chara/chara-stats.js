@@ -7,6 +7,24 @@ const era = require('#/era-electron');
 const { chara } = require('#/facade/chara');
 const { chara_callname } = require('#/utils/callname-utils');
 
+// 银行结算和首领剧情共用同一份熟练度读数；读取角色数值不应加载结算或剧情。
+// PTJ.ERB 的职种扫描区间为 [400, 450)，当前十种职种使用 CFLAG:1700–1709。
+const PTJ_SLOT_START = 400;
+const PTJ_SLOT_END = 450;
+const PTJ_MASTERY_SLOT_BASE = 1700;
+
+function ptj_mastery_slot(job) {
+  return PTJ_MASTERY_SLOT_BASE + (job - PTJ_SLOT_START);
+}
+
+/** 读取原有槽值，熟练度上限仍由打工结算在写入时处理。 */
+function ptj_mastery(cid, job) {
+  if (!Number.isInteger(job) || job < PTJ_SLOT_START || job >= PTJ_SLOT_END) {
+    return 0;
+  }
+  return era.get(`cflag:${cid}:${ptj_mastery_slot(job)}`) || 0;
+}
+
 /**
  * karma：增减善恶值；魂缚角色不变，结果钳在 [-200, 200]。
  * @param {number} cid 角色 ID
@@ -87,4 +105,7 @@ function chara_id_output(cid) {
   return result;
 }
 
-module.exports = { karma, faith, chara_lv_check, chara_id_output };
+module.exports = {
+  karma, faith, chara_lv_check, chara_id_output,
+  PTJ_SLOT_START, PTJ_SLOT_END, ptj_mastery_slot, ptj_mastery,
+};

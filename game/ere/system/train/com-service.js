@@ -2269,10 +2269,7 @@ for (const id of [34, 36])
 //     211 `COMF12:28` 传 12 → 同上 = **+50**
 //     212 `COMF97:66` 传 97 → `SOURCE.ERB:428-430` `CASE TNUM("手淫"), TNUM("內褲冲")` = **+100**
 //     213 `COMF98:43` 传 98 → `SOURCE.ERB:425-427` `CASE TNUM("肛門奉仕"), TNUM("奉仕舐陰")` = **+100**
-//     214 —— `@SOURCE_COM101`（`COMF101:33-40`）**根本没有调 `SOURCE_DOWNBASE_HP`**
-//         （全树 `CALL SOURCE_DOWNBASE_HP` = **75 处**逐条核过，**传 101 的 0 处**）
-//         ⇒ 取 **0 = 不扣**，照 AM 原样。
-//         **这不是漏做，是 AM 的行为**（记档在案）。
+//     214 上游 `COMF101:33-40` 未计损耗；本作与 212/213 一致，成功后计体力 100、气力 200。
 //
 // == 明确未落（记档，不是静默丢弃） ==
 //   ① `SOURCE_EXABL(src, "指靈活"/"舌靈活"/"施虐属性", PLAYER)`
@@ -2323,7 +2320,7 @@ const c_stimulus_tier1 = () =>
  * 体力的共用段：`deltabase:0` = AM `SOURCE_DOWNBASE_HP` **查表后的实际值**，
  * `deltabase:1` = 该值 ×2（AM 的调教流程没有气力轴，本族惯例见
  * `com-urethra.js:588-593`）。
- * @param {number} hp 查表值（50 / 100 / 0）
+ * @param {number} hp 基础体力消耗（50 / 100）
  */
 function service_hp_drain(hp) {
   if (!hp) return;
@@ -2645,10 +2642,10 @@ async function com214() {
   if (!result.passed) return 0;
   await train_message_b();
   const src = source_helpers(cid);
+  service_hp_drain(100);
   const axes = service_play_axes('臀部素股');
   src.set(4, axes.sei);
   src.set(5, axes.achieve);
-  // `:33-40` 没有 `SOURCE_DOWNBASE_HP` ⇒ **不扣体力/气力**（AM 行为，见头注）
   src.set(11, desire_addition()); // 欲情追加 ← `:36`
   src.set(13, 1200); // 屈従 ← `:37`
   src.set(14, 50); // 逸脱 ← `:38`（本作 slot14）

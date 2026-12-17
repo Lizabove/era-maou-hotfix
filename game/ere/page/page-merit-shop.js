@@ -1,14 +1,15 @@
 /**
  * @file 功勋商店（2026-10-24 真机反馈四轮重做；2026-10-25 二期审计 1A+2A+3A 调价改名与新特权；
  *       2026-11-28 全量审计重构：草稿事务化 + 前端强禁用兜底 + 宿命俘虏可增可减 + 安全返回标题）。
- * 二周目开局的一次性兑换页。
+ * 多周目启程前的功勋商店。
  *
  * 【设计口径（操作者拍板）】魔玉卖的是**继承权与规则改写**，不卖数值垫子：
- *   ・继承区（每轮勾选、启程后原子结算）：钱/角色/道具/魔物/设施与布防/威望/
- *     侵攻度/位面真名——全套 14 枚/轮；不勾的域在重置前清回初始；
+ *   ・继承区（每轮勾选）：钱/角色/道具/魔物/设施与布防/威望/
+ *     侵攻度/位面真名——全套占 14 点轮回预算；不勾的域在重置前清回初始；
  *   ・规则区（买断，global:merit_own，之后每次开局自动生效；本页内预选可撤回，启程后原子落盘）；
  *   ・素质区（买断）：开门素质——每次开局给在队全员（含新招宿命俘虏）盖章；
- *   ・宿命俘虏（每轮消耗）：随机候补生成器（rand_chara_make 交互流程），支持 +1/-1 自由增减。
+ *   ・宿命俘虏：成功招募才占本轮预算，支持 +1/-1 自由增减。
+ * 仅新买断扣永久魔玉；扣后每枚对应本轮 1 点预算。预算不写入存档，不结转。
  *
  * 流程位置：page-newgame-plus 的 start_second_run——通关档校验通过后、
  * 域清除/进度重置之前。侵攻度快照由调用方在 loadData 后先行捕获。
@@ -18,7 +19,7 @@
 const era = require('#/era-electron');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
-const { jade, jade_add } = require('#/system/achievement-bus');
+const { jade, spend_jade } = require('#/system/achievement-bus');
 const {
   merit_owned,
   merit_purchased,
@@ -34,7 +35,7 @@ const CANCEL_ACC = 0;
 const RESET_ACC = 998;
 const RETURN_ACC = 999;
 
-/** 继承区（每轮勾选；启程后统一结算，全套合计 14 枚） */
+/** 继承区（每轮勾选，全套合计 14 点预算） */
 const INHERITS = [
   { key: 'money', btn: 1, name: '旧朝金库 / 继承金钱', desc: '通关档的金库余额原样带入新周目', cost: 1 },
   { key: 'chara', btn: 2, name: '后宫随行 / 继承角色', desc: '名册全员连同等级、好感、素质与调教进度一并带走', cost: 3 },
@@ -81,8 +82,7 @@ const RECRUIT = {
   cap: 3,
 };
 
-const g_medal = jade; // 魔玉读写统一走 achievement-bus（模板键）
-const medal_add = jade_add;
+const BUDGET_HINT = '只有买断扣永久魔玉。继承和招募只占本轮预算；下次按永久余额重置，不累积。';
 
 /** 勇者空位数（支持 1..16 与 41..88 全 64 槽，且若未勾选 [2] 后宫随行则开局必有 64 个空位） */
 function free_hero_slots(sel = null) {
@@ -116,8 +116,16 @@ function buyout_only_cost(draft_buy) {
   return total;
 }
 
-function planned_total(sel, draft_buy, recruits) {
-  return inherit_only_cost(sel) + buyout_only_cost(draft_buy) + recruits * RECRUIT.cost;
+function budget_used(sel, recruits) {
+  return inherit_only_cost(sel) + recruits * RECRUIT.cost;
+}
+
+function preview(sel, draft_buy, recruits) {
+  const held = jade();
+  const spent = buyout_only_cost(draft_buy);
+  const balance = held - spent;
+  const used = budget_used(sel, recruits);
+  return { held, spent, balance, used, remain: balance - used };
 }
 
 /** 结合持久层与当前草稿态，查询某条买断项当前是否处于启用态 */
@@ -142,17 +150,15 @@ function set_eff_state(key, next_state, draft_buy, draft_state) {
 }
 
 function draw_shop(sel, draft_buy, draft_state, recruits, notice = '') {
-  const jadeHeld = g_medal();
-  const planned = planned_total(sel, draft_buy, recruits);
-  const remain = jadeHeld - planned;
+  const { held, spent, balance, used, remain } = preview(sel, draft_buy, recruits);
   const freeSlots = free_hero_slots(sel);
   const maxRecruitable = Math.min(RECRUIT.cap, freeSlots);
 
   era.drawLine({ isSolid: true });
   era.print('功勋商店 / 轮回血契与旧日功勋');
-  era.print(
-    `魔玉：${jadeHeld} 枚 | 本轮预选合计：${planned} 枚 | 启程后余：${remain} 枚（启程并完成开局后统一扣玉落盘）`,
-  );
+  era.print(`永久魔玉：${held} 枚 | 预选买断：${spent} 枚 | 买断后剩 ${balance} 枚`);
+  era.print(`本轮预算剩 ${remain} / ${balance} 点（已预留 ${used} 点）`);
+  era.print(BUDGET_HINT);
   era.drawLine();
   era.print('── 轮回继承 / 每轮勾选，不勾项重置回初始 ──');
   print_button_grid(
@@ -161,10 +167,10 @@ function draw_shop(sel, draft_buy, draft_state, recruits, notice = '') {
       const canClick = checked || remain >= it.cost;
       return [
         it.btn,
-        `${it.name} / ${it.cost}玉${checked ? ' √已选' : canClick ? '' : ' (不足)'}`,
+        `${it.name} / ${it.cost}点预算${checked ? ' √已选' : canClick ? '' : ' (不足)'}`,
         {
           disabled: !canClick,
-          title: `${it.name} / 消耗 ${it.cost} 枚魔玉 / 状态：${checked ? '已勾选（再点取消）' : canClick ? '未勾选' : '魔玉不足'}|效果：${it.desc}`,
+          title: `${it.name} / 本轮占 ${it.cost} 点预算，不扣魔玉 / 状态：${checked ? '已勾选（再点取消）' : canClick ? '未勾选' : '预算不足'}|效果：${it.desc}`,
         },
       ];
     }),
@@ -194,7 +200,7 @@ function draw_shop(sel, draft_buy, draft_state, recruits, notice = '') {
           ? `已预选买断（消耗 ${r.cost} 玉，启程时统一扣减），再点可取消`
           : canClick
             ? `点击预选买断（消耗 ${r.cost} 枚魔玉，启程时统一扣减）`
-            : `魔玉不足（需 ${r.cost} 枚，当前剩余预算 ${remain} 枚）`;
+            : `买断需 ${r.cost} 枚魔玉，扣除本轮预留后可用 ${remain} 枚`;
       return [
         r.btn,
         `${r.name}${tag}`,
@@ -227,7 +233,7 @@ function draw_shop(sel, draft_buy, draft_state, recruits, notice = '') {
           ? `已预选买断（消耗 ${st.cost} 玉，启程时统一扣减），再点可取消`
           : canClick
             ? `点击预选买断（消耗 ${st.cost} 枚魔玉，启程时统一扣减）`
-            : `魔玉不足（需 ${st.cost} 枚，当前剩余预算 ${remain} 枚）`;
+            : `买断需 ${st.cost} 枚魔玉，扣除本轮预留后可用 ${remain} 枚`;
       return [
         st.btn,
         `${st.name}${tag}`,
@@ -236,26 +242,26 @@ function draw_shop(sel, draft_buy, draft_state, recruits, notice = '') {
     }),
     3,
   );
-  era.print('── 宿命候补 / 支持自由增减 ──');
+  era.print('── 宿命候补 / 招募成功才占本轮预算 ──');
   const canAddRecruit = recruits < maxRecruitable && remain >= RECRUIT.cost;
   const canDecRecruit = recruits > 0;
   print_button_grid(
     [
       [
         RECRUIT.btn,
-        `${RECRUIT.name} (+1) / ${RECRUIT.cost}玉` +
+        `${RECRUIT.name} (+1) / ${RECRUIT.cost}点预算` +
           (recruits > 0 ? ` / 已选${recruits}/${maxRecruitable}` : ` / 至多${maxRecruitable}名`),
         {
           disabled: !canAddRecruit,
-          title: `${RECRUIT.name} / 每名消耗 ${RECRUIT.cost} 枚魔玉，当前已选 ${recruits}/${maxRecruitable} 名|效果：${RECRUIT.desc}`,
+          title: `${RECRUIT.name} / 每名占 ${RECRUIT.cost} 点本轮预算，当前已选 ${recruits}/${maxRecruitable} 名|效果：${RECRUIT.desc}`,
         },
       ],
       [
         RECRUIT.dec_btn,
-        `减少宿命俘虏 (-1)${recruits > 0 ? ` / 退还${RECRUIT.cost}玉预算` : ''}`,
+        `减少宿命俘虏 (-1)${recruits > 0 ? ` / 释放${RECRUIT.cost}点预算` : ''}`,
         {
           disabled: !canDecRecruit,
-          title: '减少 1 名已预选的宿命俘虏候补并立即释放对应魔玉预算。',
+          title: '减少 1 名已预选的宿命俘虏候补并立即释放对应的本轮预算。',
         },
       ],
     ],
@@ -267,7 +273,7 @@ function draw_shop(sel, draft_buy, draft_state, recruits, notice = '') {
   era.drawLine();
   era.printButton('启程', RETURN_ACC, {
     disabled: remain < 0,
-    title: '按当前预选的继承项、买断项与宿命俘虏开启新一轮征程；开局全部落地并自动存至 99 号档后统一扣玉。',
+    title: `启程买断扣 ${spent} 枚永久魔玉，剩 ${balance} 枚。继承和招募预留 ${used} 点本轮预算，下次重置。开局后自动存至 99 号档。`,
   });
   era.printButton('清空本轮选择', RESET_ACC, {
     title: '一键撤销本轮预选的全部继承项、待买断项与宿命俘虏。',
@@ -279,15 +285,14 @@ function draw_shop(sel, draft_buy, draft_state, recruits, notice = '') {
   try {
     emit_merit_shop_ui({
       mode: 'merit',
-      currencyLabel: '魔玉',
-      gold: `${jadeHeld} 枚`,
+      currencyLabel: '永久魔玉',
+      gold: `${held} 枚`,
       subtitleChips: [
-        `本轮已选 ${planned} 枚`,
-        remain >= 0 ? `启程后余 ${remain} 枚` : `超支 ${-remain} 枚`,
+        `买断扣 ${spent} 枚`,
+        `买断后剩 ${balance} 枚`,
+        `本轮预算剩 ${remain} / ${balance} 点`,
       ],
-      bonusSummary:
-        notice ||
-        '全部勾选与待买断项均可在启程前自由撤回；启程并完成二周目开局后统一扣玉并自动存至 99 号档。',
+      bonusSummary: notice || BUDGET_HINT,
       tabs: [
         { acc: 990, label: '功勋商店', active: true },
         { acc: RETURN_ACC, label: '启程' },
@@ -297,7 +302,7 @@ function draw_shop(sel, draft_buy, draft_state, recruits, notice = '') {
       ownedSummary: [],
       sections: [
         {
-          title: '轮回继承 / 每轮勾选，不勾项重置回初始',
+          title: '轮回继承 / 仅占本轮预算，不勾项重置回初始',
           items: INHERITS.map((it) => {
             const checked = Boolean(sel[it.key]);
             const canClick = checked || remain >= it.cost;
@@ -306,15 +311,15 @@ function draw_shop(sel, draft_buy, draft_state, recruits, notice = '') {
               name: it.name,
               owned: 0,
               priceText: checked
-                ? `已勾选 / ${it.cost} 玉（再点取消）`
+                ? `已勾选 / ${it.cost} 点预算（再点取消）`
                 : canClick
-                  ? `${it.cost} 玉`
-                  : `${it.cost} 玉（魔玉不足）`,
+                  ? `${it.cost} 点预算`
+                  : `${it.cost} 点（预算不足）`,
               note: it.desc,
               affordable: canClick,
               disabled: !canClick,
               isActive: checked,
-              tooltip: `${it.name} / 消耗 ${it.cost} 枚魔玉 | ${it.desc}`,
+              tooltip: `${it.name} / 本轮占 ${it.cost} 点预算，不扣魔玉 | ${it.desc}`,
             };
           }),
         },
@@ -337,7 +342,7 @@ function draw_shop(sel, draft_buy, draft_state, recruits, notice = '') {
                   ? `待买断 / ${r.cost} 玉（再点取消）`
                   : canClick
                     ? `${r.cost} 玉买断`
-                    : `${r.cost} 玉（魔玉不足）`,
+                    : `${r.cost} 玉（可用不足）`,
               note: r.desc,
               affordable: canClick,
               disabled: !canClick,
@@ -366,7 +371,7 @@ function draw_shop(sel, draft_buy, draft_state, recruits, notice = '') {
                   ? `待买断 / ${st.cost} 玉（再点取消）`
                   : canClick
                     ? `${st.cost} 玉买断`
-                    : `${st.cost} 玉（魔玉不足）`,
+                    : `${st.cost} 玉（可用不足）`,
               note: st.desc,
               affordable: canClick,
               disabled: !canClick,
@@ -377,7 +382,7 @@ function draw_shop(sel, draft_buy, draft_state, recruits, notice = '') {
           }),
         },
         {
-          title: '宿命候补 / 开局随机生成勇者候补（支持增减）',
+          title: '宿命候补 / 招募成功才占本轮预算（支持增减）',
           items: [
             {
               acc: RECRUIT.btn,
@@ -389,13 +394,13 @@ function draw_shop(sel, draft_buy, draft_state, recruits, notice = '') {
                   : recruits >= freeSlots
                     ? `空位已满 (${recruits}/${freeSlots})`
                     : remain < RECRUIT.cost
-                      ? `${RECRUIT.cost} 玉（魔玉不足）`
-                      : `${RECRUIT.cost} 玉 / 名（已选 ${recruits}/${maxRecruitable}）`,
+                      ? `${RECRUIT.cost} 点（预算不足）`
+                      : `${RECRUIT.cost} 点预算 / 名（已选 ${recruits}/${maxRecruitable}）`,
               note: RECRUIT.desc,
               affordable: canAddRecruit,
               disabled: !canAddRecruit,
               isActive: recruits > 0,
-              tooltip: `${RECRUIT.name} / 每名 ${RECRUIT.cost} 枚魔玉，可点右侧按钮减少 | ${RECRUIT.desc}`,
+              tooltip: `${RECRUIT.name} / 每名占 ${RECRUIT.cost} 点预算，不扣魔玉 | ${RECRUIT.desc}`,
             },
             {
               acc: RECRUIT.dec_btn,
@@ -403,13 +408,13 @@ function draw_shop(sel, draft_buy, draft_state, recruits, notice = '') {
               owned: 0,
               priceText:
                 recruits > 0
-                  ? `释放 ${RECRUIT.cost} 玉预算（当前 ${recruits} 名）`
+                  ? `释放 ${RECRUIT.cost} 点预算（当前 ${recruits} 名）`
                   : '当前未选',
               note: '减少 1 名本轮预选的随机勇者候补',
               affordable: canDecRecruit,
               disabled: !canDecRecruit,
               isActive: false,
-              tooltip: '减少 1 名已预选的宿命俘虏并释放对应魔玉预算。',
+              tooltip: '减少 1 名已预选的宿命俘虏并释放对应的本轮预算。',
             },
           ],
         },
@@ -431,12 +436,12 @@ function draw_shop(sel, draft_buy, draft_state, recruits, notice = '') {
  *   buyout_cost: number,
  * }>} 返回 null 表示玩家主动取消并返回标题。
  */
-async function merit_shop() {
+async function merit_shop(initialNotice = '') {
   const sel = {};
   const draft_buy = {};
   const draft_state = {};
   let recruits = 0;
-  let notice = '';
+  let notice = initialNotice;
 
   for (;;) {
     await require('#/page/components/screen-change').change_screen();
@@ -458,10 +463,9 @@ async function merit_shop() {
     }
 
     if (result === RETURN_ACC) {
-      const total = planned_total(sel, draft_buy, recruits);
-      const held = g_medal();
-      if (total > held) {
-        notice = `魔玉不足：当前预选合计 ${total} 枚，持有 ${held} 枚（超支 ${total - held} 枚），请先取消部分勾选项。`;
+      const { remain } = preview(sel, draft_buy, recruits);
+      if (remain < 0) {
+        notice = `本轮预算超出 ${-remain} 点，请先取消部分勾选项。`;
         continue;
       }
       const maxSlots = Math.min(RECRUIT.cap, free_hero_slots(sel));
@@ -483,10 +487,10 @@ async function merit_shop() {
 
     const it = INHERITS.find((x) => x.btn === result);
     if (it) {
-      const remain = g_medal() - planned_total(sel, draft_buy, recruits);
+      const { remain } = preview(sel, draft_buy, recruits);
       if (!sel[it.key]) {
         if (remain < it.cost) {
-          notice = `魔玉不足：勾选【${it.name}】需 ${it.cost} 枚，当前剩余预算 ${remain} 枚。`;
+          notice = `勾选【${it.name}】需 ${it.cost} 点预算，本轮仅剩 ${remain} 点。`;
           continue;
         }
         sel[it.key] = true;
@@ -498,10 +502,10 @@ async function merit_shop() {
             clamp_msg = `（原档勇者空位仅余 ${maxSlots} 个，宿命俘虏已同步下调至 ${recruits} 名）`;
           }
         }
-        notice = `已勾选继承项【${it.name}】（${it.cost} 玉），启程后统一结算。${clamp_msg}`;
+        notice = `已勾选继承项【${it.name}】，占用本轮预算 ${it.cost} 点，不扣魔玉。${clamp_msg}`;
       } else {
         sel[it.key] = false;
-        notice = `已取消继承项【${it.name}】，释放 ${it.cost} 枚魔玉预算。`;
+        notice = `已取消继承项【${it.name}】，释放 ${it.cost} 点本轮预算。`;
       }
       continue;
     }
@@ -518,12 +522,12 @@ async function merit_shop() {
       if (draft_buy[rule.key]) {
         delete draft_buy[rule.key];
         delete draft_state[rule.key];
-        notice = `已取消预选买断【${rule.name}】，释放 ${rule.cost} 枚魔玉预算。`;
+        notice = `已取消预选买断【${rule.name}】，不再预扣 ${rule.cost} 枚永久魔玉。`;
         continue;
       }
-      const remain = g_medal() - planned_total(sel, draft_buy, recruits);
+      const { remain } = preview(sel, draft_buy, recruits);
       if (remain < rule.cost) {
-        notice = `魔玉不足：买断【${rule.name}】需 ${rule.cost} 枚，当前剩余预算 ${remain} 枚。`;
+        notice = `买断【${rule.name}】需 ${rule.cost} 枚魔玉，扣除本轮预留后可用 ${remain} 枚。`;
         continue;
       }
       draft_buy[rule.key] = true;
@@ -533,7 +537,7 @@ async function merit_shop() {
     }
 
     if (result === RECRUIT.btn) {
-      const remain = g_medal() - planned_total(sel, draft_buy, recruits);
+      const { remain } = preview(sel, draft_buy, recruits);
       const maxSlots = Math.min(RECRUIT.cap, free_hero_slots(sel));
       if (recruits >= RECRUIT.cap) {
         notice = `宿命俘虏至多携带 ${RECRUIT.cap} 名。`;
@@ -544,11 +548,11 @@ async function merit_shop() {
         continue;
       }
       if (remain < RECRUIT.cost) {
-        notice = `魔玉不足：追加 1 名宿命俘虏需 ${RECRUIT.cost} 枚，当前剩余预算 ${remain} 枚。`;
+        notice = `追加 1 名宿命俘虏需 ${RECRUIT.cost} 点预算，本轮仅剩 ${remain} 点。`;
         continue;
       }
       recruits += 1;
-      notice = `已追加宿命俘虏 1 名，当前 ${recruits}/${maxSlots} 名（合计 ${recruits * RECRUIT.cost} 玉），可点 [31] 减少。`;
+      notice = `已追加宿命俘虏 1 名，当前 ${recruits}/${maxSlots} 名（预留 ${recruits * RECRUIT.cost} 点预算），可点 [31] 减少。`;
       continue;
     }
 
@@ -558,7 +562,7 @@ async function merit_shop() {
         continue;
       }
       recruits -= 1;
-      notice = `已减少 1 名宿命俘虏，当前 ${recruits}/${RECRUIT.cap} 名（释放 ${RECRUIT.cost} 玉预算）。`;
+      notice = `已减少 1 名宿命俘虏，当前 ${recruits}/${RECRUIT.cap} 名（释放 ${RECRUIT.cost} 点预算）。`;
       continue;
     }
   }
@@ -658,34 +662,61 @@ function apply_merit_own_changes(cart) {
 }
 
 /**
- * 原子提交功勋商店魔玉扣减与 global.sav 落盘（按实际成功生成的宿命俘虏数量扣费）。
- * @param {object} cart merit_shop 返回值
- * @param {number} actual_recruits 实际成功生成的宿命俘虏数量
- * @returns {Promise<number>} 实际扣除的魔玉总数
+ * 启程前按价目和持有状态复核整单，不信任草稿里缓存的合计。
+ * 候补生成前必须先启用被动件；出现异常时连同互斥项的启停状态一起撤回。
  */
-async function commit_merit_transaction(cart, actual_recruits = 0) {
-  const inherit_cost =
-    typeof cart?.inherit_cost === 'number'
-      ? cart.inherit_cost
-      : inherit_only_cost(cart?.inherit || {});
-  const buyout_cost = typeof cart?.buyout_cost === 'number' ? cart.buyout_cost : 0;
-  const recruit_cost = Math.max(0, Number(actual_recruits) || 0) * RECRUIT.cost;
-  const final_cost = Math.max(0, inherit_cost + buyout_cost + recruit_cost);
-
-  if (final_cost > 0) {
-    medal_add(-final_cost);
+async function settle_merit(cart, recruits, prepare, skip_commit = false) {
+  if (!Number.isInteger(recruits) || recruits < 0 || recruits > RECRUIT.cap) {
+    throw new Error('宿命俘虏人数无效');
   }
-  const has_own_change =
-    (Array.isArray(cart?.buyouts) && cart.buyouts.length > 0) ||
-    (cart?.state_overrides && Object.keys(cart.state_overrides).length > 0);
-  if (final_cost > 0 || has_own_change) {
-    try {
-      await era.saveGlobal();
-    } catch (err) {
-      log_caught_error('page/page-merit-shop:commit_merit_transaction', err);
+  const buyouts = cart?.buyouts || [];
+  const overrides = Object.keys(cart?.state_overrides || {});
+  const has_changes = buyouts.length > 0 || overrides.length > 0;
+  const previous = new Map();
+  if (has_changes) {
+    for (const { key } of ALL_PERMANENT) {
+      previous.set(key, merit_owned(key) ? 1 : merit_purchased(key) ? 2 : 0);
+    }
+    if ([...buyouts, ...overrides].some((key) => !previous.has(key))) {
+      throw new Error('未知的功勋商店买断项');
     }
   }
-  return final_cost;
+  const draft = {};
+  for (const key of buyouts) {
+    if (!previous.get(key)) draft[key] = true;
+  }
+  const inherit = cart?.inherit || {};
+  const { spent, remain } = preview(inherit, draft, recruits);
+  if (remain < 0) throw new Error('本轮预算不足');
+
+  let charged = false;
+  try {
+    apply_merit_own_changes(cart);
+    const actual_recruits = prepare ? await prepare() : recruits;
+    const budgetUsed = budget_used(inherit, actual_recruits);
+    if (skip_commit) return { actual_recruits, spent: 0, budgetUsed };
+    if (spent + budgetUsed > jade()) throw new Error('本轮预算不足');
+    if (spent > 0) {
+      if (!spend_jade(spent)) throw new Error('永久魔玉扣款失败');
+      charged = true;
+    }
+    if (has_changes && (await era.saveGlobal()) === false) {
+      throw new Error('功勋商店全局存档失败');
+    }
+    return { actual_recruits, spent, budgetUsed };
+  } catch (err) {
+    if (charged) era.set('global:medal', jade() + spent);
+    for (const [key, value] of previous) {
+      const path = `global:merit_own:${key}`;
+      if ((era.get(path) || 0) !== value) era.set(path, value);
+    }
+    throw err;
+  }
+}
+
+/** 保留直接结算接口：返回实际扣除的永久魔玉，不含本轮预算。 */
+async function commit_merit_transaction(cart, actual_recruits = 0) {
+  return (await settle_merit(cart, actual_recruits)).spent;
 }
 
 /**
@@ -693,10 +724,13 @@ async function commit_merit_transaction(cart, actual_recruits = 0) {
  * 顺序修正：先落买断位与被动件 → 生成宿命俘虏 → 全员（含新招俘虏）统一刻印盖章 → 原子扣玉并落盘。
  * @param {object} cart merit_shop 的返回值
  * @param {{recruit_gen?: () => Promise<number>, skip_commit?: boolean}} [inject] 测试注入
- * @returns {Promise<{actual_recruits: number, spent: number}>}
+ * @returns {Promise<{actual_recruits: number, spent: number, budgetUsed: number}>}
  */
 async function apply_merit_purchases(cart, inject = {}) {
-  apply_merit_own_changes(cart);
+  return settle_merit(cart, cart?.recruit ?? 0, () => prepare_merit_start(cart, inject), inject.skip_commit);
+}
+
+async function prepare_merit_start(cart, inject) {
   merit_apply_passives(); // 英杰云集/渊博魔王等开局被动件
 
   let actual_recruits = 0;
@@ -711,7 +745,7 @@ async function apply_merit_purchases(cart, inject = {}) {
       if (ok) {
         actual_recruits += 1;
       } else {
-        era.print(`勇者的位子已经满了，该名候补未占用 ${RECRUIT.cost} 枚魔玉。`);
+        era.print(`勇者的位子已经满了，该名候补不占本轮预算，释放 ${RECRUIT.cost} 点。`);
         await era.waitAnyKey();
       }
     }
@@ -724,8 +758,7 @@ async function apply_merit_purchases(cart, inject = {}) {
   // 素质开门盖章放在宿命俘虏生成之后，确保新招候补也能吃到已启用的刻印铸型
   stamp_merit_talents();
 
-  const spent = inject.skip_commit ? 0 : await commit_merit_transaction(cart, actual_recruits);
-  return { actual_recruits, spent };
+  return actual_recruits;
 }
 
 module.exports = {

@@ -41,7 +41,9 @@ const { quest_report } = require('#/system/quest-bus');
 const era = require('#/era-electron');
 const { chara } = require('#/facade/chara');
 const { maternal_profile } = require('#/chara/lineage-identity');
-const { karma } = require('#/chara/chara-stats');
+const {
+  karma, PTJ_SLOT_START, PTJ_SLOT_END, ptj_mastery_slot, ptj_mastery,
+} = require('#/chara/chara-stats');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { log_caught_error } = require('#/utils/safe-catch');
@@ -51,7 +53,6 @@ const { log_caught_error } = require('#/utils/safe-catch');
  * 1700-1709 ↔ 职种 400-409；1710-1719 预留给「派遣中」状态；
  * 1720-1729 ↔ 每角色独立职种积极性（400 仍走 cflag:120，401-409 走 1721-1729）。
  */
-const PTJ_MASTERY_SLOT_BASE = 1700;
 const PTJ_DILIGENCE_SLOT_BASE = 1720;
 /** 熟练度上限 */
 const PTJ_MASTERY_MAX = 100;
@@ -89,24 +90,6 @@ const PTJ_RESEARCH_JOB = 409;
 const PTJ_RESEARCH_DISCOUNT = 0.3;
 /** 吃研究折扣的知识系道具（39 魔界知识 / 42 调合知识 / 45 淫纹刻绘 / 52 技巧等级 / 54 淫魔知识 / 56 魔虫知识） */
 const PTJ_KNOWLEDGE_ITEMS = Object.freeze([39, 42, 45, 52, 54, 56, 57, 92, 93, 94, 95]);
-
-/** 熟练度槽号 */
-function ptj_mastery_slot(job) {
-  return PTJ_MASTERY_SLOT_BASE + (job - PTJ_SLOT_START);
-}
-
-/**
- * 某角色某职种的熟练度（0-100；越界职种返回 0）。
- * @param {number} cid
- * @param {number} job
- * @returns {number}
- */
-function ptj_mastery(cid, job) {
-  if (!Number.isInteger(job) || job < PTJ_SLOT_START || job >= PTJ_SLOT_END) {
-    return 0;
-  }
-  return era.get(`cflag:${cid}:${ptj_mastery_slot(job)}`) || 0;
-}
 
 /** 每班涨多少熟练度（积极性 1-5 → 1/1/2/2/3） */
 function ptj_mastery_gain(level) {
@@ -668,10 +651,6 @@ const OVERDUE_RATE = 1.5;
 
 /** 打工一班的体力消耗（量纲＝`dungeon/ex-item.js:83-87` 的 500 治疗单位） */
 const PTJ_STAMINA_COST = 500;
-
-/** 职种槽号段（`PTJ.ERB:12` 的 `FOR LOCAL, 400, 450`，上界开区间） */
-const PTJ_SLOT_START = 400;
-const PTJ_SLOT_END = 450;
 
 /**
  * 职种名表（`PTJ.ERB:37-58` 的 SELECTCASE 400-409，繁体源转简体：

@@ -2,30 +2,8 @@
 const era = require('#/era-electron');
 const era_global = require('#/era-utils/era-global');
 const music = require('#/page/components/scene-music');
-const { TRACKS, TRACK_POOLS } = require('#/page/components/music-tracks');
+const { TRACKS, TRACK_POOLS, PREVIEWS } = require('#/page/components/music-tracks');
 const { change_screen } = require('#/page/components/screen-change');
-
-const PREVIEWS = [
-  ['castle', '标题 / 城堡', 'opening'],
-  ['main', '据点主厅', 'main'],
-  ['quiet', '安静 / 培养界面', 'quiet'],
-  ['dungeon', '地下城', 'dungeon'],
-  ['invasion', '人间界侵略', 'invasion'],
-  ['battle', '普通战斗', 'battle'],
-  ['boss', '首领战', 'boss'],
-  ['ending', '叙事 / 结局', 'ending'],
-  ['training', '调教/初见阴森', 'training_cold'],
-  ['training_sub', '调教/屈服顺从', 'training_sub'],
-  ['training_love', '调教/爱慕温存', 'training_love'],
-  ['training_lust', '调教/淫乱沉沦', 'training_lust'],
-  ['guild', '悬赏看板 / 打工公会', 'guild'],
-  ['shop', '暗黑商会 / 魔界银行 / 衣橱', 'shop'],
-  ['atelier', '炼金工坊', 'atelier'],
-  ['lab', '实验室 / 召唤祭坛', 'lab'],
-  ['expedition', '界外远征门', 'expedition'],
-  ['execution', '审讯室 / 断罪处刑', 'execution'],
-  ['library', '大书库 / 功勋 / 档案', 'library'],
-];
 
 async function music_menu() {
   await music.initialize_music();

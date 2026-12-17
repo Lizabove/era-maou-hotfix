@@ -1,25 +1,36 @@
 {
   "schema": 1,
-  "version": 1005003,
+  "version": 1005004,
   "patchRev": 0,
-  "versionName": "1.5.3",
+  "versionName": "1.5.4",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-17T06:12:08.501Z",
-  "releaseId": "972610ebfadd93514e283cccdbd583034e3da203abbf794842692a64975443eb",
-  "notes": "v1.5.3：蔚蓝档案新增 20 名异界勇者，全图鉴共 100 人。现在可以按性格、战斗词条、阵营组合筛选，切换卡包和查看详情后保留条件。下载完成后点击「重载」即可生效，旧档无需重开。",
+  "publishedAt": "2026-12-17T14:48:32.567Z",
+  "releaseId": "af1da83d7c4a7ce0b1f40f0a99a4b1b7d06b25e99f4a13059d6c602cc69f8500",
+  "notes": "修复战斗 0 伤演出与未破防提示，商店与宝库药品支持按需自动筛选及数量提示。",
   "changelog": {
-    "version": 1005003,
-    "versionName": "1.5.3",
+    "version": 1005004,
+    "versionName": "1.5.4",
     "date": "2026-12-17",
-    "title": "蔚蓝档案新增 20 人，异界勇者图鉴支持组合筛选（T1 热更版）",
+    "title": "战斗 0 伤演出与未破防提示修复、商店与宝库药品按需筛选（T1 热更版）",
     "items": [
-      "**异界勇者名册达到 100 人**：蔚蓝档案卡包从 20 人扩充至 40 人，新增砂狼白子（恐怖）、锭前纱织、龙华妃咲、清澄晶、尾刃康娜、黑馆晴奈、月雪宫子、久田泉奈、桐藤渚、春原瞬、杏山和纱、明星日鞠、天雨亚子、鬼方佳代子、十六夜野乃美、秤亚津子、伊落玛丽、间宵时雨、古关忧、黑见芹香。每人配有战斗词条、打工适性和 16 条专属台词。",
-      "**跨界图鉴**：进入「召唤 → 异界勇者名册」，可按性格 [811]、战斗词条 [812]、阵营 [813] 查找角色，并与档级、在场状态组合筛选。[814] 重置筛选。切换卡包或从详情返回时保留条件，退出图鉴后自动清空。多包页签按行排列，不占用侧栏存读档快捷键。",
+      "**战斗演出与提示修复**：修复地城与单挑中 0 伤格挡/硬扛误播成勇者命中魔物台词、以及列次错位的问题，新增勇者格挡、首领硬扛与单挑格挡专属演出。勇者攻势未能击穿魔物阵线集体防御（0 击杀）时，不再误报为「因恐惧动弹不得」，仅在命中恐惧魔物特质时显示恐惧文案，其余情况明确提示未能突破集体防御（未造成击杀）。",
+      "**药品按需自动筛选**：道具商店（`[107]`）与魔城宝库（`[500]`）的常用药品（打虫药、产卵促进剂、避孕药、绝经药、排卵诱发剂、生发药、恢复体力药）在货架上直接显示当前有需求的城内角色人数及预览名单；选购后默认自动筛选出真正需要该药品的角色并展示关键状态，支持按 `[998]` 在「仅显示需要角色」与「显示全部角色」之间切换，并拦截无虫打虫、当日重复服排卵药、发量已满喝生发药等无效消费（不扣金币、不扣库存）。",
       "**更新方式**：下载后点击「重载」即可生效。旧存档无需重开，不更换引擎。"
     ]
   },
   "changelogHistory": [
+    {
+      "version": 1005004,
+      "versionName": "1.5.4",
+      "date": "2026-12-17",
+      "title": "战斗 0 伤演出与未破防提示修复、商店与宝库药品按需筛选（T1 热更版）",
+      "items": [
+        "**战斗演出与提示修复**：修复地城与单挑中 0 伤格挡/硬扛误播成勇者命中魔物台词、以及列次错位的问题，新增勇者格挡、首领硬扛与单挑格挡专属演出。勇者攻势未能击穿魔物阵线集体防御（0 击杀）时，不再误报为「因恐惧动弹不得」，仅在命中恐惧魔物特质时显示恐惧文案，其余情况明确提示未能突破集体防御（未造成击杀）。",
+        "**药品按需自动筛选**：道具商店（`[107]`）与魔城宝库（`[500]`）的常用药品（打虫药、产卵促进剂、避孕药、绝经药、排卵诱发剂、生发药、恢复体力药）在货架上直接显示当前有需求的城内角色人数及预览名单；选购后默认自动筛选出真正需要该药品的角色并展示关键状态，支持按 `[998]` 在「仅显示需要角色」与「显示全部角色」之间切换，并拦截无虫打虫、当日重复服排卵药、发量已满喝生发药等无效消费（不扣金币、不扣库存）。",
+        "**更新方式**：下载后点击「重载」即可生效。旧存档无需重开，不更换引擎。"
+      ]
+    },
     {
       "version": 1005003,
       "versionName": "1.5.3",
@@ -521,13 +532,13 @@
     }
   ],
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/6009640fecbc6402d62d9180e2580034c3ea0986/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@6009640fecbc6402d62d9180e2580034c3ea0986/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/32d35cdac0d4fd12c8d8b1fb32f6ed0bc7a4182f/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@32d35cdac0d4fd12c8d8b1fb32f6ed0bc7a4182f/game"
   ],
   "gameUpdateZip": {
-    "sha256": "1bbb1e46014907f2ddbd967ab46e579a25d2b6b9508b0e065fec1600980dd33d",
-    "size": 10866785,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.5.3/maou-redux-game-update.zip"
+    "sha256": "cdcc3f47a707e70c6ca6cd50422ff875e98299af604352109abbf0b8183b1b4b",
+    "size": 10872384,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.5.4/maou-redux-game-update.zip"
   },
   "engineAsar": {
     "sha256": "a6cb854ee44ef2eab15fcb539333112048b0cc17a4c89c3e51899ddfab864dc9",
@@ -858,8 +869,8 @@
       "sha256": "c87bf8ac084beab5a80a36a176a3837ab1651031e88ed4a2baf0bc02961959d8"
     },
     "ere/dungeon/battle-flavor.js": {
-      "size": 25000,
-      "sha256": "cbb7e7e47af38ea4eea51e6940fdac618fa9e7cbc1eef27118af1e660e68676f"
+      "size": 26450,
+      "sha256": "fd78a7985083afe4888b7d7e3d58664889aee9abe136872658a79ed23dd48bba"
     },
     "ere/dungeon/battle-hud.js": {
       "size": 56447,
@@ -874,8 +885,8 @@
       "sha256": "1381b0ade6a72798d43716e75c74f036545f864bdcf22572025661a505861d63"
     },
     "ere/dungeon/dungeon-battle.js": {
-      "size": 82530,
-      "sha256": "3b5a147da5e6ea06aeb77b9fdddec7c2a4f1609da1f1985a9ec9ed4e5a4bad5d"
+      "size": 82785,
+      "sha256": "49ee7033ab99ceca98061049c2958599ef3d67bf0df2f1a68449426b9dd7b0f0"
     },
     "ere/dungeon/dungeon-battle2.js": {
       "size": 73700,
@@ -930,12 +941,12 @@
       "sha256": "e277ce0e3fb4eddb58f3c941d78179fa60a6583470f1dc13b948a8e5de663066"
     },
     "ere/dungeon/flavor/duel-pairs.js": {
-      "size": 13419,
-      "sha256": "015c46afb7653193ed29c2e05608b96fb035dd04ce2b417f664e94c10826db82"
+      "size": 13814,
+      "sha256": "b5036727d65af22fbe76a7723a939d6f9193792eefdf8ca8f9047767d2158e5c"
     },
     "ere/dungeon/flavor/interleave-beats.js": {
-      "size": 12751,
-      "sha256": "d4211521eaf331738a409713a1c7729cd953801e8aa6409a4a6c064d9d7f0e62"
+      "size": 13419,
+      "sha256": "9de1615fc18e2d0319916266cf33ac80607ebae3e44551b3e3183739c17d8a66"
     },
     "ere/dungeon/flavor/monster-pairs.js": {
       "size": 16279,
@@ -2018,8 +2029,8 @@
       "sha256": "3120b2367901e2114f11f6afcdfcd251965b4d48f25795c4223e2181d0fc1c74"
     },
     "ere/page/page-item-shop.js": {
-      "size": 66768,
-      "sha256": "e721c262346d6de10d6488d0f3b42aa26f6c962f556f51f6c098025dad1d0f46"
+      "size": 67412,
+      "sha256": "fbe42759e46539a13e1a86ee15ee6bd3098b4ca2652c4842a3b68d1345e68572"
     },
     "ere/page/page-ledger.js": {
       "size": 4012,
@@ -2086,8 +2097,8 @@
       "sha256": "df2e0d4e412236a389ade4239be36a463e9442f45a8ba5d6ff39628fbde4c280"
     },
     "ere/page/page-treasury.js": {
-      "size": 90325,
-      "sha256": "343a6aecfe10d73618cc92f59cf3e47652e785ad745777fc3df3bb7446d5a984"
+      "size": 91049,
+      "sha256": "6b90600abadcc4a11f2481b372e7185559bded7d38b8b8338ceb6dbf2f43e560"
     },
     "ere/page/page-tutorial.js": {
       "size": 6088,
@@ -2188,6 +2199,10 @@
     "ere/system/equip/item-detox.js": {
       "size": 814,
       "sha256": "13a2f4d6557fbb11689cd14c5babc0bf2000385a39819876bcb7f1bc0d0db701"
+    },
+    "ere/system/equip/medicine-target-filter.js": {
+      "size": 9416,
+      "sha256": "66503e9b66d1aa81c0f2d6523c09f450a64f954f4df0a36cf3044a7590016702"
     },
     "ere/system/equip/weapon-restore.js": {
       "size": 7987,
@@ -3758,8 +3773,8 @@
       "sha256": "425b9268575f446f1d9141a6cc27692562cb564fa9db4e8bddf1190336eff550"
     },
     "yml/GameBase.yml": {
-      "size": 78574,
-      "sha256": "0556c9e3524866f23cb920bfe4bca9dad0781f90f52e015aa2a7e180909fbcd3"
+      "size": 78731,
+      "sha256": "ae92e42aa90250ca0e0d2ea52aa5c76265a89597674285e8b56ba89b8e72302d"
     },
     "yml/Global.yml": {
       "size": 5333,

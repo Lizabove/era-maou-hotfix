@@ -1,27 +1,36 @@
 {
   "schema": 1,
-  "version": 1005002,
+  "version": 1005003,
   "patchRev": 0,
-  "versionName": "1.5.2",
+  "versionName": "1.5.3",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-17T02:27:31.764Z",
-  "releaseId": "00b3510a75f64f361fb435a8d13c8c50cc697ca04236552f1ccff493e952e2a5",
-  "notes": "v1.5.2：继承和招募改用轮回预算，仅新买断扣永久魔玉。天界终章每周目保底 10 枚，旧档按记录补偿且不重复领取。修复指令 [48] 不消耗体力和气力的问题。下载后重载生效。",
+  "publishedAt": "2026-12-17T06:12:08.501Z",
+  "releaseId": "972610ebfadd93514e283cccdbd583034e3da203abbf794842692a64975443eb",
+  "notes": "v1.5.3：蔚蓝档案新增 20 名异界勇者，全图鉴共 100 人。现在可以按性格、战斗词条、阵营组合筛选，切换卡包和查看详情后保留条件。下载完成后点击「重载」即可生效，旧档无需重开。",
   "changelog": {
-    "version": 1005002,
-    "versionName": "1.5.2",
+    "version": 1005003,
+    "versionName": "1.5.3",
     "date": "2026-12-17",
-    "title": "魔玉继承、天界终章保底与指令消耗修复（T1 热更版）",
+    "title": "蔚蓝档案新增 20 人，异界勇者图鉴支持组合筛选（T1 热更版）",
     "items": [
-      "**功勋商店**：仅首次买断规则和刻印扣除永久魔玉。继承与成功招募只占本轮预算；每次启程按买断后的永久余额重新计算，不结转。预选页和启程回执分别列出两笔账。",
-      "**天界终章**：每周目结局保底 10 枚，成就奖励另计。同周目已领普通或败亡奖励的只补差额；重读晨档、结算档或重打同一终章不会重复发放。",
-      "**旧档补偿**：读取正常进度或从 98 号档进入功勋商店时，按可核实的成就、结算收据和买断记录一次性补足差额，不追扣。保留原周目标识和明确天界通关记录的旧档，另按周目补发保底。",
-      "**指令 [48]**：修复「臀部素股」成功后不消耗体力和气力的问题。目标基础消耗为体力 100、气力 200，减耗天赋仍然生效，预览或判定失败不扣除。",
-      "**更新方式**：下载后重载即可，无需更新引擎或重新开档。"
+      "**异界勇者名册达到 100 人**：蔚蓝档案卡包从 20 人扩充至 40 人，新增砂狼白子（恐怖）、锭前纱织、龙华妃咲、清澄晶、尾刃康娜、黑馆晴奈、月雪宫子、久田泉奈、桐藤渚、春原瞬、杏山和纱、明星日鞠、天雨亚子、鬼方佳代子、十六夜野乃美、秤亚津子、伊落玛丽、间宵时雨、古关忧、黑见芹香。每人配有战斗词条、打工适性和 16 条专属台词。",
+      "**跨界图鉴**：进入「召唤 → 异界勇者名册」，可按性格 [811]、战斗词条 [812]、阵营 [813] 查找角色，并与档级、在场状态组合筛选。[814] 重置筛选。切换卡包或从详情返回时保留条件，退出图鉴后自动清空。多包页签按行排列，不占用侧栏存读档快捷键。",
+      "**更新方式**：下载后点击「重载」即可生效。旧存档无需重开，不更换引擎。"
     ]
   },
   "changelogHistory": [
+    {
+      "version": 1005003,
+      "versionName": "1.5.3",
+      "date": "2026-12-17",
+      "title": "蔚蓝档案新增 20 人，异界勇者图鉴支持组合筛选（T1 热更版）",
+      "items": [
+        "**异界勇者名册达到 100 人**：蔚蓝档案卡包从 20 人扩充至 40 人，新增砂狼白子（恐怖）、锭前纱织、龙华妃咲、清澄晶、尾刃康娜、黑馆晴奈、月雪宫子、久田泉奈、桐藤渚、春原瞬、杏山和纱、明星日鞠、天雨亚子、鬼方佳代子、十六夜野乃美、秤亚津子、伊落玛丽、间宵时雨、古关忧、黑见芹香。每人配有战斗词条、打工适性和 16 条专属台词。",
+        "**跨界图鉴**：进入「召唤 → 异界勇者名册」，可按性格 [811]、战斗词条 [812]、阵营 [813] 查找角色，并与档级、在场状态组合筛选。[814] 重置筛选。切换卡包或从详情返回时保留条件，退出图鉴后自动清空。多包页签按行排列，不占用侧栏存读档快捷键。",
+        "**更新方式**：下载后点击「重载」即可生效。旧存档无需重开，不更换引擎。"
+      ]
+    },
     {
       "version": 1005002,
       "versionName": "1.5.2",
@@ -512,13 +521,13 @@
     }
   ],
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/e4293b7db86b91a110ff792725e8ed87b9097fd3/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@e4293b7db86b91a110ff792725e8ed87b9097fd3/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/8201225648ce3e36c0423c5cba15991b5ab79418/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@8201225648ce3e36c0423c5cba15991b5ab79418/game"
   ],
   "gameUpdateZip": {
-    "sha256": "f97857d5a14787c4e96512edb1623cac21e3502c73d7dc149cbbe825d6367af8",
-    "size": 10835854,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.5.2/maou-redux-game-update.zip"
+    "sha256": "1bbb1e46014907f2ddbd967ab46e579a25d2b6b9508b0e065fec1600980dd33d",
+    "size": 10866785,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.5.3/maou-redux-game-update.zip"
   },
   "engineAsar": {
     "sha256": "a6cb854ee44ef2eab15fcb539333112048b0cc17a4c89c3e51899ddfab864dc9",
@@ -777,8 +786,8 @@
       "sha256": "7d481d5aef0909962569e0e05b69e1aa01e32697406566408bc220b6478539b5"
     },
     "ere/data/isekai-rosters/pack-02-blue-archive.js": {
-      "size": 99284,
-      "sha256": "7d4ca3e7979a77a6b2aa65ae1441c91cb70f0de79e456c07c373203329e249e7"
+      "size": 193365,
+      "sha256": "082150b1ebff67c3891b647673eee3d8b410cdb7f88a453141c2b75ff1e87862"
     },
     "ere/data/isekai-rosters/schema.js": {
       "size": 15133,
@@ -2005,8 +2014,8 @@
       "sha256": "490529947941e05ef95e91fa718eaa958bac05a4dc1a9ecefdef7b7a8d241982"
     },
     "ere/page/page-isekai-roster.js": {
-      "size": 22573,
-      "sha256": "32e3a47b861745f6848926ccda3017bdd8a37785046d0af906fed3c10a6d5989"
+      "size": 25944,
+      "sha256": "3120b2367901e2114f11f6afcdfcd251965b4d48f25795c4223e2181d0fc1c74"
     },
     "ere/page/page-item-shop.js": {
       "size": 66768,
@@ -3749,8 +3758,8 @@
       "sha256": "425b9268575f446f1d9141a6cc27692562cb564fa9db4e8bddf1190336eff550"
     },
     "yml/GameBase.yml": {
-      "size": 78443,
-      "sha256": "5563d8981ba7f63ef075e3c32d4abb649662a57cc494c7ad4dbc1eb2a2be377c"
+      "size": 78574,
+      "sha256": "0556c9e3524866f23cb920bfe4bca9dad0781f90f52e015aa2a7e180909fbcd3"
     },
     "yml/Global.yml": {
       "size": 5333,

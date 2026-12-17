@@ -1120,9 +1120,15 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
         era.print(`的${killed}只破坏掉了……`);
       }
     } else if (killed < 1 && fear_roll > 0) {
-      era.print(
-        `${surprise_tag}${poison_tag}勇者因为对${monster_name(mon_id)}的恐惧动弹不得……`,
-      );
+      if (trauma_mon === mon_id) {
+        era.print(
+          `${surprise_tag}${poison_tag}勇者因为对${monster_name(mon_id)}的恐惧动弹不得……（未造成击杀）`,
+        );
+      } else {
+        era.print(
+          `${surprise_tag}${poison_tag}勇者的攻势未能突破${monster_name(mon_id)}阵线的集体防御（未造成击杀）……`,
+        );
+      }
     } else {
       era.print(
         `${surprise_tag}${poison_tag}勇者因为对${monster_name(mon_id)}的恐惧失禁了……`,

@@ -29,6 +29,11 @@ const { EQUIP_DATABASE } = require('#/data/equip-database');
 const { item_help } = require('#/utils/hover-help');
 const { print_button_grid } = require('#/utils/button-grid');
 const {
+  filter_medicine_targets,
+  get_medicine_need_summary,
+  evaluate_medicine_target,
+} = require('#/system/equip/medicine-target-filter');
+const {
   CFLAG_CORE_LV,
   CFLAG_ACTIVE_RECIPE,
   CFLAG_MASTERY_EXP,
@@ -968,11 +973,14 @@ function draw_treasury_sections() {
       const cnt = era.get(`item:${id}`) || 0;
       const tname = era.get(`itemname:${id}`) || `道具${id}`;
       const eff_desc = train_use_text[id] || '点击选人使用';
+      const need = get_medicine_need_summary(id);
+      const btn_label = need.count > 0 ? `${tname} ×${cnt} · ${need.count}人需要` : `${tname} ×${cnt}`;
+      const tip_extra = need.tooltipLine ? ` | ${need.tooltipLine}` : '';
       return [
         TRAIN_ITEM_CODE_BASE + id,
-        `${tname} ×${cnt}`,
+        btn_label,
         {
-          title: clean_treasury_parens(`对角色使用【${tname}】 / 库存 ${cnt}|效果：${item_help(id) || eff_desc}`),
+          title: clean_treasury_parens(`对角色使用【${tname}】 / 库存 ${cnt}|效果：${item_help(id) || eff_desc}${tip_extra}`),
         },
       ];
     });
@@ -1485,56 +1493,62 @@ async function use_train_item_from_treasury(item_id) {
   const effect_text = (shop.USE_EFFECTS || {})[item_id] || '点击选人使用';
 
   const targets = get_castle_targets(true);
-  await change_screen();
-  era.print(`对角色使用【${item_name}】（当前宝库持有：${held} 个）`);
-  era.print(` 效果说明：${effect_text}`);
-  era.drawLine();
-  era.print(' 请选择要使用该道具的目标角色：');
-  for (const cid of targets) {
-    weapon_restore(cid);
-    const cname = cid === 0 ? `【魔王】${chara_callname(0)}` : chara_callname(cid);
-    const lv = era.get(`cflag:${cid}:9`) || 1;
-    const hp = era.get(`base:${cid}:0`) || 0;
-    const max_hp = era.get(`maxbase:${cid}:0`) || 1000;
-    era.printButton(`${cname}（Lv.${lv}｜HP ${hp}/${max_hp}）`, cid + 1000);
-  }
-  era.drawLine();
-  era.printButton('取消返回', 999);
-
-  const pick_raw = await era.input();
-  if (pick_raw === 999) return;
-  const cid = pick_raw - 1000;
-  if (!targets.includes(cid)) return;
-
-  // —— 逐条的前置条件（与 `[107] 购物` 的 use_item() 同口径，见 page-item-shop.js:1279-1327）——
-  const fail = (msg) => {
-    era.print(msg);
-    return true;
-  };
-  let bad = false;
-  if (item_id === 30) {
-    bad =
-      (era.get(`base:${cid}:0`) || 0) >= (era.get(`maxbase:${cid}:0`) || 0) &&
-      fail(`${chara_callname(cid)}的体力已经达到了最大值`);
-  } else if (item_id === 31) {
-    bad =
-      (era.get(`juel:${cid}:100`) || 0) < 1 &&
-      fail(
-        `${chara_callname(cid)}的${era.get('palamname:100') ?? ''}宝珠已经不能再减少了`,
+  let filter_only = true;
+  let cid = -1;
+  for (;;) {
+    const { allEntries, neededEntries } = filter_medicine_targets(item_id, targets);
+    const displayEntries = filter_only ? neededEntries : allEntries;
+    await change_screen();
+    era.print(`对角色使用【${item_name}】（当前宝库持有：${held} 个）`);
+    era.print(` 效果说明：${effect_text}`);
+    era.print(
+      filter_only
+        ? `【自动筛选：仅显示需要${item_name}的城内角色（共 ${neededEntries.length} 人 / 全员 ${allEntries.length} 人）】`
+        : `【全部城内角色（共 ${allEntries.length} 人｜其中 ${neededEntries.length} 人需要）】`,
+    );
+    era.drawLine();
+    era.print(' 请选择要使用该道具的目标角色：');
+    if (displayEntries.length === 0) {
+      era.print(
+        `（当前城内没有需要【${item_name}】的角色，可点下方「取消返回」或切换「显示全部角色」）`,
       );
-  } else if (item_id === 33) {
-    bad =
-      ((era.get(`base:${cid}:10`) || 0) === 0 ||
-        (era.get(`talent:${cid}:85`) || 0) === 0) &&
-      fail(`${chara_callname(cid)}已经不受寿命限制了`);
-  } else if (item_id === 40) {
-    if (era.get(`talent:${cid}:153`) || 0) {
-      bad = fail(`怀孕中的${chara_callname(cid)}不能使用${item_name}`);
-    } else if (era.get(`talent:${cid}:154`) || 0) {
-      bad = fail(`育儿中的${chara_callname(cid)}不能使用${item_name}`);
+    } else {
+      for (const entry of displayEntries) {
+        const tcid = entry.cid;
+        weapon_restore(tcid);
+        const cname = tcid === 0 ? `【魔王】${chara_callname(0)}` : chara_callname(tcid);
+        const lv = era.get(`cflag:${tcid}:9`) || 1;
+        era.printButton(
+          `${cname}（Lv.${lv}｜${entry.statusText}）`,
+          tcid + 1000,
+          filter_only || entry.needed ? undefined : { color: '#8c96a4' },
+        );
+      }
     }
+    era.drawLine();
+    era.printButton(
+      filter_only
+        ? `显示全部角色（${allEntries.length}人）`
+        : `仅看需要角色（${neededEntries.length}人）`,
+      998,
+    );
+    era.printButton('取消返回', 999);
+
+    const pick_raw = await era.input();
+    if (pick_raw === 998) {
+      filter_only = !filter_only;
+      continue;
+    }
+    if (pick_raw === 999) return;
+    const picked = pick_raw - 1000;
+    if (!targets.includes(picked)) return;
+    cid = picked;
+    break;
   }
-  if (bad) {
+
+  const check = evaluate_medicine_target(item_id, cid);
+  if (check.rejectReason) {
+    era.print(check.rejectReason);
     await era.waitAnyKey();
     return;
   }
@@ -2134,13 +2148,16 @@ function build_treasury_stage_payload() {
     if (cnt <= 0) continue;
     const name = era.get(`itemname:${id}`) || `道具${id}`;
     const effDesc = trainUseText[id] || '点击选人使用';
+    const need = get_medicine_need_summary(id);
+    const sumPrefix = need.badgeText ? `${need.badgeText}｜` : '';
+    const tipExtra = need.tooltipLine ? ` | ${need.tooltipLine}` : '';
     trainItems.push({
       acc: TRAIN_ITEM_CODE_BASE + id,
       id,
       name,
       count: cnt,
-      summary: clean_treasury_parens(effDesc),
-      tooltip: clean_treasury_parens(`对角色使用 ${name} / 库存 ${cnt} | 效果：${item_help(id) || effDesc}`),
+      summary: `${sumPrefix}${clean_treasury_parens(effDesc)}`,
+      tooltip: clean_treasury_parens(`对角色使用 ${name} / 库存 ${cnt} | 效果：${item_help(id) || effDesc}${tipExtra}`),
     });
   }
 

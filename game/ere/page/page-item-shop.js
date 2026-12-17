@@ -51,6 +51,11 @@ const { add_spend, is_locked, progress_text } = require('#/system/shop-unlock');
 const { game } = require('#/facade/game');
 const { chara } = require('#/facade/chara');
 const { item_detox } = require('#/system/equip/item-detox');
+const {
+  filter_medicine_targets,
+  get_medicine_need_summary,
+  evaluate_medicine_target,
+} = require('#/system/equip/medicine-target-filter');
 const { life_list } = require('#/page/page-life-list');
 const { change_screen } = require('#/page/components/screen-change');
 const { chara_callname } = require('#/utils/callname-utils');
@@ -585,8 +590,19 @@ function print_shopitem(mode) {
     if (mode === 'siege' && id !== 57 && (id < 92 || id > 95)) continue;
     const name = item_name(id);
     const price = item_price(id);
-    const tooltip = item_help(id) || '';
-    const cell = [id, `${name}（${price}${MONEY_UNIT}）`, { title: tooltip }];
+    const baseTooltip = item_help(id) || '';
+    const need = USE_ITEMS.includes(id) ? get_medicine_need_summary(id) : null;
+    const tooltip =
+      need && need.tooltipLine
+        ? baseTooltip
+          ? `${baseTooltip}\n${need.tooltipLine}`
+          : need.tooltipLine
+        : baseTooltip;
+    const cellLabel =
+      need && need.count > 0
+        ? `${name}（${price}${MONEY_UNIT} · ${need.count}人需要）`
+        : `${name}（${price}${MONEY_UNIT}）`;
+    const cell = [id, cellLabel, { title: tooltip }];
     const uiEntry = {
       acc: id,
       id,
@@ -596,6 +612,7 @@ function print_shopitem(mode) {
       owned: era.get(`item:${id}`) || 0,
       affordable: money >= price,
       tooltip,
+      ...(need ? { note: need.badgeText } : {}),
     };
     if (CONSUMABLE_IDS.has(id)) {
       consumable.push(cell);
@@ -1425,7 +1442,18 @@ async function buy_plural(bought, prev_bought = 0) {
 async function use_item(bought) {
   /** #DIM NO_PAGE（缺省 0） */
   let no_page = 0;
+  let filter_only = true;
+  const PAGE_SIZE = 20;
   for (;;) {
+    const { allEntries, neededEntries } = filter_medicine_targets(bought);
+    const display_entries = filter_only ? neededEntries : allEntries;
+    const max_page = Math.max(0, Math.ceil(display_entries.length / PAGE_SIZE) - 1);
+    if (no_page > max_page) no_page = max_page;
+    const page_entries = display_entries.slice(
+      no_page * PAGE_SIZE,
+      (no_page + 1) * PAGE_SIZE,
+    );
+
     // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）
     await change_screen();
     era.drawLine();
@@ -1434,16 +1462,48 @@ async function use_item(bought) {
     if (effect) {
       era.print(`${item_name(bought)}:${effect}`);
     }
+    era.print(
+      filter_only
+        ? `【自动筛选：仅显示需要${item_name(bought)}的城内角色（共 ${neededEntries.length} 人 / 全员 ${allEntries.length} 人）】`
+        : `【全部城内角色（共 ${allEntries.length} 人｜其中 ${neededEntries.length} 人需要）】`,
+    );
     era.print(`要让谁使用${item_name(bought)}？`);
     era.drawLine();
-    life_list(no_page);
+    if (page_entries.length === 0) {
+      era.print(
+        `（当前城内没有需要【${item_name(bought)}】的角色，可点下方「返回」免扣款退出，或切换「显示全部角色」）`,
+      );
+    } else {
+      for (const entry of page_entries) {
+        const cid = entry.cid;
+        const cname = cid === 0 ? `【魔王】${chara_callname(0)}` : chara_callname(cid);
+        const lv = era.get(`cflag:${cid}:9`) || 1;
+        era.printButton(
+          `${cname}（Lv.${lv}｜${entry.statusText}）`,
+          cid,
+          filter_only || entry.needed ? undefined : { color: '#8c96a4' },
+        );
+      }
+    }
+    era.drawLine();
     era.setAlign('center'); // 居中
     era.printButton('- 上一页', 1000);
+    era.printButton(
+      filter_only
+        ? `- 显示全部角色（${allEntries.length}人）`
+        : `- 仅看需要角色（${neededEntries.length}人）`,
+      998,
+    );
     era.printButton('- 返  回', 999);
     era.printButton('- 下一页', 1001);
     era.setAlign('left');
 
     const result = await era.input();
+    if (result === 998) {
+      filter_only = !filter_only;
+      no_page = 0;
+      continue;
+    }
     if (result === 999) {
       set_shop_notice(`已取消使用【${item_name(bought)}】，未扣款。`, '#b0b0b0');
       return 0;
@@ -1457,7 +1517,7 @@ async function use_item(bought) {
     }
     if (result === 1001) {
       // 下一页
-      if ((no_page + 1) * 20 <= era.getAddedCharacters().length) {
+      if ((no_page + 1) * PAGE_SIZE < display_entries.length) {
         no_page += 1;
       }
       continue;
@@ -1469,52 +1529,9 @@ async function use_item(bought) {
     if ((era.get(`base:${result}:0`) || 0) < 1) {
       continue; // 売却済み・臨死中
     }
-    // 体力已满时营养剂用不了
-    if (
-      bought === 30 &&
-      (era.get(`base:${result}:0`) || 0) ===
-        (era.get(`maxbase:${result}:0`) || 0)
-    ) {
-      era.print(`${chara_callname(result)}的体力已经达到了最大值`);
-      await era.waitAnyKey();
-      continue;
-    }
-    // 否定点数已是 0 时熏香用不了
-    if (bought === 31 && (era.get(`juel:${result}:100`) || 0) < 1) {
-      era.print(
-        `${chara_callname(result)}的${era.get('palamname:100') ?? ''}宝珠已经不能再减少了`,
-      );
-      await era.waitAnyKey();
-      continue;
-    }
-    // 没有【爱慕】或没有寿命限制时 WG 电池用不了
-    if (
-      bought === 33 &&
-      ((era.get(`base:${result}:10`) || 0) === 0 ||
-        (era.get(`talent:${result}:85`) || 0) === 0)
-    ) {
-      era.print(`${chara_callname(result)}已经不受寿命限制了`);
-      await era.waitAnyKey();
-      continue;
-    }
-    // 妊娠中・育儿中的角色用不了排卵促进剂
-    // 该段条件 `BOUGHT == 40 && TALENT:RESULT:153 || TALENT:RESULT:154` 同层
-    // 混写：该层运算符序列是「`&&` … `||`」，`||` 之后没有 `&&`，左折叠与 C 式
-    // 分组得到同一棵树——两种读法在一切取值上同值，故按显式括号保留结构（#517）。
-    if (
-      bought === 40 &&
-      ((era.get(`talent:${result}:153`) || 0) !== 0 ||
-        (era.get(`talent:${result}:154`) || 0) !== 0)
-    ) {
-      if (era.get(`talent:${result}:153`) || 0) {
-        era.print(
-          `怀孕中的${chara_callname(result)}不能使用${item_name(bought)}`,
-        );
-      } else {
-        era.print(
-          `育儿中的${chara_callname(result)}不能使用${item_name(bought)}`,
-        );
-      }
+    const check = evaluate_medicine_target(bought, result);
+    if (check.rejectReason) {
+      era.print(check.rejectReason);
       await era.waitAnyKey();
       continue;
     }

@@ -369,4 +369,11 @@ const SIGNATURE_HIGHLIGHTS = {
   ],
 };
 
-module.exports = { DUEL_PAIRS, STANCE_LINES, SIGNATURE_HIGHLIGHTS };
+const DUEL_BLOCK_LINES = [
+  '{D}沉身架住{A}的攻势，护甲与防御完全挡下了这一击（未破防）。',
+  '{A}的攻击被{D}死死格开，只震出一声闷响，未能伤及体力。',
+  '{D}咬牙顶住{A}倾泻而来的劲道，防线纹丝未破（0点体力伤害）。',
+  '{A}这一击撞在{D}严密防备上徒劳滑开，未能突破护甲。',
+];
+
+module.exports = { DUEL_PAIRS, STANCE_LINES, SIGNATURE_HIGHLIGHTS, DUEL_BLOCK_LINES };

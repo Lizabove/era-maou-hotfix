@@ -237,10 +237,25 @@ const INTERLEAVE_SCENES = {
   ],
 };
 
+const HERO_DEFEND_BLOCKS = [
+  '{H}沉肩架稳护具，硬生生格住{M}的攻势，未受实质损伤。',
+  '{M}的猛扑擦着{H}甲片滑开，未能击穿防线（0伤）。',
+  '{H}错步卸去{M}袭来的劲道，稳稳守住要害，毫发无伤。',
+  '{H}抬臂格挡住{M}的突袭，震得虎口微麻却未伤分毫。',
+];
+
+const BOSS_TANK_BLOCKS = [
+  '{M}首领硬生生吃下{H}的攻势，浑身厚甲未现裂痕（未破防）。',
+  '{H}的斩击落在{M}首领躯干上只激起一串火星，未能伤其分毫。',
+  '{M}首领以强横体魄稳稳扛住{H}这击，反倒步步紧逼而来。',
+];
+
 module.exports = {
   ATTACK_OPENERS,
   KILL_FINISHERS,
   MONSTER_STRIKES,
   SHORT_CLASHES,
   INTERLEAVE_SCENES,
+  HERO_DEFEND_BLOCKS,
+  BOSS_TANK_BLOCKS,
 };

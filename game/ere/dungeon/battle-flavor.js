@@ -15,13 +15,11 @@
 const era = require('#/era-electron');
 const {
   PAIRS,
-  SPECIAL_OVERRIDES,
   MAGIC_REACTIONS,
 } = require('#/dungeon/flavor/monster-pairs');
 const {
   DUEL_PAIRS,
-  STANCE_LINES,
-  SIGNATURE_HIGHLIGHTS,
+  DUEL_BLOCK_LINES,
 } = require('#/dungeon/flavor/duel-pairs');
 const {
   FUMBLE_EVENTS,
@@ -36,6 +34,8 @@ const {
   MONSTER_STRIKES,
   SHORT_CLASHES,
   INTERLEAVE_SCENES,
+  HERO_DEFEND_BLOCKS,
+  BOSS_TANK_BLOCKS,
 } = require('#/dungeon/flavor/interleave-beats');
 
 /** TALENT:200~222 到 6 大战斗手段标签的优先级映射 */
@@ -248,6 +248,8 @@ function create_flavor_director(opts = {}) {
   let did_en_low = false;
   let did_fumble_extra = false;
   let has_wound = false;
+  let last_acting_mon = null;
+  let last_acting_hero = '';
   const used_templates = new Set();
 
   function pick_from(arr) {
@@ -348,6 +350,7 @@ function create_flavor_director(opts = {}) {
       const m = raw_text.match(/^(.+?)使用(.+?)攻击！$/);
       const actor = m[1].replace(/^勇者/, '') || hero_name;
       const weapon = m[2] || '兵刃';
+      last_acting_hero = actor;
       const opener_pool = ATTACK_OPENERS[leader_class] || ATTACK_OPENERS.generic;
       replaced = decorate(
         fill_template(pick_from(opener_pool), { ...vars, H: actor, W: weapon }),
@@ -396,8 +399,33 @@ function create_flavor_director(opts = {}) {
     // 5. 魔物反击起手句：『XX的Boss』发动了攻击！ / XX发动了攻击！
     else if (/^(?:『(.+?)的Boss』|(.+?))发动了攻击！$/.test(raw_text)) {
       const m = raw_text.match(/^(?:『(.+?)的Boss』|(.+?))发动了攻击！$/);
-      const attacker_mon = (m && (m[1] ? `${m[1]}首领` : m[2])) || mon_name;
-      const strike_pool = MONSTER_STRIKES[race_tag] || MONSTER_STRIKES.horde;
+      const raw_mon_label = (m && (m[1] || m[2])) || '';
+      const cols = Array.isArray(snap?.cols) ? snap.cols : [];
+      const matched_col =
+        cols.find(
+          (c) =>
+            c &&
+            c.id > 0 &&
+            raw_mon_label &&
+            (raw_mon_label === c.raw_name ||
+              raw_mon_label === c.name ||
+              (c.raw_name && raw_mon_label.includes(c.raw_name))),
+        ) || mon;
+      const acting_race_tag = matched_col
+        ? matched_col.race_tag || resolve_race_tag(matched_col.race)
+        : race_tag;
+      const attacker_mon =
+        (m && (m[1] ? `${m[1]}首领` : m[2])) ||
+        (matched_col ? matched_col.raw_name || matched_col.name : '') ||
+        mon_name;
+      last_acting_mon = {
+        name: attacker_mon,
+        raw_name: matched_col ? matched_col.raw_name || attacker_mon : attacker_mon,
+        race_tag: acting_race_tag,
+        special: matched_col ? Number(matched_col.special || 0) : spec_id,
+        resist: matched_col ? Number(matched_col.resist || 0) : resist_mask,
+      };
+      const strike_pool = MONSTER_STRIKES[acting_race_tag] || MONSTER_STRIKES.horde;
       replaced = decorate(
         fill_template(pick_from(strike_pool), { ...vars, M: attacker_mon }),
         0.95,
@@ -414,18 +442,29 @@ function create_flavor_director(opts = {}) {
         : (MAGIC_REACTIONS[race_tag] ? race_tag : 'generic');
       replaced = decorate(fill_template(pick_from(MAGIC_REACTIONS[mkey]), vars));
     }
-    // 7. 硬扛句（修复拼死忍耐着漏配）
+    // 7. 0 伤硬扛/格挡句（区分「勇者格挡怪物」与「Boss 硬吃勇者攻击」，不再误用勇者命中台词）
     else if (
-      raw_text.includes('BOSS忍受着勇者') ||
       raw_text.includes('拼死忍耐着怪物的攻击') ||
       raw_text.includes('拼命忍受着怪物的攻击')
     ) {
-      const pair = PAIRS[`${eff_class}:${race_tag}`];
-      if (spec_id > 0 && SPECIAL_OVERRIDES[spec_id] && Math.random() < 0.35) {
-        replaced = decorate(fill_template(pick_from(SPECIAL_OVERRIDES[spec_id]), vars));
-      } else if (pair && pair.hit) {
-        replaced = decorate(fill_template(pick_from(pair.hit), vars));
-      }
+      const hero_match = raw_text.match(/^勇者(.+?)拼命忍受着/);
+      const def_hero = (hero_match && hero_match[1]) || hero_name;
+      const atk_mon = (last_acting_mon && last_acting_mon.name) || mon_name;
+      replaced = decorate(
+        fill_template(pick_from(HERO_DEFEND_BLOCKS), { ...vars, H: def_hero, M: atk_mon }),
+        0.9,
+        '#b8c4d0',
+      );
+    } else if (raw_text.includes('BOSS忍受着勇者')) {
+      const cols = Array.isArray(snap?.cols) ? snap.cols : [];
+      const boss_col = cols.find((c) => c && c.id > 0 && c.boss === 1 && c.num > 0) || mon;
+      const boss_label = boss_col ? (boss_col.raw_name || boss_col.name || mon_name) : mon_name;
+      const atk_hero = last_acting_hero || hero_name;
+      replaced = decorate(
+        fill_template(pick_from(BOSS_TANK_BLOCKS), { ...vars, H: atk_hero, M: boss_label }),
+        0.95,
+        '#e8dcc8',
+      );
     } else if (raw_text.includes('勇者的攻击落空了')) {
       const pair = PAIRS[`${eff_class}:${race_tag}`];
       if (pair && pair.miss) {
@@ -518,9 +557,6 @@ function create_flavor_director(opts = {}) {
     const def_class = (left_is_attacker ? enemy_class : leader_class) === 'generic'
       ? 'blade'
       : (left_is_attacker ? enemy_class : leader_class);
-    const atk_no = left_is_attacker ? leader_no : enemy_no;
-    const atk_stance = left_is_attacker ? Number(L?.stance_id || 0) : 0;
-    const def_stance = left_is_attacker ? 0 : Number(L?.stance_id || 0);
     const vars = { A: atk_name, D: def_name, H: atk_name, M: def_name, W: '兵刃' };
 
     if (delta && (delta.leader_hp < 0 || delta.enemy_hp < 0)) {
@@ -553,16 +589,21 @@ function create_flavor_director(opts = {}) {
     } else if (raw_text.includes('假装攻击……其实在放水')) {
       replaced = decorate(fill_template(pick_from(DUEL_SPECIAL_LOGS.hold_back), vars));
     } else if (raw_text.includes('拼命忍受着') || raw_text.includes('拼死忍耐着')) {
-      const pair = DUEL_PAIRS[`${atk_class}:${def_class}`];
-      if (atk_stance > 0 && STANCE_LINES[atk_stance] && Math.random() < 0.32) {
-        replaced = decorate(fill_template(pick_from(STANCE_LINES[atk_stance].act), vars));
-      } else if (def_stance > 0 && STANCE_LINES[def_stance] && Math.random() < 0.32) {
-        replaced = decorate(fill_template(pick_from(STANCE_LINES[def_stance].def), vars));
-      } else if (SIGNATURE_HIGHLIGHTS[atk_no] && Math.random() < 0.28) {
-        replaced = decorate(fill_template(pick_from(SIGNATURE_HIGHLIGHTS[atk_no]), vars));
-      } else if (pair && pair.hit) {
-        replaced = decorate(fill_template(pick_from(pair.hit), vars));
-      }
+      const cleaned = raw_text.replace(/^(?:\[[^\]]+\]\s*)+/, '').trim();
+      const block_match = cleaned.match(
+        /^(.+?)(?:拼命忍受着|拼死忍耐着)(?:勇者|奴隶|圣灵骑士·?)?(.+?)的攻击/,
+      );
+      const parsed_def =
+        (block_match && block_match[1]
+          ? block_match[1].replace(/^(?:勇者|奴隶|圣灵骑士·?)/, '').trim()
+          : '') || def_name;
+      const parsed_atk =
+        (block_match && block_match[2] ? block_match[2].trim() : '') || atk_name;
+      replaced = decorate(
+        fill_template(pick_from(DUEL_BLOCK_LINES), { ...vars, A: parsed_atk, D: parsed_def }),
+        0.9,
+        '#b8c4d0',
+      );
     } else if (raw_text.includes('的攻击落空了')) {
       const pair = DUEL_PAIRS[`${atk_class}:${def_class}`];
       if (pair && pair.miss) {

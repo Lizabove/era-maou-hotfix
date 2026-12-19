@@ -155,7 +155,7 @@ async function com_after_arena() {
   era.print('<奴隶陷落>');
   era.set('tflag:401', 1); // （全库无读者，陷落旗标照写）
 
-  if (era_flag.assi === era_flag.player) {
+  if (era_flag.assi > 0 && era_flag.assi === era_flag.player) {
     // 助手亲自出战且气力 < 上限 1/5 → 助手退却（调教者归还主人）
     if (
       (era.get(`base:${era_flag.assi}:1`) || 0) <
@@ -261,7 +261,7 @@ async function com201(rand = default_rand) {
   const target = era_flag.target;
   const assi = era_flag.assi; // SAVESTR:ASSI 的显示名来源
   // 非助手亲自出战不可执行，与 201 号可用性检查共同限制
-  if (assi !== era_flag.player) {
+  if (assi < 1 || assi !== era_flag.player) {
     return 0;
   }
 
@@ -312,7 +312,7 @@ async function com201(rand = default_rand) {
   if (after === 0) {
     return 1; // 胜利即收场
   }
-  if (era_flag.assi !== era_flag.player) {
+  if (era_flag.assi < 1 || era_flag.assi !== era_flag.player) {
     return 1; // 战斗中助手退却 → 暂时放过
   }
 
@@ -967,7 +967,7 @@ com_able_family.register(201, async () => {
     return deny('不在死斗场里，用不了');
   }
   // 助手亲自出战才有
-  if (era_flag.player !== era_flag.assi) {
+  if (era_flag.assi < 1 || era_flag.player !== era_flag.assi) {
     return deny('只能由助手亲自出战');
   }
   return 1;

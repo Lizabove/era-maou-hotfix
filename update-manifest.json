@@ -1,25 +1,34 @@
 {
   "schema": 1,
-  "version": 1005004,
+  "version": 1005005,
   "patchRev": 0,
-  "versionName": "1.5.4",
+  "versionName": "1.5.5",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-17T14:48:32.567Z",
-  "releaseId": "af1da83d7c4a7ce0b1f40f0a99a4b1b7d06b25e99f4a13059d6c602cc69f8500",
-  "notes": "修复战斗 0 伤演出与未破防提示，商店与宝库药品支持按需自动筛选及数量提示。",
+  "publishedAt": "2026-12-19T02:37:11.408Z",
+  "releaseId": "e6a0a2c6be4d58328d744c7a44f165f0d06685a5ca2857c40ff59d5a78f54c81",
+  "notes": "修复切换「享受一下助手」进入静默 1 对 1 模式时误刷「双枪口交」及文案显示两个玩家的问题，补齐同族助手指令与死斗场助手位无助手拦截，并修复 Ｗ推倒 状态下双枪口交文案。",
   "changelog": {
-    "version": 1005004,
-    "versionName": "1.5.4",
-    "date": "2026-12-17",
-    "title": "战斗 0 伤演出与未破防提示修复、商店与宝库药品按需筛选（T1 热更版）",
+    "version": 1005005,
+    "versionName": "1.5.5",
+    "date": "2026-12-19",
+    "title": "修复「享受一下助手」静默切换误刷双枪口交与文案重复（T1 热更版）",
     "items": [
-      "**战斗演出与提示修复**：修复地城与单挑中 0 伤格挡/硬扛误播成勇者命中魔物台词、以及列次错位的问题，新增勇者格挡、首领硬扛与单挑格挡专属演出。勇者攻势未能击穿魔物阵线集体防御（0 击杀）时，不再误报为「因恐惧动弹不得」，仅在命中恐惧魔物特质时显示恐惧文案，其余情况明确提示未能突破集体防御（未造成击杀）。",
-      "**药品按需自动筛选**：道具商店（`[107]`）与魔城宝库（`[500]`）的常用药品（打虫药、产卵促进剂、避孕药、绝经药、排卵诱发剂、生发药、恢复体力药）在货架上直接显示当前有需求的城内角色人数及预览名单；选购后默认自动筛选出真正需要该药品的角色并展示关键状态，支持按 `[998]` 在「仅显示需要角色」与「显示全部角色」之间切换，并拦截无虫打虫、当日重复服排卵药、发量已满喝生发药等无效消费（不扣金币、不扣库存）。",
+      "**助手切换与双枪口交修复**：修复点击「享受一下助手」时，若原对象无助手资格或气力耗尽进入静默 1 对 1 模式，助手位被误置为 `0`（与玩家编号冲突）导致菜单错误刷出「双枪口交」且文案出现“同时侍奉着玩家和玩家”的问题；同步为同族助手指令（助手接吻、逆侵犯助手、双枪口交、双人口交、双人素股、双人乳交）与死斗场助手出战补齐无助手拦截，并修复 Ｗ推倒 状态下双枪口交文案显示异常。",
       "**更新方式**：下载后点击「重载」即可生效。旧存档无需重开，不更换引擎。"
     ]
   },
   "changelogHistory": [
+    {
+      "version": 1005005,
+      "versionName": "1.5.5",
+      "date": "2026-12-19",
+      "title": "修复「享受一下助手」静默切换误刷双枪口交与文案重复（T1 热更版）",
+      "items": [
+        "**助手切换与双枪口交修复**：修复点击「享受一下助手」时，若原对象无助手资格或气力耗尽进入静默 1 对 1 模式，助手位被误置为 `0`（与玩家编号冲突）导致菜单错误刷出「双枪口交」且文案出现“同时侍奉着玩家和玩家”的问题；同步为同族助手指令（助手接吻、逆侵犯助手、双枪口交、双人口交、双人素股、双人乳交）与死斗场助手出战补齐无助手拦截，并修复 Ｗ推倒 状态下双枪口交文案显示异常。",
+        "**更新方式**：下载后点击「重载」即可生效。旧存档无需重开，不更换引擎。"
+      ]
+    },
     {
       "version": 1005004,
       "versionName": "1.5.4",
@@ -532,13 +541,13 @@
     }
   ],
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/32d35cdac0d4fd12c8d8b1fb32f6ed0bc7a4182f/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@32d35cdac0d4fd12c8d8b1fb32f6ed0bc7a4182f/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/2f7f7f268108fe3f7fdce18de1b6968a88882ffa/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@2f7f7f268108fe3f7fdce18de1b6968a88882ffa/game"
   ],
   "gameUpdateZip": {
-    "sha256": "cdcc3f47a707e70c6ca6cd50422ff875e98299af604352109abbf0b8183b1b4b",
-    "size": 10872384,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.5.4/maou-redux-game-update.zip"
+    "sha256": "be357677140eaa02bb874c303bfba9849073c5e898c96024d3154c60ff19367b",
+    "size": 10872503,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.5.5/maou-redux-game-update.zip"
   },
   "engineAsar": {
     "sha256": "a6cb854ee44ef2eab15fcb539333112048b0cc17a4c89c3e51899ddfab864dc9",
@@ -2353,8 +2362,8 @@
       "sha256": "1a46fc70df156bcefa4277fbc745e27b78d55c2a42eeb142a898895e1878d77d"
     },
     "ere/system/train/com-assistant.js": {
-      "size": 102819,
-      "sha256": "f9776ade2773d13bd9cf739e36a57ade499097ecd1c8b101770ab6537bd8396c"
+      "size": 103186,
+      "sha256": "731233af65b1bb8d281e4e14fda99955a9e7d61394eed194cf76b2baa7840dee"
     },
     "ere/system/train/com-bath.js": {
       "size": 75618,
@@ -2369,8 +2378,8 @@
       "sha256": "a906e66f70706475605adf3ceee7673936b7a56730c1dd344c9377bd18ab6ca2"
     },
     "ere/system/train/com-colosseum.js": {
-      "size": 40438,
-      "sha256": "d208c1a9665dcc7abc354cf4d9baffbfe89d678012d892e86a8ed6fca3e491c1"
+      "size": 40513,
+      "sha256": "3708f26bffb8dfa625b7c9e91187b775205bf7cc0f0d9682eac55b405ad4a390"
     },
     "ere/system/train/com-condom.js": {
       "size": 8848,
@@ -2521,8 +2530,8 @@
       "sha256": "7e0fd8255b0fbe04038429fad547bdc8239799e8e055c5b5f68c63e45d8c32f6"
     },
     "ere/system/train/target-swap.js": {
-      "size": 10347,
-      "sha256": "46a86a993a43727c57cdd69539bc43d24ee50d4a1b17c9f01c33eb24cf206b54"
+      "size": 10353,
+      "sha256": "c9128be072eaa3547f7cef18ba7f9e960c08acccb99916c9e22f7d1e449e91d6"
     },
     "ere/system/train/train-end.js": {
       "size": 6149,
@@ -3773,8 +3782,8 @@
       "sha256": "425b9268575f446f1d9141a6cc27692562cb564fa9db4e8bddf1190336eff550"
     },
     "yml/GameBase.yml": {
-      "size": 78731,
-      "sha256": "ae92e42aa90250ca0e0d2ea52aa5c76265a89597674285e8b56ba89b8e72302d"
+      "size": 78950,
+      "sha256": "a6adb969811d67963aa7deb904283f513161e396cbd3e3eea7e31035cd23fc6a"
     },
     "yml/Global.yml": {
       "size": 5333,

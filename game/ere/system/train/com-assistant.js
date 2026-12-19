@@ -832,6 +832,7 @@ function relation_to(cid, other) {
 function able60() {
   const target = era_flag.target;
   if (fainted()) return deny('对方已经昏过去了');
+  if (era_flag.assi < 1) return deny('这次没有助手参加');
   if (era_flag.player !== era_flag.assi) return deny('这个动作要让助手来做');
   if (tal(target, 151)) return deny('对方根本不愿意侍奉');
   if (tequip(target, 45)) return deny('对方嘴上塞着口塞');
@@ -977,6 +978,7 @@ function able65() {
   const target = era_flag.target;
   const player = era_flag.player;
   if (fainted()) return deny('对方已经昏过去了');
+  if (era_flag.assi < 1) return deny('这次没有助手参加');
   if (player !== era_flag.assi) return deny('这个动作要让助手来做');
   if (tal(player, 122)) return deny('自己没有能承受的地方');
   if (tal(player, 135)) return deny('自己还没发育成熟');
@@ -997,6 +999,7 @@ function able66() {
   const target = era_flag.target;
   const assi = era_flag.assi;
   if (fainted()) return deny('对方已经昏过去了');
+  if (assi < 1) return deny('这次没有助手参加');
   if (era_flag.player !== assi && !tequip(target, 159)) return deny('这个动作要让助手来做');
   if (!tal(MASTER, 121) && !tal(MASTER, 122) && !has_pband()) return deny('自己没有能用的东西');
   if (!tal(assi, 121) && !tal(assi, 122) && !has_pband()) return deny('助手没有能用的东西');
@@ -1012,6 +1015,7 @@ function able68() {
   const target = era_flag.target;
   const assi = era_flag.assi;
   if (fainted()) return deny('对方已经昏过去了');
+  if (assi < 1) return deny('这次没有助手参加');
   if (era_flag.player !== assi && !tequip(target, 159)) return deny('这个动作要让助手来做');
   if (!tal(MASTER, 121) && !tal(MASTER, 122) && !has_pband()) return deny('自己没有能用的东西');
   if (!charm_ok()) return deny('两人都还没被迷住');
@@ -1050,6 +1054,7 @@ function able69() {
 function able70() {
   const target = era_flag.target;
   if (fainted()) return deny('对方已经昏过去了');
+  if (era_flag.assi < 1) return deny('这次没有助手参加');
   if (era_flag.assiplay) return deny('这个动作要让主角来做');
   if (!tal(era_flag.player, 121) && !tal(era_flag.player, 122) && !has_pband()) return deny('自己没有能用的东西');
   if (!charm_ok()) return deny('两人都还没被迷住');
@@ -1067,6 +1072,7 @@ function able71() {
   const target = era_flag.target;
   const assi = era_flag.assi;
   if (fainted()) return deny('对方已经昏过去了');
+  if (assi < 1) return deny('这次没有助手参加');
   if (era_flag.player !== assi && !tequip(target, 159)) return deny('这个动作要让助手来做');
   if (tal(target, 122) || tal(assi, 122)) return deny('对方和助手里有男人');
   if (tal(target, 116) || tal(assi, 116)) return deny('有一方胸口实在太平');
@@ -2745,7 +2751,7 @@ train_message_b_family.register(65, async () => {
 
 train_message_b_family.register(66, async () => {
   era.print(
-    `${chara_callname(era_flag.target)}同时侍奉着${chara_callname(MASTER)}和${chara_callname(era_flag.player)}的${tal(MASTER, 121) || tal(MASTER, 122) ? '阴茎' : '假阳具'}…`,
+    `${chara_callname(era_flag.target)}同时侍奉着${chara_callname(MASTER)}和${chara_callname(era_flag.assi)}的${tal(MASTER, 121) || tal(MASTER, 122) ? '阴茎' : '假阳具'}…`,
   );
   return 0;
 });

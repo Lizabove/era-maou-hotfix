@@ -9,7 +9,7 @@
  *   - 若原对象具备助手资格且仍有气力：原对象退到助手位旁观，保留双人/3P 参与，
  *     每回合被动 +300 欲情 / +100 恥情，且按 3B 拿助手经验。
  *   - 若原对象不具备助手资格或气力耗尽：进入静默旁观者模式——
- *     `era_flag.assi` 置 0、原对象静默退至一旁，**不参与任何数值结算、不涨被动欲情/恥情、
+ *     `era_flag.assi` 置 -1、原对象静默退至一旁，**不参与任何数值结算、不涨被动欲情/恥情、
  *     不触发助手作业与双人/3P 指令**，等同于开一个虚拟时段让魔王×现行助手 1 对 1；
  *     体力和气力均为正才可换回，结束时恢复开场组合并结算已完成的回合。
  */
@@ -80,7 +80,7 @@ function note_event_end(target) {
     era_flag.assi_record = SESSION.initial_assi;
   }
   if (SESSION.silent_bystander > 0) {
-    if (SESSION.initial_assi > 0 && !era_flag.assi) {
+    if (SESSION.initial_assi > 0 && era_flag.assi <= 0) {
       era_flag.assi = SESSION.initial_assi;
     }
     SESSION.silent_bystander = 0;
@@ -207,7 +207,7 @@ async function swap() {
   const silent = exhausted || (!qualified && !restoring_assi);
 
   era_flag.target = to;
-  era_flag.assi = silent ? 0 : from;
+  era_flag.assi = silent ? -1 : from;
   if (silent || returning || era_flag.player === to) {
     era_flag.player = 0;
     era_flag.assiplay = 0;

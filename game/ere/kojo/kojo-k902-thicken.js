@@ -9,6 +9,7 @@ const { adapt_female_maou_string } = require('#/utils/text-style');
  *   3) SPECIAL_STATE_VARIANTS（二阶真名/专属上位素质觉醒、新娘婚后、妊娠胎动、育儿哺乳四态专属变体池）
  */
 'use strict';
+const { resolve_append_turn, should_roll_pass } = require('#/kojo/append-policy');
 
 const era = require('#/era-electron');
 const { is_assiplay, player_rod_mode } = require('#/kojo/player-anatomy');
@@ -2172,11 +2173,18 @@ async function kojo_append_902(rand) {
     addr: attached ? '笨蛋夫君' : '你这家伙',
   };
 
-  const ap = resolve_anatomy_append_902(selectcom, APPEND[selectcom]);
-  if (!ap) {
+  const lookup_ap = (cid) => resolve_anatomy_append_902(cid, APPEND[cid]);
+  const plan = resolve_append_turn({
+    target,
+    selectcom,
+    prevcom: era_flag.prevcom,
+    hasEntry: (cid) => Boolean(lookup_ap(cid)),
+  });
+  if (plan.suppress || plan.comId === null) {
     await emit_special_state_thicken(target, names, rand_n);
-    return 0;
+    return { suppress: plan.suppress, hasSpecific: plan.hasSpecific, force100: plan.force100 };
   }
+  const ap = lookup_ap(plan.comId);
   const tier = pick_tier(
     era0(`talent:${target}:76`) === 1,
     era0(`talent:${target}:85`) === 1,
@@ -2186,11 +2194,10 @@ async function kojo_append_902(rand) {
   const last = era0(`cflag:${target}:${APPEND_SLOT}`);
   const lastIdx = era0(`cflag:${target}:${LAST_APPEND_SLOT}`);
   if (last === tier && open !== 2) {
-    return 0;
+    return { suppress: false, hasSpecific: true, force100: plan.force100 };
   }
   const lines = pool_for(ap, tier);
-  const main_printed = era0('tflag:9385') > 0;
-  if (lines && (!main_printed || rand_n(100) < 35)) {
+  if (lines && should_roll_pass(plan, rand_n)) {
     const { lines: one, index } = pick_variant(lines, rand_n, lastIdx);
     for (const line of one) {
       await era.printAndWait(fill(line, names, target));
@@ -2199,7 +2206,7 @@ async function kojo_append_902(rand) {
     era.set(`cflag:${target}:${APPEND_SLOT}`, tier);
   }
   await emit_special_state_thicken(target, names, rand_n);
-  return 0;
+  return { suppress: false, hasSpecific: plan.hasSpecific, force100: plan.force100 };
 }
 
 async function kojo_append_after_902(rand) {

@@ -9709,15 +9709,13 @@ async function kojo_message_com_3(rand) {
   // 菜单名见 `train-name.js` 的 150 特例）。实现是**泛化的「被按着自己的癖好对待」**
   // ，源值走 `src:18 局部快感`，按 `abl:4 局部感觉` 与 `abl:40 局部中毒` 分档
   // （`com-tentacle.js:345-374`）。**本分支不写死任何具体癖好**（足 / 首绞 / 束缚…），
-  // 只写「被按着自己的癖好对待」的通用反应；**本层不再把癖好名插进台词**
-  // （2026-10-19 拍板：名字来自玩家自由输入、可能为空或很怪，插进去会出病句）。
+  // 动态读取 `cstr:<cid>:7`（空值回落「那里」）并自然嵌入台词。
   // 档位：初回 0 → 1；二回目以降五阶（淫乱+`abl:40 局部中毒`>=5 6 / 淫乱 5 /
   // 爱慕+局部中毒>=3 4 / 爱慕 3 / 其余 2）。
   if (era_flag.selectcom === 150) {
-    // `f150_name` 保留但**不再引用**（按拍板不插名；留着无害，取不到也只是空串）
-    const f150_name = era.get(`cstr:${target}:7`) || '';
+    const f150_name = String(era.get(`cstr:${target}:7`) || '').trim() || '那里';
     if (f150() === 0) {
-      await era.printAndWait(`「您竟要顺着${sc()}的私密癖好来对待？阁下究竟从何得知此事？」`);
+      await era.printAndWait(`「您竟要专盯着${sc()}的${f150_name}来对待？阁下究竟从何得知此事？」`);
       await era.printAndWait(
         `${target_name}尚未被触碰，呼吸便已先乱了分寸，窘迫地别开了视线。`,
       );
@@ -9729,16 +9727,16 @@ async function kojo_message_com_3(rand) {
       era.get(`abl:${target}:40`) >= 5 &&
       (f150() <= 5 || game.kojo.口上开关 === 2)
     ) {
-      await era.printAndWait(`「偏偏挑中${sc()}最难以启齿的喜好来摆弄……真教人再也端不住仪态了。${heart(1)}」`);
+      await era.printAndWait(`「偏偏挑中${sc()}的${f150_name}来摆弄……真教人再也端不住仪态了。${heart(1)}」`);
       await era.printAndWait(
-        `${target_name}主动将身子贴靠过来，先前的矜持克制早已抛到九霄云外。`,
+        `${target_name}主动将${f150_name}贴靠过来，先前的矜持克制早已抛到九霄云外。`,
       );
       f150_set(6);
     } else if (
       era.get(`talent:${target}:76`) === 1 &&
       (f150() <= 4 || game.kojo.口上开关 === 2)
     ) {
-      await era.printAndWait(`「请、请再照着那样多给一些吧……」`);
+      await era.printAndWait(`「请、请再照着${f150_name}多给一些吧……」`);
       await era.printAndWait(
         `${target_name}的腰肢早已软了下来，嘴上却仍勉强维持着最后的体面。`,
       );
@@ -9749,7 +9747,7 @@ async function kojo_message_com_3(rand) {
       (f150() <= 3 || game.kojo.口上开关 === 2)
     ) {
       await era.printAndWait(
-        `「主人，${sc()}这点难登大雅的癖好……请您悉数照着来便是。」`,
+        `「主人，${sc()}的${f150_name}……请您悉数照着心意来便是。」`,
       );
       await era.printAndWait(
         `${target_name}低声说完，红晕一路从耳尖蔓延到了颈项。`,
@@ -9759,13 +9757,13 @@ async function kojo_message_com_3(rand) {
       era.get(`talent:${target}:85`) === 1 &&
       (f150() <= 2 || game.kojo.口上开关 === 2)
     ) {
-      await era.printAndWait(`「主人，世上唯有您，才洞悉${sc()}这副不为人知的模样呢。」`);
+      await era.printAndWait(`「主人，世上唯有您，才洞悉${sc()}的${f150_name}这般敏感呢。」`);
       await era.printAndWait(`${target_name}并未闪躲，只垂下眼帘，温顺地将身躯交托出来。`);
       f150_set(3);
     } else if (f150() <= 1 || game.kojo.口上开关 === 2) {
-      await era.printAndWait(`「您怎么会知道这种私隐！请立刻住手！」`);
+      await era.printAndWait(`「您怎么会知道${f150_name}这般私隐！请立刻住手！」`);
       await era.printAndWait(
-        `${target_name}被正中私密癖好，身躯已止不住发颤，嘴上却仍死死不肯松口。`,
+        `${target_name}被正中${f150_name}，身躯已止不住发颤，嘴上却仍死死不肯松口。`,
       );
       f150_set(2);
     }

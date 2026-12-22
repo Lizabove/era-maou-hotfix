@@ -162,6 +162,90 @@ function write_slot(cid, pf_name, cflag_idx, val) {
   }
 }
 
+/** 记下当前插入的最后一条指令号（用于拔出来 COM 74 回溯余韵） */
+const _last_insert_com = new Map();
+/** 当回合显式拔出来（COM 74）时的瞬态记录（clear_group 不清，由 train-loop 回合起止清） */
+let _pulled_out = { cid: -1, com: 0, baseCom: 0 };
+
+/** 该指令是否属于插入系（四组体位 / 只算插入中 / 任一插入孔指令）。 */
+function is_insertion_com(id) {
+  return Boolean(POSITION_GROUP[id] || INSERT_ONLY_GROUP[id] || INSERT_HOLE[id]);
+}
+
+/** (体位组, 插入孔) → 基础插入指令号（进阶/衍生体位无专属 APPEND 时回落用）。 */
+function base_com_for(group, hole) {
+  if (hole === HOLE_V) {
+    if (group === G_NORMAL) return 20;
+    if (group === G_BACK) return 21;
+    if (group === G_FACE) return 22;
+    if (group === G_REAR) return 23;
+    if (group === G_INSERT_ONLY) return 34;
+    return 0;
+  }
+  if (hole === HOLE_A) {
+    if (group === G_NORMAL) return 26;
+    if (group === G_BACK) return 27;
+    if (group === G_FACE) return 28;
+    if (group === G_REAR) return 29;
+    if (group === G_INSERT_ONLY) return 36;
+    return 0;
+  }
+  if (hole === HOLE_URETHRA) {
+    if (group === G_NORMAL) return 140;
+    if (group === G_BACK) return 141;
+    if (group === G_FACE) return 143;
+    if (group === G_REAR) return 144;
+    if (group === G_INSERT_ONLY) return 145;
+    return 0;
+  }
+  return 0;
+}
+
+/** 获取当前插入状态对应的最后一条插入指令号（0 = 无）。 */
+function last_insert_com(cid = era_flag.target) {
+  const stored = _last_insert_com.get(cid) || 0;
+  if (stored > 0) return stored;
+  const g = current_group(cid);
+  if (g > 0) {
+    if (cid === era_flag.target && is_insertion_com(era_flag.prevcom)) {
+      return era_flag.prevcom;
+    }
+    return base_com_for(g, current_hole(cid));
+  }
+  return 0;
+}
+
+/** 在 com74 清空体位组前记录本回合的拔出瞬态。 */
+function record_pull_out(cid = era_flag.target) {
+  const g = current_group(cid);
+  const h = current_hole(cid);
+  const baseCom = base_com_for(g, h);
+  const com =
+    last_insert_com(cid) ||
+    (cid === era_flag.target && is_insertion_com(era_flag.prevcom)
+      ? era_flag.prevcom
+      : baseCom);
+  if (com > 0 || baseCom > 0) {
+    _pulled_out = {
+      cid,
+      com: com || baseCom,
+      baseCom: baseCom || com,
+    };
+  }
+}
+
+/** 读取本回合显式拔出记录（仅目标匹配且有插入指令时返回）。 */
+function get_pulled_out(cid = era_flag.target) {
+  return _pulled_out.cid === cid && _pulled_out.com > 0
+    ? { ..._pulled_out }
+    : null;
+}
+
+/** 清空本回合显式拔出瞬态（在 train-loop 回合起止调用）。 */
+function clear_pulled_out() {
+  _pulled_out = { cid: -1, com: 0, baseCom: 0 };
+}
+
 /** 该指令属于哪个体位组；不属于则返回 0。哨兵组（只算「插入中」）也在此返回。 */
 function group_of(id) {
   return POSITION_GROUP[id] || INSERT_ONLY_GROUP[id] || 0;
@@ -216,6 +300,7 @@ function set_group(id, cid = era_flag.target) {
     const cur_g = current_group(cid) || G_NORMAL;
     write_slot(cid, PF_POSITION, CFLAG_POSITION, cur_g);
     write_slot(cid, PF_HOLE, CFLAG_HOLE, HOLE_V);
+    _last_insert_com.set(cid, id);
     return;
   }
   const g = group_of(id);
@@ -223,6 +308,7 @@ function set_group(id, cid = era_flag.target) {
   if (g || h) {
     if (g) write_slot(cid, PF_POSITION, CFLAG_POSITION, g);
     if (h) write_slot(cid, PF_HOLE, CFLAG_HOLE, h);
+    _last_insert_com.set(cid, id);
     return;
   }
   const cur_h = current_hole(cid);
@@ -238,6 +324,7 @@ function set_group(id, cid = era_flag.target) {
 function clear_group(cid = era_flag.target) {
   write_slot(cid, PF_POSITION, CFLAG_POSITION, 0);
   write_slot(cid, PF_HOLE, CFLAG_HOLE, 0);
+  _last_insert_com.delete(cid);
   if (cid === era_flag.target) {
     era.set('tflag:60', 0);
   }
@@ -289,6 +376,12 @@ module.exports = {
   HOLE_A,
   HOLE_URETHRA,
   group_of,
+  is_insertion_com,
+  base_com_for,
+  last_insert_com,
+  record_pull_out,
+  get_pulled_out,
+  clear_pulled_out,
   current_group,
   current_hole,
   is_v_inserted,

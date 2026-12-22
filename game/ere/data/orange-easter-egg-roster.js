@@ -11,6 +11,11 @@
 'use strict';
 
 const era = require('#/era-electron');
+const {
+  char_body_generate_wapped,
+  char_bust_regenerate_wapped,
+  race_age_generate,
+} = require('#/chara/chara-body');
 
 const ORANGE_EE_RATE_IN_ORANGE = 40; // 7% 橙品 × 40% = 2.8% 总爆率
 
@@ -402,9 +407,10 @@ function pick_orange_easter_egg(rand_n) {
  * 保留既有战斗技能/次要素质/数值浮动，仅锚定名称、称号、种族、职阶、性格与核心人设素质。
  * @param {number} cid
  * @param {object} tpl
+ * @param {(n: number) => number} [rand_n]
  * @returns {void}
  */
-function apply_orange_easter_egg(cid, tpl) {
+function apply_orange_easter_egg(cid, tpl, rand_n) {
   if (!tpl) return;
 
   // 1. 名称、唯一去重键、异闻称号与战前宣言
@@ -444,6 +450,15 @@ function apply_orange_easter_egg(cid, tpl) {
   if (tpl.skin) {
     for (const sid of SKIN_IDS) era.set(`talent:${cid}:${sid}`, 0);
     era.set(`talent:${cid}:${tpl.skin}`, 1);
+  }
+  if (tpl.body) {
+    char_body_generate_wapped(cid, rand_n);
+  } else if (tpl.bust) {
+    char_bust_regenerate_wapped(cid, rand_n);
+  }
+  const hAge = era.get(`cflag:${cid}:451`) || 0;
+  if (hAge > 0) {
+    era.set(`cflag:${cid}:452`, race_age_generate(hAge, tpl.race, rand_n));
   }
 
   // 4. 防 OOC 洁净底线锁：强制处女、清空初始性经历、剔除破防负面素质

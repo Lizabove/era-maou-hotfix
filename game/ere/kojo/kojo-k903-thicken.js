@@ -108,6 +108,7 @@ const { adapt_female_maou_string } = require('#/utils/text-style');
  */
 
 'use strict';
+const { resolve_append_turn, should_roll_pass } = require('#/kojo/append-policy');
 const { maybe_opener } = require('#/kojo/openers');
 const target = { lazy: true };
 
@@ -2094,38 +2095,38 @@ const PLAY = {
   // —— 自由局部调教（COM150）—— K903 正文无专属分支 ——
   150: {
     first: [
-      '{P}骤然换了套从未试过的手法触碰{T}，惊得她连背后羽翼都一并僵直。',
-      '「唔……这种地方？谁准你自作主张的。」',
-      '{T}下意识想把被碰到的那处藏起来。',
+      '{P}骤然换了套从未试过的手法触碰{T}的{FETISH}，惊得她连背后羽翼都一并僵直。',
+      '「唔……{FETISH}？谁准你自作主张的。」',
+      '{T}下意识想把{FETISH}藏起来。',
     ],
     tiers: {
       7: [
-        '「{ADDR}想弄哪里都可以……本宫现在满身都是弱点♪」',
-        '{T}毫不避讳地主动展露自己最敏感的部位，还偏头催促他动作快些。',
+        '「{ADDR}想怎么弄{FETISH}都可以……本宫现在满身都是弱点♪」',
+        '{T}毫不避讳地主动展露{FETISH}，还偏头催促他动作快些。',
         '「本宫这副身子，连你自己都还没摸遍呢♪」',
       ],
       6: [
-        '「那里、那里再来一次……本宫、本宫还没够♪❤」',
-        '{T}主动把腰往他手上送。',
+        '「{FETISH}、再来一次……本宫、本宫还没够♪❤」',
+        '{T}主动把{FETISH}往他手上送。',
         '「本宫要你记住本宫最舒服的地方♪」',
       ],
       5: [
-        '「魔王大人碰的地方……都很舒服……♪❤」',
+        '「魔王大人碰{FETISH}……很舒服……♪❤」',
         '{T}红着脸、小声把感觉说了出来。',
-        `${maybe_opener('profile', target, 0.15)}「你、你别到处乱碰……」`,
+        `${maybe_opener('profile', target, 0.15)}「你、你别专盯着{FETISH}乱碰……」`,
       ],
       4: [
-        '「……呜、那里有点。本宫没说不行。」',
+        '「……呜、{FETISH}有点。本宫没说不行。」',
         '{T}没把话说完、手却抓紧了床单。',
         '「你想试就试，别问本宫。」',
       ],
       3: [
-        '「本宫说了不许碰那种地方的……呜、为什么那里会发麻……」',
-        '{T}嘴上抗拒、被按到的地方却轻轻发烫。',
-        '面对片双人份的丰满乳海，「这不作数……本宫没有准过你这种事。」',
+        '「本宫说了不许碰{FETISH}的……呜、为什么会发麻……」',
+        '{T}嘴上抗拒、被按到的{FETISH}却轻轻发烫。',
+        '「这不作数……本宫没有准过你这种事。」',
       ],
       2: [
-        '「不要碰那种地方……！太奇怪了……！」',
+        '「不要碰{FETISH}……！太奇怪了……！」',
         '{T}缩成一团、把人往外推。',
         '「本宫命令你住手……呜！」',
       ],
@@ -3463,11 +3464,17 @@ const LAST_APPEND_SLOT = 471;
  * @returns {Promise<number>} 0
  */
 async function kojo_append_903(rand) {
-  const selectcom = era_flag.selectcom;
-  const ap = resolve_anatomy_append_903(selectcom, APPEND[selectcom]);
-  if (!ap) {
+  const lookup_ap = (cid) => resolve_anatomy_append_903(cid, APPEND[cid]);
+  const plan = resolve_append_turn({
+    target: era_flag.target,
+    selectcom: era_flag.selectcom,
+    prevcom: era_flag.prevcom,
+    hasEntry: (cid) => Boolean(lookup_ap(cid)),
+  });
+  if (plan.suppress || plan.comId === null) {
     return 0;
   }
+  const ap = lookup_ap(plan.comId);
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
   const kurui = era.get(`talent:${target}:76`) === 1;
@@ -3486,7 +3493,7 @@ async function kojo_append_903(rand) {
   if (last === tier && open !== 2) {
     return 0;
   }
-  if ((era.get('tflag:9385') || 0) > 0 && rand_n(100) >= 35) {
+  if (!should_roll_pass(plan, rand_n)) {
     return 0;
   }
   const lines = pool_for(ap, tier);

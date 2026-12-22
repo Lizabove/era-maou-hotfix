@@ -92,6 +92,7 @@
  */
 
 'use strict';
+const { resolve_append_turn, should_roll_pass } = require('#/kojo/append-policy');
 const { maybe_opener } = require('#/kojo/openers');
 const target = { lazy: true };
 
@@ -2103,38 +2104,38 @@ const PLAY = {
   // …… 自由局部调教 / 嗜好调教（COM150）…… K15 正文无专属分支 ……
   150: {
     first: [
-      '{P}换了个从没试过的刁钻招数碰上来，{T}浑身顿时一僵。',
-      '「这、这种地方也算……？！你到底是从哪本歪门邪书里学来的。」',
-      '{T}下意识想把被碰到的位置藏起来，却慢了半拍。',
+      '{P}换了个从没试过的刁钻招数碰上{FETISH}，{T}浑身顿时一僵。',
+      '「这、{FETISH}也算……？！你到底是从哪本歪门邪书里学来的。」',
+      '{T}下意识想把{FETISH}藏起来，却慢了半拍。',
     ],
     tiers: {
       7: [
-        '「想欺负哪儿随便挑……{SELF}全身的弱点早给你标好价了♡」',
-        '{T}大方把最敏感的地方亮出来，反过来催{P}快些动手。',
+        '「想欺负{FETISH}随便挑……{SELF}全身的弱点早给你标好价了♡」',
+        '{T}大方把{FETISH}亮出来，反过来催{P}快些动手。',
         '「你倒是数数看，还有哪一寸没被你摸透的？♡」',
       ],
       6: [
-        '「那儿、那儿再来两下……唔，别装作没听见♡」',
-        '{T}主动把腰往{P}掌心送，眼里满是明晃晃的催促。',
+        '「{FETISH}、{FETISH}再来两下……唔，别装作没听见♡」',
+        '{T}主动把{FETISH}往{P}掌心送，眼里满是明晃晃的催促。',
         '「今天怎么这么磨蹭……平时那股狠劲儿哪儿去了♡」',
       ],
       5: [
-        `${maybe_opener('cheek', target, 0.15)}「魔王大人碰过的地方都很受用……呜，糟了，说漏嘴了。」`,
+        `${maybe_opener('cheek', target, 0.15)}「魔王大人碰{FETISH}挺受用的……呜，糟了，说漏嘴了。」`,
         '{T}耳尖发烫，小声吐出实话后立刻别开眼。',
         '「刚才那句不算数，你当没听见。」',
       ],
       4: [
-        '「……呜，那里有点……算了，没事，你继续吧。」',
+        '「……呜，{FETISH}有点……算了，没事，你继续吧。」',
         '{T}把后半句咽了回去，手指却悄悄抓紧了床单。',
         '「反正我说停你也不会照办。」',
       ],
       3: [
-        '「……随、随便你折腾。别乱碰奇怪的地方就行。」',
-        '{T}嘴上装作不在意，被指尖扫过时身子还是忍不住一抖。',
-        '「唔……怎么偏偏那块地方也有感觉……」',
+        '「……随、随便你折腾{FETISH}。别乱来就行。」',
+        '{T}嘴上装作不在意，被指尖扫过{FETISH}时身子还是忍不住一抖。',
+        '「唔……怎么偏偏{FETISH}也有感觉……」',
       ],
       2: [
-        '「别专挑那儿揉……！太古怪了！」',
+        '「别专挑{FETISH}弄……！太古怪了！」',
         '{T}缩着身子把人往外推，眉头拧成死结。',
         '「你这双手是不是没一处正经地方可放！」',
       ],
@@ -2912,17 +2913,22 @@ const LAST_APPEND_SLOT = 469;
  * @returns {Promise<number>} 0
  */
 async function kojo_append_15(rand) {
-  const selectcom = era_flag.selectcom;
   const rod = player_rod_mode();
-  let ap = APPEND[selectcom];
-  if (rod === 'female' && APPEND_FEMALE[selectcom]) {
-    ap = APPEND_FEMALE[selectcom];
-  } else if (rod === 'dildo' && APPEND_DILDO[selectcom]) {
-    ap = APPEND_DILDO[selectcom];
-  }
-  if (!ap) {
+  const lookup_ap = (cid) => {
+    if (rod === 'female' && APPEND_FEMALE[cid]) return APPEND_FEMALE[cid];
+    if (rod === 'dildo' && APPEND_DILDO[cid]) return APPEND_DILDO[cid];
+    return APPEND[cid];
+  };
+  const plan = resolve_append_turn({
+    target: era_flag.target,
+    selectcom: era_flag.selectcom,
+    prevcom: era_flag.prevcom,
+    hasEntry: (cid) => Boolean(lookup_ap(cid)),
+  });
+  if (plan.suppress || plan.comId === null) {
     return 0;
   }
+  const ap = lookup_ap(plan.comId);
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
   const attached =
@@ -2947,7 +2953,7 @@ async function kojo_append_15(rand) {
   if (last === tier && open !== 2) {
     return 0;
   }
-  if ((era.get('tflag:9385') || 0) > 0 && rand_n(100) >= 35) {
+  if (!should_roll_pass(plan, rand_n)) {
     return 0;
   }
   const lines = pool_for(ap, tier);

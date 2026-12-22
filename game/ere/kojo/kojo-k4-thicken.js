@@ -74,6 +74,7 @@ const { is_assiplay, player_rod_mode, target_is_male } = require('#/kojo/player-
  */
 
 'use strict';
+const { resolve_append_turn, should_roll_pass } = require('#/kojo/append-policy');
 const { maybe_opener } = require('#/kojo/openers');
 const target = { lazy: true };
 
@@ -1242,35 +1243,35 @@ const PLAY = {
   // ── 自由局部调教（COM150）──
   150: {
     first: [
-      '{T}被放在那里，等着对方决定要碰哪里，反而先不习惯了。',
-      `${maybe_opener('lashes', target, 0.15)}「……就这样？什么都不做……！」`,
-      '「……你要想清楚再动手……！」',
+      '{T}被放在那里，等着对方决定要怎么碰{FETISH}，反而先不习惯了。',
+      `${maybe_opener('lashes', target, 0.15)}「……就这样盯着{FETISH}？什么都不做……！」`,
+      '「……{FETISH}……你要想清楚再动手……！」',
     ],
     tiers: {
       7: [
-        '「{ADDR}想碰哪里都行。我身上没有不能给的地方。」',
-        '{T}安静地等在那里，连呼吸都放得很轻，像是在交付一件东西。',
+        '「{ADDR}想碰{FETISH}哪里都行。我身上没有不能给的地方。」',
+        '{T}安静地等在那里，连呼吸都放得很轻，把{FETISH}像一件东西般交付出来。',
       ],
       6: [
-        '「……再往上一点……！你自己知道哪里……！」',
-        '「{ADDR}，别停在外围！再往里一点。」',
+        '「……{FETISH}再重一点……！你自己知道哪里……！」',
+        '「{ADDR}，别停在{FETISH}外围！再往里一点。」',
       ],
       5: [
-        '「……嗯……！被这样放着，反而更难受……」',
-        '{T}的皮肤绷起一层细密的颤抖，她没有去遮。',
+        '「……嗯……！光是被这样盯着{FETISH}，反而更难受……」',
+        '{T}的皮肤绷起一层细密的颤抖，她没有去遮挡{FETISH}。',
       ],
       4: [
-        '「……随便你！反正我也拦不住……」',
-        '{T}闭上眼，把身体完全交出去，只是下巴仍旧绷着。',
+        '「……随便你碰{FETISH}！反正我也拦不住……」',
+        '{T}闭上眼，把{FETISH}完全交出去，只是下巴仍旧绷着。',
       ],
       3: [
-        `${maybe_opener('breath', target, 0.15)}「……我没在抖……！这里有点冷而已……」`,
+        `${maybe_opener('breath', target, 0.15)}「……我没在抖……！{FETISH}有点冷而已……」`,
         '{T}的指尖在床单上收了一下。',
       ],
       2: [
-        '「……放着不动！你想看我求你是吗……！」',
+        '「……专盯着{FETISH}！你想看我求你是吗……！」',
         '「……不会的……！等着看吧……」',
-        '{T}冷着眼平躺下来，一副任人处置也绝不开口的样子。',
+        '{T}冷着眼平躺下来，一副任人处置{FETISH}也绝不开口的样子。',
       ],
     },
   },
@@ -3772,11 +3773,16 @@ const era0 = (k) => era.get(k) || 0;
  * @returns {Promise<number>} 0
  */
 async function kojo_append_4(rand) {
-  const selectcom = era_flag.selectcom;
-  const ap = APPEND[selectcom];
-  if (!ap) {
+  const plan = resolve_append_turn({
+    target: era_flag.target,
+    selectcom: era_flag.selectcom,
+    prevcom: era_flag.prevcom,
+    hasEntry: (cid) => Boolean(APPEND[cid]),
+  });
+  if (plan.suppress || plan.comId === null) {
     return 0;
   }
+  const ap = APPEND[plan.comId];
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
   // 关系是否建立：爱慕(85) 或 淫乱(76)。未建立关系时 K4 **不叫「魔王大人」**，只叫「你」。
@@ -3800,7 +3806,7 @@ async function kojo_append_4(rand) {
   if (last === tier && open !== 2) {
     return 0;
   }
-  if ((era.get('tflag:9385') || 0) > 0 && rand_n(100) >= 35) {
+  if (!should_roll_pass(plan, rand_n)) {
     return 0;
   }
   const lines = pool_for(ap, tier);

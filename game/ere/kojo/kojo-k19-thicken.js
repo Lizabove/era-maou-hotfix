@@ -123,6 +123,7 @@ const { adapt_female_maou_string } = require('#/utils/text-style');
  */
 
 'use strict';
+const { resolve_append_turn, should_roll_pass } = require('#/kojo/append-policy');
 const { maybe_opener } = require('#/kojo/openers');
 const target = { lazy: true };
 
@@ -1334,16 +1335,16 @@ const PLAY = {
   // —— 自由局部调教（COM150）——
   150: {
     first: [
-      '{T}被叫到跟前的时候，不知道该摆出什么姿势。',
-      `${maybe_opener('breath', target, 0.15)}「呜……要、要我怎么做呢……」`,
+      '{T}被叫到跟前听见要碰{FETISH}的时候，不知道该摆出什么姿势。',
+      `${maybe_opener('breath', target, 0.15)}「呜……要、要弄{FETISH}吗……怎么做呢……」`,
     ],
     tiers: {
-      7: ['「{ADDR}想调教哪里都行呢……我哪里都是你的……呢……{heart}」', '{T}自己把身子摊开、还问要从哪儿开始。'],
-      6: ['「呜……{ADDR}的手……碰哪里我都受不了……呢……{heart}」', '{T}一边说一边把腰往{P}手里送。'],
-      5: ['「呜……{ADDR}……我……都听你的……呢……{heart}」', '{T}红着脸、把双手放在膝盖上。'],
-      4: ['「……知道了……随你碰……呢……」', '{T}不再往后缩、把双手放在膝上。'],
-      3: ['「我……没有……只是碰过的地方、自己热的说……」', '{T}的指尖抓紧膝盖、脚趾却蜷起来。'],
-      2: ['「呜……不要随便碰我……」', '{T}呜呜地哭着，往后缩了缩、抱着自己的手臂发抖。'],
+      7: ['「{ADDR}想调教{FETISH}哪里都行呢……我哪里都是你的……呢……{heart}」', '{T}自己把{FETISH}摊开、还小声问要从哪儿开始。'],
+      6: ['「呜……{ADDR}的手……一碰{FETISH}我就受不了……呢……{heart}」', '{T}一边说一边把{FETISH}往{P}手里送。'],
+      5: ['「呜……{ADDR}……{FETISH}……都听你的……呢……{heart}」', '{T}红着脸、把双手乖乖放在膝盖上。'],
+      4: ['「……知道了……随你碰{FETISH}……呢……」', '{T}不再往后缩、把双手放在膝上。'],
+      3: ['「我……没有……只是{FETISH}自己热的说……」', '{T}的指尖抓紧膝盖、脚趾却蜷起来。'],
+      2: ['「呜……不要随便碰{FETISH}……」', '{T}呜呜地哭着，往后缩了缩、抱着自己的手臂发抖。'],
     },
   },
 };
@@ -2586,11 +2587,16 @@ async function kojo_dog_19(rand) {
  * @returns {Promise<number>} 0
  */
 async function kojo_append_19(rand) {
-  const selectcom = era_flag.selectcom;
-  const ap = APPEND[selectcom];
-  if (!ap) {
+  const plan = resolve_append_turn({
+    target: era_flag.target,
+    selectcom: era_flag.selectcom,
+    prevcom: era_flag.prevcom,
+    hasEntry: (cid) => Boolean(APPEND[cid]),
+  });
+  if (plan.suppress || plan.comId === null) {
     return 0;
   }
+  const ap = APPEND[plan.comId];
   const c = ctx(rand);
   const open = game.kojo.口上开关;
   const last = era.get(`cflag:${c.target}:${APPEND_SLOT}`) || 0;
@@ -2599,7 +2605,7 @@ async function kojo_append_19(rand) {
   if (last === c.tier && open !== 2) {
     return 0;
   }
-  if ((era.get('tflag:9385') || 0) > 0 && c.rand_n(100) >= 35) {
+  if (!should_roll_pass(plan, c.rand_n)) {
     return 0;
   }
   const lines = pool_for(ap, c.tier);
@@ -2634,7 +2640,7 @@ async function kojo_append_19(rand) {
  * @returns {Promise<number>} 0
  */
 async function kojo_append_after_19(rand) {
-  if ((era.get('tflag:9385') || 0) >= 2) return 0;
+  if (era_flag.selectcom !== 74 && era_flag.selectcom !== 55 && (era.get('tflag:9385') || 0) >= 2) return 0;
   const t = era_flag.target;
   const selectcom = era_flag.selectcom;
   const muted =

@@ -69,23 +69,23 @@ async function kyouou_daily() {
   await with_style('narrative', async () => {
     era.println();
     era.drawLine();
-    era.print('四个圣灵骑士的堡垒都陷落了。');
-    era.print(`你把四张牌摊在${name}面前，问她：狂王在哪里？`);
+    era.print('四座圣灵骑士堡垒接连陷落，四枚骑士团徽记被你一字摊在案上。');
+    era.print(`你抬眼看向${name}，只问了一句：「狂王藏在哪儿。」`);
     await era.waitAnyKey();
     if (love) {
       era.print(
-        `${name}看着那四张牌，沉默了很久，最后握住你的手：「……我带你去找他。」`,
+        `${name}垂眸扫过案上旧徽记，指尖在北门那枚上停了一瞬，随即按住你的手背。`,
       );
-      era.print('她说，狂王从来没有把真正的城址告诉过任何亲卫。');
-      era.print('但有一件事，只有她知道——城的入口，就在被她守了半辈子的北堡垒底下。');
+      era.print('「既然已经站在魔王大人这边，旧主的底牌也没什么好瞒的了。」');
+      era.print('「我带你去找他。狂王从不把王城真址告诉亲卫，可有一处暗门只有我走过，就在北堡垒底下。」');
     } else {
       era.print(
-        `${name}笑了：「狂王？他连真名都没告诉过我们。不过……」`,
+        `${name}轻笑一声，仰眼迎上你的目光：「狂王？他连真名都没肯告诉过亲卫队，防心重得很呢。」`,
       );
-      era.print('她舔了舔嘴唇：「他每个月都要从北堡垒的暗门回城一次，我陪过他。」');
-      era.print(`「带你去可以。不过，回来之后，您得好好疼我。」`);
+      era.print('「不过，他每个月总要借北堡垒底下的暗门回城一趟，那条暗道我陪着走过几回。」');
+      era.print(`「带路没问题。只是事成之后，魔王大人得把这份犒赏好好补给我哦。」`);
     }
-    era.print('于是你得到了狂王城的入口。');
+    era.print('你收起案上徽记，拿到了通往狂王城的暗门坐标。');
   });
   era_flag.crazylord_castle = 1;
 }
@@ -105,11 +105,11 @@ async function kyouou_castle(rand = default_rand) {
   await with_style('narrative', async () => {
     era.println();
     era.drawLine();
-    era.print('北堡垒地下的暗门，一直通到狂王城的正门前。');
-    era.print('城墙上没有一个守军，只有风。');
-    era.print('狂王坐在王座上，像是一直在等你。');
+    era.print('北堡垒底下的暗门一路延伸，尽头便是狂王城敞开的正门。');
+    era.print('城垛上空无一人，只有干冷的山风掠过石阶。');
+    era.print('狂王独自坐在高台王座上，像早就候着这一刻。');
     era.print(
-      '「封印过你一次的人，是我祖上。」他说，「这一次，轮到我了。」',
+      '「五百年前封印过你一次的人，是我祖上。」狂王缓缓起身，「这一次，轮到我了。」',
     );
     await era.waitAnyKey();
   });
@@ -312,12 +312,12 @@ async function kyouou_double_daily() {
     await with_style('narrative', async () => {
       era.println();
       era.drawLine();
-      era.print('狂王死后，那个蓝发红眼的替身一直待在客房里。');
-      era.print('她没有名字，也没有地方可去。');
+      era.print('狂王倒下后，葵希罗仍留在城里，斜靠在石廊窗台边把玩着细剑的剑柄。');
+      era.print('她明明比那位旧主更棘手，却半点没有逃走的打算，听见脚步声才懒洋洋偏过头来。');
       era.print(
         love
-          ? '「……您把我留下来，是想让我当我自己，还是当他的替身？」'
-          : '「反正我这条命是捡来的。您想怎么用，就怎么用吧。」',
+          ? '「那老家伙死了，替身这层壳也算砸烂了。留我在这儿，你真接得住吗，魔王？」'
+          : '「狂王那点本事早看腻了。倒是你挺有意思，留下来陪你玩个够也行。」',
       );
       await era.waitAnyKey();
     });

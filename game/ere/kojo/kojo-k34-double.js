@@ -19,6 +19,7 @@
  */
 
 'use strict';
+const { should_roll_pass } = require('#/kojo/append-policy');
 
 const era = require('#/era-electron');
 const { sell_maturo_k0 } = require('#/system/stronghold/sell-maturo');
@@ -4508,33 +4509,33 @@ const PLAY = {
   },
   150: {
     first: [
-      '你的指尖不急不缓地顺着她锁骨，肋线与腿根逐寸巡查试探，她绷直脊背安静躺着，细长红眸冷冷追随你的手影。',
-      '没有固定目标的随意拨弄最难预判，她刻意放缓呼吸，紧实腰腹在指尖每次落点前都微不可察地一紧。',
+      '你的指尖不急不缓地专挑向她{FETISH}逐寸试探，她绷直脊背安静躺着，细长红眸冷冷追随你的手影。',
+      '围绕着{FETISH}的随意拨弄最难预判，她刻意放缓呼吸，紧实腰腹在每次触碰前都微不可察地一紧。',
     ],
     tiers: {
       2: [
-        '指腹忽轻忽重地掠过耳垂与腰窝，她微蹙眉心偏开脸，薄茧手指悄悄攥紧了身下床单。「……到底碰哪儿。」',
-        '忽上忽下的试探像一场猫鼠博弈，她抿紧红唇不愿露出破绽，耳尖却已悄悄泛出浅红。',
+        '指腹忽轻忽重地掠过{FETISH}，她微蹙眉心偏开脸，薄茧手指悄悄攥紧了身下床单。「……专盯着{FETISH}。」',
+        '针对{FETISH}忽轻忽重的试探像一场猫鼠博弈，她抿紧红唇不愿露出破绽，耳尖却已悄悄泛出浅红。',
       ],
       3: [
-        '指尖刚揉完胸侧又滑进大腿内侧轻刮，她防线被来回扯乱，喉间终于漏出一声短促轻喘。',
-        '全身敏感点被逐一摸透唤醒，她咬住下唇没作声，微微发抖的膝弯却已悄悄泄了力。',
+        '指尖围着{FETISH}反复轻刮慢揉，她防线被来回扯乱，喉间终于漏出一声短促轻喘。',
+        '{FETISH}被一点点摸透唤醒，她咬住下唇没作声，微微发抖的膝弯却已悄悄泄了力。',
       ],
       4: [
-        '她不再费神猜你下一秒要落向何处，缓缓闭上红眸放软四肢，任由掌心像巡视领地般游走全身。',
-        '温热指尖每经过一处都带起细腻战栗，她胸口随绵长呼吸温柔起伏，紧绷气场彻底化开。',
+        '她不再费神抗拒你专攻{FETISH}，缓缓闭上红眸放软四肢，任由掌心像巡视领地般流连。',
+        '温热指尖每经过{FETISH}都带起细腻战栗，她胸口随绵长呼吸温柔起伏，紧绷气场彻底化开。',
       ],
       5: [
-        '指腹停在微烫小腹画圈时，她主动握住你手腕往敏感处引了半寸，声音轻得像叹息。「……别逗我了。」',
-        '几缕微卷蓝丝滑落耳畔，她安静承受着你随心所欲的摆弄与爱抚，眼尾浮起柔顺而安心的红潮。',
+        '指腹停在{FETISH}打圈时，她主动握住你手腕往那里引了半寸，声音轻得像叹息。「……别逗{FETISH}了。」',
+        '几缕微卷蓝丝滑落耳畔，她安静承受着你围绕{FETISH}随心所欲的摆弄与爱抚，眼尾浮起柔顺而安心的红潮。',
       ],
       6: [
-        '每一处刚被揉软的敏感点立刻遭到精准突袭，她腰肢扭动着根本无处躲藏，娇喘乱成一团。「到处都麻。」',
-        '浑身肌肤被调教得一碰就颤，她双腿不安地微微分开，湿热蜜液悄悄顺着股沟滑落。',
+        '刚被揉软的{FETISH}立刻遭到精准突袭，她腰肢扭动着根本无处躲藏，娇喘乱成一团。「{FETISH}好麻。」',
+        '{FETISH}被调教得一碰就颤，她双腿不安地微微分开，湿热蜜液悄悄顺着股沟滑落。',
       ],
       7: [
-        '不管指尖落在耳尖、胸口还是腿间，都能瞬间激起她一阵剧烈痉挛，红眸早已蒙满迷离水雾。「全听你的。」',
-        '整副身躯彻底沦为随手可弹奏的敏感琴弦，她瘫软在床褥间大口吐出甜腻浪喘，只盼你别停手。「好痒。」',
+        '只要指尖落在{FETISH}上，就能瞬间激起她一阵剧烈痉挛，红眸早已蒙满迷离水雾。「{FETISH}全听你的。」',
+        '连{FETISH}都彻底沦为随手可弹奏的敏感琴弦，她瘫软在床褥间大口吐出甜腻浪喘，只盼你别停手。「好痒。」',
       ],
     },
   },
@@ -7097,16 +7098,18 @@ async function kojo_append_after_34(rand = default_rand) {
     return 0;
   }
   const rand_n = typeof rand === 'function' ? rand : default_rand;
-  const t = tier_of(target);
-  const slot = `append:${target}:${t}`;
-  const last = SEEN.get(slot) || 0;
-  const pool = pool_for(APPEND_POOLS, t);
-  if (pool && pool.length > 0) {
-    const picked = pick_variant(pool, rand_n, last);
-    SEEN.set(slot, picked.index);
-    await era.printAndWait(picked.lines[0]);
+  const res = await require('#/kojo/kojo-k34-thicken').kojo_append_34(rand_n);
+  if (res && !res.suppress && !res.hasSpecific && should_roll_pass(res, rand_n)) {
+    const t = tier_of(target);
+    const slot = `append:${target}:${t}`;
+    const last = SEEN.get(slot) || 0;
+    const pool = pool_for(APPEND_POOLS, t);
+    if (pool && pool.length > 0) {
+      const picked = pick_variant(pool, rand_n, last);
+      SEEN.set(slot, picked.index);
+      await era.printAndWait(picked.lines[0]);
+    }
   }
-  await require('#/kojo/kojo-k34-thicken').kojo_append_34(rand_n);
   return 0;
 }
 

@@ -171,6 +171,7 @@
  */
 
 'use strict';
+const { resolve_append_turn, should_roll_pass } = require('#/kojo/append-policy');
 const { maybe_opener } = require('#/kojo/openers');
 const target = { lazy: true };
 
@@ -2819,38 +2820,38 @@ const PLAY = {
   // …… 自由局部调教 / 嗜好调教（COM150）……
   150: {
     first: [
-      '「{ADDR}突然换了从未试过的手法……你想碰哪儿？」',
-      '「连这种隐蔽偏僻的部位，也值得你如此费心么。」',
-      '{T}下意识抬手去遮方才被指尖掠过的那一处。',
+      '「{ADDR}突然换了从未试过的手法……你想碰{FETISH}？」',
+      '「连{FETISH}这等隐蔽之处，也值得你如此费心么。」',
+      '{T}下意识抬手去遮方才被指尖掠过的{FETISH}。',
     ],
     tiers: {
       7: [
-        '「{ADDR}，想碰哪里都请随意，我浑身上下全是您的弱点{heart}」',
-        '「这一处如今只要您指尖一落，便立刻酥麻得不行。」',
-        '{T}主动将最敏感的那处敞露出来，轻声催促着。',
+        '「{ADDR}，{FETISH}随您处置，我浑身上下全是您的弱点{heart}」',
+        '「{FETISH}如今只要您指尖一落，便立刻酥麻得不行。」',
+        '{T}主动将{FETISH}敞露出来，轻声催促着。',
       ],
       6: [
-        '「方才那处……请再多疼爱一次。」',
-        '{T}顺从地将腰身递到{ADDR}掌心之下。',
-        `${maybe_opener('gaze', target, 0.15)}「您不必多问，想要哪儿，直接取用便是。」`,
+        '「{FETISH}……请再多疼爱一次。」',
+        '{T}顺从地将{FETISH}递到{ADDR}掌心之下。',
+        `${maybe_opener('gaze', target, 0.15)}「您不必多问，想怎么弄{FETISH}，直接取用便是。」`,
       ],
       5: [
-        '「{ADDR}，您偏偏总能找准最叫我失神的地方{heart}」',
+        '「{ADDR}，您偏偏总能找准{FETISH}这最叫我失神的地方{heart}」',
         '{T}低垂着头，耳根发烫地轻声诉说感受。',
-        '「这份羞人的秘密，请您替我保密。」',
+        '「关于{FETISH}的秘密，请您替我保密。」',
       ],
       4: [
-        '「唔……那儿、怎么会这么敏……」',
+        '「唔……{FETISH}、怎么会这么敏……」',
         '{T}话到一半戛然而止，十指却将床单攥得发紧。',
-        '「我绝不会承认这里有感觉。」',
+        '「我绝不会承认{FETISH}有感觉。」',
       ],
       3: [
-        '「爱摸便摸，手下别太没轻重。」',
-        '{T}口上说得满不在乎，被指尖扫过时仍忍不住轻颤。',
-        '「连我自己都没留意过，这地方竟这么经不起碰。」',
+        '「爱摸{FETISH}便摸，手下别太没轻重。」',
+        '{T}口上说得满不在乎，被指尖扫过{FETISH}时仍忍不住轻颤。',
+        '「连我自己都没留意过，{FETISH}竟这么经不起碰。」',
       ],
       2: [
-        `${maybe_opener('breath', target, 0.15)}「{ADDR}，拿开你的手！别碰那种古怪的地方！」`,
+        `${maybe_opener('breath', target, 0.15)}「{ADDR}，拿开你的手！别碰{FETISH}！」`,
         '「这种触碰实在太失分寸了。」',
         '{T}侧过身用力往外推拒，肩背绷得笔直。',
       ],
@@ -3715,11 +3716,16 @@ const LAST_APPEND_SLOT = 467;
  * @returns {Promise<number>} 0
  */
 async function kojo_append_14(rand) {
-  const selectcom = era_flag.selectcom;
-  const ap = APPEND[selectcom];
-  if (!ap) {
+  const plan = resolve_append_turn({
+    target: era_flag.target,
+    selectcom: era_flag.selectcom,
+    prevcom: era_flag.prevcom,
+    hasEntry: (cid) => Boolean(APPEND[cid]),
+  });
+  if (plan.suppress || plan.comId === null) {
     return 0;
   }
+  const ap = APPEND[plan.comId];
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
   const attached =
@@ -3742,7 +3748,7 @@ async function kojo_append_14(rand) {
   if (last === tier && open !== 2) {
     return 0;
   }
-  if ((era.get('tflag:9385') || 0) > 0 && rand_n(100) >= 35) {
+  if (!should_roll_pass(plan, rand_n)) {
     return 0;
   }
   const lines = pool_for(ap, tier);

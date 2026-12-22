@@ -61,7 +61,7 @@ function mask_of(cid) {
 async function scene_reach_soft(name) {
   era.print(`${name}挺着肚子在房间里挪动，走几步就要扶一下桌沿。`);
   era.print('她坐下之前先用手撑住椅子，再慢慢把自己放进去。');
-  era.print('她朝您招招手，把您的手拉过去贴在肚子上，那里轻轻动了一下。');
+  era.print('她朝你招招手，把你的手拉过去贴在肚子上，那里轻轻动了一下。');
   await era.waitAnyKey();
   era.print(`「最近孩子安静多了。大概是住得挤，转不开身了。」`);
   await era.waitAnyKey();

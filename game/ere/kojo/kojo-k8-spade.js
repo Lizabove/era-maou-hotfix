@@ -3342,29 +3342,30 @@ async function kojo_message_com_8(rand) {
   }
 
   // —— 自由局部调教（COM150）——
-  // 指令名由实现印（`${fetish}调教`）；本层只写「被照着自己那处癖好对待」。
+  // 指令名由实现印（`${fetish}调教`）；动态读取 `cstr:<cid>:7`（空值回落「那里」）。
   if (era_flag.selectcom == 150) {
+    const fetish = String(era.get(`cstr:${target}:7`) || '').trim() || '那里';
     if (era0(`cflag:${target}:448`) == 0) {
       mark_first_played();
       if (era0(`talent:${target}:76`) == 1) {
-        await era.printAndWait(`「嗯……那里……再多碰一点……我……已经记住了${heart(1)}」`);
+        await era.printAndWait(`「嗯……${fetish}……再多碰一点……我……已经记住了${heart(1)}」`);
         await era.printAndWait(
-          `${target_name}不等吩咐就把腰送到${player_name}手边，指哪儿翘哪儿。`,
+          `${target_name}不等吩咐就把${fetish}送到${player_name}手边，指哪儿翘哪儿。`,
         );
       } else if (era0(`talent:${target}:85`) == 1) {
         await era.printAndWait(
-          `「……魔王大人……那样碰的话……我会……呜……${heart(1)}」`,
+          `「……魔王大人……那样碰${fetish}的话……我会……呜……${heart(1)}」`,
         );
         await era.printAndWait(
-          `${target_name}被碰到那处癖好的瞬间肩膀一缩，却没把手拍开。`,
+          `${target_name}被碰到${fetish}的瞬间肩膀一缩，却没把手拍开。`,
         );
       } else if (era0(`abl:${target}:16`) >= 3) {
-        await era.printAndWait(`「……唔……随便你碰哪儿……我不会求你的……」`);
+        await era.printAndWait(`「……唔……随便你碰${fetish}……我不会求你的……」`);
         await era.printAndWait(
-          `${target_name}平躺着不动，只有被碰到那处时脚趾蜷了一下。`,
+          `${target_name}平躺着不动，只有被碰到${fetish}时脚趾蜷了一下。`,
         );
       } else {
-        await era.printAndWait(`「……摸哪儿呢你……？谁准你随便碰的……变态……」`);
+        await era.printAndWait(`「……摸${fetish}干嘛……？谁准你随便碰的……变态……」`);
         await era.printAndWait(
           `${target_name}把腿并得死紧，被按着膝盖掰开时才明白过来要做什么。`,
         );
@@ -3376,16 +3377,16 @@ async function kojo_message_com_8(rand) {
         era0(`talent:${target}:76`) == 1 &&
         (era0(`cflag:${target}:448`) <= 5 || game.kojo.口上开关 == 2)
       ) {
-        await era.printAndWait(`「不够……再重一点……那里……我还要……！${heart(1)}」`);
+        await era.printAndWait(`「不够……再重一点……${fetish}……我还要……！${heart(1)}」`);
         await era.printAndWait(
-          `${target_name}抓着${player_name}的手腕往下压，自己先动了起来。`,
+          `${target_name}抓着${player_name}的手腕往${fetish}压，自己先动了起来。`,
         );
         era.set(`cflag:${target}:448`, 6); // CFLAG:448 = 6
       } else if (
         era0(`talent:${target}:85`) == 1 &&
         (era0(`cflag:${target}:448`) <= 4 || game.kojo.口上开关 == 2)
       ) {
-        await era.printAndWait(`「魔王大人……那里……我一直……都在等着的……${heart(1)}」`);
+        await era.printAndWait(`「魔王大人……${fetish}……我一直……都在等着的……${heart(1)}」`);
         await era.printAndWait(
           `${target_name}小声地说完，把脸转向墙壁，腰却朝着${player_name}的方向挪了半寸。`,
         );
@@ -3394,27 +3395,27 @@ async function kojo_message_com_8(rand) {
         era0(`mark:${target}:2`) == 3 &&
         (era0(`cflag:${target}:448`) <= 3 || game.kojo.口上开关 == 2)
       ) {
-        await era.printAndWait(`「……哼……随你碰……反正我拦不住……」`);
+        await era.printAndWait(`「……哼……随你碰${fetish}……反正我拦不住……」`);
         await era.printAndWait(
-          `${target_name}不再并腿，被碰到那处只是咬住下唇，没有出声。`,
+          `${target_name}不再并腿，被碰到${fetish}只是咬住下唇，没有出声。`,
         );
         era.set(`cflag:${target}:448`, 4); // CFLAG:448 = 4
       } else if (
         era0(`mark:${target}:2`) == 2 &&
         (era0(`cflag:${target}:448`) <= 2 || game.kojo.口上开关 == 2)
       ) {
-        await era.printAndWait(`「唔……！那里……那里没什么特别的……别碰……！」`);
+        await era.printAndWait(`「唔……！${fetish}……没什么特别的……别碰……！」`);
         await era.printAndWait(
-          `${target_name}嘴上这么说，被碰到的时候皮肤却先起了细小的战栗。`,
+          `${target_name}嘴上这么说，被碰到${fetish}的时候皮肤却先起了细小的战栗。`,
         );
         era.set(`cflag:${target}:448`, 3); // CFLAG:448 = 3
       } else if (
         era0(`mark:${target}:2`) <= 1 &&
         (era0(`cflag:${target}:448`) <= 1 || game.kojo.口上开关 == 2)
       ) {
-        await era.printAndWait(`${maybe_opener('cheek', target, 0.15)}「……别碰那里！你以为我会有什么反应吗……！」`);
+        await era.printAndWait(`${maybe_opener('cheek', target, 0.15)}「……别碰${fetish}！你以为我会有什么反应吗……！」`);
         await era.printAndWait(
-          `${target_name}把身体缩成一团，被碰到那处时整个人都绷了起来。`,
+          `${target_name}把身体缩成一团，被碰到${fetish}时整个人都绷了起来。`,
         );
         era.set(`cflag:${target}:448`, 2); // CFLAG:448 = 2
       }

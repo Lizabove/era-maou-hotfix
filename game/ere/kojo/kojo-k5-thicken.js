@@ -78,6 +78,7 @@ const { is_assiplay, player_rod_mode } = require('#/kojo/player-anatomy');
  */
 
 'use strict';
+const { resolve_append_turn, should_roll_pass } = require('#/kojo/append-policy');
 const { maybe_opener } = require('#/kojo/openers');
 const target = { lazy: true };
 
@@ -1464,33 +1465,33 @@ const PLAY = {
   // …… 自由局部调教 / 嗜好调教（COM150）……
   150: {
     first: [
-      '{ADDR}换了种从没试过的方式来碰她、{T}整个人都僵了。',
-      '「这、这种地方……？！为什么……！」',
-      '{T}吓得缩起蜜色肩膀，下意识想伸手把被触碰的地方遮挡起来。',
+      '{ADDR}换了种从没试过的方式专碰她的{FETISH}、{T}整个人都僵了。',
+      '「这、{FETISH}……？！为什么……！」',
+      '{T}吓得缩起蜜色肩膀，下意识想伸手把{FETISH}遮挡起来。',
     ],
     tiers: {
       7: [
-        '「{ADDR}想欺负哪儿都行噢，我现在浑身上下都是怕痒的弱点啦{heart}」',
-        '{T}自己把最敏感的地方亮出来、还催他快点。',
+        '「{ADDR}想怎么欺负{FETISH}都行噢，我现在浑身上下都是怕痒的弱点啦{heart}」',
+        '{T}自己把{FETISH}亮出来、还催他快点。',
       ],
       6: [
-        `${maybe_opener('profile', target, 0.15)}「那里、那里再来一次{heart}」`,
-        '{T}主动把腰往{ADDR}手上送。',
+        `${maybe_opener('profile', target, 0.15)}「{FETISH}、{FETISH}再来一次{heart}」`,
+        '{T}主动把{FETISH}往{ADDR}手上送。',
       ],
       5: [
-        '「只要是{ADDR}碰到的地方……不管哪儿都痒得我直发软{heart}」',
+        '「只要是{ADDR}碰{FETISH}……我就不争气地直发软{heart}」',
         '{T}红着脸、小声地把感觉说出来了。',
       ],
       4: [
-        '「……呜、那里、有点……」',
+        '「……呜、{FETISH}、有点……」',
         '{T}没有把话说完、手却抓紧了床单。',
       ],
       3: [
-        '「……随、随便你啦……」',
-        '{T}嘴上不在意、被碰到的时候还是会抖一下。',
+        '「……随、随便你碰{FETISH}啦……」',
+        '{T}嘴上不在意、{FETISH}被碰到的时候还是会抖一下。',
       ],
       2: [
-        '「不要碰那种地方……！太、太奇怪了啦……！」',
+        '「不要碰{FETISH}……！太、太奇怪了啦……！」',
         '{T}缩成一团、把人往外推。',
       ],
     },
@@ -5134,11 +5135,17 @@ async function kojo_thicken_5(rand) {
  */
 async function kojo_append_after_5(rand) {
   const selectcom = era_flag.selectcom;
-  const ap = APPEND[selectcom];
-  if (!ap) {
+  const target = era_flag.target;
+  const plan = resolve_append_turn({
+    target,
+    selectcom,
+    prevcom: era_flag.prevcom,
+    hasEntry: (cid) => Boolean(APPEND[cid]),
+  });
+  if (plan.suppress || plan.comId === null) {
     return 0;
   }
-  const target = era_flag.target;
+  const ap = APPEND[plan.comId];
   const muted =
     (era_flag.assi > 0 && era_flag.assiplay) || // 助手代打
     (era.get(`tequip:${target}:45`) && selectcom !== 45) || // 口塞
@@ -5169,7 +5176,7 @@ async function kojo_append_after_5(rand) {
   if (last === tier && open !== 2) {
     return 0;
   }
-  if ((era.get('tflag:9385') || 0) > 0 && rand_n(100) >= 35) {
+  if (!should_roll_pass(plan, rand_n)) {
     return 0;
   }
   const lines = pool_for(ap, tier);

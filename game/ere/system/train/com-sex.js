@@ -54,7 +54,7 @@ const { chara_callname } = require('#/utils/callname-utils');
 //   （`current_group` = 当前正插在哪个**组**、`group_of(id)` = 某指令属于哪个组）。
 //   ⚠ `position-state` **不导出** `G_NORMAL` 这类组常量 ✗ ⇒ 用 `group_of(20)` 反查
 //     （20 = 正常位，表里 `20 → G_NORMAL` ✓），避免把内部常量猜错。
-const { current_group, group_of, clear_group } = require('#/system/train/position-state');
+const { current_group, group_of, clear_group, record_pull_out } = require('#/system/train/position-state');
 // 服装 Phase 1：统一判定 + 就地脱衣（口径见 cloth-query.js 文件头）
 const { can_reach, expose } = require('#/system/cloth/cloth-query');
 const { monster_name, e_get } = require('#/dungeon/monster-data');
@@ -1311,6 +1311,7 @@ async function com74() {
   }
   era.print('拔出来');
   await train_message_b();
+  record_pull_out(cid);
   clear_group(cid);
   return 1;
 }

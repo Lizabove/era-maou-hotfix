@@ -7,7 +7,7 @@
  * 防重：`portcflag:34:k34_*`（yml/PortCFlag.yml 6-11），不用 cflag 202-204
  * 那组（K7 的助手状态在用）。
  *
- * 台词口径：逆来顺受、没主见、话少；不比较狂王、不评价魔王、不提要求。
+ * 台词口径：满级抖S疯批狂王替身，无所谓生死、看戏乐子人，零卑微敬语。
  */
 
 'use strict';
@@ -36,12 +36,12 @@ async function k34_daily() {
     await with_style('narrative', async () => {
       era.println();
       era.drawLine();
-      era.print('狂王的王座还留在那里，没有人坐。');
-      era.print('葵希罗站在阶下，看了很久。');
-      era.print('「他以前就坐在这里……现在空了。」');
+      era.print('狂王城的正殿已经清空，只剩高台那张石椅还摆在原处。');
+      era.print('葵希罗踩着台阶走上去，用靴尖踢了踢扶手，嗤笑出声。');
+      era.print('「那老东西以前天天摆着谱坐在这儿，结果还不是说没就没了。」');
       await era.waitAnyKey();
-      era.print('「我不知道该做什么。您说，我就做。」');
-      era.print('她转过身来，细长红眼很安静。');
+      era.print('「怎么，魔王，你也打算让我站阶下听候发落？那可太无聊了。」');
+      era.print('她转过身，细长红眼亮得带刺，丝毫没有阶下囚的自觉。');
       await era.waitAnyKey();
     });
     return;
@@ -53,16 +53,16 @@ async function k34_daily() {
     await with_style('narrative', async () => {
       era.println();
       era.drawLine();
-      era.print('据点门口放着一个旧水晶球，没有署名。');
-      era.print('葵希罗拿起来，看了一眼就停住了。');
-      era.print('影像里是她——蓝发、红眼，坐在狂王旁边。');
+      era.print('据点门前不知被谁搁了一枚旧水晶球，没留半个字。');
+      era.print('葵希罗随手抛起来接住，瞥见里头晃动的画面，眉梢挑高了半分。');
+      era.print('晶球里映着她从前的影子，蓝发披散，正端坐在狂王身侧充门面。');
       await era.waitAnyKey();
-      era.print('「这个……是我。」');
-      era.print('「不对。是他做出来的另一个我。」');
+      era.print('「啧，狂王那帮残党还挺怀旧。」');
+      era.print('「拿我当挡刀的耗材用完就算了，人都死了还要把旧影像寄过来恶心人。」');
       await era.waitAnyKey();
-      era.print('「他死了，这东西还在被人传来传去。」');
-      era.print('她把水晶球放回你手里。');
-      era.print('「您要留着吗。留着也好。」');
+      era.print('「你打算留着当战利品，还是现在让我捏碎？」');
+      era.print('她把水晶球往你手里一抛，笑得满不在乎。');
+      era.print('「留着也行，回头摆在床头当乐子。」');
       await era.waitAnyKey();
     });
     return;
@@ -74,9 +74,9 @@ async function k34_daily() {
     await with_style('narrative', async () => {
       era.println();
       era.drawLine();
-      era.print('葵希罗把手放在小腹上，过了一会儿才开口。');
+      era.print('葵希罗单手按在小腹上，沉默片刻，忽然低低笑了一声。');
       era.print('「……有了。」');
-      era.print('「我不知道该怎么办。您说留下，我就留下。」');
+      era.print('「别摆出那种表情啊，魔王。既然怀上了你的种，我倒要看看能生出个什么怪物来。」');
       await era.waitAnyKey();
     });
   }
@@ -97,12 +97,12 @@ async function k34_daily() {
       await with_style('narrative', async () => {
         era.println();
         era.drawLine();
-        era.print('孩子生下来了。');
-        era.print('葵希罗抱着襁褓，低头看了很久。');
-        era.print('「……长得不像他。」');
+        era.print('孩子平安落了地。');
+        era.print('葵希罗单臂托着襁褓，低头端详了一会儿，眼底闪过一丝少见的兴味。');
+        era.print('「……哼，长得半点不像狂王那老东西。」');
         await era.waitAnyKey();
-        era.print('「也不像我。」');
-        era.print('「这样也好。您要看看吗。」');
+        era.print('「倒是有几分你我混在一起的狠劲。」');
+        era.print('「还傻站着干嘛，魔王？过来抱抱看。」');
         await era.waitAnyKey();
       });
     }

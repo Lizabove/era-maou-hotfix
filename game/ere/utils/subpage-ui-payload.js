@@ -781,11 +781,16 @@ function build_chara_detail_ui_payload(cid, opts = {}) {
     const hAge = era.get(`cflag:${cid}:451`) || 0;
     const rAge = era.get(`cflag:${cid}:452`) || 0;
     if (hAge > 0 || rAge > 0) {
+      const isHuman = (era.get(`talent:${cid}:314`) || 0) === 0;
       const useRace = ((f5 >> 13) & 1) !== 0;
       const showHumanConv = ((f5 >> 14) & 1) !== 0;
-      ageText = useRace ? `${rAge}岁` : `${hAge}岁`;
-      if (useRace && showHumanConv && hAge !== rAge) {
-        ageText += `（人类换算${hAge}岁）`;
+      if (isHuman && hAge > 0) {
+        ageText = `${hAge}岁`;
+      } else {
+        ageText = useRace ? `${rAge}岁` : `${hAge}岁`;
+        if (useRace && showHumanConv && hAge !== rAge) {
+          ageText += `（人类换算${hAge}岁）`;
+        }
       }
     }
   }

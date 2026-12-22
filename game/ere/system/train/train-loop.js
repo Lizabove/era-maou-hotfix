@@ -125,7 +125,7 @@ const { genre_filter_blocks } = require('#/system/train/filter-genre');
 //   `FORBIDCOM` 门的本作等价物；映射与判定在 com-assistant.js）
 const { site_conflict } = require('#/system/train/com-assistant');
 // 【操作者 2026-10-16 修订决策②】体位互斥（AM `COMABLE_DEF.ERB:78-89` 的四组）
-const { position_blocks, set_group: set_position_group } = require('#/system/train/position-state');
+const { position_blocks, set_group: set_position_group, clear_pulled_out } = require('#/system/train/position-state');
 const { game } = require('#/facade/game');
 // 【0.8.6 修复】失神回数（899）按角色落 cflag 分槽；调教开场需复位（见 run_train）
 const passout_state = require('#/system/train/passout-state');
@@ -373,6 +373,7 @@ async function execute_command_round(result) {
   _ck_mod.on_before_command(result);
   const _ue_mod = require('#/system/train/equip-unequip-state');
   _ue_mod.clear_equip_unequip();
+  clear_pulled_out();
   const _ue_cid = era_flag.target;
   const _ue_prev = _ue_mod.is_equip_tool(result) ? (era.get(`tequip:${_ue_cid}:${result}`) || 0) : 0;
   const _prev_play_room =
@@ -530,6 +531,7 @@ async function execute_command_round(result) {
   }
   require('#/system/train/urethra-state').clear_urethra_unequip();
   require('#/system/train/equip-unequip-state').clear_equip_unequip();
+  clear_pulled_out();
   era.nextTurnInTrain();
   const comend_pending = await emit('EVENTCOMEND');
   if (comend_pending !== undefined) {

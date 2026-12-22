@@ -501,7 +501,7 @@ const QUESTS = [
   },
   {
     id: 39, title: '读尽十五卷魔典', star: 2,
-    desc: '那本厚典凝聚了前代魔王的心血，极少有人肯从头读到尾。真能通读十五卷，藏书阁愿奉上秘藏谢礼。',
+    desc: '那本厚典凝聚了五百年前魔王城的旧日心血，极少有人肯从头读到尾。真能通读十五卷，藏书阁愿奉上秘藏谢礼。',
     goal: '读完《魔王调教典》全部 15 章',
     reward: { type: 'money', amount: 3500, mats: { crystal: 3, sap: 2, aether: 1 } },
     cond: { kind: 'state', key: 'tutorial_all' },

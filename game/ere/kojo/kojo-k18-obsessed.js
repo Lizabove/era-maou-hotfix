@@ -19,6 +19,7 @@
  */
 
 'use strict';
+const { should_roll_pass } = require('#/kojo/append-policy');
 
 const era = require('#/era-electron');
 const { sell_maturo_k0 } = require('#/system/stronghold/sell-maturo');
@@ -4575,33 +4576,33 @@ const PLAY = {
   },
   150: {
     first: [
-      '她垂眼攥住你的手腕，指甲顺着腕骨抵进皮肤里，硬把你的指腹按到自己发颤的腰侧。「你早就摸透我怕哪儿了，偏要我亲手指出来。」',
-      '她没有偏开脸，死死盯着你落在自己身上的指尖，喉结轻滚了一下。「别笑。是你逼我挑的……按重一点，免得我记不住。」',
+      '她垂眼攥住你的手腕，指甲顺着腕骨抵进皮肤里，硬把你的指腹按到{FETISH}上。「你早就摸透我怕{FETISH}了，偏要我亲手指出来。」',
+      '她没有偏开脸，死死盯着你落在{FETISH}上的指尖，喉结轻滚了一下。「别笑。是你逼我挑的……按重一点，免得我记不住。」',
     ],
     tiers: {
       2: [
-        '她指节抠着床单边缘，冷着脸把你的掌心往那处敏感肌肤又推了半寸。「就这里。既然问我想要哪儿，就别敷衍着打发过去。」',
-        '她抿紧嘴唇，眼睫低垂着遮住神色，手却牢牢按住你手背不让退开。「把弱点交到你手里够难看了……动作快点。」',
+        '她指节抠着床单边缘，冷着脸把你的掌心往{FETISH}又推了半寸。「就{FETISH}。既然问我想要哪儿，就别敷衍着打发过去。」',
+        '她抿紧嘴唇，眼睫低垂着遮住神色，手却牢牢按住你手背不让退开。「把{FETISH}交到你手里够难看了……动作快点。」',
       ],
       3: [
-        '她呼吸发紧，握着你的手指往左挪了半寸，指尖凉得像冰，掌心却全是汗。「对，就在这儿。别停，也别去碰别的地方。」',
-        '她埋着额头抵在你肩窝，嗅着你颈窝里的味道，声音闷在喉咙里。「非逼我亲口讨，耳朵都烧透了……可你不碰那儿，我浑身发空。」',
+        '她呼吸发紧，握着你的手指按在{FETISH}上，指尖凉得像冰，掌心却全是汗。「对，就在{FETISH}。别停，也别去碰别的地方。」',
+        '她埋着额头抵在你肩窝，嗅着你颈窝里的味道，声音闷在喉咙里。「非逼我亲口讨，耳朵都烧透了……可你不碰{FETISH}，我浑身发空。」',
       ],
       4: [
-        '她安静地拉过你的手，将五指贴紧自己最酸软的那一寸，目光寸步不离你的脸。「魔王大人，最难熬的地方已经交给您了。请别挪开。」',
-        '她垂眸数着你指腹按下的次数，指尖顺着你腕骨轻轻勾住。「别人碰只会觉得恶心，只有您按在这里，我才觉得踏实。」',
+        '她安静地拉过你的手，将五指贴紧{FETISH}，目光寸步不离你的脸。「魔王大人，{FETISH}已经交给您了。请别挪开。」',
+        '她垂眸数着你按在{FETISH}上的次数，指尖顺着你腕骨轻轻勾住。「别人碰只会觉得恶心，只有您按在这里，我才觉得踏实。」',
       ],
       5: [
-        '她拉着你的掌心按进自己发烫的软肉里，眼尾泛着暗红，呼吸又沉又黏。「魔王大人，这里从刚才起就在跳……您只管盯着这一处弄吧♥」',
-        '她偏头咬住你虎口，含混地吐出热气，手却死死扣着你的手腕不放。「听我指哪儿就欺负哪儿，这种只盯着我一个人的感觉，真好♥」',
+        '她拉着你的掌心按进{FETISH}里，眼尾泛着暗红，呼吸又沉又黏。「魔王大人，{FETISH}从刚才起就在跳……您只管盯着这一处弄吧♥」',
+        '她偏头咬住你虎口，含混地吐出热气，手却死死扣着你的手腕不放。「专盯着{FETISH}不放，这种只盯着我一个人的感觉，真好♥」',
       ],
       6: [
-        '她弓起背脊，十指抓皱了身下的被单，眼底湿漉漉的却一眨不眨看着你。「就是那里！别换地方，往死里揉吧……下面已经湿透了♥」',
-        '她腿根抖得合不拢，仍固执地把你的手指往更深处按，嗓音沙哑发颤。「全身的痒全聚在您指头底下了，魔王大人，再重一点♥」',
+        '她弓起背脊，十指抓皱了身下的被单，眼底湿漉漉的却一眨不眨看着你。「就是{FETISH}！别换地方，往死里弄吧……下面已经湿透了♥」',
+        '她腿根抖得合不拢，仍固执地把你的手指往{FETISH}按，嗓音沙哑发颤。「全身的痒全聚在{FETISH}底下了，魔王大人，再重一点♥」',
       ],
       7: [
-        '她将你整只手掌按死在自己最怕碰的死穴上，额角沁着细汗，笑意阴沉又满足。「每一处怕疼怕痒的地方都记给您了，魔王大人，往坏里揉吧♥」',
-        '她死死锁住你的视线，连痉挛时都不肯闭眼，生怕漏掉你半点神情。「专挑最要命的角落折腾我吧，这具身子本来就是给您捏碎用的♥」',
+        '她将你整只手掌按死在{FETISH}上，额角沁着细汗，笑意阴沉又满足。「怕疼怕痒的{FETISH}都记给您了，魔王大人，往坏里弄吧♥」',
+        '她死死锁住你的视线，连痉挛时都不肯闭眼，生怕漏掉你半点神情。「专挑着{FETISH}折腾我吧，这具身子本来就是给您捏碎用的♥」',
       ],
     },
   },
@@ -6524,16 +6525,18 @@ async function kojo_append_after_18(rand = default_rand) {
     return 0;
   }
   const rand_n = typeof rand === 'function' ? rand : default_rand;
-  const t = tier_of(target);
-  const slot = `append:${target}:${t}`;
-  const last = SEEN.get(slot) || 0;
-  const pool = pool_for(APPEND_POOLS, t);
-  if (pool && pool.length > 0) {
-    const picked = pick_variant(pool, rand_n, last);
-    SEEN.set(slot, picked.index);
-    await era.printAndWait(picked.lines[0]);
+  const res = await require('#/kojo/kojo-k18-thicken').kojo_append_18(rand_n);
+  if (res && !res.suppress && !res.hasSpecific && should_roll_pass(res, rand_n)) {
+    const t = tier_of(target);
+    const slot = `append:${target}:${t}`;
+    const last = SEEN.get(slot) || 0;
+    const pool = pool_for(APPEND_POOLS, t);
+    if (pool && pool.length > 0) {
+      const picked = pick_variant(pool, rand_n, last);
+      SEEN.set(slot, picked.index);
+      await era.printAndWait(picked.lines[0]);
+    }
   }
-  await require('#/kojo/kojo-k18-thicken').kojo_append_18(rand_n);
   return 0;
 }
 

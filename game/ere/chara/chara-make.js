@@ -350,7 +350,7 @@ async function chara_make(cid, arg1 = 0, arg2 = 0, rand, template_id = cid, chos
       if (rand_n(100) < ORANGE_EE_RATE_IN_ORANGE) {
         const ee_tpl = pick_orange_easter_egg(rand_n);
         if (ee_tpl) {
-          apply_orange_easter_egg(cid, ee_tpl);
+          apply_orange_easter_egg(cid, ee_tpl, rand_n);
         }
       }
     } catch (err) {
@@ -2675,7 +2675,7 @@ async function spawn_human_bounty_champion(rand) {
   era.set(`cflag:${cid}:9319`, 4);
   era.set(`talent:${cid}:73`, 1);
   era.set(`talent:${cid}:268`, 1);
-  apply_orange_easter_egg(cid, tpl);
+  apply_orange_easter_egg(cid, tpl, rand_n);
   resolve_talent_conflicts(cid);
 
   // 5. 设为地下城 1F 侵攻状态

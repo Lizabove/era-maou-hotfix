@@ -72,6 +72,7 @@ const { is_assiplay, player_rod_mode, target_is_male } = require('#/kojo/player-
  */
 
 'use strict';
+const { resolve_append_turn, should_roll_pass } = require('#/kojo/append-policy');
 const { maybe_opener } = require('#/kojo/openers');
 const target = { lazy: true };
 
@@ -2044,38 +2045,38 @@ const PLAY = {
   // …… 自由局部调教 / 嗜好调教（COM150）……
   150: {
     first: [
-      '{ADDR}换了一种从没试过的方式碰她，{T}整个人先僵住了。',
-      '「这一处的用法，不在我列的清单里。」',
-      '「你怎么会知道这里？」',
+      '{ADDR}换了一种从没试过的方式专碰她的{FETISH}，{T}整个人先僵住了。',
+      '「{FETISH}的用法，不在我列的清单里。」',
+      '「你怎么会知道{FETISH}？」',
     ],
     tiers: {
       7: [
-        `${maybe_opener('lashes', target, 0.15)}「{ADDR}想从哪一处开始，{SELF}都能指给你……唔，指偏了呢♪」`,
-        '「下一处{SELF}自己会指……啊，{SELF}刚才指到哪儿来着♪」',
-        '{T}自己把最有反应的地方亮出来，还催了一句，催完就把脸埋了起来。',
+        `${maybe_opener('lashes', target, 0.15)}「{ADDR}想从{FETISH}怎么开始，{SELF}都能指给你……唔，指偏了呢♪」`,
+        '「{FETISH}接下来{SELF}自己会配合……啊，刚才说到哪儿来着♪」',
+        '{T}自己把{FETISH}亮出来，还催了一句，催完就把脸埋了起来。',
       ],
       6: [
-        '「那里、再来一次。{heart}」',
-        '「这个位置，你居然比{SELF}先找到了呢♪」',
-        '{T}主动把腰往{ADDR}手上送去。',
+        '「{FETISH}、再来一次。{heart}」',
+        '「{FETISH}这种反应，你居然比{SELF}先找到了呢♪」',
+        '{T}主动把{FETISH}往{ADDR}手上送去。',
       ],
       5: [
-        '「同一块皮肤，碰的方式不同，结果居然完全不一样呢。」',
-        '「为什么你今天碰的地方，每一下都正好踩在点上哦。」',
+        '「同样是{FETISH}，碰的方式不同，结果居然完全不一样呢。」',
+        '「为什么你今天碰{FETISH}，每一下都正好踩在点上哦。」',
         '{T}红着脸，小声把感受报了出来。',
       ],
       4: [
-        '「要做就固定一处，别到处乱换。」',
-        '「单看体感反馈……唔，这一回确实不坏。」',
+        '「要做就专心弄{FETISH}，别到处乱换。」',
+        '「单看{FETISH}的体感反馈……唔，这一回确实不坏。」',
         '{T}没把话说完，手指却抓紧了床单。',
       ],
       3: [
-        `${maybe_opener('gaze', target, 0.15)}「别、别乱碰……」`,
-        '「你专挑敏感点下手，身体先起反应根本赖不到我头上哦！」',
-        '{T}嘴上说着不在意，被碰到的时候还是会抖一下。',
+        `${maybe_opener('gaze', target, 0.15)}「别、别乱碰{FETISH}……」`,
+        '「你专挑{FETISH}下手，身体先起反应根本赖不到我头上哦！」',
+        '{T}嘴上说着不在意，被碰到{FETISH}的时候还是会抖一下。',
       ],
       2: [
-        '「不要碰那种地方。」',
+        '「不要碰{FETISH}。」',
         '「这种事不该由你来定。」',
         '{T}缩成一团，使劲把人往外推。',
       ],
@@ -3245,11 +3246,16 @@ const LAST_APPEND_SLOT = 463;
  * @returns {Promise<number>} 0
  */
 async function kojo_append_12(rand) {
-  const selectcom = era_flag.selectcom;
-  const ap = APPEND[selectcom];
-  if (!ap) {
+  const plan = resolve_append_turn({
+    target: era_flag.target,
+    selectcom: era_flag.selectcom,
+    prevcom: era_flag.prevcom,
+    hasEntry: (cid) => Boolean(APPEND[cid]),
+  });
+  if (plan.suppress || plan.comId === null) {
     return 0;
   }
+  const ap = APPEND[plan.comId];
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
   // 称呼与 `PLAY` 同一判据：默认「你」，`talent:136` 起才叫「主人」。
@@ -3272,7 +3278,7 @@ async function kojo_append_12(rand) {
   if (last === tier && open !== 2) {
     return 0;
   }
-  if ((era.get('tflag:9385') || 0) > 0 && rand_n(100) >= 35) {
+  if (!should_roll_pass(plan, rand_n)) {
     return 0;
   }
   const lines = pool_for(ap, tier);

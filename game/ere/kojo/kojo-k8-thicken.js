@@ -8,6 +8,7 @@ const { is_assiplay, player_rod_mode } = require('#/kojo/player-anatomy');
  * 2) APPEND（69 条）：为 K8 正文已有专属分支的指令在段后追加分档反应（kojo_append_after_8）。
  */
 'use strict';
+const { resolve_append_turn, should_roll_pass } = require('#/kojo/append-policy');
 
 const era = require('#/era-electron');
 const era_flag = require('#/era-utils/era-flag');
@@ -2486,28 +2487,28 @@ const APPEND = {
   },
   150: {
     "2": [
-      "「无聊的心理试探！拿这种莫须有的癖好往我头上安，你以为这样就能乱我心神吗！」",
+      "「无聊的心理试探！拿{FETISH}这种莫须有的名头往我头上安，你以为这样就能乱我心神吗！」",
       "（{T}目光如冰，毫不退让地回瞪着{P}，竭力守住最后一道理智防线。）"
     ],
     "3": [
-      "「胡说八道！谁承认过自己有这种怪癖了！身子发烫纯粹是凑巧，少在那自以为是地乱猜！」",
+      "「胡说八道！谁承认过自己对{FETISH}有反应了！身子发烫纯粹是凑巧，少在那自以为是地乱猜！」",
       "（虽然冷声矢口否认，{T}骤然加快的心跳与泛红的眼尾却早已将真实反应泄了个干干净净。）"
     ],
     "4": [
-      "「专挑我的敏感癖好来反复试探么……你的观察力果然毒辣。行，这次算你占了上风。」",
+      "「专挑我的{FETISH}来反复试探么……你的观察力果然毒辣。行，这次算你占了上风。」",
       "（{T}微蹙眉头压住心头那股异样悸动，指尖轻轻蜷起，终究没有出言打断。）"
     ],
     "5": [
-      "「连我自己都极力隐藏的私密癖好也被{ADDR}看了个通透……既然逃不过你的眼睛，便任你随心施为吧。」",
+      "「连我自己都极力隐藏的{FETISH}也被{ADDR}看了个通透……既然逃不过你的眼睛，便任你随心施为吧。」",
       "（{T}轻轻呼出一口热气，冷峻神色彻底柔和下来，坦然迎接着直击心底的专属调教。）"
     ],
     "6": [
-      "「偏偏对着我最招架不住的弱点下手，浑身力气一下子就被抽干了……{ADDR}，你可真狡猾♡」",
-      "（{T}双颊熏染醉人绯红，呼吸彻底乱了章法，在精准触及癖好的刺激里不住软腰轻颤。）"
+      "「偏偏对着我的{FETISH}下手，浑身力气一下子就被抽干了……{ADDR}，你可真狡猾♡」",
+      "（{T}双颊熏染醉人绯红，呼吸彻底乱了章法，在精准触及{FETISH}的刺激里不住软腰轻颤。）"
     ],
     "7": [
-      "「专挑我最脆弱难耐的专属癖好反复折磨，{ADDR}简直把我的心思摸得一清二楚……别客气，继续攻陷我吧♡」",
-      "（{T}在直击命门的专属调教下彻底卸防，呼吸滚烫，眼底盛满近乎沉溺的痴迷。）"
+      "「专挑我最脆弱难耐的{FETISH}反复折磨，{ADDR}简直把我的心思摸得一清二楚……别客气，继续攻陷我吧♡」",
+      "（{T}在针对{FETISH}的专属调教下彻底卸防，呼吸滚烫，眼底盛满近乎沉溺的痴迷。）"
     ]
   },
   169: {
@@ -3107,15 +3108,21 @@ async function kojo_thicken_8(rand) {
 }
 
 async function kojo_append_8(rand) {
-  const selectcom = era_flag.selectcom;
   const rod_mode = player_rod_mode();
-  const ap =
-    (rod_mode === 'female' && APPEND_FEMALE_PLAYER[selectcom]) ||
-    (rod_mode === 'dildo' && APPEND_DILDO_PLAYER[selectcom]) ||
-    APPEND[selectcom];
-  if (!ap) {
+  const lookup_ap = (cid) =>
+    (rod_mode === 'female' && APPEND_FEMALE_PLAYER[cid]) ||
+    (rod_mode === 'dildo' && APPEND_DILDO_PLAYER[cid]) ||
+    APPEND[cid];
+  const plan = resolve_append_turn({
+    target: era_flag.target,
+    selectcom: era_flag.selectcom,
+    prevcom: era_flag.prevcom,
+    hasEntry: (cid) => Boolean(lookup_ap(cid)),
+  });
+  if (plan.suppress || plan.comId === null) {
     return 0;
   }
+  const ap = lookup_ap(plan.comId);
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
   const attached =
@@ -3137,7 +3144,7 @@ async function kojo_append_8(rand) {
   if (last === tier && open !== 2) {
     return 0;
   }
-  if ((era.get('tflag:9385') || 0) > 0 && rand_n(100) >= 35) {
+  if (!should_roll_pass(plan, rand_n)) {
     return 0;
   }
   const lines = pool_for(ap, tier);

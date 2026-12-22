@@ -3381,32 +3381,33 @@ async function kojo_message_com_7(rand) {
   }
 
   // —— 自由局部调教（COM150）——
-  // 指令名由实现印（`${fetish}调教`）；本层只写「被照着自己那处癖好对待」。
+  // 指令名由实现印（`${fetish}调教`）；动态读取 `cstr:<cid>:7`（空值回落「那里」）。
   if (era_flag.selectcom == 150) {
+    const fetish = String(era.get(`cstr:${target}:7`) || '').trim() || '那里';
     if (era0(`cflag:${target}:446`) == 0) {
       mark_first_played();
       if (era0(`talent:${target}:76`) == 1) {
         await era.printAndWait(
-          `「啊……对……就是那里……再用力些……♪ 我早就等着你来碰了${heart(1)}」`,
+          `「啊……对……就是${fetish}……再用力些……♪ 我早就等着你来碰了${heart(1)}」`,
         );
         await era.printAndWait(
-          `${target_name}不等吩咐就把腰送到${player_name}手边，指哪儿翘哪儿……`,
+          `${target_name}不等吩咐就把${fetish}送到${player_name}手边，指哪儿翘哪儿……`,
         );
       } else if (era0(`talent:${target}:85`) == 1) {
         await era.printAndWait(
-          `「魔王大人……那样碰的话……我……会忍不住的……${heart(1)}」`,
+          `「魔王大人……那样碰${fetish}的话……我……会忍不住的……${heart(1)}」`,
         );
         await era.printAndWait(
-          `${target_name}被碰到那处癖好的瞬间肩膀一缩，却没把手拍开……`,
+          `${target_name}被碰到${fetish}的瞬间肩膀一缩，却没把手拍开……`,
         );
       } else if (era0(`abl:${target}:16`) >= 3) {
-        await era.printAndWait(`「……唔……随便你碰……反正我也不会开口求你的……」`);
+        await era.printAndWait(`「……唔……随便你碰${fetish}……反正我也不会开口求你的……」`);
         await era.printAndWait(
-          `${target_name}平躺着不动，只有被碰到那处时脚趾蜷了一下……`,
+          `${target_name}平躺着不动，只有被碰到${fetish}时脚趾蜷了一下……`,
         );
       } else {
         await era.printAndWait(
-          `「呵呵……又是这种小把戏……你以为碰哪里我都会一样吗……」`,
+          `「呵呵……又是这种小把戏……你以为碰${fetish}我就会有反应吗……」`,
         );
         await era.printAndWait(
           `${target_name}把腿并得死紧，被按着膝盖掰开时才明白过来要做什么……`,
@@ -3421,10 +3422,10 @@ async function kojo_message_com_7(rand) {
         (era0(`cflag:${target}:446`) <= 5 || era0('flag:7') == 2)
       ) {
         await era.printAndWait(
-          `「不够……还不够……那里……再往深处一点……♪${heart(1)}」`,
+          `「不够……还不够……${fetish}……再往深处一点……♪${heart(1)}」`,
         );
         await era.printAndWait(
-          `${target_name}抓着${player_name}的手腕往下压，自己先动了起来……`,
+          `${target_name}抓着${player_name}的手腕往${fetish}压，自己先动了起来……`,
         );
         // CFLAG:446  = 6（变量语义：CFLAG 族，446）
         era.set(`cflag:${target}:446`, 6);
@@ -3433,7 +3434,7 @@ async function kojo_message_com_7(rand) {
         (era0(`cflag:${target}:446`) <= 4 || era0('flag:7') == 2)
       ) {
         await era.printAndWait(
-          `「魔王大人……那里……我一直……都在等着……${heart(1)}」`,
+          `「魔王大人……${fetish}……我一直……都在等着……${heart(1)}」`,
         );
         await era.printAndWait(
           `${target_name}小声地说完，把脸转向墙壁，腰却朝着${player_name}的方向挪了半寸……`,
@@ -3444,9 +3445,9 @@ async function kojo_message_com_7(rand) {
         era0(`mark:${target}:2`) == 3 &&
         (era0(`cflag:${target}:446`) <= 3 || era0('flag:7') == 2)
       ) {
-        await era.printAndWait(`${maybe_opener('profile', target, 0.15)}「……唔……随你碰吧……反正我拦不住你……」`);
+        await era.printAndWait(`${maybe_opener('profile', target, 0.15)}「……唔……随你碰${fetish}吧……反正我拦不住你……」`);
         await era.printAndWait(
-          `${target_name}不再并腿，被碰到那处只是咬住下唇，没有出声……`,
+          `${target_name}不再并腿，被碰到${fetish}只是咬住下唇，没有出声……`,
         );
         // CFLAG:446  = 4（变量语义：CFLAG 族，446）
         era.set(`cflag:${target}:446`, 4);
@@ -3454,9 +3455,9 @@ async function kojo_message_com_7(rand) {
         era0(`mark:${target}:2`) == 2 &&
         (era0(`cflag:${target}:446`) <= 2 || era0('flag:7') == 2)
       ) {
-        await era.printAndWait(`「我没有……只是……只是皮肤自己发烫而已……！」`);
+        await era.printAndWait(`「我没有……只是……只是${fetish}自己发烫而已……！」`);
         await era.printAndWait(
-          `${target_name}嘴上这么说，被碰到的时候皮肤却先起了细小的战栗……`,
+          `${target_name}嘴上这么说，被碰到${fetish}的时候皮肤却先起了细小的战栗……`,
         );
         // CFLAG:446  = 3（变量语义：CFLAG 族，446）
         era.set(`cflag:${target}:446`, 3);
@@ -3465,10 +3466,10 @@ async function kojo_message_com_7(rand) {
         (era0(`cflag:${target}:446`) <= 1 || era0('flag:7') == 2)
       ) {
         await era.printAndWait(
-          `「呵呵……碰那种地方……你以为我会有什么反应吗……」`,
+          `「呵呵……碰${fetish}……你以为我会有什么反应吗……」`,
         );
         await era.printAndWait(
-          `${target_name}把身体缩成一团，被碰到那处时整个人都绷了起来……`,
+          `${target_name}把身体缩成一团，被碰到${fetish}时整个人都绷了起来……`,
         );
         // CFLAG:446  = 2（变量语义：CFLAG 族，446）
         era.set(`cflag:${target}:446`, 2);

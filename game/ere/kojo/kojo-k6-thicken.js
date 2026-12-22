@@ -7,6 +7,7 @@ const { adapt_female_maou_string } = require('#/utils/text-style');
  * 2) APPEND（70 条）：为 K6 正文已有专属分支的指令在段后追加分档反应（kojo_append_after_6）。
  */
 'use strict';
+const { resolve_append_turn, should_roll_pass } = require('#/kojo/append-policy');
 
 const era = require('#/era-electron');
 const era_flag = require('#/era-utils/era-flag');
@@ -2503,11 +2504,16 @@ async function kojo_thicken_6(rand) {
 
 async function kojo_append_6(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const selectcom = era_flag.selectcom;
-  const ap = APPEND[selectcom];
-  if (!ap) {
+  const plan = resolve_append_turn({
+    target: era_flag.target,
+    selectcom: era_flag.selectcom,
+    prevcom: era_flag.prevcom,
+    hasEntry: (cid) => Boolean(APPEND[cid]),
+  });
+  if (plan.suppress || plan.comId === null) {
     return 0;
   }
+  const ap = APPEND[plan.comId];
   const target = era_flag.target;
   const attached =
     era.get(`talent:${target}:85`) === 1 || era.get(`talent:${target}:76`) === 1;
@@ -2528,7 +2534,7 @@ async function kojo_append_6(rand) {
   if (last === tier && open !== 2) {
     return 0;
   }
-  if ((era.get('tflag:9385') || 0) > 0 && rand_n(100) >= 35) {
+  if (!should_roll_pass(plan, rand_n)) {
     return 0;
   }
   const lines = pool_for(ap, tier);

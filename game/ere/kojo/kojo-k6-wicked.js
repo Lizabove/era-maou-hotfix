@@ -3186,33 +3186,34 @@ async function kojo_message_com_6(rand) {
   }
 
   // ， 自由局部调教（COM150），
-  // 指令名由实现印（`${fetish}调教`）；本层只写「被照着自己那处癖好对待」。
+  // 指令名由实现印（`${fetish}调教`）；动态读取 `cstr:<cid>:7`（空值回落「那里」）。
   if (era_flag.selectcom === 150) {
+    const fetish = String(era.get(`cstr:${target}:7`) || '').trim() || '那里';
     if ((era.get(`cflag:${target}:443`) || 0) === 0) {
       mark_first_played();
       if ((era.get(`talent:${target}:76`) || 0) === 1) {
         await era.printAndWait(
-          `${maybe_opener('breath', target, 0.15)}「对，就是那处……算你眼神毒，一下就摸准了${sc()}的命门！${heart(1)}」`,
+          `${maybe_opener('breath', target, 0.15)}「对，就是${fetish}……算你眼神毒，一下就摸准了${sc()}的命门！${heart(1)}」`,
         );
         await era.printAndWait(
-          `${target_name}不等开口便主动把身子凑到${player_name}手边，要碰哪儿便送哪儿，配合得干脆利落。`,
+          `${target_name}不等开口便主动把${fetish}凑到${player_name}手边，要碰哪儿便送哪儿，配合得干脆利落。`,
         );
       } else if ((era.get(`talent:${target}:85`) || 0) === 1) {
         await era.printAndWait(
-          `「魔王大人……专挑那儿下手，${sc()}可招架不住啊……${heart(1)}」`,
+          `「魔王大人……专挑${fetish}下手，${sc()}可招架不住啊……${heart(1)}」`,
         );
         await era.printAndWait(
-          `刚被碰触到那处癖好，${target_name}肩膀立刻一缩，手却老老实实地没有拍开。`,
+          `刚被碰触到${fetish}，${target_name}肩膀立刻一缩，手却老老实实地没有拍开。`,
         );
       } else if ((era.get(`abl:${target}:16`) || 0) >= 3) {
-        await era.printAndWait(`「随你折腾哪儿……反正${sc()}绝不会开口求饶。」`);
+        await era.printAndWait(`「随你折腾${fetish}……反正${sc()}绝不会开口求饶。」`);
         await era.printAndWait(
-          `${target_name}平躺着绷紧身子，唯独被碰到那处时，脚趾藏不住地蜷缩了一下。`,
+          `${target_name}平躺着绷紧身子，唯独被碰到${fetish}时，脚趾藏不住地蜷缩了一下。`,
         );
       } else {
-        await era.printAndWait(`「你的手往哪儿摸呢！谁准你碰那里的，下作蛆虫！」`);
+        await era.printAndWait(`「你的手往哪儿摸呢！谁准你碰${fetish}的，下作蛆虫！」`);
         await era.printAndWait(
-          `${target_name}把双腿并得死紧，直到被强行按开膝盖，才惊觉对方打算从哪处下手。`,
+          `${target_name}把双腿并得死紧，直到被强行按开膝盖，才惊觉对方打算从${fetish}下手。`,
         );
       }
       // CFLAG:443  = 1（变量语义：CFLAG 族，443；COM150 初回）
@@ -3224,10 +3225,10 @@ async function kojo_message_com_6(rand) {
         ((era.get(`cflag:${target}:443`) || 0) <= 5 || game.kojo.口上开关 === 2)
       ) {
         await era.printAndWait(
-          `「这点劲儿哪够啊，再重一点！${sc()}那处早被你调教得离不得手了！${heart(1)}」`,
+          `「这点劲儿哪够啊，再重一点！${sc()}的${fetish}早被你调教得离不得手了！${heart(1)}」`,
         );
         await era.printAndWait(
-          `${target_name}一把抓住${player_name}的手腕往下按，自己先顺势迎合着动了起来。`,
+          `${target_name}一把抓住${player_name}的手腕往${fetish}按，自己先顺势迎合着动了起来。`,
         );
         // CFLAG:443  = 6（变量语义：CFLAG 族，443）
         era.set(`cflag:${target}:443`, 6);
@@ -3236,7 +3237,7 @@ async function kojo_message_com_6(rand) {
         ((era.get(`cflag:${target}:443`) || 0) <= 4 || game.kojo.口上开关 === 2)
       ) {
         await era.printAndWait(
-          `「魔王大人……被你这么摆弄那处，${sc()}脑子都快发懵了……${heart(1)}」`,
+          `「魔王大人……被你这么摆弄${fetish}，${sc()}脑子都快发懵了……${heart(1)}」`,
         );
         await era.printAndWait(
           `${target_name}低声嘀咕完便把脸转向墙侧，腰身却悄悄朝${player_name}挪近了半寸。`,
@@ -3247,9 +3248,9 @@ async function kojo_message_com_6(rand) {
         (era.get(`mark:${target}:2`) || 0) === 3 &&
         ((era.get(`cflag:${target}:443`) || 0) <= 3 || game.kojo.口上开关 === 2)
       ) {
-        await era.printAndWait(`「哼，想碰就碰吧……反正${sc()}也拦不住你的手。」`);
+        await era.printAndWait(`「哼，想碰${fetish}就碰吧……反正${sc()}也拦不住你的手。」`);
         await era.printAndWait(
-          `${target_name}不再死死夹紧双腿，被碰到那处时只紧咬下唇，硬是没泄出声响。`,
+          `${target_name}不再死死夹紧双腿，被碰到${fetish}时只紧咬下唇，硬是没泄出声响。`,
         );
         // CFLAG:443  = 4（变量语义：CFLAG 族，443）
         era.set(`cflag:${target}:443`, 4);
@@ -3257,7 +3258,7 @@ async function kojo_message_com_6(rand) {
         (era.get(`mark:${target}:2`) || 0) === 2 &&
         ((era.get(`cflag:${target}:443`) || 0) <= 2 || game.kojo.口上开关 === 2)
       ) {
-        await era.printAndWait(`「别碰那儿！那里跟别处没什么两样，少自作聪明！」`);
+        await era.printAndWait(`「别碰${fetish}！那里跟别处没什么两样，少自作聪明！」`);
         await era.printAndWait(
           `${target_name}嘴上撇得干干净净，指尖刚落上去，那片皮肤却先起了一阵细密的战栗。`,
         );
@@ -3268,10 +3269,10 @@ async function kojo_message_com_6(rand) {
         ((era.get(`cflag:${target}:443`) || 0) <= 1 || game.kojo.口上开关 === 2)
       ) {
         await era.printAndWait(
-          `「滚开！谁准你碰那处地方的……你这畜生！」`,
+          `「滚开！谁准你碰${fetish}的……你这畜生！」`,
         );
         await era.printAndWait(
-          `${target_name}猛地缩成一团，被触及那处癖好时，整副身子立时绷得像块铁板。`,
+          `${target_name}猛地缩成一团，被触及${fetish}时，整副身子立时绷得像块铁板。`,
         );
         // CFLAG:443  = 2（变量语义：CFLAG 族，443）
         era.set(`cflag:${target}:443`, 2);

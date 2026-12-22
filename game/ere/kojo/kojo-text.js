@@ -86,9 +86,23 @@ function self_call_first(cid) {
  */
 const { adapt_female_maou_string } = require('#/utils/text-style');
 
+function resolve_fetish_placeholder(line, cid = era_flag.target) {
+  if (!line || !line.includes('{FETISH}')) return line;
+  const id = typeof cid === 'number' && Number.isFinite(cid) && cid > 0 ? cid : era_flag.target;
+  let name = '';
+  try {
+    name = id > 0 ? String(era.get(`cstr:${id}:7`) || '').trim() : '';
+  } catch (_) {
+    name = '';
+  }
+  return line.replace(/\{FETISH\}/g, name || '那里');
+}
+
 function pick_variant(lines, rand, last) {
   if (!lines || lines.length === 0) return { lines: [], index: 0 };
-  if (lines.length === 1) return { lines: [adapt_female_maou_string(lines[0])], index: 1 };
+  if (lines.length === 1) {
+    return { lines: [resolve_fetish_placeholder(adapt_female_maou_string(lines[0]))], index: 1 };
+  }
   let i = rand(lines.length) + 1; // 1-based，与槽里的记录对齐
   if (i === last) {
     const others = lines.length - 1;
@@ -96,7 +110,7 @@ function pick_variant(lines, rand, last) {
     if (j >= i) j += 1; // 跳过被排除的那个
     i = j;
   }
-  return { lines: [adapt_female_maou_string(lines[i - 1])], index: i };
+  return { lines: [resolve_fetish_placeholder(adapt_female_maou_string(lines[i - 1]))], index: i };
 }
 
 /**
@@ -385,6 +399,7 @@ function resolve_bath_entry(com, entry) {
 }
 
 module.exports = {
+  resolve_fetish_placeholder,
   resolve_kojo_addr,
   heart,
   heart_black,

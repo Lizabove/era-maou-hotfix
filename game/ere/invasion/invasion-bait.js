@@ -24,7 +24,7 @@ const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { change_screen } = require('#/page/components/screen-change');
 const { get_look_info } = require('#/chara/look-info');
-const { char_body_generate_wapped } = require('#/chara/chara-body');
+const { char_body_generate_wapped, race_age_generate } = require('#/chara/chara-body');
 const { chara_callname } = require('#/utils/callname-utils');
 const { resolve_talent_conflicts } = require('#/chara/chara-make-inherit');
 const {
@@ -244,6 +244,11 @@ function apply_bait_to_chara(cid, rand = default_rand, force = false) {
   if (race_cfg !== 0) {
     const target_race = race_cfg === 100 ? 0 : race_cfg;
     era.set(`talent:${cid}:314`, target_race);
+    era.set(`talent:${cid}:321`, target_race);
+    const hAge = era.get(`cflag:${cid}:451`) || 0;
+    if (hAge > 0) {
+      era.set(`cflag:${cid}:452`, race_age_generate(hAge, target_race, rand));
+    }
     if (target_race === 2) era.set(`talent:${cid}:124`, 1); // 狼人动物耳
     if (target_race === 5) era.set(`talent:${cid}:264`, 1); // 龙族角
   }

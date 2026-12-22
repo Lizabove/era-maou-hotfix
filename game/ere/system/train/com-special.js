@@ -388,6 +388,12 @@ function can_drink_diuretic_self(cid) {
   return !era.get(`tequip:${player}:22`);
 }
 
+/** 仅本回合有效的临时标记：记录最近一次 com52 是否为调教者自服（不入存档）。 */
+let last_com52_drink_self = false;
+function was_com52_drink_self() {
+  return last_com52_drink_self;
+}
+
 /** com52：利尿剂（支持给对象使用或调教者自服催急尿意）。 */
 async function com52() {
   const cid = target_id();
@@ -395,6 +401,7 @@ async function com52() {
   const target_ok = can_give_diuretic_to_target(cid);
   const self_ok = can_drink_diuretic_self(cid);
 
+  last_com52_drink_self = false;
   let drink_self = false;
   if (!tq(cid, 90) && target_ok && self_ok) {
     era.print('要把利尿剂给谁喝？');
@@ -407,6 +414,7 @@ async function com52() {
   } else if (!target_ok && self_ok) {
     drink_self = true;
   }
+  last_com52_drink_self = Boolean(drink_self);
 
   if (drink_self) {
     era.print('利尿剂（自服）');
@@ -1309,4 +1317,5 @@ module.exports = {
   outdoor_sources,
   shame_sources,
   start_video,
+  was_com52_drink_self,
 };

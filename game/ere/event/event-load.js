@@ -10,6 +10,7 @@ const { ex_talentname_init } = require('#/chara/chara-ex');
 const { chara_name_init } = require('#/chara/chara-name-list');
 const { EXTRA_PRESET } = require('#/chara/preset-stats');
 const { resolve_talent_conflicts } = require('#/chara/chara-make-inherit');
+const { is_fixed_body_chara } = require('#/chara/chara-body');
 const {
   clear_non_offspring_family_relations,
   relation_rebuild,
@@ -283,6 +284,12 @@ on(
       }
       if (cid > 0) {
         resolve_talent_conflicts(cid);
+        if ((era.get(`talent:${cid}:314`) || 0) === 0 && !is_fixed_body_chara(cid)) {
+          const hAge = era.get(`cflag:${cid}:451`) || 0;
+          if (hAge > 0 && (era.get(`cflag:${cid}:452`) || 0) !== hAge) {
+            era.set(`cflag:${cid}:452`, hAge);
+          }
+        }
         try {
           require('#/chara/chara-make').apply_elite_monster_keywords(cid);
         } catch (_) {

@@ -212,6 +212,7 @@ const { is_assiplay, player_rod_mode, target_is_male } = require('#/kojo/player-
  */
 
 'use strict';
+const { resolve_append_turn, should_roll_pass } = require('#/kojo/append-policy');
 const { maybe_opener } = require('#/kojo/openers');
 const target = { lazy: true };
 
@@ -3347,11 +3348,16 @@ const LAST_APPEND_SLOT = 465;
  * @returns {Promise<number>} 0
  */
 async function kojo_append_13(rand) {
-  const selectcom = era_flag.selectcom;
-  const ap = APPEND[selectcom];
-  if (!ap) {
+  const plan = resolve_append_turn({
+    target: era_flag.target,
+    selectcom: era_flag.selectcom,
+    prevcom: era_flag.prevcom,
+    hasEntry: (cid) => Boolean(APPEND[cid]),
+  });
+  if (plan.suppress || plan.comId === null) {
     return 0;
   }
+  const ap = APPEND[plan.comId];
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
   // 称呼判据与 `kojo_thicken_13` / 正文同一套：爱慕(85) / 淫乱(76) / 屈服刻印 3 ⇒「您」
@@ -3377,7 +3383,7 @@ async function kojo_append_13(rand) {
   if (last === tier && open !== 2) {
     return 0;
   }
-  if ((era.get('tflag:9385') || 0) > 0 && rand_n(100) >= 35) {
+  if (!should_roll_pass(plan, rand_n)) {
     return 0;
   }
   const lines = pool_for(ap, tier);

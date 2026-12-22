@@ -14,6 +14,7 @@
  */
 
 'use strict';
+const { resolve_append_turn } = require('#/kojo/append-policy');
 
 const era = require('#/era-electron');
 const { get_height10 } = require('#/system/train/stature-gate');
@@ -4725,33 +4726,33 @@ const PLAY = {
   // COM 150: 自由局部调教
   150: {
     first: [
-      '「要我自己指出来浑身上下最敏感的地方？这种问题也太让人脸红了吧。」',
-      '「你真的想听实话呀？那、那你先别直勾勾盯着我的眼睛嘛。」',
+      '「诶，要专攻我的{FETISH}？这种问题也太让人脸红了吧。」',
+      '「你真的想看我的{FETISH}？那、那你先别直勾勾盯着我的眼睛嘛。」',
     ],
     tiers: {
       2: [
-        '「我老实说出来以后，你可不许抓着那儿一直欺负我哦。」',
-        '「自己亲口说出来以后，脸颊就一直发烫，恨不得钻进被窝里。」',
+        '「我老实说出来以后，你可不许抓着{FETISH}一直欺负我哦。」',
+        '「提到{FETISH}以后，脸颊就一直发烫，恨不得钻进被窝里。」',
       ],
       3: [
-        '「你真的专挑我说的地方下手呀，害我话都说不连贯了……」',
-        '「早知道就少说两句了，你怎么记得比我自己还牢呀。」',
+        '「你真的专挑{FETISH}下手呀，害我话都说不连贯了……」',
+        '「早知道就少说两句了，你怎么把{FETISH}记得比我自己还牢呀。」',
       ],
       4: [
-        '「反正弱点都坦白给你了，我干脆也不躲了，随你便吧。」',
-        '「被你专门照顾最喜欢的地方还挺舒服的，早知道就早点告诉你啦。」',
+        '「反正{FETISH}都坦白给你了，我干脆也不躲了，随你便吧。」',
+        '「被你专门照顾{FETISH}还挺舒服的，早知道就早点告诉你啦。」',
       ],
       5: [
-        '「我把最怕痒最敏感的秘密都告诉你啦♥ 魔王大人可得对我负责哦♥」',
-        '「只准你一个人这样欺负那里♥ 换作别人我才不开口呢♥」',
+        '「我把{FETISH}的秘密都告诉你啦♥ 魔王大人可得对我负责哦♥」',
+        '「只准你一个人这样欺负{FETISH}♥ 换作别人我才不开口呢♥」',
       ],
       6: [
-        '「一直盯着那儿欺负我，我腰都要软成水啦♥ 可我又舍不得让你换地方♥」',
-        '「既然都招供了就收不回去啦♥ 魔王大人想怎么玩都行，弄得我更舒服嘛♥」',
+        '「一直盯着{FETISH}欺负我，我腰都要软成水啦♥ 可我又舍不得让你换地方♥」',
+        '「既然都招供了就收不回去啦♥ 魔王大人想怎么玩{FETISH}都行，弄得我更舒服嘛♥」',
       ],
       7: [
-        '「连最难为情的开关都亲手交给你按，因为我最信任魔王大人啦♥」',
-        '「以后这个秘密只能我们俩知道哦♥ 拉钩说好，不许忘啦♥」',
+        '「连{FETISH}这个最难为情的开关都亲手交给你按，因为我最信任魔王大人啦♥」',
+        '「以后{FETISH}的秘密只能我们俩知道哦♥ 拉钩说好，不许忘啦♥」',
       ],
     },
   },
@@ -6437,15 +6438,25 @@ async function kojo_append_after_22(rand = default_rand) {
     return 0;
   }
   const rand_n = typeof rand === 'function' ? rand : default_rand;
-  // 3 回合冷却 + 25% 概率门控，避免全指令通用余韵每回合刷屏
-  const cd_slot = `append_cd:${target}`;
-  const cd = SEEN.get(cd_slot) || 0;
-  if (cd > 0) {
-    SEEN.set(cd_slot, cd - 1);
+  const plan = resolve_append_turn({
+    target,
+    selectcom: com,
+    prevcom: era_flag.prevcom,
+  });
+  if (plan.suppress) {
     return 0;
   }
-  if (rand_n(4) !== 0) {
-    return 0;
+  // 3 回合冷却 + 25% 概率门控，避免全指令通用余韵每回合刷屏（拔出/放置PLAY 无视冷却与概率 100% 播放）
+  const cd_slot = `append_cd:${target}`;
+  if (!plan.force100) {
+    const cd = SEEN.get(cd_slot) || 0;
+    if (cd > 0) {
+      SEEN.set(cd_slot, cd - 1);
+      return 0;
+    }
+    if (rand_n(4) !== 0) {
+      return 0;
+    }
   }
   const t = tier_of(target);
   const slot = `append:${target}:${t}`;

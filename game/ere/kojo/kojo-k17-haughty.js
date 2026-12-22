@@ -19,6 +19,7 @@
  */
 
 'use strict';
+const { should_roll_pass } = require('#/kojo/append-policy');
 
 const era = require('#/era-electron');
 const { sell_maturo_k0 } = require('#/system/stronghold/sell-maturo');
@@ -4591,33 +4592,33 @@ const PLAY = {
   },
   150: {
     first: [
-      '「要我亲口招认哪儿最怕痒、哪儿最经不起碰，再任你专挑那里欺负？想得美。」',
-      '指尖悬在要害旁迟迟不肯落下，她耳根烧红，语气依旧硬邦邦。「把软肋递到对手手里，当你本小姐是蠢货吗？」',
+      '「专挑本小姐的{FETISH}下手，还指望我老老实实配合？想得美。」',
+      '指尖悬在{FETISH}旁迟迟不肯落下，她耳根烧红，语气依旧硬邦邦。「把软肋递到对手手里，当你本小姐是蠢货吗？」',
     ],
     tiers: {
       2: [
-        '「明知那里最经不起撩拨，偏揪着不放反复搓揉！浑身都酸软得使不上劲了！」',
-        '她死咬牙关咽回喉间闷哼，腰肢却躲不开追上来的手指。「卑鄙，有本事堂堂正正较量，少盯着一处要害往死里欺负！」',
+        '「明知{FETISH}最经不起撩拨，偏揪着不放反复折腾！浑身都酸软得使不上劲了！」',
+        '她死咬牙关咽回喉间闷哼，腰肢却躲不开追上来的手指。「卑鄙，有本事堂堂正正较量，少盯着{FETISH}往死里欺负！」',
       ],
       3: [
-        '你的指腹专挑那最难熬的一寸反复打转，她呼吸发急，双臂卸了劲垂落身侧。「挪开手……早知如此刚才就该闭紧嘴，省得被你拿捏得死死的。」',
-        '眼眶泛起羞恼水光，她偏开脸咬紧下唇。「不过是那块皮肤天生敏感罢了，少摆出那副得意嘴脸。」',
+        '你的指腹专挑着{FETISH}反复打转，她呼吸发急，双臂卸了劲垂落身侧。「挪开手……早知如此刚才就该闭紧嘴，省得被你拿捏得死死的。」',
+        '眼眶泛起羞恼水光，她偏开脸咬紧下唇。「不过是{FETISH}天生敏感罢了，少摆出那副得意嘴脸。」',
       ],
       4: [
-        '「眼光倒毒，一眼就盯上最难熬的去处。准你碰，别顺杆爬就行。」',
-        '她牵着你的手腕把指尖按上那处敏感，神色反倒坦荡。「把底牌亮给你看，算本小姐给你的优待，手法可别太粗糙。」',
+        '「眼光倒毒，一眼就盯上{FETISH}。准你碰，别顺杆爬就行。」',
+        '她牵着你的手腕把指尖按上{FETISH}，神色反倒坦荡。「把底牌亮给你看，算本小姐给你的优待，手法可别太粗糙。」',
       ],
       5: [
-        '她主动把那处要害往你掌心凑近半寸，眼底带着藏不住的护短。「也就你一碰这儿就能让我浑身发软，换个人敢沾边早被踹飞了。」',
-        '指尖覆上你的手背轻压了压，她低声哼笑。「既然摸准了地方就别停，再多揉几下，准你讨点甜头。」',
+        '她主动把{FETISH}往你掌心凑近半寸，眼底带着藏不住的护短。「也就你一碰{FETISH}就能让我浑身发软，换个人敢沾边早被踹飞了。」',
+        '指尖覆上你的手背轻压了压，她低声哼笑。「既然摸准了{FETISH}就别停，再多揉几下，准你讨点甜头。」',
       ],
       6: [
-        '「对，就是那儿！别轻飘飘地挠痒痒，狠狠掐着揉透了，本小姐这里早就痒得发疯了！」',
-        '她一把按住你手背死命往自己要害上蹭，喘声直白又急促。「专挑最要命的地方下手，揉到我腿软发抖才算够本！」',
+        '「对，就是{FETISH}！别轻飘飘地敷衍，狠狠弄透了，本小姐这里早就痒得发疯了！」',
+        '她一把按住你手背死命往{FETISH}上蹭，喘声直白又急促。「专挑最要命的地方下手，弄到我腿软发抖才算够本！」',
       ],
       7: [
-        '「浑身最致命的软肋全摆在你掌心里了，想怎么捏、怎么磨都随你。连这点底牌都交出来了，你可得接稳。」',
-        '她在你精准搓揉下仰起肩颈，笑声沙哑张扬。「别收手，把这处要害揉烂了才好，反正我这辈子也就认你这一双手。」',
+        '「{FETISH}全摆在你掌心里了，想怎么捏、怎么磨都随你。连这点底牌都交出来了，你可得接稳。」',
+        '她在你精准侍弄下仰起肩颈，笑声沙哑张扬。「别收手，把{FETISH}欺负透了才好，反正我这辈子也就认你这一双手。」',
       ],
     },
   },
@@ -6514,11 +6515,13 @@ async function kojo_append_after_17(rand = default_rand) {
   if (game.kojo.口上开关 <= 0 || era0(`talent:${target}:${TALENT_ID}`) !== 1) {
     return 0;
   }
+  const com = era_flag.selectcom;
   if (last_com_extra_printed) {
     last_com_extra_printed = false;
-    return 0;
+    if (com !== 74 && com !== 55) {
+      return 0;
+    }
   }
-  const com = era_flag.selectcom;
   if (
     (era_flag.assi > 0 && era_flag.assiplay) ||
     (era0(`tequip:${target}:45`) && com !== 45) ||
@@ -6529,16 +6532,18 @@ async function kojo_append_after_17(rand = default_rand) {
     return 0;
   }
   const rand_n = typeof rand === 'function' ? rand : default_rand;
-  const t = tier_of(target);
-  const slot = `append:${target}:${t}`;
-  const last = SEEN.get(slot) || 0;
-  const pool = pool_for(APPEND_POOLS, t);
-  if (pool && pool.length > 0) {
-    const picked = pick_variant(pool, rand_n, last);
-    SEEN.set(slot, picked.index);
-    await print_k17(picked.lines[0]);
+  const res = await require('#/kojo/kojo-k17-thicken').kojo_append_17(rand_n);
+  if (res && !res.suppress && !res.hasSpecific && should_roll_pass(res, rand_n)) {
+    const t = tier_of(target);
+    const slot = `append:${target}:${t}`;
+    const last = SEEN.get(slot) || 0;
+    const pool = pool_for(APPEND_POOLS, t);
+    if (pool && pool.length > 0) {
+      const picked = pick_variant(pool, rand_n, last);
+      SEEN.set(slot, picked.index);
+      await print_k17(picked.lines[0]);
+    }
   }
-  await require('#/kojo/kojo-k17-thicken').kojo_append_17(rand_n);
   return 0;
 }
 

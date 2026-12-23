@@ -209,6 +209,9 @@ async function dispose_character(
   chara(cid).dungeon.体力 = 0;
   era.set(`cflag:${cid}:9343`, 0);
   era.set(`cflag:${cid}:1710`, 0);
+  // 【实绩】名鉴/素质/异闻勇者保险必须在 removeCharacter 之前执行，避免删表后读不到 talent/cstr
+  call_handler('ach:codex_chara', cid);
+  call_handler('ach:codex_talents', cid);
   if (defer_remove || removal_deferred()) {
     // 调教窗口内不能真除名（原因见 pending_removals 的注释）：登记即可，除名
     // 与名字表重建由调用方在 endTrain 之后补做。⚠ 调用方必须保证她在 flush
@@ -230,8 +233,6 @@ async function dispose_character(
   }
   // 【悬赏】处刑一名
   await call_handler('quest:report', 'execute');
-  call_handler('ach:codex_chara', cid); // 【实绩】名鉴保险
-  call_handler('ach:codex_talents', cid); // 【实绩二期】素质图鉴保险
   const experience = (level + 1) * 50;
   chara(0).dungeon.战斗经验 += experience;
   if (era.print && era.print._s) {

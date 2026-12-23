@@ -1749,6 +1749,8 @@ async function get_junk_item(cid, rand) {
 async function get_down_enemy(arg0) {
   // 【悬赏】抓获一名闯入者（陷阱/设施/迎击战等所有来源共用本函数）
   await call_handler('quest:report', 'trap_catch');
+  // 【实绩】打倒勇者跨周目持久累计（覆盖地下城魔物/陷阱/设施与迎击 battle2r===2）
+  call_handler('ach:counter_win', 1);
   // 善悪値 <= -150 且侵攻中 → 投诚；否则被抓住
   const is_defected =
     chara(arg0).chara.善恶值 <= -150 && chara(arg0).invasion.状态 === 2;

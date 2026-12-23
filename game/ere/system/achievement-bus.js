@@ -38,6 +38,7 @@ const TIER_NAME = { 1: '铜', 2: '银', 3: '金', 4: '虹' };
  *  真机反馈的病根：未建桶 ⇒ 图鉴/ach 标记全部丢失、实绩墙恒 ○、
  *  达成每日重发魔玉。ensure_bucket 用两段键建桶（两段键无条件写）。 */
 const BUCKETS = ['ach', 'achday', 'codex', 'cmd', 'end', 'mon', 'tal', 'ee_hero', 'love', 'lust', 'merit_own', 'boss_awaken', 'bond_seen', 'dynasty'];
+const EXTRA_TALENT_IDS = [1000];
 
 function ensure_bucket(name) {
   try {
@@ -176,6 +177,11 @@ function codex_report_talents(cid) {
   try {
     if (cid < 0) return; // 0 号魔王也计入素质图鉴（造型王等魔王素质）
     for (let id = 0; id < 500; id += 1) {
+      if (era.get(`talent:${cid}:${id}`)) {
+        gset(`tal:${id}`, 1);
+      }
+    }
+    for (const id of EXTRA_TALENT_IDS) {
       if (era.get(`talent:${cid}:${id}`)) {
         gset(`tal:${id}`, 1);
       }
@@ -319,6 +325,29 @@ function counter_report_newloop() {
   }
 }
 
+/** 打倒勇者（迎击与地下城捕获共口）：持久化累计至 global:total_wins */
+function counter_report_win(count = 1) {
+  try {
+    const inc = Number(count) || 0;
+    if (inc <= 0) return;
+    gset('total_wins', g('total_wins') + inc);
+  } catch (_) {
+    /* 增益层 */
+    log_caught_error('system/achievement-bus:counter_report_win', _);
+  }
+}
+
+/** 悬赏完成：跨周目持久累计至 global:total_quests（不随二周目告示板重置归零） */
+function counter_report_quest(runDone = 0) {
+  try {
+    const next = Math.max(g('total_quests') + 1, Number(runDone) || 0);
+    gset('total_quests', next);
+  } catch (_) {
+    /* 增益层 */
+    log_caught_error('system/achievement-bus:counter_report_quest', _);
+  }
+}
+
 // ── 判定表（每日批量 + 开页重算共用） ──────────────────────
 
 const fac_count = () => {
@@ -334,8 +363,10 @@ const sum_train = () => {
 const sum_wins = () => {
   let s = 0;
   for (const cid of added()) if (cid > 0) s += era.get(`cflag:${cid}:505`) || 0;
-  return s;
+  const legacyFloor = exec_count() + flag(550);
+  return Math.max(s, g('total_wins'), legacyFloor);
 };
+const quest_done_count = () => Math.max(flag(505), g('total_quests'));
 /** 快乐刻印满级（Lv3，刻印系统上限）的人数 */
 const count_joy3 = () => {
   let n = 0;
@@ -350,6 +381,9 @@ const ends_lit = () => Object.keys(ENDS).filter((k) => g(`end:${k}`)).length;
 const tals_lit = () => {
   let n = 0;
   for (let id = 0; id < 500; id += 1) {
+    if (g(`tal:${id}`)) n += 1;
+  }
+  for (const id of EXTRA_TALENT_IDS) {
     if (g(`tal:${id}`)) n += 1;
   }
   return n;
@@ -396,16 +430,18 @@ const CHECKS = {
   end_garde_love: () => g('end:garde_love') === 1,
   end_garde_lust: () => g('end:garde_lust') === 1,
   loop_2: () => flag(551) >= 1, // 计数器从 0 起，NG+ 落地即 +1（启动二周目 = 1）
-  first_quest: () => flag(505) >= 1,
+  first_quest: () => quest_done_count() >= 1,
   train_500: () => sum_train() >= 100,
   win_100: () => sum_wins() >= 100,
   execute_50: () => exec_count() >= 50,
   sale_million: () => flag(552) >= 1000000,
-  quest_graduate: () => flag(505) >= 50,
+  quest_graduate: () => quest_done_count() >= 50,
   prestige_150: () => (era_exflag.prestige || 0) >= 150,
   facility_all: () => fac_count() >= 9,
   labo_10: () => flag(553) >= 10,
-  museum_20: () => (era.get('flag:84') || 0) >= 20,
+  museum_20: () =>
+    Boolean(era.get('talent:0:329')) ||
+    ((era.get('flag:84') || 0) >= 20 && (era_flag.day_count || 0) < 60),
   loop_3: () => flag(551) >= 2, // 进入第三周目 = 第二次 NG+
   joy3_x5: () => count_joy3() >= 5,
   abl_all_8: () =>
@@ -529,6 +565,10 @@ async function check_achievements() {
   ) {
     codex_report_chara(36);
   }
+  const syncedWins = sum_wins();
+  if (syncedWins > g('total_wins')) gset('total_wins', syncedWins);
+  const syncedQuests = quest_done_count();
+  if (syncedQuests > g('total_quests')) gset('total_quests', syncedQuests);
   let granted = 0;
   for (const entry of ACHIEVEMENTS) {
     if (achieved(entry.id)) continue;
@@ -675,6 +715,8 @@ module.exports = {
   counter_report_labo,
   counter_report_tax,
   counter_report_newloop,
+  counter_report_win,
+  counter_report_quest,
   counts: {
     codex_lit,
     cmd_lit,
@@ -686,6 +728,8 @@ module.exports = {
     ee_hero_recruited,
     ee_hero_total,
     cmd_total: () => DECLARED_TRAIN_IDS.length,
+    sum_wins,
+    quest_done_count,
   },
   jade: () => g('medal'),
   reconcile_legacy_jade,
@@ -695,6 +739,8 @@ module.exports = {
 
 register_handler('ach:check', check_achievements);
 register_handler('ach:counter_tax', counter_report_tax);
+register_handler('ach:counter_win', counter_report_win);
+register_handler('ach:counter_quest', counter_report_quest);
 register_handler('ach:codex_mon', codex_report_mon);
 register_handler('ach:codex_end', codex_report_end);
 register_handler('ach:codex_boss_awaken', codex_report_boss_awaken);

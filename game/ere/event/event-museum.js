@@ -1497,6 +1497,13 @@ async function museum(a, rand_n = default_rand) {
   era_flag.assi = game.event.上次助手;
 
   party_char_del(a);
+  try {
+    const { call_handler } = require('#/system/event-bus-lite');
+    call_handler('ach:codex_chara', a);
+    call_handler('ach:codex_talents', a);
+  } catch (_) {
+    log_caught_error('event/event-museum:codex', _);
+  }
   // 除名：走公共封装——EVENTTURNEND 的自动处刑窗口内只登记、窗口关闭后补做
   // （原因见 event-execution-common.js 的 pending_removals）
   await remove_character_later(a);

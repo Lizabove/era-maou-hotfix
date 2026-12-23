@@ -404,6 +404,13 @@ function sacrifice_chara(shadow, target_id, page) {
   // 前回目标/助手（FLAG:1/FLAG:2）的下标前移——ID 世界不适用
   era_flag.target = era.get('flag:1') || 0; // TARGET = FLAG:1
   party_char_del(target_id); // 队伍移除
+  try {
+    const { call_handler } = require('#/system/event-bus-lite');
+    call_handler('ach:codex_chara', target_id);
+    call_handler('ach:codex_talents', target_id);
+  } catch (_) {
+    require('#/utils/safe-catch').log_caught_error('page/page-chara-info-show:sacrifice_codex', _);
+  }
   era.removeCharacter(target_id); // 删除角色
   // name_reset（读 TARGET）。**惰性 require**：char-make.js 是
   // rand_chara_make 的宿主，它 require 本模块（形象确认段），顶层再 require

@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "version": 1005008,
-  "patchRev": 0,
+  "patchRev": 1,
   "versionName": "1.5.8",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-23T03:21:15.279Z",
-  "releaseId": "b5281ec9bc3d5e0544dd2d1db1683b274771f7bb23743e11817e5294079bef36",
-  "notes": "v1.5.8 (2026-12-23) T1 热更版：\n1. 新增多部位淫纹刻绘（13 处部位自选、4 阶段纯文本彩色纹样、满 Lv5 后可继续扩刻不重复加属性，旧档自动映射下腹部），角色能力页新增「◆淫纹」区块逐行展示位置、纹样与定型状态，侧栏同步显示已刻部位数。\n2. 修复助手模式纯女性「侍奉舔阴」高潮误触精饮绝顶及误判超乳为有阴茎的问题；扶她/男性助手触发精饮绝顶时正确显示助手称呼。\n3. 修复 7 套声线爱慕状态破处先拒后爱、召唤魔物随从 V 中出误报后庭高潮、以及双穴狂在单穴插入无器具时误出双穴/后庭台词的问题，并修正后背位/揉胸两处易误解措辞。\n4. 魔裔王女成年册封同步顺从度与屈服刻印并清除反抗素质（铁石心肠贬奴路线不变），读档自动修复存量已册封非贬奴王女。",
+  "publishedAt": "2026-12-23T03:35:10.687Z",
+  "releaseId": "27281f8bca57fdac25be4796a37e35b142a86d07dcf08683e584912c1f2ec5e8",
+  "notes": "v1.5.8-r1 修订：恢复 13 处淫纹原版 Unicode 装饰纹样（❦❧✧☾☽），优化个人能力页与刻绘选单的纹路观感。",
   "changelog": {
     "version": 1005008,
     "versionName": "1.5.8",
@@ -586,13 +586,13 @@
     }
   ],
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/78427158fd8d0037b94d47f25c7f54a580310f7a/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@78427158fd8d0037b94d47f25c7f54a580310f7a/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/28e04d2c17a59a54b97168bc07fd198dfbf19539/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@28e04d2c17a59a54b97168bc07fd198dfbf19539/game"
   ],
   "gameUpdateZip": {
-    "sha256": "2defc448388e03437c04c0a3433de4cb2827eecd504f9a1f3006ebf33ab31dcc",
-    "size": 10861435,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.5.8/maou-redux-game-update.zip"
+    "sha256": "c2ba40be2eb4850d1506a877abafeaa58f56da3ee9146e6f95b03bd3c489e2bb",
+    "size": 10861434,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.5.8-r1/maou-redux-game-update.zip"
   },
   "engineAsar": {
     "sha256": "a6cb854ee44ef2eab15fcb539333112048b0cc17a4c89c3e51899ddfab864dc9",
@@ -2628,7 +2628,7 @@
     },
     "ere/system/train/wish-mark.js": {
       "size": 19881,
-      "sha256": "80557f41c7862f7a366a2a0ac179f792ab2e3781e64397e5cf651471c7492805"
+      "sha256": "c2a260bdf93e8f96020e2dfaf67ecae91b17addd121a5aa74673933c64875eb5"
     },
     "ere/system/turnend-settle.js": {
       "size": 34279,

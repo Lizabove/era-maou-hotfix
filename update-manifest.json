@@ -1,27 +1,42 @@
 {
   "schema": 1,
-  "version": 1005008,
-  "patchRev": 1,
-  "versionName": "1.5.8",
+  "version": 1005009,
+  "patchRev": 0,
+  "versionName": "1.5.9",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-23T03:35:10.687Z",
-  "releaseId": "27281f8bca57fdac25be4796a37e35b142a86d07dcf08683e584912c1f2ec5e8",
-  "notes": "v1.5.8-r1 修订：恢复 13 处淫纹原版 Unicode 装饰纹样（❦❧✧☾☽），优化个人能力页与刻绘选单的纹路观感。",
+  "publishedAt": "2026-12-23T09:41:45.407Z",
+  "releaseId": "8b5bc1b6e344c64405e3c4c5aafedacbe914a9f5968c43b38204077cb601f1e7",
+  "notes": "v1.5.9 (2026-12-23) T1 热更版：\n1. 修复「门前无双」漏算地下城捕获与重新派遣迎击清零的问题，改为跨周目持久累计并自动为旧存档按处刑+卖出数兜底恢复。\n2. 修复「造型王」成就漏判 60 天限期的问题，开启二周目时博物馆展品数按本周目归零（已获称号随魔王保留）。\n3. 修复「刀下留人」误把调教回数加 50 导致刷爆成就与个人线门槛的问题。\n4. 「悬赏毕业生」改为跨周目持久累计；修复手动处刑先删人后扫图鉴的问题，并为博物馆制展品与黑影献祭补齐除名前图鉴扫描。\n5. 修正「名鉴大全」人数文案（二十九人）、素质图鉴补扫「异界素质」（id 1000），并补全现代成就墙实时进度文案。",
   "changelog": {
-    "version": 1005008,
-    "versionName": "1.5.8",
+    "version": 1005009,
+    "versionName": "1.5.9",
     "date": "2026-12-23",
-    "title": "多部位淫纹刻绘与能力页纹样展示、侍奉舔阴精饮、爱慕破处/前后穴口上与魔裔王女初调教修复（T1 热更版）",
+    "title": "成就计数、图鉴除名保险与「刀下留人」误加调教回数全修（T1 热更版）",
     "items": [
-      "**多部位淫纹刻绘与个人能力页纹样展示**：商店与魔城宝库使用「淫纹刻绘」时新增 13 处身体部位自选菜单（下腹部、腹部、左右乳房、左右臀部、后背、喉下部、额头、左右颊、左右内股），每处支持 4 阶段纯文本彩色纹样（初刻 → 绽放 → 侵蚀 → 深渊）；角色能力页刻印栏下方新增 `◆淫纹` 区块逐行展示位置、纹样与定型状态，侧栏同步显示已刻部位数。满 Lv5 后仍可继续扩刻其余部位纹样（不重复叠加体力/精力上限），旧档已刻淫纹自动兼容映射至下腹部。",
-      "**助手模式侍奉舔阴与精饮绝顶归属修复**：修复纯女性助手/魔王执行「侍奉舔阴」达到高潮时误置口内射精标志、以及误将【超乳】判为拥有阴茎导致错误触发「将你射出的精液尽力喝下去」的问题；扶她/男性助手触发精饮绝顶时正确显示助手称呼，无阴茎主动方不再触发精饮绝顶。",
-      "**口上混杂修复（爱慕破处 & 前穴/后穴判定）**：移除 7 套声线爱慕处女初夜分支上多余的顺从 Lv5 限制，修复爱慕状态破处先播抗拒台词、紧接着播爱慕台词的问题；修复召唤魔物随从 V 中出误将 `tflag:2` 当作后庭高潮读取、以及【双穴狂】素质在单穴插入且另一穴无器具时误播双穴/后庭台词的问题，并顺手修正后背位/揉胸的两处易误解措辞。",
-      "**魔裔王女成年册封顺从度与旧档自愈**：成年册封战姬/魔导路线时清除反抗心与抵抗素质并将顺从与屈服刻印升至至少 Lv2，寝宫侍姬路线另清除精神洁癖与虚张声势并将顺从与屈服刻印升至至少 Lv3（【铁石心肠】贬奴路线保持不变）；读档时自动同步存量已册封非贬奴王女，消除册封顺从但初调教仍冒出俘虏抗拒台词的割裂感。",
-      "**更新方式与旧档兼容**：纯脚本 T1 热更（游戏版本 `1005008`，最低支持版本仍为 `1000002`，不更换引擎、不废旧档）；在更新公告弹窗点击「立即更新」，下载完成后点击「重载」即可生效。"
+      "**「门前无双」累计打倒计数修复**：新增跨周目持久累计计数器，同时记录地下城魔物/陷阱/设施捕获与迎击俘获，不再受重新出击清零或角色离队影响；旧存档自动按已有战绩（处刑数与卖出数之和）与当前在库战功取最大值兜底恢复。",
+      "**「造型王」限期与二周目口径对齐**：成就判定同步对齐称号获取规则（已持有【造型王】称号，或 60 天内展出满 20 件），不再出现超期解锁成就却没有称号与双倍经验的问题；开启二周目时博物馆展品数按本周目归零（已获称号仍随魔王保留）。",
+      "**「刀下留人」误刷调教回数修复**：移除临刑赦免时误把调教回数当成压力加 50 的异常写入，防止零调教角色被直接刷满相关成就与个人线门槛。",
+      "**「悬赏毕业生」跨周目累计与除名图鉴保险**：悬赏完成数改为跨周目持久累计，二周目重置告示板不再倒退成就进度；修复手动处刑在删角色之后才扫图鉴的问题，并为博物馆制展品与黑影献祭补齐除名前的名鉴/素质/异闻勇者图鉴扫描。",
+      "**文案、素质图鉴与进度显示补全**：修正「名鉴大全」文案人数（二十八人 → 二十九人）；素质图鉴补扫大编号「异界素质」（id 1000）；现代成就墙补全「百炼成钢」「全能」「古龙传世四宝」「王座轮回」「三度轮回」的实时进度文案。",
+      "**更新方式与旧档兼容**：纯脚本 T1 热更（游戏版本 `1005009`，最低支持版本仍为 `1000002`，不更换引擎、不废旧档）；在更新公告弹窗点击「立即更新」，下载完成后点击「重载」即可生效。"
     ]
   },
   "changelogHistory": [
+    {
+      "version": 1005009,
+      "versionName": "1.5.9",
+      "date": "2026-12-23",
+      "title": "成就计数、图鉴除名保险与「刀下留人」误加调教回数全修（T1 热更版）",
+      "items": [
+        "**「门前无双」累计打倒计数修复**：新增跨周目持久累计计数器，同时记录地下城魔物/陷阱/设施捕获与迎击俘获，不再受重新出击清零或角色离队影响；旧存档自动按已有战绩（处刑数与卖出数之和）与当前在库战功取最大值兜底恢复。",
+        "**「造型王」限期与二周目口径对齐**：成就判定同步对齐称号获取规则（已持有【造型王】称号，或 60 天内展出满 20 件），不再出现超期解锁成就却没有称号与双倍经验的问题；开启二周目时博物馆展品数按本周目归零（已获称号仍随魔王保留）。",
+        "**「刀下留人」误刷调教回数修复**：移除临刑赦免时误把调教回数当成压力加 50 的异常写入，防止零调教角色被直接刷满相关成就与个人线门槛。",
+        "**「悬赏毕业生」跨周目累计与除名图鉴保险**：悬赏完成数改为跨周目持久累计，二周目重置告示板不再倒退成就进度；修复手动处刑在删角色之后才扫图鉴的问题，并为博物馆制展品与黑影献祭补齐除名前的名鉴/素质/异闻勇者图鉴扫描。",
+        "**文案、素质图鉴与进度显示补全**：修正「名鉴大全」文案人数（二十八人 → 二十九人）；素质图鉴补扫大编号「异界素质」（id 1000）；现代成就墙补全「百炼成钢」「全能」「古龙传世四宝」「王座轮回」「三度轮回」的实时进度文案。",
+        "**更新方式与旧档兼容**：纯脚本 T1 热更（游戏版本 `1005009`，最低支持版本仍为 `1000002`，不更换引擎、不废旧档）；在更新公告弹窗点击「立即更新」，下载完成后点击「重载」即可生效。"
+      ]
+    },
     {
       "version": 1005008,
       "versionName": "1.5.8",
@@ -586,13 +601,13 @@
     }
   ],
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/846f7e623bf647642225de7955a971601d7fb0f5/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@846f7e623bf647642225de7955a971601d7fb0f5/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/47eae01e7954328f6a472aef8433700f1c94c4ec/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@47eae01e7954328f6a472aef8433700f1c94c4ec/game"
   ],
   "gameUpdateZip": {
-    "sha256": "c2ba40be2eb4850d1506a877abafeaa58f56da3ee9146e6f95b03bd3c489e2bb",
-    "size": 10861434,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.5.8-r1/maou-redux-game-update.zip"
+    "sha256": "61f60fd2002d91ace94bb9e04cd1c39124d03421efa66ab8c7ea08ae62102a53",
+    "size": 10862901,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.5.9/maou-redux-game-update.zip"
   },
   "engineAsar": {
     "sha256": "a6cb854ee44ef2eab15fcb539333112048b0cc17a4c89c3e51899ddfab864dc9",
@@ -756,7 +771,7 @@
     },
     "ere/data/achievement-catalog.js": {
       "size": 14016,
-      "sha256": "f46b883f6be13547efe100704ee6f47c216b4f3c569bc7e300a2fd4f538eb60e"
+      "sha256": "8cd89b5f765c3932d46efe3b55f55287337e807dc7df82944f14f8f5ec89d106"
     },
     "ere/data/advice-rules.js": {
       "size": 10024,
@@ -943,8 +958,8 @@
       "sha256": "49ee7033ab99ceca98061049c2958599ef3d67bf0df2f1a68449426b9dd7b0f0"
     },
     "ere/dungeon/dungeon-battle2.js": {
-      "size": 73700,
-      "sha256": "84e9dff4077f871f9f74b58ffb4b5da7fec1aa8fd4238f682b1fa5d849d57ea9"
+      "size": 73777,
+      "sha256": "04d34f43c4c6e9ceb6e8b7f067a6b0d404ad6bd0e639219f2ae88d3b27c33208"
     },
     "ere/dungeon/dungeon-captive-scenes.js": {
       "size": 10878,
@@ -983,8 +998,8 @@
       "sha256": "aecad6f68978e822678abfc0d3805178ec27c633e976fdbc89efde5676b9ebd1"
     },
     "ere/dungeon/dungeon.js": {
-      "size": 74527,
-      "sha256": "20adec852bd660e2b72ef7a9e8956f911f094079dc72c33b5fe9b7aad8225368"
+      "size": 74679,
+      "sha256": "e59efecc2314daf0e233678b164721eaad5cd4be5671eabff4f06f48fde34702"
     },
     "ere/dungeon/ex-item.js": {
       "size": 24048,
@@ -1207,8 +1222,8 @@
       "sha256": "b2073e652fc541eeb2f6999a8627066abdea290fa554c8c730a0cc8346678b6b"
     },
     "ere/event/event-execution-common.js": {
-      "size": 10719,
-      "sha256": "4982184dda0df48228d0b6bc26a840b37d10400308c513705fecf9ef0b2036ae"
+      "size": 10778,
+      "sha256": "3f27faac79ad452f3d1c63df064f72824bc4f046798ce1f5ddcc7afa75542c11"
     },
     "ere/event/event-first.js": {
       "size": 33884,
@@ -1231,8 +1246,8 @@
       "sha256": "a6b8ae09a2213e9e3b725d915a1b4c559dbd989e5cba6a10c6ce692a7f27a84a"
     },
     "ere/event/event-museum.js": {
-      "size": 68175,
-      "sha256": "a1aeef760b53094cff8f4260a68b623b16ae054f4b2d69c7038a59facaa87016"
+      "size": 68403,
+      "sha256": "566151dd844f653a94e017cb5c7d4007d422cb553645fcef23d8243fc9a6e74f"
     },
     "ere/event/event-nextday-pillory.js": {
       "size": 28614,
@@ -1275,8 +1290,8 @@
       "sha256": "fb90eba9b63930bb74d593858cde9ea38d2309cb719868cf854bf26039fdad91"
     },
     "ere/event/execution-persona-theater.js": {
-      "size": 43097,
-      "sha256": "1715515977203f01512b5361d8c601672aec29974e43d8e914dfaea78a0a3728"
+      "size": 43059,
+      "sha256": "6d9aa73bdb86e602339eacde5453bc6e1851ab3eeffbb7d0ebd08bff971ad7df"
     },
     "ere/event/first-setting.js": {
       "size": 10360,
@@ -2015,8 +2030,8 @@
       "sha256": "396c2644ca7b9e9fe3d7d2f3ea907251b1847bad75da67c83936c23cbd9cf1a2"
     },
     "ere/page/page-chara-info-show.js": {
-      "size": 68752,
-      "sha256": "ef6873a2aa3e483ce5cdb8102ce3fe74291f958c18b5513c963db7420912983f"
+      "size": 69043,
+      "sha256": "2318d3a9ba40954b898be835657a0e12193da56b19f6f155c314ab6c2d6e1b3b"
     },
     "ere/page/page-chara-info.js": {
       "size": 61325,
@@ -2115,8 +2130,8 @@
       "sha256": "517fbc71c42b55762bd0f17b74deef3c5d562b1bd473d0688ce2916f498e6e7f"
     },
     "ere/page/page-newgame-plus.js": {
-      "size": 23046,
-      "sha256": "508a39b76bcb3371e83f8d75920c5e9388d7b85fdff5ded9d92b7d6d04a970b6"
+      "size": 23219,
+      "sha256": "a9a0fac49131068d341564f496126bd868ea83dfd382aea23caba8e2907e0a6a"
     },
     "ere/page/page-quest.js": {
       "size": 12002,
@@ -2179,8 +2194,8 @@
       "sha256": "1c0b0535f6e921b12eb9fd6b48a1d23d120977023a2ff2819abd29b98fc87ee1"
     },
     "ere/system/achievement-bus.js": {
-      "size": 23880,
-      "sha256": "781c84e42bab5f67bebae0921fafe2b45e4125ebf961e3367f1b8fb2f7fbce27"
+      "size": 25541,
+      "sha256": "9209897d1966b64ab90886ef9d225f92fe2fe1de38f1c3e00eb417b3683e7298"
     },
     "ere/system/atelier-homestead.js": {
       "size": 32543,
@@ -2327,8 +2342,8 @@
       "sha256": "1c5914a6fab65cf26408e0ca63b5f72f0188ae1bc49182af2b5a847a241bcd0c"
     },
     "ere/system/quest-bus.js": {
-      "size": 39172,
-      "sha256": "3a1ed3af028839d3cdb7f3af65e6711382bdf4dae207fc13549bb502de2892e8"
+      "size": 39215,
+      "sha256": "2eb7c3eaaed829dbb1c60ed8052c2b222b823fe8c92045b091266fbae47cfd8b"
     },
     "ere/system/shop-unlock.js": {
       "size": 2738,
@@ -2639,8 +2654,8 @@
       "sha256": "f579f0dd6892124513acad46ea4d91fdaf863e500c3fab31f7a1bfe896c77c5b"
     },
     "ere/utils/achievement-ui-payload.js": {
-      "size": 17056,
-      "sha256": "a50c5a6d191b11e6df4c0c95a83b9dd8090496964d106e031ca5b433b1839029"
+      "size": 18666,
+      "sha256": "20f0045ae65e030892cf6a85deb0a11238e38eb7a4499559b7df9f8dbe6d8eb2"
     },
     "ere/utils/button-grid.js": {
       "size": 2543,
@@ -3835,8 +3850,8 @@
       "sha256": "425b9268575f446f1d9141a6cc27692562cb564fa9db4e8bddf1190336eff550"
     },
     "yml/GameBase.yml": {
-      "size": 79863,
-      "sha256": "3f958674c6c5eb464d9094479754e51e4f8c37bde97955515c64e5287b57d13e"
+      "size": 80347,
+      "sha256": "3dc834b1a1302caa7df007f4e1c1319fb19c5a7776a7dcc453162f18408d4051"
     },
     "yml/Global.yml": {
       "size": 5333,

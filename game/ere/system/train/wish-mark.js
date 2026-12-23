@@ -67,19 +67,19 @@ const YIN_STAGE_LABELS = ['', '初刻', '绽放', '侵蚀', '深渊'];
 
 /** 13 个可刻绘部位与 4 阶段纯 Unicode 纹样（无生僻私用区，兼顾 EraMono SC / MS Mincho） */
 const YIN_SITES = [
-  { id: 0, key: 'lower_abdomen', label: '下腹部', patterns: ['', '~ε♡з~', 'ღ~ε♡з~ღ', 'ღ✦ε♥з✦ღ', '❖ღ☆ε♥з☆ღ❖'] },
-  { id: 1, key: 'abdomen', label: '腹部', patterns: ['', '·ε♡з·', 'ღ·ε♡з·ღ', 'ღ☆ε♥з☆ღ', '✦ღ☆ε♥з☆ღ✦'] },
-  { id: 2, key: 'left_breast', label: '左乳房', patterns: ['', '·з♡ε·', 'ღ·з♥ε·✦', 'ღ~з♥ε·☆‹', '❖ღ~з♥ε·☆‹❖'] },
-  { id: 3, key: 'right_breast', label: '右乳房', patterns: ['', '·ε♡з·', '✦·ε♥з·ღ', '›☆·ε♥з~ღ', '❖›☆·ε♥з~ღ❖'] },
-  { id: 4, key: 'left_hip', label: '左臀部', patterns: ['', '~з♡ε~', '‹~з♡ε~ღ', '‹✦з♥ε✦ღ', '✦‹✦з♥ε✦ღ✦'] },
-  { id: 5, key: 'right_hip', label: '右臀部', patterns: ['', '~ε♡з~', 'ღ~ε♡з~›', 'ღ✦ε♥з✦›', '✦ღ✦ε♥з✦›✦'] },
-  { id: 6, key: 'back', label: '后背', patterns: ['', '∫ ·♡· ∫', '∫~·ღ♡ღ·~∫', '∫‹✦ε♥з✦›∫', '∫‹ღ☆ε♥з☆ღ›∫'] },
-  { id: 7, key: 'throat', label: '喉下部', patterns: ['', '(♡)', '‹♡›', '‹ღ♥ღ›', '☆‹ღ♥ღ›☆'] },
-  { id: 8, key: 'forehead', label: '额头', patterns: ['', '·◇·', '☆◇☆', '✦‹◈›✦', '❖☆‹♥›☆❖'] },
-  { id: 9, key: 'left_cheek', label: '左颊', patterns: ['', '♡·◇', '♥·❖', '♥☆❖·✦', '♥✦❖☆›'] },
-  { id: 10, key: 'right_cheek', label: '右颊', patterns: ['', '◇·♡', '❖·♥', '✦·❖☆♥', '‹☆❖✦♥'] },
-  { id: 11, key: 'left_thigh', label: '左内股', patterns: ['', '│♡▲', '│∫♥▲', '│∫☆♥▲', '║∫ღ♥☆▲'] },
-  { id: 12, key: 'right_thigh', label: '右内股', patterns: ['', '▲♡│', '▲♥∫│', '▲♥☆∫│', '▲☆♥ღ∫║'] },
+  { id: 0, key: 'lower_abdomen', label: '下腹部', patterns: ['', '~ε♡з~', '❦~ε♡з~❧', '❦✦ε♥з✦❧', '❖❦✧ε♥з✧❧❖'] },
+  { id: 1, key: 'abdomen', label: '腹部', patterns: ['', '·ε♡з·', '❧·ε♡з·❦', '❧✧ε♥з✧❦', '✦❧✧ε♥з✧❦✦'] },
+  { id: 2, key: 'left_breast', label: '左乳房', patterns: ['', '·з♡ε·', '❦·з♥ε·✦', '❦~з♥ε·✧❧', '❖❦~з♥ε·✧❧❖'] },
+  { id: 3, key: 'right_breast', label: '右乳房', patterns: ['', '·ε♡з·', '✦·ε♥з·❧', '❦✧·ε♥з~❧', '❖❦✧·ε♥з~❧❖'] },
+  { id: 4, key: 'left_hip', label: '左臀部', patterns: ['', '~з♡ε~', '❧~з♡ε~❦', '❧✦з♥ε✦❦', '✦❧✦з♥ε✦❦✦'] },
+  { id: 5, key: 'right_hip', label: '右臀部', patterns: ['', '~ε♡з~', '❦~ε♡з~❧', '❦✦ε♥з✦❧', '✦❦✦ε♥з✦❧✦'] },
+  { id: 6, key: 'back', label: '后背', patterns: ['', '∫ ·♡· ∫', '∫~·ღ♡ღ·~∫', '∫☽✦ε♥з✦☾∫', '∫☽❦✧ε♥з✧❧☾∫'] },
+  { id: 7, key: 'throat', label: '喉下部', patterns: ['', '(♡)', '☾♡☽', '☾ღ♥ღ☽', '✧☾❦♥❧☽✧'] },
+  { id: 8, key: 'forehead', label: '额头', patterns: ['', '·◇·', '✧◇✧', '✦☾◈☽✦', '❖✧☾♥☽✧❖'] },
+  { id: 9, key: 'left_cheek', label: '左颊', patterns: ['', '♡·◇', '♥·❖', '♥✧❖·✦', '♥✦❖✧❧'] },
+  { id: 10, key: 'right_cheek', label: '右颊', patterns: ['', '◇·♡', '❖·♥', '✦·❖✧♥', '❦✧❖✦♥'] },
+  { id: 11, key: 'left_thigh', label: '左内股', patterns: ['', '│♡▲', '│∫♥▲', '│∫✧♥▲', '║∫❦♥✧▲'] },
+  { id: 12, key: 'right_thigh', label: '右内股', patterns: ['', '▲♡│', '▲♥∫│', '▲♥✧∫│', '▲✧♥❦∫║'] },
 ];
 
 /** 每次刻绘把定型倒计时重置为 3 天（适配本作 100 日主线节奏） */

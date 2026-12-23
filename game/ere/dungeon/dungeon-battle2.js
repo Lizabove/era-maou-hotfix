@@ -1343,6 +1343,7 @@ async function dungeon_spy(arg0, rand) {
       if (enemy !== 0 && (era.get(`cflag:${enemy}:500`) || 0) === 4) {
         era.set(`cflag:${enemy}:505`, (era.get(`cflag:${enemy}:505`) || 0) + 1);
       }
+      require('#/system/event-bus-lite').call_handler('ach:counter_win', 1);
       // 陷落处理
       chara(leader).invasion.新人 = 1; // CFLAG:506（门面）
       chara(leader).invasion.回城标志 = 0; // CFLAG:507（门面）

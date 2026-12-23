@@ -615,6 +615,7 @@ async function settle_current() {
   set_flag(F_REROLL, 0);
   const done = flag(F_DONE) + 1;
   set_flag(F_DONE, done);
+  call_handler('ach:counter_quest', done);
   era.print(`【悬赏完成】「${q.title}」（达成条件：${q.goal}）：${pay_reward(q)}`);
   const bonus = MILESTONES[done];
   if (bonus !== undefined) {

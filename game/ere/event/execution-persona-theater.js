@@ -379,7 +379,6 @@ async function play_execution_persona_prelude(cid, category_label = '处刑') {
       chara(cid).invasion.新人 = 0;
       chara(cid).dungeon.体力 = 1;
       chara(cid).dungeon.气力 = 1;
-      era.add(`cflag:${cid}:10`, 50);
 
       if (!already_spared) {
         era.set(`cflag:${cid}:${SLOT_SPARED_ONCE}`, 1);

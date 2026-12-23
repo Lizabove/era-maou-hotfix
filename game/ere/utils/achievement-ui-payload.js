@@ -230,6 +230,10 @@ function build_ach_progress(entry, done, metrics) {
     sumTrain,
     sumWins,
     execCount,
+    questDone,
+    maxSingleTrain,
+    bestAblAll8,
+    regaliaCount,
     facCount,
     joy3Count,
     monsterStock,
@@ -261,7 +265,17 @@ function build_ach_progress(entry, done, metrics) {
     case 'sale_million':
       return `${Math.min(f(552), 1000000).toLocaleString('en-US')} / 1,000,000 G`;
     case 'quest_graduate':
-      return `${Math.min(f(505), 50)} / 50 单`;
+      return `${Math.min(questDone, 50)} / 50 单`;
+    case 'loop_2':
+      return `第 ${f(551) + 1} / 2 周目`;
+    case 'loop_3':
+      return `第 ${f(551) + 1} / 3 周目`;
+    case 'train_one_100':
+      return `最高 ${Math.min(maxSingleTrain, 30)} / 30 回`;
+    case 'abl_all_8':
+      return `最高 ${bestAblAll8} / 4 项达 Lv8`;
+    case 'dragon_regalia_set':
+      return `${regaliaCount} / 4 件`;
     case 'prestige_150':
       return `${Math.min(prestige, 150)} / 150`;
     case 'prestige_200':
@@ -324,7 +338,8 @@ function build_ee_heroes_codex() {
 
 function build_talents_codex() {
   const list = [];
-  for (let id = 0; id < 500; id += 1) {
+  const ids = [...Array.from({ length: 500 }, (_, i) => i), 1000];
+  for (const id of ids) {
     const name = String(safe_get(`talentname:${id}`, '') || '').trim();
     if (!name) continue;
     const cat = classify_talent(id);
@@ -428,15 +443,48 @@ function build_ends_codex() {
 function build_achievement_stage_payload(opts = {}) {
   const added = era.getAddedCharacters ? era.getAddedCharacters() : [];
   let sumTrain = 0;
-  let sumWins = 0;
+  let maxSingleTrain = 0;
+  let bestAblAll8 = 0;
   let joy3Count = 0;
   for (const cid of added) {
     if (cid <= 0) continue;
-    sumTrain += Number(safe_get(`cflag:${cid}:10`, 0)) || 0;
-    sumWins += Number(safe_get(`cflag:${cid}:505`, 0)) || 0;
+    const tCnt = Number(safe_get(`cflag:${cid}:10`, 0)) || 0;
+    sumTrain += tCnt;
+    if (tCnt > maxSingleTrain) maxSingleTrain = tCnt;
+    let abl8 = 0;
+    for (const a of [10, 11, 12, 16]) {
+      if ((Number(safe_get(`abl:${cid}:${a}`, 0)) || 0) >= 8) abl8 += 1;
+    }
+    if (abl8 > bestAblAll8) bestAblAll8 = abl8;
     if ((Number(safe_get(`mark:${cid}:1`, 0)) || 0) >= 3) joy3Count += 1;
   }
   sumTrain = Math.max(sumTrain, Number(safe_get('global:total_trains', 0)) || 0);
+  const sumWins = ach.counts.sum_wins();
+  const questDone = ach.counts.quest_done_count();
+  let regaliaCount = 0;
+  if (((Number(safe_get('exflag:9030', 0)) || 0) & (1 << 8)) !== 0) {
+    regaliaCount = 4;
+  } else {
+    const hasEquip = (itemId, slots) => {
+      if ((Number(safe_get(`item:${itemId}`, 0)) || 0) > 0) return true;
+      const targetEq = itemId - 300;
+      for (const cid of added) {
+        for (const slot of slots) {
+          const raw = Number(safe_get(`cflag:${cid}:${slot}`, 0)) || 0;
+          if (raw > 0 && raw % 1000 === targetEq) return true;
+        }
+      }
+      return false;
+    };
+    for (const [itemId, slots] of [
+      [376, [550]],
+      [386, [553]],
+      [321, [551, 552]],
+      [322, [551, 552]],
+    ]) {
+      if (hasEquip(itemId, slots)) regaliaCount += 1;
+    }
+  }
   let facCount = 0;
   for (let f = 350; f < 359; f += 1) {
     if (safe_get(`flag:${f}`, 0)) facCount += 1;
@@ -468,6 +516,10 @@ function build_achievement_stage_payload(opts = {}) {
     sumTrain,
     sumWins,
     execCount,
+    questDone,
+    maxSingleTrain,
+    bestAblAll8,
+    regaliaCount,
     facCount,
     joy3Count,
     monsterStock,

@@ -420,11 +420,7 @@ function service_ejaculation({
   for (const [id, rates] of player_rates) {
     b = times(b, rate_by_abl(player, id, rates));
   }
-  const is_male_or_futa = !!(
-    player_talent(119) ||
-    player_talent(121) ||
-    player_talent(122)
-  );
+  const is_male_or_futa = !!(player_talent(121) || player_talent(122));
   if (!is_male_or_futa && b > 0) {
     era.add(`source:${player}:0`, b);
   }
@@ -448,11 +444,11 @@ function service_ejaculation({
         era.print('大量射精');
         era.print(`精液经验+${semen_exp[1]}`);
         era.set(`stain:${player}:2`, (era.get(`stain:${player}:2`) || 0) | 4);
+        era.set(`tflag:${flag}`, 2);
       } else {
         era.add(`exp:${player}:2`, 2);
         era.set(`stain:${player}:3`, (era.get(`stain:${player}:3`) || 0) | 1);
       }
-      era.set(`tflag:${flag}`, 2);
     } else {
       if (is_male_or_futa) {
         era.add(`exp:${player}:3`, 1);
@@ -460,11 +456,11 @@ function service_ejaculation({
         era.print('射精');
         era.print(`精液经验+${semen_exp[0]}`);
         era.set(`stain:${player}:2`, (era.get(`stain:${player}:2`) || 0) | 4);
+        era.set(`tflag:${flag}`, 1);
       } else {
         era.add(`exp:${player}:2`, 1);
         era.set(`stain:${player}:3`, (era.get(`stain:${player}:3`) || 0) | 1);
       }
-      era.set(`tflag:${flag}`, 1);
     }
   }
   return { b, e };
@@ -577,7 +573,7 @@ async function com30() {
   });
   stain_exchange(
     target,
-    player_talent(119) || player_talent(122) || player_talent(121) ? 1 : 3,
+    player_talent(122) || player_talent(121) ? 1 : 3,
     player,
     2,
   );
@@ -676,8 +672,7 @@ async function com31() {
       [12000, 15, 1],
     ],
     extra_rates: target_talent(52) ? [[0, [2, 2, 2, 2, 2, 2]]] : [],
-    add_if: () =>
-      player_talent(119) || player_talent(121) || player_talent(122),
+    add_if: () => player_talent(121) || player_talent(122),
     semen_exp: [3, 9],
   });
   if (

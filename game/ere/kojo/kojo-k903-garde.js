@@ -2050,10 +2050,7 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(
             `「不然的话，本宫大概要把你做成专供本宫使用的人偶呢♪」`,
           );
-        } else if (
-          era0(`talent:${target}:85`) == 1 &&
-          era0(`abl:${target}:10`) >= 5
-        ) {
+        } else if (era0(`talent:${target}:85`) == 1) {
           await era.printAndWait(`「那个……魔王大人……♪」`);
           await era.printAndWait(
             `「本宫的初次呢……作为天使，为了亲爱的人，一直保留着……♪」`,

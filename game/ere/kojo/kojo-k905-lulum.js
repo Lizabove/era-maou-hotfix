@@ -50,7 +50,7 @@ const {
   ryouzyoku_kojo_family,
   ryouzyoku_after_kojo_family,
 } = require('#/kojo/kojo-dungeon-ravish');
-const { black_heart, heart, pick_tier, pick_variant, pool_for, resolve_bath_entry, resolve_first_pool } = require('#/kojo/kojo-text');
+const { black_heart, heart, is_dual_hole_active, pick_tier, pick_variant, pool_for, resolve_bath_entry, resolve_first_pool } = require('#/kojo/kojo-text');
 const { is_assiplay, player_has_penis, player_rod_mode } = require('#/kojo/player-anatomy');
 const { chara } = require('#/facade/chara');
 const { game } = require('#/facade/game');
@@ -5938,7 +5938,7 @@ async function emit_k905_new_talent_line(cid, com, rand = default_rand) {
   if (era0(`talent:${cid}:373`) && ((com >= 40 && com <= 49) || (com >= 81 && com <= 84) || com === 143 || com === 163)) {
     if (await try_emit(5, [`她满脸潮红地仰起脖颈大口喘息，背后的小翅膀失控地剧烈扑腾着。「咿呀啊啊${H()} 被魔王大人严厉地责罚、弄得火辣辣地痛，露露姆下面反而湿得一塌糊涂了呀${H()}」`, `她随着狂野的节奏发出一声声高亢娇啼，汗水将发丝彻底浸透。「请再多欺负露露姆一点嘛主人${HH()} 这种痛并快乐着的战栗感，已经让魅魔的身子彻底上瘾啦${H()}」`])) return;
   }
-  if (era0(`talent:${cid}:375`) && [2, 8, 11, 13, 19, 20, 21, 22, 23, 26, 27, 28, 29, 34, 36, 64, 66, 81, 82, 83].includes(com)) {
+  if (era0(`talent:${cid}:375`) && is_dual_hole_active(cid, com)) {
     if (await try_emit(6, [`她主动挺起丰满的胸脯敞开怀抱，滚烫的身躯拼命往怀里贴。「呜啊啊${H()} 前面的小穴和后面的菊穴同时被塞得满满当当，露露姆要在双倍的快感里飞上天啦${H()}」`, `她双手撑在榻上主动抬高腰臀，毫无保留地迎接着每一次深入。「两边都在咕啾咕啾地收缩着抢主人的宠爱呢${HH()} 露露姆从前到后都被老公大人开发透啦${H()}」`])) return;
   }
   if (era0(`talent:${cid}:356`) && ((com >= 30 && com <= 38) || (com >= 66 && com <= 71) || (com >= 209 && com <= 214))) {

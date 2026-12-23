@@ -28,6 +28,7 @@ function safe_wish_mark() {
       can_engrave: (cid) => (era.get(`portcflag:${cid}:淫纹时计`) || 0) === 0 && (era.get(`mark:${cid}:5`) || 0) < 5,
       yin_level: (cid) => era.get(`portcflag:${cid}:淫纹等级`) || era.get(`mark:${cid}:5`) || 0,
       yin_timer: (cid) => era.get(`portcflag:${cid}:淫纹时计`) || 0,
+      get_engraved_sites: () => [],
     };
   }
 }
@@ -201,17 +202,25 @@ function evaluate_medicine_target(item_id, cid) {
   }
 
   if (item_id === 45) {
-    const { can_engrave, yin_level, yin_timer } = safe_wish_mark();
+    const { can_engrave, yin_level, yin_timer, get_engraved_sites } = safe_wish_mark();
     const lv = yin_level(cid);
     const timer = yin_timer(cid);
     const ok = Boolean(can_engrave(cid));
+    const sites = typeof get_engraved_sites === 'function' ? get_engraved_sites(cid) : [];
+    const siteCount = sites.length;
     let statusText;
     if (ok) {
-      statusText = lv === 0 ? '未刻绘（首次→Lv.2）' : `淫纹 Lv.${lv}→Lv.${Math.min(5, lv + 1)}`;
-    } else if (lv >= 5) {
-      statusText = `淫纹已满级 Lv.${lv}`;
+      if (lv === 0) {
+        statusText = '未刻绘（首次→Lv.2，可选部位）';
+      } else if (lv < 5) {
+        statusText = `淫纹 Lv.${lv}→Lv.${Math.min(5, lv + 1)}（已刻 ${siteCount}/13 处）`;
+      } else {
+        statusText = `淫纹 Lv.${lv}（可继续扩刻 ${siteCount}/13 处）`;
+      }
+    } else if (timer > 0) {
+      statusText = `定型中（剩余 ${timer} 天，已刻 ${siteCount}/13 处）`;
     } else {
-      statusText = `定型中（剩余 ${timer} 天）`;
+      statusText = '全身淫纹已全部刻满';
     }
     return {
       cid,

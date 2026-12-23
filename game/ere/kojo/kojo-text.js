@@ -193,7 +193,18 @@ function pick_tier_of(cid = era_flag.target) {
   const mark2 = era.get(`mark:${id}:2`) || 0;
   const desire = era.get(`abl:${id}:11`) || 0;
   const mark3 = era.get(`mark:${id}:3`) || 0;
-  return pick_tier(kurui, aibo, mark2, desire, mark3);
+  // 针对旧存档中已册封但未落盘顺从/屈服刻印的皇女（非贬奴），按路线兜底有效屈服档位
+  let effective_mark2 = mark2;
+  if (
+    mark3 < 2 &&
+    (era.get(`ex_talent:${id}:2`) || 0) !== 0 &&
+    (era.get(`cflag:${id}:9355`) || 0) === 0
+  ) {
+    const child_path = era.get(`cflag:${id}:9352`) || 0;
+    if (child_path === 3) effective_mark2 = Math.max(effective_mark2, 3);
+    else if (child_path === 1 || child_path === 2) effective_mark2 = Math.max(effective_mark2, 2);
+  }
+  return pick_tier(kurui, aibo, effective_mark2, desire, mark3);
 }
 
 /**
@@ -206,11 +217,35 @@ const ZONE_ABL = { C: 0, B: 1, V: 2, A: 3, U: 5, M: 6 };
  */
 const COM_ZONE = {};
 for (const c of [0, 1, 3, 10, 11, 14, 15, 61, 63, 103, 109]) COM_ZONE[c] = 'C';
-for (const c of [5, 16, 17, 32, 71, 90, 104, 105, 123, 129, 131]) COM_ZONE[c] = 'B';
-for (const c of [7, 8, 12, 20, 21, 22, 23, 24, 34, 64, 65, 81, 83, 101, 128, 130, 132, 133, 134, 136, 137, 138]) COM_ZONE[c] = 'V';
-for (const c of [2, 9, 13, 19, 25, 26, 27, 28, 29, 46, 49, 82, 102, 107, 169]) COM_ZONE[c] = 'A';
+for (const c of [5, 16, 17, 32, 71, 90, 104, 105, 123, 129, 131, 138]) COM_ZONE[c] = 'B';
+for (const c of [7, 8, 12, 20, 21, 22, 23, 24, 34, 64, 65, 81, 83, 101, 128, 130, 132, 133, 134, 136]) COM_ZONE[c] = 'V';
+for (const c of [2, 9, 13, 19, 25, 26, 27, 28, 29, 46, 49, 82, 102, 107, 137, 169]) COM_ZONE[c] = 'A';
 for (const c of [139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 168]) COM_ZONE[c] = 'U';
 for (const c of [4, 6, 31, 60, 66, 68, 69, 108, 120, 121, 124, 142]) COM_ZONE[c] = 'M';
+
+const DUAL_HOLE_V_COMS = new Set([8, 11, 12, 20, 21, 22, 23, 34, 81, 101, 120, 121, 128, 129, 130, 131, 132, 133, 134, 136, 166, 167]);
+const DUAL_HOLE_A_COMS = new Set([2, 13, 19, 26, 27, 28, 29, 36, 82, 102, 137]);
+const DUAL_HOLE_A_TEQUIPS = [13, 19, 46, 49, 164, 165];
+const DUAL_HOLE_V_TEQUIPS = [11, 12];
+
+/**
+ * 判定当前回合是否确实处于前后双穴同时受刺激状态（供 talent:375 双穴狂口上守卫使用）。
+ * 单穴插入且另一穴未佩戴器具时返回 false，避免前穴插入蹦出双穴/后庭台词。
+ * @param {number} cid 角色 ID
+ * @param {number} com 当前指令号
+ * @returns {boolean}
+ */
+function is_dual_hole_active(cid, com) {
+  if (com === 83 || com === 64) return true;
+  if (!cid || cid <= 0) return false;
+  if (DUAL_HOLE_V_COMS.has(com)) {
+    return DUAL_HOLE_A_TEQUIPS.some((slot) => (era.get(`tequip:${cid}:${slot}`) || 0) > 0);
+  }
+  if (DUAL_HOLE_A_COMS.has(com)) {
+    return DUAL_HOLE_V_TEQUIPS.some((slot) => (era.get(`tequip:${cid}:${slot}`) || 0) > 0);
+  }
+  return false;
+}
 
 /**
  * 判断是否存在「他处已熟、此地尚生、顺从一般」的部位开发落差（body_gap）：
@@ -410,6 +445,7 @@ module.exports = {
   pick_tier,
   pick_tier_of,
   COM_ZONE,
+  is_dual_hole_active,
   has_body_gap,
   mark_first_played,
   resolve_first_pool,

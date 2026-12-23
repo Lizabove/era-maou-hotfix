@@ -46,7 +46,7 @@ const {
   ryouzyoku_kojo_family,
   ryouzyoku_after_kojo_family,
 } = require('#/kojo/kojo-dungeon-ravish');
-const { pick_tier, pick_variant, pool_for, resolve_bath_entry, resolve_first_pool } = require('#/kojo/kojo-text');
+const { is_dual_hole_active, pick_tier, pick_variant, pool_for, resolve_bath_entry, resolve_first_pool } = require('#/kojo/kojo-text');
 const { chara } = require('#/facade/chara');
 const { game } = require('#/facade/game');
 const era_flag = require('#/era-utils/era-flag');
@@ -6285,7 +6285,7 @@ async function emit_k902_new_talent_line(cid, com, rand = default_rand) {
       '她微仰起颈项大口喘息，蜜色肌肤泛起艳红。「请用更直接、更强硬的手段管教您的古龙吧♡」',
     ])) return;
   }
-  if (era0(`talent:${cid}:375`) && [2, 8, 11, 13, 19, 20, 21, 22, 23, 26, 27, 28, 29, 34, 36, 64, 66, 81, 82, 83].includes(com)) {
+  if (era0(`talent:${cid}:375`) && is_dual_hole_active(cid, com)) {
     if (await try_emit(6, [
       '普林希斯双腿轻颤着缠紧你的腰际，面颊烧得通红。「前面和后庭同时被填满的感觉太强烈了，整副身躯都在跟着共鸣发抖♡」',
       '她伏在怀里急促喘息，两处秘穴一齐紧绞着不肯松开。「从里到外全都被主人彻底贯通，普林希斯快要化掉了♡」',

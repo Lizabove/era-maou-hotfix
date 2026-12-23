@@ -2226,10 +2226,10 @@ async function palamcng_38(rand = default_rand) {
   const { info, n: name, pron, mcall, mode } = vars;
   const stage = get_stage(target, rand);
 
-  const c_org = era0(`nowex:${target}:0`) || era0('tflag:0');
-  const v_org = era0(`nowex:${target}:1`) || era0('tflag:1');
-  const a_org = era0(`nowex:${target}:2`) || era0('tflag:2');
-  const b_org = era0(`nowex:${target}:3`) || era0('tflag:3');
+  const c_org = era0(`nowex:${target}:0`);
+  const v_org = era0(`nowex:${target}:1`);
+  const a_org = era0(`nowex:${target}:2`);
+  const b_org = era0(`nowex:${target}:3`);
   const total_org = c_org + v_org + a_org + b_org;
 
   const v_creampie =

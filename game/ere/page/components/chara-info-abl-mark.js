@@ -25,6 +25,7 @@ const era = require('#/era-electron');
 const { NBSP, pad_display } = require('#/utils/display-width');
 const { GUIDE } = require('#/utils/hover-help');
 const { MARK_HELP } = require('#/data/hover-descriptions');
+const { get_engraved_sites, yin_level, yin_timer } = require('#/system/train/wish-mark');
 
 /** 素质编号（yml/Talent.yml 的名字表；编号 + 注释寻址） */
 const TALENT_FUTA = 121; // 扶她
@@ -158,6 +159,50 @@ function show_info_mark(cid) {
   }
   // 可提升的 `*` 未移植（见文件头）
   era.print(fragments);
+  show_info_yin_mark(cid);
 }
 
-module.exports = { bar_text, show_info_abl, show_info_mark };
+/**
+ * show_info_yin_mark：eraGVT 风格多部位淫纹展示（无已刻绘部位时零输出）。
+ * @param {number} cid 角色 ID
+ */
+function show_info_yin_mark(cid) {
+  const entries = get_engraved_sites(cid);
+  if (entries.length === 0) return;
+  const lv = yin_level(cid);
+  const timer = yin_timer(cid);
+  const state_hint =
+    timer > 0
+      ? `定型倒计时剩余 ${timer} 天`
+      : '已定型，可在商店继续刻绘新部位或深化纹样';
+  entries.forEach((entry, index) => {
+    const row = [];
+    if (index === 0) {
+      row.push({
+        content: `${NBSP}◆淫纹${NBSP.repeat(2)}`,
+        color: '#ff77bb',
+        title: `总淫纹等级 Lv${lv}（已刻 ${entries.length}/13 处，${state_hint}）`,
+      });
+    } else {
+      row.push({ content: NBSP.repeat(9) });
+    }
+    row.push({
+      content: `位置：${pad_display(entry.label, 8)}${NBSP.repeat(2)}状态：${NBSP}`,
+      title: `${entry.label}淫纹：${entry.stageLabel}（阶段 ${entry.stage}/4）`,
+    });
+    row.push({
+      content: entry.pattern,
+      color: entry.color,
+      title: `${entry.label} · 阶段 ${entry.stage}/4（${entry.stageLabel}）`,
+    });
+    if (index === 0) {
+      row.push({
+        content: `${NBSP.repeat(2)}[Lv${lv}·${timer > 0 ? `定型余${timer}天` : '已定型'}]`,
+        color: '#d89ab8',
+      });
+    }
+    era.print(row);
+  });
+}
+
+module.exports = { bar_text, show_info_abl, show_info_mark, show_info_yin_mark };

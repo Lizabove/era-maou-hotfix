@@ -3294,7 +3294,6 @@ async function kojo_message_com_15(rand) {
           );
         } else if (
           era0(`talent:${target}:85`) == 1 &&
-          era0(`abl:${target}:10`) >= 5 &&
           !era_flag.assiplay
         ) {
           await era.printAndWait(
@@ -3473,7 +3472,6 @@ async function kojo_message_com_15(rand) {
           );
         } else if (
           era0(`talent:${target}:85`) == 1 &&
-          era0(`abl:${target}:10`) >= 5 &&
           !era_flag.assiplay
         ) {
           await era.printAndWait(
@@ -3654,7 +3652,6 @@ async function kojo_message_com_15(rand) {
           );
         } else if (
           era0(`talent:${target}:85`) == 1 &&
-          era0(`abl:${target}:10`) >= 5 &&
           !era_flag.assiplay
         ) {
           await era.printAndWait(
@@ -3819,7 +3816,6 @@ async function kojo_message_com_15(rand) {
           );
         } else if (
           era0(`talent:${target}:85`) == 1 &&
-          era0(`abl:${target}:10`) >= 5 &&
           !era_flag.assiplay
         ) {
           await era.printAndWait(

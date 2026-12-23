@@ -206,7 +206,18 @@ function collect_target_tags(cid) {
   for (const [mid, label] of markDefs) {
     const lv = era.get(`mark:${cid}:${mid}`) || 0;
     if (lv > 0) {
-      tags.push({ label: `${label}Lv${lv}`, tone: mid === 5 ? 'pink' : '' });
+      let tagLabel = `${label}Lv${lv}`;
+      if (mid === 5) {
+        const lo = era.get(`portcflag:${cid}:淫纹部位·躯干`) || 0;
+        const hi = era.get(`portcflag:${cid}:淫纹部位·肢颜`) || 0;
+        let siteCount = 0;
+        for (let i = 0; i < 13; i += 1) {
+          const val = i < 7 ? (lo >>> (i * 3)) & 7 : (hi >>> ((i - 7) * 3)) & 7;
+          if (val > 0) siteCount += 1;
+        }
+        if (siteCount > 1) tagLabel = `${label}Lv${lv}·${siteCount}处`;
+      }
+      tags.push({ label: tagLabel, tone: mid === 5 ? 'pink' : '' });
     }
   }
   return tags.slice(0, 5);

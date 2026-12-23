@@ -68,6 +68,7 @@ const era_exflag = require('#/era-utils/era-exflag');
 const { is_fallen: is_fallen_cid } = require('#/kojo/kojo-fallen');
 const { opener, maybe_opener } = require('#/kojo/openers');
 // 【#802】口上入口的叙述着色（导出边界统一包一层，见文件末尾）
+const { is_dual_hole_active } = require('#/kojo/kojo-text');
 const { with_style } = require('#/utils/text-style');
 const { DispatchFamily } = require('#/system/dispatch/dispatch-family');
 const { call_handler } = require('#/system/event-bus-lite');
@@ -669,8 +670,16 @@ async function emit_new_talent_kojo_react(local) {
     return true;
   };
 
+  // 已册封的非贬奴魔裔皇女（cflag:9352 ∈ {1,2,3} 且未贬奴 cflag:9355 === 0）跳过被俘反抗三连素质吐槽
+  const child_path = era.get(`cflag:${cid}:9352`) || 0;
+  const is_loyal_offspring =
+    (era.get(`ex_talent:${cid}:2`) || 0) !== 0 &&
+    (era.get(`cflag:${cid}:9355`) || 0) === 0 &&
+    child_path >= 1 &&
+    child_path <= 3;
+
   // 1) 反抗素质 378(精神洁癖)/379(闷骚禁欲)/380(虚张声势)
-  if ((era.get(`talent:${cid}:378`) || 0) !== 0 && !is_fallen && try_talent_bit(0)) {
+  if ((era.get(`talent:${cid}:378`) || 0) !== 0 && !is_fallen && !is_loyal_offspring && try_talent_bit(0)) {
     if (st === 'noble' || st === 'bold') {
       await era.printAndWait(`「哼……别拿${m}那双肮脏的手碰${s}！就算身体被弄脏，${s}的心也绝不会向${m}屈服！」`);
     } else if (st === 'cool') {
@@ -680,7 +689,7 @@ async function emit_new_talent_kojo_react(local) {
     }
     return;
   }
-  if ((era.get(`talent:${cid}:379`) || 0) !== 0 && !is_fallen && try_talent_bit(1)) {
+  if ((era.get(`talent:${cid}:379`) || 0) !== 0 && !is_fallen && !is_loyal_offspring && try_talent_bit(1)) {
     if (st === 'noble' || st === 'bold') {
       await era.printAndWait(`「不、不许看！这只是生理反射而已，${s}才没有因为${m}的手法起反应……唔！」`);
     } else if (st === 'cool') {
@@ -690,7 +699,7 @@ async function emit_new_talent_kojo_react(local) {
     }
     return;
   }
-  if ((era.get(`talent:${cid}:380`) || 0) !== 0 && !is_fallen) {
+  if ((era.get(`talent:${cid}:380`) || 0) !== 0 && !is_fallen && !is_loyal_offspring) {
     // 若当场已触发【虚张声势·崩溃】(tflag:9380)，不再播未崩溃嘴硬台词
     const broken = (era.get('tflag:9380') || 0) !== 0 || (era.get(`delta:${cid}:9`) || 0) >= 500 || (era.get(`delta:${cid}:10`) || 0) >= 500 || ((era.get(`nowex:${cid}:0`) || 0) + (era.get(`nowex:${cid}:1`) || 0) + (era.get(`nowex:${cid}:2`) || 0) + (era.get(`nowex:${cid}:3`) || 0)) > 0;
     const turn_cnt = (era.get('tflag:9381') || 0) + 1;
@@ -763,7 +772,7 @@ async function emit_new_talent_kojo_react(local) {
   }
   if (
     (era.get(`talent:${cid}:375`) || 0) !== 0 &&
-    ((com >= 20 && com <= 29) || com === 64 || com === 69 || com === 70 || com === 81 || com === 82) &&
+    is_dual_hole_active(cid, com) &&
     try_talent_bit(6)
   ) {
     if (st === 'mao') {

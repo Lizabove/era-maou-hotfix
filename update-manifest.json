@@ -586,8 +586,8 @@
     }
   ],
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/8770525ee7b09a73af16470dba8a732c23517416/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@8770525ee7b09a73af16470dba8a732c23517416/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/78427158fd8d0037b94d47f25c7f54a580310f7a/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@78427158fd8d0037b94d47f25c7f54a580310f7a/game"
   ],
   "gameUpdateZip": {
     "sha256": "2defc448388e03437c04c0a3433de4cb2827eecd504f9a1f3006ebf33ab31dcc",

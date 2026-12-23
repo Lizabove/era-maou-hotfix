@@ -18,7 +18,8 @@ const era_exflag = require('#/era-utils/era-exflag');
 const { add_ex_item } = require('#/dungeon/ex-item');
 const { chara } = require('#/facade/chara');
 const { gohoubi_request } = require('#/system/stronghold/gohoubi-request');
-const { life_list_item } = require('#/page/page-life-list');
+const { life_list_item, resolve_life_list_cid } = require('#/page/page-life-list');
+const { roster_numbers, sort_by_number } = require('#/chara/chara-portcflag');
 const { sort_unique_first, is_non_combatant_wife, get_homefront_wife_boons } = require('#/chara/chara-category');
 const { change_screen } = require('#/page/components/screen-change');
 const { chara_callname } = require('#/utils/callname-utils');
@@ -124,8 +125,12 @@ function reject_reason(cid) {
  * @returns {number[]}
  */
 function dispatchable_ids() {
+  const numbers = roster_numbers();
   return sort_unique_first(
-    era.getAddedCharacters().filter((cid) => reject_reason(cid) === 0),
+    sort_by_number(
+      era.getAddedCharacters().filter((cid) => reject_reason(cid) === 0),
+      numbers,
+    ),
   );
 }
 
@@ -373,24 +378,25 @@ async function intercept(rand = default_rand) {
         continue main0;
       }
 
-      let reason = reject_reason(result);
+      const picked_cid = resolve_life_list_cid(result);
+      let reason = reject_reason(picked_cid);
       if (
         reason === 5 &&
-        [17, 24, 35, 37].includes(result) &&
-        (result === 37 ||
-          talent(result, 85) !== 0 ||
-          talent(result, 76) !== 0 ||
-          talent(result, 327) !== 0)
+        [17, 24, 35, 37].includes(picked_cid) &&
+        (picked_cid === 37 ||
+          talent(picked_cid, 85) !== 0 ||
+          talent(picked_cid, 76) !== 0 ||
+          talent(picked_cid, 327) !== 0)
       ) {
         era.print(
-          `${chara_callname(result)}当前处于【后方营地支援】模式，是否解除留守限制、派她亲自披挂上阵迎击勇者？`,
+          `${chara_callname(picked_cid)}当前处于【后方营地支援】模式，是否解除留守限制、派她亲自披挂上阵迎击勇者？`,
         );
         era.printButton('披挂出征（切换为前线参战模式并进入迎击配置）', 1);
         era.printButton('继续留守后方（保持营地支援光环）', 0);
         const toggle_ans = await era.input();
         if (toggle_ans === 1) {
-          era.set(`cflag:${result}:9344`, 1);
-          reason = reject_reason(result);
+          era.set(`cflag:${picked_cid}:9344`, 1);
+          reason = reject_reason(picked_cid);
         } else {
           continue main0;
         }
@@ -398,15 +404,15 @@ async function intercept(rand = default_rand) {
       if (reason !== 0) {
         const message = REJECT_MESSAGES[reason];
         if (message) {
-          await with_style('kojo', () => print_wait(message(result)));
+          await with_style('kojo', () => print_wait(message(picked_cid)));
         }
         continue main0;
       }
-      if (era_flag.money < dispatch_cost(result, 0, 0)) {
-        await print_wait(`金钱不足，${chara_callname(result)}无视了你的命令`);
+      if (era_flag.money < dispatch_cost(picked_cid, 0, 0)) {
+        await print_wait(`金钱不足，${chara_callname(picked_cid)}无视了你的命令`);
         continue main0;
       }
-      select = result;
+      select = picked_cid;
 
       // 默认自动锚定场内入侵勇者所在的最深阶层（无勇者时回退角色原驻层或9F），防漏改楼层跑去9F空转
       const invading_floors = era

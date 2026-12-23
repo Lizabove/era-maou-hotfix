@@ -86,7 +86,10 @@ function standby_roster() {
     (cid) =>
       cid > 0 &&
       get0(`base:${cid}:0`) > 0 &&
-      get0(`cflag:${cid}:1`) === 0,
+      get0(`cflag:${cid}:1`) === 0 &&
+      get0(`cflag:${cid}:1710`) < 400 &&
+      get0(`cflag:${cid}:1802`) < 1 &&
+      get0(`cflag:${cid}:9392`) === 0,
   );
 }
 
@@ -232,9 +235,9 @@ async function milestone_greeting(rand = default_rand) {
         era.print(bank[state]);
       } else if (get0(`ex_talent:${hit.cid}:2`) !== 0) {
         const CHILD_GREET = {
-          love: `「${(era.get('talent:0:122') || 0) !== 0 ? '父王大人' : '母皇大人'}早安❤ ${n}今天一睁眼就想见到您，早膳已经替您温好啦♪」`,
-          lewd: `「${(era.get('talent:0:122') || 0) !== 0 ? '父王大人' : '母皇大人'}早安……昨晚被您疼爱过的地方还热乎乎的，今晚还要继续教导${n}哦❤」`,
-          plain: `「${(era.get('talent:0:122') || 0) !== 0 ? '父王大人' : '母皇大人'}早安！身为您的直属血脉，${n}今天也会努力为您分忧的！」`,
+          love: `「${(era.get('talent:0:122') || 0) !== 0 ? '父王大人' : '母后大人'}早安❤ ${n}今天一睁眼就想见到您，早膳已经替您温好啦♪」`,
+          lewd: `「${(era.get('talent:0:122') || 0) !== 0 ? '父王大人' : '母后大人'}早安……昨晚被您疼爱过的地方还热乎乎的，今晚还要继续教导${n}哦❤」`,
+          plain: `「${(era.get('talent:0:122') || 0) !== 0 ? '父王大人' : '母后大人'}早安！身为您的直属血脉，${n}今天也会努力为您分忧的！」`,
         };
         era.print(CHILD_GREET[state]);
       } else {

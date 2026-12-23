@@ -28,6 +28,11 @@ const {
   is_summoned_monster,
   is_unique_cast,
 } = require('#/chara/chara-category');
+const {
+  roster_numbers,
+  sort_by_number,
+  number_to_cid_map,
+} = require('#/chara/chara-portcflag');
 
 /**
  * is_trainable：编号可调教返回 0，
@@ -212,7 +217,8 @@ function assistable_row_text(cid) {
  * @param {number} num_page 每页人数
  * @param {(cid: number) => string} row_fn 行文本生成函数
  */
-function render_categorized_buttons(list, no_page, num_page, row_fn) {
+function render_categorized_buttons(list, no_page, num_page, row_fn, numbers) {
+  const num_map = numbers || roster_numbers();
   const window_ids = list.slice(no_page * num_page, (no_page + 1) * num_page);
   let printed_unique_header = false;
   let printed_monster_header = false;
@@ -255,7 +261,8 @@ function render_categorized_buttons(list, no_page, num_page, row_fn) {
       printed_random_header = true;
     }
     const color = require('#/utils/hero-rarity').get_hero_name_color(cid);
-    era.printButton(row_fn(cid), cid, color ? { color } : undefined);
+    const num = num_map.get(cid) ?? cid;
+    era.printButton(row_fn(cid), num, color ? { color } : undefined);
   }
 }
 
@@ -269,9 +276,13 @@ function render_categorized_buttons(list, no_page, num_page, row_fn) {
  */
 function show_list_trainable(no_page, num_page, filter_mode = 0) {
   const added = era.getAddedCharacters();
-  const raw_trainable = added.filter((cid) => is_trainable(cid) === 0);
+  const numbers = roster_numbers();
+  const raw_trainable = sort_by_number(
+    added.filter((cid) => is_trainable(cid) === 0),
+    numbers,
+  );
   const trainable = filter_chara_list(raw_trainable, filter_mode);
-  render_categorized_buttons(trainable, no_page, num_page, trainable_row_text);
+  render_categorized_buttons(trainable, no_page, num_page, trainable_row_text, numbers);
   return trainable.length;
 }
 
@@ -285,13 +296,18 @@ function show_list_trainable(no_page, num_page, filter_mode = 0) {
  */
 function show_list_assistable(no_page, num_page, filter_mode = 0) {
   const added = era.getAddedCharacters();
-  const raw_assistable = added.filter((cid) => is_assistable(cid) === 0);
+  const numbers = roster_numbers();
+  const raw_assistable = sort_by_number(
+    added.filter((cid) => is_assistable(cid) === 0),
+    numbers,
+  );
   const assistable = filter_chara_list(raw_assistable, filter_mode);
   render_categorized_buttons(
     assistable,
     no_page,
     num_page,
     assistable_row_text,
+    numbers,
   );
   return assistable.length;
 }
@@ -354,18 +370,33 @@ async function select_target() {
       },
     );
 
-    const result = await era.input();
-    if (result === 999) {
+    const raw_result = await era.input();
+    if (raw_result === 999) {
       return 0;
     }
-    if (result === 1003) {
+    if (raw_result === 1003) {
       filter_mode = (filter_mode + 1) % 4;
       no_page = 0;
       continue;
     }
-    if (result === 1002) {
+    if (raw_result === 1002) {
       return monster_play_mod.monster_play();
     }
+    if (raw_result === 1000) {
+      if (no_page > 0) {
+        no_page -= 1;
+      }
+      continue;
+    }
+    if (raw_result === 1001) {
+      if (no_page < max_page) {
+        no_page += 1;
+      }
+      continue;
+    }
+    const numbers = roster_numbers();
+    const by_num = number_to_cid_map(era.getAddedCharacters(), numbers);
+    const result = by_num.has(raw_result) ? by_num.get(raw_result) : raw_result;
     if (is_trainable(result) === 0) {
       if ((era.get('cflag:0:9367') || 0) === result) {
         era.set('cflag:0:9367', 0);
@@ -388,18 +419,6 @@ async function select_target() {
       era.set('flag:2', result);
       era.set('cflag:0:9396', 0);
       return 1;
-    }
-    if (result === 1000) {
-      if (no_page > 0) {
-        no_page -= 1;
-      }
-      continue;
-    }
-    if (result === 1001) {
-      if (no_page < max_page) {
-        no_page += 1;
-      }
-      continue;
     }
   }
 }
@@ -462,21 +481,36 @@ async function select_assi() {
       },
     );
 
-    const result = await era.input();
-    if (result === 1003) {
+    const raw_result = await era.input();
+    if (raw_result === 1003) {
       filter_mode = (filter_mode + 1) % 4;
       no_page = 0;
       continue;
     }
-    if (result === 1002) {
+    if (raw_result === 1002) {
       era_flag.assi = -1;
       game.event.上次助手 = -1;
       era.set('cflag:0:9396', 1);
       return 0;
     }
-    if (result === 999) {
+    if (raw_result === 999) {
       return 2;
     }
+    if (raw_result === 1000) {
+      if (no_page > 0) {
+        no_page -= 1;
+      }
+      continue;
+    }
+    if (raw_result === 1001) {
+      if (no_page < max_page) {
+        no_page += 1;
+      }
+      continue;
+    }
+    const numbers = roster_numbers();
+    const by_num = number_to_cid_map(era.getAddedCharacters(), numbers);
+    const result = by_num.has(raw_result) ? by_num.get(raw_result) : raw_result;
     if (is_assistable(result) === 0) {
       if ((era.get('cflag:0:9367') || 0) === result) {
         era.set('cflag:0:9367', 0);
@@ -488,18 +522,6 @@ async function select_assi() {
       game.event.上次助手 = result;
       era.set('cflag:0:9396', 0);
       return 1;
-    }
-    if (result === 1000) {
-      if (no_page > 0) {
-        no_page -= 1;
-      }
-      continue;
-    }
-    if (result === 1001) {
-      if (no_page < max_page) {
-        no_page += 1;
-      }
-      continue;
     }
   }
 }

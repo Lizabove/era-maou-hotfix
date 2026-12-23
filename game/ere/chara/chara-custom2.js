@@ -232,11 +232,13 @@ const T_种族2 = 319;
 const EMPTY_CHECK_TALENTS = [
   [300, '需要设定发色'],
   [301, '需要设定头发状态'],
+  [302, '需要设定头发长度'],
   [303, '需要设定头发修剪方式'],
   [304, '需要设定发型'],
   [305, '需要设定眼型'],
   [306, '需要设定瞳色'],
   [307, '需要设定唇型'],
+  [308, '需要设定体型'],
   [309, '需要设定乳头'],
   [310, '需要设定阴毛状态'],
   [312, '需要设定魅力点'],
@@ -461,8 +463,11 @@ function char_custom_talent_deal(l_tal, cid, rand = default_rand) {
   }
 
   // 纤细体型不肥胖
-  if (talent(cid, T_体型) <= 100) {
-    set_talent(cid, 115, 0);
+  {
+    const bt = talent(cid, T_体型);
+    if (bt > 0 && bt <= 100) {
+      set_talent(cid, 115, 0);
+    }
   }
 
   return 0;
@@ -1054,8 +1059,11 @@ async function char_custom(cid, mode, rand = default_rand) {
         price = chara_cost(cid); // 每次素质变更检查价格
       } else {
         dealt = char_custom_look_deal(result, cid);
-        if (talent(cid, T_体型) <= 100) {
-          set_talent(cid, 115, 0); // 纤细体型不肥胖
+        {
+          const bt = talent(cid, T_体型);
+          if (bt > 0 && bt <= 100) {
+            set_talent(cid, 115, 0); // 纤细体型不肥胖
+          }
         }
       }
 

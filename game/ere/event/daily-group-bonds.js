@@ -65,6 +65,7 @@ function is_group_ready(cids) {
       era0(`base:${cid}:0`) > 0 &&
       era0(`cflag:${cid}:1`) === 0 &&
       era0(`cflag:${cid}:1710`) < 400 &&
+      era0(`cflag:${cid}:1802`) < 1 &&
       era0(`cflag:${cid}:9392`) === 0,
   );
 }

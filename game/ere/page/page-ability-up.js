@@ -43,6 +43,7 @@ const {
   max_page_enemy,
   max_page_salave,
   print_row,
+  resolve_life_list_cid,
 } = require('#/page/page-life-list');
 const { show_ablup_select, show_juel } = require('#/page/page-ablup');
 const { show_info_exp } = require('#/page/page-info-exp');
@@ -239,7 +240,8 @@ async function ability_up() {
           }
           continue menu;
         }
-        if (result < 0 || !era.getAddedCharacters().includes(result)) {
+        const picked_cid = resolve_life_list_cid(result);
+        if (picked_cid < 0 || !era.getAddedCharacters().includes(picked_cid)) {
           // 范围外。检查的是「ID 是否已加入」而非编号上限：编号空间是
           // 角色 ID，未加入的 ID 等同于「不存在的人」，与越界同路
           // （page-select-target.js 同款；实机上这一支不可达——列表按钮即
@@ -247,21 +249,21 @@ async function ability_up() {
           await print_guard('数值已超出允许范围外');
           continue;
         }
-        if ((era.get(`base:${result}:0`) || 0) < 1) {
+        if ((era.get(`base:${picked_cid}:0`) || 0) < 1) {
           await print_guard('濒死中，无法选择');
           continue;
         }
-        if (cflag(result, 1) !== 0 && select_menu === MENU_SLAVE) {
+        if (cflag(picked_cid, 1) !== 0 && select_menu === MENU_SLAVE) {
           await print_guard('不能选择非待命状态的奴隶');
           continue;
         }
-        if (cflag(result, 1) !== 2 && select_menu === MENU_ENEMY) {
+        if (cflag(picked_cid, 1) !== 2 && select_menu === MENU_ENEMY) {
           await print_guard('不能选择非侵攻状态的勇者');
           continue;
         }
 
         // 输入 0 即选中魔王本人（0 号就是魔王自己），无需特判
-        const target = result;
+        const target = picked_cid;
         await ability_up_core(target); // 进入该角色的能力提升循环
         continue restart;
       }

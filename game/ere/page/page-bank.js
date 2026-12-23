@@ -23,6 +23,11 @@ const era_exflag = require('#/era-utils/era-exflag');
 const { change_screen } = require('#/page/components/screen-change');
 const { chara_callname } = require('#/utils/callname-utils');
 const {
+  roster_numbers,
+  sort_by_number,
+  number_to_cid_map,
+} = require('#/chara/chara-portcflag');
+const {
   PTJ_JOBS,
   PTJ_JOB_LIST,
   PTJ_SHIFTS_PER_DAY,
@@ -634,7 +639,12 @@ async function select_ptj_worker() {
   const PAGE_SIZE = 20;
   let page = 0;
   for (;;) {
-    const candidates = era.getAddedCharacters().filter(is_ptj_candidate);
+    const numbers = roster_numbers();
+    const candidates = sort_by_number(
+      era.getAddedCharacters().filter(is_ptj_candidate),
+      numbers,
+    );
+    const by_num = number_to_cid_map(candidates, numbers);
     if (candidates.length === 0) {
       await era.printAndWait('当前没有可派遣或正在打工的角色。');
       return 0;
@@ -666,9 +676,10 @@ async function select_ptj_worker() {
         : stamina < PTJ_STAMINA_COST
           ? `【在城/体力不足|上限：${level_text(max_lv)}｜${spec}】`
           : `【在城待命|上限：${level_text(max_lv)}｜${spec}】`;
+      const num = numbers.get(id) ?? id;
       era.printButton(
         `${chara_callname(id)}　Lv.${chara(id).chara.等级}　体力(${stamina}/${max_stamina})　${status_tag}${role_tag}`,
-        id,
+        num,
       );
     }
     era.drawLine();
@@ -740,14 +751,19 @@ async function select_ptj_worker() {
       page += 1;
       continue;
     }
-    if (candidates.includes(sel)) {
-      return sel;
+    const picked_cid = by_num.get(sel);
+    if (picked_cid !== undefined && candidates.includes(picked_cid)) {
+      return picked_cid;
     }
   }
 }
 
 function build_ptj_stage_payload(selectedCid, lastNotice) {
-  const candidates = era.getAddedCharacters().filter(is_ptj_candidate);
+  const numbers = roster_numbers();
+  const candidates = sort_by_number(
+    era.getAddedCharacters().filter(is_ptj_candidate),
+    numbers,
+  );
   const defaultDays = ptj_get_default_days();
   const policy = ptj_get_policy();
   const autoDiligence = (policy & PTJ_POLICY_AUTO_DILIGENCE) !== 0;

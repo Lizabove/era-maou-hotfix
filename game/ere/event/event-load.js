@@ -283,6 +283,27 @@ on(
         era.set(`maxbase:${cid}:1`, 100);
       }
       if (cid > 0) {
+        // 旧档自愈：自定义角色因捏人页未选态 -0 === 0 误亮而遗留 talent:308(体型) / 302(发长) === 0
+        if ((era.get(`talent:${cid}:308`) || 0) === 0) {
+          const has_look =
+            (era.get(`talent:${cid}:300`) || 0) > 0 ||
+            (era.get(`talent:${cid}:305`) || 0) > 0;
+          if (has_look) {
+            const repaired_body =
+              (era.get(`talent:${cid}:115`) || 0) !== 0
+                ? 202
+                : (era.get(`talent:${cid}:100`) || 0) !== 0
+                  ? 2
+                  : 102;
+            era.set(`talent:${cid}:308`, repaired_body);
+          }
+        }
+        if (
+          (era.get(`talent:${cid}:300`) || 0) > 0 &&
+          (era.get(`talent:${cid}:302`) || 0) === 0
+        ) {
+          era.set(`talent:${cid}:302`, 102);
+        }
         resolve_talent_conflicts(cid);
         if ((era.get(`talent:${cid}:314`) || 0) === 0 && !is_fixed_body_chara(cid)) {
           const hAge = era.get(`cflag:${cid}:451`) || 0;

@@ -449,6 +449,12 @@ async function show_personal_chronicle(cid) {
   const floor = cflag(cid, 501);
 
   // 状态串与 page-chara-info.js 的 show_chara_act 同源同义（改动请同步）
+  const gov_realm = era.get(`portcflag:${cid}:77`) || 0;
+  const gov_name = { 1: '人间', 2: '精灵', 3: '龙脉', 4: '天界' }[gov_realm];
+  const fort_gate =
+    state === 14
+      ? require('#/invasion/invasion-arcana-fort').get_fort_garrison_gate_of(cid)
+      : null;
   const STATE_LABELS = {
     0:
       cflag(cid, 9392) > 0
@@ -467,6 +473,8 @@ async function show_personal_chronicle(cid) {
     9: '外派 / NTR 事件中',
     10: '魔王城育儿室照料后代中',
     12: `作为魔王军征战异界远征第 ${floor || 1} 层`,
+    13: gov_name ? `四界总督府【${gov_name}界】总督驻守中` : '四界总督府驻守中',
+    14: fort_gate ? `圣灵骑士【${fort_gate.name}】分兵镇守中` : '圣灵骑士堡垒分兵镇守中',
   };
 
   if (cid === 0) {
@@ -1103,6 +1111,12 @@ function build_personal_chronicle_payload(cid) {
   const charm = get_look_info(cid, '魅力点') || '';
   const habit = get_look_info(cid, '癖') || '';
 
+  const gov_realm = era.get(`portcflag:${cid}:77`) || 0;
+  const gov_name = { 1: '人间', 2: '精灵', 3: '龙脉', 4: '天界' }[gov_realm];
+  const fort_gate =
+    state === 14
+      ? require('#/invasion/invasion-arcana-fort').get_fort_garrison_gate_of(cid)
+      : null;
   const STATE_LABELS = {
     0:
       cflag(cid, 9392) > 0
@@ -1121,6 +1135,8 @@ function build_personal_chronicle_payload(cid) {
     9: '外派 / NTR 事件中',
     10: '魔王城育儿室照料后代中',
     12: `作为魔王军征战异界远征第 ${floor || 1} 层`,
+    13: gov_name ? `四界总督府【${gov_name}界】总督驻守中` : '四界总督府驻守中',
+    14: fort_gate ? `圣灵骑士【${fort_gate.name}】分兵镇守中` : '圣灵骑士堡垒分兵镇守中',
   };
 
   if (cid === 0) {

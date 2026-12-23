@@ -20,7 +20,7 @@ const era = require('#/era-electron');
 const era_flag = require('#/era-utils/era-flag');
 const { chara } = require('#/facade/chara');
 const { chara_callname } = require('#/utils/callname-utils');
-const { clear_group } = require('#/system/train/position-state');
+const { clear_group, clear_pulled_out } = require('#/system/train/position-state');
 const {
   switch_passout_context,
   reset_passout_context,
@@ -58,7 +58,79 @@ function silent_bystander_cid() {
   return SESSION.silent_bystander > 0 ? SESSION.silent_bystander : 0;
 }
 
-/** 开一场调教：记下开局对象与开局助手，清空上场残留 */
+/** 会话级按角色隔离的口上/状态单槽 TFLAG（防止助手与原目标互相污染或抢锁） */
+const SESSION_TFLAG_IDS = [35, 9380, 9383, 9384];
+const session_tflags_by_cid = new Map();
+
+function save_session_tflags(cid) {
+  if (!cid || cid <= 0) return;
+  const snap = {};
+  for (const id of SESSION_TFLAG_IDS) {
+    snap[id] = era.get(`tflag:${id}`) || 0;
+  }
+  session_tflags_by_cid.set(cid, snap);
+}
+
+function load_session_tflags(cid) {
+  const snap = session_tflags_by_cid.get(cid);
+  for (const id of SESSION_TFLAG_IDS) {
+    era.set(`tflag:${id}`, snap ? snap[id] || 0 : 0);
+  }
+}
+
+function switch_session_tflags(fromCid, toCid) {
+  if (fromCid === toCid) return;
+  save_session_tflags(fromCid);
+  load_session_tflags(toCid);
+}
+
+/**
+ * 切换调教目标（[914] 对象交代 / [912] 对换调教）时统一隔离与清空跨角色瞬态上下文，
+ * 避免原目标残留或继承助手的 prevcom/插入态/屈服刻印结算/口上锁等状态。
+ * @param {number} fromCid
+ * @param {number} toCid
+ */
+function reset_transient_context(fromCid, toCid) {
+  // 隔离双方失神上下文与会话级口上/榨乳单槽位图
+  switch_passout_context(fromCid, toCid);
+  switch_session_tflags(fromCid, toCid);
+  // 清体位与 3P 部位槽及显式拔出瞬态
+  clear_group(fromCid);
+  clear_group(toCid);
+  if (typeof clear_pulled_out === 'function') clear_pulled_out();
+  try {
+    const ck = require('#/system/train/continuous-kiss');
+    if (typeof ck.clear_kiss === 'function') {
+      ck.clear_kiss(fromCid);
+      ck.clear_kiss(toCid);
+    }
+  } catch (_) {}
+  try {
+    const ue = require('#/system/train/equip-unequip-state');
+    if (typeof ue.clear_equip_unequip === 'function') ue.clear_equip_unequip();
+  } catch (_) {}
+  try {
+    const ur = require('#/system/train/urethra-state');
+    if (typeof ur.clear_urethra_unequip === 'function') ur.clear_urethra_unequip();
+  } catch (_) {}
+  // 清零跨回合/跨角色共享槽，确保换人后按新对象独立判定
+  const { game } = require('#/facade/game');
+  game.train.对象膣内射精 = 0; // tflag:38
+  game.train.屈服刻印结算 = 0; // tflag:200
+  game.system.上次调教者是助手 = 0; // tflag:50
+  game.system.V虫产卵 = 0; // tflag:120
+  game.system.A虫产卵 = 0; // tflag:121
+  game.system.反抗刻印回避 = 0; // tflag:150
+  era.set('tflag:40', 0);
+  era.set('tflag:41', 0);
+  era.set('tflag:42', 0);
+  era.set('tflag:59', 0);
+  era.set('tflag:60', 0);
+  era_flag.prevcom = -1;
+  era_flag.selectcom = -1;
+}
+
+/** 开场调教：记下开局对象与开局助手，清空上场残留 */
 function begin_session(target) {
   SESSION.list = target > 0 ? [target] : [];
   SESSION.swapped = false;
@@ -68,6 +140,7 @@ function begin_session(target) {
   SESSION.ended_as_target = 0;
   SESSION.silent_bystander = 0;
   SESSION.silent_partner = 0;
+  session_tflags_by_cid.clear();
   reset_passout_context();
 }
 
@@ -217,17 +290,8 @@ async function swap() {
   SESSION.silent_bystander = silent ? from : 0;
   SESSION.silent_partner = silent ? to : 0;
 
-  // 隔离双方失神上下文（保存原对象的 864-898 相位，恢复或清空新对象的），防止昏迷传染
-  switch_passout_context(from, to);
-  // 清体位与 3P 部位槽（AM 清体位/插入/六九式；本作清双方体位组 + 两槽）
-  clear_group(from);
-  clear_group(to);
-  require('#/system/train/continuous-kiss').clear_kiss(from);
-  require('#/system/train/continuous-kiss').clear_kiss(to);
-  era.set('tflag:40', 0);
-  era.set('tflag:41', 0);
-  // 上一指令记录：换人后按新对象重新判定
-  era_flag.prevcom = -1;
+  // 统一隔离双方失神/口上/榨乳槽，清理体位、接吻与全部跨回合共享 tflag
+  reset_transient_context(from, to);
   SESSION.swapped = true;
   if (!SESSION.list.includes(to)) SESSION.list.push(to);
   // 台词：换上来的人 / 退下去的人
@@ -278,8 +342,10 @@ module.exports = {
   note_event_end,
   other_participants,
   participants,
+  reset_transient_context,
   round_tick,
   silent_bystander_cid,
   swap,
+  switch_session_tflags,
   was_trained,
 };

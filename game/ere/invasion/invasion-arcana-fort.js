@@ -23,6 +23,7 @@ const { chara } = require('#/facade/chara');
 const { ptj_dispatch_state } = require('#/system/bank-ptj');
 const { weapon_restore } = require('#/system/equip/weapon-restore');
 const { snapshot_chara, restore_chara } = require('#/utils/chara-snapshot');
+const { roster_numbers, sort_by_number } = require('#/chara/chara-portcflag');
 
 /**
  * 解救在圣灵骑士堡垒决战中战败被俘（cflag:cid:1 === 9 [ NTR中]）的己方将领。
@@ -304,6 +305,24 @@ function assign_fort_garrison(gate, cid) {
   recall_fort_garrison(gate);
   era.set(`exflag:${gate.exflag}`, cid);
   era.set(`cflag:${cid}:1`, FORT_GARRISON_STATE);
+  if (era_flag.target === cid) era_flag.target = -1;
+  if (era_flag.assi === cid) era_flag.assi = -1;
+}
+
+/**
+ * 查询指定角色当前镇守的圣灵堡垒门对象（非镇守中返回 null）。
+ * @param {number} cid
+ * @returns {{ gate_idx: number, manage_btn: number, exflag: number, bit: number, name: string, short: string, knight: string, rec_lv: number }|null}
+ */
+function get_fort_garrison_gate_of(cid) {
+  if (!cid || cid <= 0) return null;
+  if ((era.get(`cflag:${cid}:1`) || 0) !== FORT_GARRISON_STATE) return null;
+  for (const g of FORT_GARRISON_GATES) {
+    if (Number(era.get(`exflag:${g.exflag}`) || 0) === cid) {
+      return { ...g, short: g.name.slice(0, 1) };
+    }
+  }
+  return null;
 }
 
 /**
@@ -314,8 +333,12 @@ async function manage_fort_garrison(gate) {
   for (;;) {
     await change_screen();
     const cur_cid = get_fort_garrison_cid(gate.exflag);
+    const numbers = roster_numbers();
     const added = (era.getAddedCharacters && era.getAddedCharacters()) || [];
-    const candidates = added.filter((cid) => is_garrison_candidate(cid));
+    const candidates = sort_by_number(
+      added.filter((cid) => is_garrison_candidate(cid)),
+      numbers,
+    );
 
     era.print(`□ 【${gate.name}】分兵镇守管理（原守将：${gate.knight}）`);
     era.print(
@@ -344,8 +367,9 @@ async function manage_fort_garrison(gate) {
         const lv = era.get(`cflag:${cid}:9`) || 0;
         const atk = chara(cid).dungeon.攻击力 || 0;
         const def = chara(cid).dungeon.防御力 || 0;
+        const num = numbers.get(cid) ?? cid;
         era.printButton(
-          `${name_of(cid)} LV.${lv} 攻${atk}/防${def} [指派镇守]`,
+          `[NO.${num}] ${name_of(cid)} LV.${lv} 攻${atk}/防${def} [指派镇守]`,
           10000 + cid,
         );
       }
@@ -597,9 +621,11 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
 
   // === 勇者選択 ===
   let pregnant_ok = ((settings >> 10) & 1) === 1;
-  let candidates = era
-    .getAddedCharacters()
-    .filter((cid) => is_candidate(cid, pregnant_ok));
+  let numbers = roster_numbers();
+  let candidates = sort_by_number(
+    era.getAddedCharacters().filter((cid) => is_candidate(cid, pregnant_ok)),
+    numbers,
+  );
   if (candidates.length === 0) {
     era.print('*没有可以攻击的勇士*');
     await print_no_candidate_guide(pregnant_ok);
@@ -611,9 +637,11 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
   let y_arcana = 0;
   for (;;) {
     await change_screen();
-    candidates = era
-      .getAddedCharacters()
-      .filter((cid) => is_candidate(cid, pregnant_ok));
+    numbers = roster_numbers();
+    candidates = sort_by_number(
+      era.getAddedCharacters().filter((cid) => is_candidate(cid, pregnant_ok)),
+      numbers,
+    );
     era.drawLine();
     era.print('派遣谁去攻击呢？（非战斗伴侣留守后方提供营地支援；可先点击下方 [切换战斗架势] 调整交战风格）');
     const boons = get_homefront_wife_boons();
@@ -631,8 +659,9 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
           (era.get(`talent:${cid}:249`) || 0) === 1 &&
           Math.floor(((era.get(`base:${cid}:1`) || 0) * 100) / Math.max(1, era.get(`maxbase:${cid}:1`) || 1)) < 40;
         const iron_tag = iron_wall_active ? '[铁壁触发中]' : '';
+        const num = numbers.get(cid) ?? cid;
         era.printButton(
-          `${name_of(cid)} LV${era.get(`cflag:${cid}:9`) || 0} 攻击${
+          `[NO.${num}] ${name_of(cid)} LV${era.get(`cflag:${cid}:9`) || 0} 攻击${
             chara(cid).dungeon.攻击力
           } 防御${chara(cid).dungeon.防御力}${iron_tag} [架势：${stance.short}｜${stance.desc.split('：')[1] || stance.desc}] (${format_equip_line(cid)}) [可以攻击]`,
           index,
@@ -951,6 +980,7 @@ module.exports = {
   is_candidate,
   rescue_ntr_captives_on_fort_clear,
   get_arcana_garrison_status,
+  get_fort_garrison_gate_of,
   FORT_GARRISON_GATES,
   FORT_GARRISON_STATE,
 };

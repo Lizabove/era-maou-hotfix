@@ -516,6 +516,7 @@ async function run_daily_kuixiluo_castle(rand = (n) => Math.floor(Math.random() 
   if (!era.getAddedCharacters().includes(CID)) return false;
   if ((era.get(`cflag:${CID}:1`) || 0) !== 0) return false;
   if ((era.get(PTJ_ACTIVE_KEY) || 0) !== 0) return false;
+  if ((era.get(`cflag:${CID}:1802`) || 0) >= 1 || (era.get(`cflag:${CID}:9392`) || 0) > 0) return false;
   if ((era.get(`cflag:${CID}:9343`) || 0) === 1) return false;
 
   const day = era_flag.day_count || 1;

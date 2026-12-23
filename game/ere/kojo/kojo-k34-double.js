@@ -34,6 +34,7 @@ const {
   pick_variant,
   pool_for,
  resolve_bath_entry,
+  is_dual_hole_active,
   resolve_first_pool,
 } = require('#/kojo/kojo-text');
 const { chara } = require('#/facade/chara');
@@ -327,7 +328,7 @@ async function emit_k34_new_talent_line(cid, com, rand) {
   if (era0(`talent:${cid}:373`) && ((com >= 40 && com <= 49) || (com >= 81 && com <= 84) || com === 143 || com === 163)) {
     if (await try_emit(5, ['痛感炸开的瞬间她脊背剧烈一颤，小腹却不受控地涌起一阵滚烫燥热，红眸泛起湿亮水光。', '她在尖锐刺痛中仰起修长脖颈大口喘息，双颊泛起病态而艳丽的绯红。「再重些。」'])) return;
   }
-  if (era0(`talent:${cid}:375`) && [2, 8, 11, 13, 19, 20, 21, 22, 23, 26, 27, 28, 29, 34, 36, 64, 66, 81, 82, 83].includes(com)) {
+  if (era0(`talent:${cid}:375`) && is_dual_hole_active(cid, com)) {
     if (await try_emit(6, ['前后两处同时被死死撑满，她浑身绷紧发抖、腿间水光四溢，唇间只漏出压抑不住的细碎呜咽。', '前后内壁此起彼伏地疯狂绞紧，她红眸迷离泛泪、腰肢剧烈发软抽搐。「全塞满了。」'])) return;
   }
   if (era0(`talent:${cid}:356`) && ((com >= 30 && com <= 38) || (com >= 66 && com <= 71) || (com >= 209 && com <= 214))) {

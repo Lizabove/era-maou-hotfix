@@ -328,6 +328,11 @@ on(
       ) {
         era.set(`ex_talent:${cid}:2`, 0);
       }
+      try {
+        require('#/chara/offspring-dynasty').sync_crowned_offspring_obedience(cid);
+      } catch (_) {
+        log_caught_error('event/event-load:sync_crowned_offspring_obedience', _);
+      }
     }
     relation_rebuild();
 

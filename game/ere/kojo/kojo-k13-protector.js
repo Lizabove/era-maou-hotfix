@@ -1824,10 +1824,7 @@ async function kojo_message_com_13(rand) {
       if (era0(`talent:${target}:0`) == 1) {
         if (era0(`talent:${target}:76`) == 1) {
           await era.printAndWait(`「能把这珍贵的头一回交给您，${sc()}真是求之不得呢♪」`);
-        } else if (
-          era0(`talent:${target}:85`) == 1 &&
-          era0(`abl:${target}:10`) >= 5
-        ) {
+        } else if (era0(`talent:${target}:85`) == 1) {
           await era.printAndWait(`「这是${sc()}的第一次……别客气，请再往深处顶进来吧。」`);
         } else {
           await era.printAndWait(`${target_name}轻轻闭上眼，睫毛微不可察地轻颤。「${sc()}的第一次……就这样被你拿走了呢。」`);

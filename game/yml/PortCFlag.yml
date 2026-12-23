@@ -471,3 +471,13 @@
   id: 93
   name: "route_alert_ack"
   type: "number"
+
+# —— 多部位淫纹刻绘（13 部位 × 3 bit 阶段 0..4，分拆两枚安全整数避开 32 位位运算溢出）——
+"淫纹部位·躯干":
+  id: 94
+  name: "yin_mark_sites_lo"
+  type: "number"
+"淫纹部位·肢颜":
+  id: 95
+  name: "yin_mark_sites_hi"
+  type: "number"

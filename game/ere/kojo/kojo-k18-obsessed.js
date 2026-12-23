@@ -33,6 +33,7 @@ const {
   pick_variant,
   pool_for,
  resolve_bath_entry,
+  is_dual_hole_active,
   resolve_first_pool,
 } = require('#/kojo/kojo-text');
 const { is_assiplay, player_rod_mode, target_is_male } = require('#/kojo/player-anatomy');
@@ -390,7 +391,7 @@ async function emit_k18_new_talent_line(cid, com, rand) {
     ], rand, 0).lines[0]);
     return;
   }
-  if (era0(`talent:${cid}:375`) && [2, 8, 11, 13, 19, 20, 21, 22, 23, 26, 27, 28, 29, 34, 36, 64, 66, 81, 82, 83].includes(com) && can_emit_talent_kojo(6)) {
+  if (era0(`talent:${cid}:375`) && is_dual_hole_active(cid, com) && can_emit_talent_kojo(6)) {
     await era.printAndWait(pick_variant([
       '（她绷紧脚背向后仰起脖颈，前后两处同时急促绞紧，眼泪顺着眼尾滑落。）「前面和后面全被魔王大人塞得严严实实，再也没半点空隙了♥」',
       '（她双手抱紧你的腰肢不肯撒手，湿热的内壁一缩一缩地死死咬住你。）「两处通道同时绞紧您，这样您就永远没法从我身体里抽身了♥」',

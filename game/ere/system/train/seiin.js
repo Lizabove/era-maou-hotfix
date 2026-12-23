@@ -35,6 +35,29 @@ function she(id) {
   return era.get(`talent:${id}:122`) || 0 ? '他' : '她';
 }
 
+/** 当前主动方（调教者/助手）是否拥有阴茎（扶她 121 或 男人 122） */
+function ejaculator_has_penis() {
+  const p = era_flag.player || 0;
+  return (
+    (era.get(`talent:${p}:121`) || 0) !== 0 ||
+    (era.get(`talent:${p}:122`) || 0) !== 0
+  );
+}
+
+/** 当前主动方称呼：助手调教时取助手名，否则取魔王称呼/你 */
+function ejaculator_name() {
+  const p = era_flag.player || 0;
+  if (p > 0) {
+    return era.get(`callname:${p}:-1`) || era.get(`callname:${p}:-2`) || '助手';
+  }
+  return (
+    era.get('callname:0:-1') ||
+    era.get('callname:0:-2') ||
+    era.get('callname:0:0') ||
+    '你'
+  );
+}
+
 /** 整数乘小数后截断（TIMES 语义） */
 const times = (v, m) => Math.floor(v * m);
 
@@ -48,8 +71,8 @@ async function seiin_start() {
   if ((era.get('flag:72') || 0) === 1) {
     return; // 系统关闭（头注：全库零写点，恒开）
   }
-  if (tflag(0) === 0 || passout_state.get() > 0) {
-    return; // 未口内射精 / 失神中
+  if (tflag(0) === 0 || passout_state.get() > 0 || !ejaculator_has_penis()) {
+    return; // 未口内射精 / 失神中 / 主动方无阴茎
   }
   if (tal(47) && tflag(0) > 0) {
     await seiin_orgasm(); // 喜欢精液 → 直行
@@ -182,9 +205,7 @@ async function seiin_compulsion_orgasm(p) {
   } else if (count === 1) {
     // 初回（附带异常经验）
     era.print('强制精饮绝顶');
-    era.print(
-      `${name_of(cid)}将${era.get('callname:0:-1') || era.get('callname:0:-2') || era.get('callname:0:0') || '你'}射出的精液尽力喝下去了，`,
-    );
+    era.print(`${name_of(cid)}将${ejaculator_name()}射出的精液尽力喝下去了，`);
     era.print('通过持续不断的刺激，');
     era.print(`强制地让${she(cid)}去了……`);
     era.print('异常经验+1');
@@ -192,9 +213,7 @@ async function seiin_compulsion_orgasm(p) {
   } else {
     // 以降（同文无等待）
     era.print('强制精饮绝顶');
-    era.print(
-      `${name_of(cid)}将${era.get('callname:0:-1') || era.get('callname:0:-2') || era.get('callname:0:0') || '你'}射出的精液尽力喝下去了，`,
-    );
+    era.print(`${name_of(cid)}将${ejaculator_name()}射出的精液尽力喝下去了，`);
     era.print('通过持续不断的刺激，');
     era.print(`强制地让${she(cid)}去了……`);
   }

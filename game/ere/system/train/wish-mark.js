@@ -51,6 +51,36 @@ const M_YIN = 5;
 const PF_YIN_LEVEL = '淫纹等级';
 /** `portcflag:{cid}:淫纹时计`（AM `MARK:淫紋時計`） */
 const PF_YIN_TIMER = '淫纹时计';
+/** `portcflag:{cid}:淫纹部位·躯干`（sites 0..6，每部位 3 bit） */
+const PF_YIN_SITES_LO = '淫纹部位·躯干';
+/** `portcflag:{cid}:淫纹部位·肢颜`（sites 7..12，每部位 3 bit） */
+const PF_YIN_SITES_HI = '淫纹部位·肢颜';
+
+/** 单部位最大刻绘阶段 */
+const MAX_SITE_STAGE = 4;
+
+/** 阶段色值（由浅粉渐变至深渊艳粉） */
+const YIN_STAGE_COLORS = ['', '#f4a6c8', '#f07ab0', '#ee4d9b', '#ff2e93'];
+
+/** 阶段名称 */
+const YIN_STAGE_LABELS = ['', '初刻', '绽放', '侵蚀', '深渊'];
+
+/** 13 个可刻绘部位与 4 阶段纯 Unicode 纹样（无生僻私用区，兼顾 EraMono SC / MS Mincho） */
+const YIN_SITES = [
+  { id: 0, key: 'lower_abdomen', label: '下腹部', patterns: ['', '~ε♡з~', 'ღ~ε♡з~ღ', 'ღ✦ε♥з✦ღ', '❖ღ☆ε♥з☆ღ❖'] },
+  { id: 1, key: 'abdomen', label: '腹部', patterns: ['', '·ε♡з·', 'ღ·ε♡з·ღ', 'ღ☆ε♥з☆ღ', '✦ღ☆ε♥з☆ღ✦'] },
+  { id: 2, key: 'left_breast', label: '左乳房', patterns: ['', '·з♡ε·', 'ღ·з♥ε·✦', 'ღ~з♥ε·☆‹', '❖ღ~з♥ε·☆‹❖'] },
+  { id: 3, key: 'right_breast', label: '右乳房', patterns: ['', '·ε♡з·', '✦·ε♥з·ღ', '›☆·ε♥з~ღ', '❖›☆·ε♥з~ღ❖'] },
+  { id: 4, key: 'left_hip', label: '左臀部', patterns: ['', '~з♡ε~', '‹~з♡ε~ღ', '‹✦з♥ε✦ღ', '✦‹✦з♥ε✦ღ✦'] },
+  { id: 5, key: 'right_hip', label: '右臀部', patterns: ['', '~ε♡з~', 'ღ~ε♡з~›', 'ღ✦ε♥з✦›', '✦ღ✦ε♥з✦›✦'] },
+  { id: 6, key: 'back', label: '后背', patterns: ['', '∫ ·♡· ∫', '∫~·ღ♡ღ·~∫', '∫‹✦ε♥з✦›∫', '∫‹ღ☆ε♥з☆ღ›∫'] },
+  { id: 7, key: 'throat', label: '喉下部', patterns: ['', '(♡)', '‹♡›', '‹ღ♥ღ›', '☆‹ღ♥ღ›☆'] },
+  { id: 8, key: 'forehead', label: '额头', patterns: ['', '·◇·', '☆◇☆', '✦‹◈›✦', '❖☆‹♥›☆❖'] },
+  { id: 9, key: 'left_cheek', label: '左颊', patterns: ['', '♡·◇', '♥·❖', '♥☆❖·✦', '♥✦❖☆›'] },
+  { id: 10, key: 'right_cheek', label: '右颊', patterns: ['', '◇·♡', '❖·♥', '✦·❖☆♥', '‹☆❖✦♥'] },
+  { id: 11, key: 'left_thigh', label: '左内股', patterns: ['', '│♡▲', '│∫♥▲', '│∫☆♥▲', '║∫ღ♥☆▲'] },
+  { id: 12, key: 'right_thigh', label: '右内股', patterns: ['', '▲♡│', '▲♥∫│', '▲♥☆∫│', '▲☆♥ღ∫║'] },
+];
 
 /** 每次刻绘把定型倒计时重置为 3 天（适配本作 100 日主线节奏） */
 const TIMER_ON_ENGRAVE = 3;
@@ -100,9 +130,80 @@ function yin_fixed(cid) {
   return yin_level(cid) > 0 && yin_timer(cid) === 0;
 }
 
-/** 现在能不能刻（AM `EVENT_WISH.ERB:138`：`MARK:淫紋時計 == 0`） */
+/** 读取位打包原始阶段（0..4） */
+function raw_site_stage(cid, site_id) {
+  if (!Number.isInteger(site_id) || site_id < 0 || site_id >= YIN_SITES.length) return 0;
+  const field = site_id < 7 ? PF_YIN_SITES_LO : PF_YIN_SITES_HI;
+  const shift = site_id < 7 ? site_id * 3 : (site_id - 7) * 3;
+  const v = (pf(cid, field) >>> shift) & 7;
+  return Math.min(MAX_SITE_STAGE, Math.max(0, v));
+}
+
+/** 写入位打包阶段（0..4） */
+function write_site_stage(cid, site_id, stage) {
+  if (!Number.isInteger(site_id) || site_id < 0 || site_id >= YIN_SITES.length) return;
+  const field = site_id < 7 ? PF_YIN_SITES_LO : PF_YIN_SITES_HI;
+  const shift = site_id < 7 ? site_id * 3 : (site_id - 7) * 3;
+  const clamped = Math.min(MAX_SITE_STAGE, Math.max(0, Math.trunc(stage)));
+  const cur = pf(cid, field) | 0;
+  const next = (cur & ~(7 << shift)) | ((clamped & 7) << shift);
+  era.set(`portcflag:${cid}:${field}`, next);
+}
+
+/** 是否已存在显式部位记录（区分老档仅存 mark:5 的情况） */
+function has_explicit_sites(cid) {
+  return (pf(cid, PF_YIN_SITES_LO) || 0) !== 0 || (pf(cid, PF_YIN_SITES_HI) || 0) !== 0;
+}
+
+/** 老档仅有总等级（mark:5 = 2..5）而无部位位图时，默认映射到下腹部阶段 1..4 */
+function legacy_abdomen_stage(cid) {
+  if (has_explicit_sites(cid)) return 0;
+  const lv = yin_level(cid);
+  return lv > 0 ? Math.min(MAX_SITE_STAGE, Math.max(1, lv - 1)) : 0;
+}
+
+/** 获取指定部位的当前阶段（0..4），兼容老档 */
+function get_site_stage(cid, site_id) {
+  if (!Number.isInteger(site_id) || site_id < 0 || site_id >= YIN_SITES.length) return 0;
+  if (site_id === 0 && !has_explicit_sites(cid)) return legacy_abdomen_stage(cid);
+  return raw_site_stage(cid, site_id);
+}
+
+/** 获取指定部位与阶段对应的纯文本纹样 */
+function get_site_pattern(site_id, stage) {
+  const site = YIN_SITES[site_id];
+  if (!site) return '';
+  const s = Math.min(MAX_SITE_STAGE, Math.max(0, Math.trunc(stage)));
+  return site.patterns[s] || '';
+}
+
+/** 返回角色全部已刻绘部位条目（按 YIN_SITES 顺序） */
+function get_engraved_sites(cid) {
+  const out = [];
+  for (const site of YIN_SITES) {
+    const stage = get_site_stage(cid, site.id);
+    if (stage <= 0) continue;
+    out.push({
+      id: site.id,
+      key: site.key,
+      label: site.label,
+      stage,
+      stageLabel: YIN_STAGE_LABELS[stage] || '',
+      pattern: site.patterns[stage] || '',
+      color: YIN_STAGE_COLORS[stage] || '#f07ab0',
+    });
+  }
+  return out;
+}
+
+/** 是否仍有可继续刻绘或深化的部位 */
+function has_upgradable_site(cid) {
+  return YIN_SITES.some((s) => get_site_stage(cid, s.id) < MAX_SITE_STAGE);
+}
+
+/** 现在能不能刻（定型倒计时归 0，且总等级未满 5 或仍有部位未满阶） */
 function can_engrave(cid) {
-  return yin_timer(cid) === 0 && yin_level(cid) < 5;
+  return yin_timer(cid) === 0 && (yin_level(cid) < 5 || has_upgradable_site(cid));
 }
 
 const msg = (s) => era.printAndWait(s);
@@ -201,26 +302,87 @@ async function grant_by_level(cid) {
 }
 
 /**
- * 刻绘一次淫纹：等级 `MAX(旧+1, 2)`（AM `:963`），時計重置为 7（AM `:909`），再按等级发素质。
- * @param {number} cid 目标
- * @returns {Promise<number>} 新的等级（0 = 未刻，例如已满级或時計未归 0）
+ * 互动选择要刻绘或深化的淫纹部位。
+ * @param {number} cid 目标角色
+ * @returns {Promise<number>} 选中的部位 ID（0..12），取消返回 -1
  */
-async function engrave_yin(cid) {
-  if (!can_engrave(cid)) return 0;
+async function choose_yin_site(cid) {
   const who = chara_callname(cid);
-  const lv = Math.max(yin_level(cid) + 1, 2); // AM `:963`
-  set_level(cid, lv); // 两份都写（portcflag + mark:5）
-  era.set(`portcflag:${cid}:${PF_YIN_TIMER}`, TIMER_ON_ENGRAVE); // AM `:909`
-  // 体力/精力加成（AM `:1007-1012` 的 `BASE/MAXBASE:体力 += 200` / `精力 += 5`）
-  // ⚠ 本作的槽位是**数字号**：`base:{cid}:0` = 体力、`:1` = 气力/精力；
-  //   `maxbase:{cid}:0` = 体力上限、`:1` = 气力上限（见 `chara/chara-init.js:63-64`、
-  //   `chara/chara-info-actions.js:90-92`）。不是 `base:{cid}:体力` 这种具名写法。
-  era.add(`base:${cid}:0`, 200); // BASE:体力
-  era.add(`maxbase:${cid}:0`, 200); // MAXBASE:体力
-  era.add(`base:${cid}:1`, 5); // BASE:精力
-  era.add(`maxbase:${cid}:1`, 5); // MAXBASE:精力
-  await msg(`＜${who}获得了淫纹LV${lv}＞`);
-  await grant_by_level(cid);
+  while (true) {
+    const engraved_count = get_engraved_sites(cid).length;
+    era.drawLine();
+    era.print(
+      `请选择要为 ${who} 刻绘或深化淫纹的部位（单部位上限阶段 ${MAX_SITE_STAGE}，当前总等级 Lv.${yin_level(cid)}，已刻 ${engraved_count}/${YIN_SITES.length} 处）：`,
+    );
+    for (const site of YIN_SITES) {
+      const stage = get_site_stage(cid, site.id);
+      let desc;
+      if (stage === 0) {
+        desc = `${site.label}　未刻绘 → 初刻 ${site.patterns[1]}`;
+      } else if (stage < MAX_SITE_STAGE) {
+        desc = `${site.label}　阶段${stage}→${stage + 1} ${site.patterns[stage + 1]}`;
+      } else {
+        desc = `${site.label}　已满阶 ${site.patterns[MAX_SITE_STAGE]}`;
+      }
+      era.printButton(desc, site.id, { disabled: stage >= MAX_SITE_STAGE });
+    }
+    era.drawLine();
+    era.printButton('取消返回', 999);
+    const pick = await era.input();
+    if (pick === 999) return -1;
+    if (
+      Number.isInteger(pick) &&
+      pick >= 0 &&
+      pick < YIN_SITES.length &&
+      get_site_stage(cid, pick) < MAX_SITE_STAGE
+    ) {
+      return pick;
+    }
+  }
+}
+
+/**
+ * 刻绘一次淫纹：
+ *   - 写入指定部位（默认 0 下腹部），旧档首次扩刻时自动固化原下腹部阶段；
+ *   - 总等级 `MAX(旧+1, 2)`（上限 5，仅总等级提升时加体力/精力与按等级发素质）；
+ *   - 每次刻绘都将定型倒计时重置为 3 天。
+ * @param {number} cid 目标
+ * @param {number} [site_id=0] 部位 ID（0..12）
+ * @returns {Promise<number>} 新的总等级（0 = 未刻，例如计时未归 0 或该部位已满阶）
+ */
+async function engrave_yin(cid, site_id = 0) {
+  if (!can_engrave(cid)) return 0;
+  if (!Number.isInteger(site_id) || site_id < 0 || site_id >= YIN_SITES.length) return 0;
+  const site = YIN_SITES[site_id];
+  const cur_stage = get_site_stage(cid, site_id);
+  if (cur_stage >= MAX_SITE_STAGE) return 0;
+
+  const who = chara_callname(cid);
+  const old_lv = yin_level(cid);
+  if (!has_explicit_sites(cid) && old_lv > 0) {
+    write_site_stage(cid, 0, legacy_abdomen_stage(cid));
+  }
+  const next_stage = Math.min(MAX_SITE_STAGE, cur_stage + 1);
+  write_site_stage(cid, site_id, next_stage);
+
+  const lv = old_lv < 5 ? Math.max(old_lv + 1, 2) : old_lv;
+  const lv_up = lv > old_lv;
+  if (lv_up) {
+    set_level(cid, lv); // 两份都写（portcflag + mark:5）
+    era.add(`base:${cid}:0`, 200); // BASE:体力
+    era.add(`maxbase:${cid}:0`, 200); // MAXBASE:体力
+    era.add(`base:${cid}:1`, 5); // BASE:精力
+    era.add(`maxbase:${cid}:1`, 5); // MAXBASE:精力
+  }
+  era.set(`portcflag:${cid}:${PF_YIN_TIMER}`, TIMER_ON_ENGRAVE);
+  const pattern = site.patterns[next_stage] || '';
+  await msg(
+    `＜${who}的【${site.label}】刻下了淫纹（${YIN_STAGE_LABELS[next_stage]}） ${pattern}＞`,
+  );
+  if (lv_up) {
+    await msg(`＜${who}获得了淫纹LV${lv}＞`);
+    await grant_by_level(cid);
+  }
   return lv;
 }
 
@@ -254,6 +416,12 @@ module.exports = {
   M_YIN,
   PF_YIN_LEVEL,
   PF_YIN_TIMER,
+  PF_YIN_SITES_LO,
+  PF_YIN_SITES_HI,
+  MAX_SITE_STAGE,
+  YIN_SITES,
+  YIN_STAGE_COLORS,
+  YIN_STAGE_LABELS,
   TIMER_ON_ENGRAVE,
   has_penis,
   purge_penis_only_talents,
@@ -261,7 +429,12 @@ module.exports = {
   set_level,
   yin_timer,
   yin_fixed,
+  get_site_stage,
+  get_site_pattern,
+  get_engraved_sites,
+  has_upgradable_site,
   can_engrave,
+  choose_yin_site,
   engrave_yin,
   grant_by_level,
   tick_yin,

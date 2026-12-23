@@ -33,6 +33,7 @@ const {
   pick_variant,
   pool_for,
  resolve_bath_entry,
+  is_dual_hole_active,
   resolve_first_pool,
 } = require('#/kojo/kojo-text');
 const { is_assiplay, player_rod_mode, target_is_male } = require('#/kojo/player-anatomy');
@@ -403,7 +404,7 @@ async function emit_k17_new_talent_line(cid, com, rand) {
     ], rand, 0).lines[0]);
     return;
   }
-  if (era0(`talent:${cid}:375`) && [2, 8, 11, 13, 19, 20, 21, 22, 23, 26, 27, 28, 29, 34, 36, 64, 66, 81, 82, 83].includes(com) && can_emit_talent_kojo(6)) {
+  if (era0(`talent:${cid}:375`) && is_dual_hole_active(cid, com) && can_emit_talent_kojo(6)) {
     await print_k17(pick_variant([
       '前后同时被塞满的胀意猛冲上来，她贴在你耳畔急喘。「前头后头一块儿填实，双倍快感冲得我头都晕了♡」',
       '她仰起修长脖颈，满身泛起艳红。「两处都死咬着你不放呢，快带本小姐一块儿冲上顶峰♡」',

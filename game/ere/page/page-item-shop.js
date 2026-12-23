@@ -63,7 +63,7 @@ const { pad_display } = require('#/utils/display-width'); // #577：对齐补位
 const { print_button_grid } = require('#/utils/button-grid');
 const { item_help } = require('#/utils/hover-help');
 // 淫纹刻绘（本移植新增的授予入口，见 `YIN_MARK_ITEM`）
-const { engrave_yin, can_engrave, yin_level, yin_timer } = require('#/system/train/wish-mark');
+const { choose_yin_site, engrave_yin, can_engrave, yin_timer } = require('#/system/train/wish-mark');
 // 【2026-10-23】研究职种的熟练度 → 知识系道具折扣（拍板）
 const {
   ptj_discount_applies,
@@ -1567,7 +1567,7 @@ const USE_EFFECTS = {
   33: '延续对象的寿命',
   40: '提高当日受孕初判和换日确认的通过率，换日后失效',
   41: '使对象开始生长阴毛',
-  [YIN_MARK_ITEM]: '刻绘淫纹（首次即Lv2，上限5；3天后定型，调教中持续被动脉动快V）',
+  [YIN_MARK_ITEM]: '多部位刻绘淫纹（13处可选，首次即Lv2、上限Lv5；3天后定型，各部位可深化纹样并展示于个人能力页）',
 };
 
 /**
@@ -1581,12 +1581,17 @@ async function apply_use_effect(bought, cid) {
   // 按等级发素质全在那里（AM `EVENT_WISH.ERB` / `SYSTEM.ERB`）。**要 await**（内有打印）。
   if (bought === YIN_MARK_ITEM) {
     if (!can_engrave(cid)) {
-      const lv = yin_level(cid);
-      era.print(`《${name}的淫纹已经${lv >= 5 ? '满级' : '定型中'}了》`);
-      if (lv < 5) era.print(`  距离下次可刻还要 ${yin_timer(cid)} 天`);
+      if (yin_timer(cid) > 0) {
+        era.print(`《${name}的淫纹已经定型中了》`);
+        era.print(`  距离下次可刻还要 ${yin_timer(cid)} 天`);
+      } else {
+        era.print(`《${name}的全身淫纹已全部刻满》`);
+      }
       return false;
     }
-    await engrave_yin(cid);
+    const site_id = await choose_yin_site(cid);
+    if (site_id < 0) return false;
+    await engrave_yin(cid, site_id);
     return;
   }
   if (bought === 29) {

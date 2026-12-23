@@ -1681,10 +1681,7 @@ async function kojo_message_com_12(rand) {
           await era.printAndWait(
             `「这个体位我认得，教科书里叫深度授精式吧？那就麻烦你赐予我第一次受精吧。」`,
           );
-        } else if (
-          era.get(`talent:${target}:85`) == 1 &&
-          era.get(`abl:${target}:10`) >= 5
-        ) {
+        } else if (era.get(`talent:${target}:85`) == 1) {
           await era.printAndWait(`「能把初夜交给你，对${sc()}来说也是莫大的荣幸呢。」`);
         } else if (has_body_gap(target, 20)) {
           await era.printAndWait(

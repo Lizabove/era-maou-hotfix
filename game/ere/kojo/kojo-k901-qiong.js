@@ -82,7 +82,7 @@ const {
   ryouzyoku_kojo_family,
   ryouzyoku_after_kojo_family,
 } = require('#/kojo/kojo-dungeon-ravish');
-const { heart, self_call, resolve_bath_entry, resolve_first_pool } = require('#/kojo/kojo-text');
+const { heart, self_call, is_dual_hole_active, resolve_bath_entry, resolve_first_pool } = require('#/kojo/kojo-text');
 const { chara } = require('#/facade/chara');
 const { game } = require('#/facade/game');
 const era_flag = require('#/era-utils/era-flag');
@@ -5962,7 +5962,7 @@ async function emit_k901_new_talent_line(cid, com, rand) {
   if (era0(`talent:${cid}:373`) && ((com >= 40 && com <= 49) || (com >= 81 && com <= 84) || com === 143 || com === 163)) {
     if (await try_emit(5, [`她双膝无力地软在榻上，不再像最初那样死死并拢防备。「疼……可是顺着这股疼，小腹深处却涌起了让人发软的暖流。${heart(1)}」`, `她轻轻喘息着望过来一眼，清冷的眸子里蒙上了一层薄薄的水雾。「请您再重一些也没关系。……在这份受难般的痛楚里，我反而觉得离您更近了。${heart(1)}」`])) return;
   }
-  if (era0(`talent:${cid}:375`) && [2, 8, 11, 13, 19, 20, 21, 22, 23, 26, 27, 28, 29, 34, 36, 64, 66, 81, 82, 83].includes(com)) {
+  if (era0(`talent:${cid}:375`) && is_dual_hole_active(cid, com)) {
     if (await try_emit(6, [`前后两处同时传来的满胀感令她腰肢彻底发软，十指只能无力地扣紧你小臂。「前面与后面……同时被您填满了。身子像要化开一样，连思考都做不到了。${heart(1)}」`, `她仰起细颈长舒一口暖气，纤瘦身躯彻底贴合进你的律动里。「两处地方都在隔着薄薄的内壁吸紧您。……我已经彻彻底底变成您的形状了。${heart(1)}」`])) return;
   }
   if (era0(`talent:${cid}:356`) && ((com >= 30 && com <= 38) || (com >= 66 && com <= 71) || (com >= 209 && com <= 214))) {

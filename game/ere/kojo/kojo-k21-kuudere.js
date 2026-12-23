@@ -28,6 +28,7 @@ const {
   pick_variant,
   pool_for,
  resolve_bath_entry,
+  is_dual_hole_active,
   resolve_first_pool,
 } = require('#/kojo/kojo-text');
 const { is_assiplay, player_rod_mode, target_is_male } = require('#/kojo/player-anatomy');
@@ -6189,7 +6190,7 @@ async function emit_k21_new_talent_line(cid, com, rand) {
   // 375 两穴狂
   if (
     era0(`talent:${cid}:375`) &&
-    [2, 8, 11, 13, 19, 20, 21, 22, 23, 26, 27, 28, 29, 34, 36, 64, 66, 81, 82, 83].includes(com) &&
+    is_dual_hole_active(cid, com) &&
     can_emit_talent_kojo(6)
   ) {
     await era.printAndWait(

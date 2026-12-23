@@ -2071,10 +2071,7 @@ async function kojo_message_com_4(rand) {
       if (era0(`talent:${target}:0`) == 1) {
         if (era0(`talent:${target}:76`) == 1) {
           await era.printAndWait(`「别停在外面试探了。要夺走我的第一次，就直接贯进来。」`);
-        } else if (
-          era0(`talent:${target}:85`) == 1 &&
-          era0(`abl:${target}:10`) >= 5
-        ) {
+        } else if (era0(`talent:${target}:85`) == 1) {
           await era.printAndWait(`${maybe_opener('breath', target, 0.15)}「终于到这一步了。魔王大人，进来吧。」`);
         } else if (has_body_gap(target, 20)) {
           await era.printAndWait(

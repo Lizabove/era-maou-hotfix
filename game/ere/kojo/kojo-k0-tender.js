@@ -8708,10 +8708,7 @@ async function kojo_message_com_0(rand) {
               `${target_name}用双腿紧紧勾住${player_name}的腰际，沉浸在破瓜后的炽热欢愉里低声吟哦。`,
             );
           }
-        } else if (
-          era.get(`talent:${target}:85`) === 1 &&
-          era.get(`abl:${target}:10`) >= 5
-        ) {
+        } else if (era.get(`talent:${target}:85`) === 1) {
           await era.printAndWait(
             `「嗯……拜托你了，主人。请把${sc()}一直珍藏的东西，亲手拿走吧……♪」`,
           );

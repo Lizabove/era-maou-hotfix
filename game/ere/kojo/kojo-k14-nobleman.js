@@ -1941,10 +1941,7 @@ async function kojo_message_com_14(rand) {
       if (era.get(`talent:${target}:0`) == 1) {
         if (era.get(`talent:${target}:76`) == 1) {
           await era.printAndWait(`「魔王大人，纵使这具女体是初次承欢，我也早做好了伺候您的觉悟……请正面看着我，贯穿进来吧。」`);
-        } else if (
-          era.get(`talent:${target}:85`) == 1 &&
-          era.get(`abl:${target}:10`) >= 5
-        ) {
+        } else if (era.get(`talent:${target}:85`) == 1) {
           await era.printAndWait(`「${AM}……这具身子的第一次，我愿毫无保留地献给您，只是初次承受，还请您稍微轻些。」`);
         } else {
           await era.printAndWait(`「滚开！我原本可是堂堂男儿，凭什么要躺在这里被你像女人一样占有！」`);

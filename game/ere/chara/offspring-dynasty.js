@@ -171,6 +171,35 @@ function find_daughters_of_mother(mom_cid) {
 }
 
 /**
+ * 幂等同步已册封且未贬奴魔裔王女的顺从度与屈服刻印（新册封与旧档 EVENTLOAD 共用）。
+ * - 贬奴路线（cflag:9355 !== 0）或当前反抗刻印 >= 2 时不介入；
+ * - 战姬(1)/魔导(2)：清除反抗心(11)/抵抗(34)，顺从(abl:10)与屈服刻印(mark:2)至少 Lv2；
+ * - 寝宫侍姬(3)：另清除精神洁癖(378)/虚张声势(380)，顺从与屈服刻印至少 Lv3。
+ * @param {number} cid
+ * @returns {boolean} 是否命中并执行同步
+ */
+function sync_crowned_offspring_obedience(cid) {
+  if (!cid || cid <= 0) return false;
+  if (get0(`ex_talent:${cid}:2`) === 0) return false;
+  if (get0(`cflag:${cid}:${SLOT_CHILD_SLAVE_DEMOTED}`) !== 0) return false;
+  if (get0(`mark:${cid}:3`) >= 2) return false;
+  const path = get0(`cflag:${cid}:${SLOT_CHILD_PATH}`);
+  if (path !== 1 && path !== 2 && path !== 3) return false;
+  era.set(`talent:${cid}:11`, 0); // 清除反抗心
+  era.set(`talent:${cid}:34`, 0); // 清除抵抗
+  if (path === 3) {
+    era.set(`talent:${cid}:378`, 0); // 清除精神洁癖
+    era.set(`talent:${cid}:380`, 0); // 清除虚张声势
+    if (get0(`abl:${cid}:10`) < 3) era.set(`abl:${cid}:10`, 3);
+    if (get0(`mark:${cid}:2`) < 3) era.set(`mark:${cid}:2`, 3);
+  } else {
+    if (get0(`abl:${cid}:10`) < 2) era.set(`abl:${cid}:10`, 2);
+    if (get0(`mark:${cid}:2`) < 2) era.set(`mark:${cid}:2`, 2);
+  }
+  return true;
+}
+
+/**
  * 魔裔成人离巢洗礼与四路线册封（含亲自赐名与【铁石心肠】贬为奴隶）
  * @param {number} mother
  * @param {number} child
@@ -264,7 +293,7 @@ async function run_offspring_baptism_ceremony(
     { disabled: path_locked || money < 5000 },
   );
   era.printButton(
-    `寝宫侍姬/禁断宠爱${path_locked ? '（已完成路线册封）' : restore_only ? '（重封 3,000 G / 舞娘）' : '（花费 3,000 G ➔ 习得【舞娘/献身的/容易陷落/恋父情结】，初始顺从Lv2、好感+200）'}`,
+    `寝宫侍姬/禁断宠爱${path_locked ? '（已完成路线册封）' : restore_only ? '（重封 3,000 G / 舞娘）' : '（花费 3,000 G ➔ 习得【舞娘/献身的/容易陷落/恋父情结】，初始顺从Lv3、屈服刻印Lv3、好感+200）'}`,
     3,
     { disabled: path_locked || money < 3000 },
   );
@@ -288,6 +317,7 @@ async function run_offspring_baptism_ceremony(
   }
   if (p_choice === 1) {
     era.set(`talent:${child}:118`, 1); // 鼓舞
+    sync_crowned_offspring_obedience(child);
     era.add(`cflag:${child}:11`, 12);
     era.add(`cflag:${child}:12`, 12);
     era.add(`cflag:${child}:13`, 12);
@@ -303,11 +333,12 @@ async function run_offspring_baptism_ceremony(
       { color: '#ffd700' },
     );
     await era.printAndWait(
-      `${child_name} 被正式册封为【魔界战姬/储君】！获得【圣骑士】【铁壁】【鼓舞】，基础攻防各 +12，并披挂魔界剑甲！`,
+      `${child_name} 被正式册封为【魔界战姬/储君】！获得【圣骑士】【铁壁】【鼓舞】，基础攻防各 +12，顺从与屈服刻印升至至少 Lv2，并披挂魔界剑甲！`,
       { color: '#ffd700' },
     );
   } else if (p_choice === 2) {
     era.set(`talent:${child}:50`, 1); // 快速学习
+    sync_crowned_offspring_obedience(child);
     era.add(`maxbase:${child}:1`, 500);
     era.add(`base:${child}:1`, 500);
     if (get0(`cflag:${child}:550`) <= 0) {
@@ -321,22 +352,20 @@ async function run_offspring_baptism_ceremony(
       { color: '#ffd700' },
     );
     await era.printAndWait(
-      `${child_name} 被正式册封为【深渊秘术/魔导师】！获得【魔法师】【魔术】【快速学习】，气力上限 +500，并获赐魔导法杖与法袍！`,
+      `${child_name} 被正式册封为【深渊秘术/魔导师】！获得【魔法师】【魔术】【快速学习】，气力上限 +500，顺从与屈服刻印升至至少 Lv2，并获赐魔导法杖与法袍！`,
       { color: '#ffd700' },
     );
   } else if (p_choice === 3) {
     era.set(`talent:${child}:73`, 1); // 容易陷落
     era.set(`talent:${child}:141`, 1); // 恋父情结
-    if (get0(`abl:${child}:10`) < 2) {
-      era.set(`abl:${child}:10`, 2);
-    }
+    sync_crowned_offspring_obedience(child);
     era.add(`cflag:${child}:2`, 200);
     await era.printAndWait(
       `${child_name} 羞红着脸颊，顺从地伏在王座阶前亲吻你的靴尖：「只要能永远留在父亲大人的寝宫里侍奉您……让我做什么都可以……」`,
       { color: '#ff87d7' },
     );
     await era.printAndWait(
-      `${child_name} 被册封为【寝宫侍姬/禁断王女】！获得【舞娘】【献身的】【容易陷落】【恋父情结】，顺从升至 Lv2，好感度 +200！`,
+      `${child_name} 被册封为【寝宫侍姬/禁断王女】！获得【舞娘】【献身的】【容易陷落】【恋父情结】，顺从升至 Lv3，屈服刻印升至 Lv3，好感度 +200！`,
       { color: '#ffd700' },
     );
   } else if (p_choice === 4) {
@@ -713,4 +742,5 @@ module.exports = {
   get_offspring_lineage_title,
   run_maternity_and_dynasty_menu: (...args) => with_scene(SCENE.HAREM, () => run_maternity_and_dynasty_menu(...args)),
   run_offspring_baptism_ceremony,
+  sync_crowned_offspring_obedience,
 };

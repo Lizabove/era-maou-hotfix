@@ -168,8 +168,8 @@ function sort_unique_first(ids) {
       random.push(cid);
     }
   }
-  // 自己人内部：37 露露姆永远排第一，其后是魔王后代
-  inner.sort((a, b) => (a === 37 ? -1 : b === 37 ? 1 : a - b));
+  // 自己人内部：37 露露姆永远排第一，其后魔王后代保留输入顺序（不覆盖 sort_by_number 的换号结果）
+  inner.sort((a, b) => (a === 37 ? -1 : b === 37 ? 1 : 0));
   return [...inner, ...unique, ...monster, ...random];
 }
 

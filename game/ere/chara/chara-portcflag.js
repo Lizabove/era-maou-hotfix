@@ -58,10 +58,11 @@ function sort_number_of(cid) {
   return era.get(`portcflag:${cid}:排序编号`) || cid;
 }
 
-// 名册与换号两屏的固定操作，不可被导入的编号占用。
+// 名册、换号及各选人分页的固定操作，不可被分配的显示编号占用。
 const MENU_KEYS = new Set([
-  997, 998, 999, 1200, 1300, 1400, 1500, 1600, 1700, 1800,
-  1999, 2000, 2001, 3000, 3001, 3002, 4000, 4001,
+  101, 102, 121, 888, 900, 990, 997, 998, 999, 1000, 1001, 1002, 1003, 1009,
+  1200, 1300, 1400, 1500, 1600, 1700, 1800,
+  1999, 2000, 2001, 2002, 2003, 3000, 3001, 3002, 4000, 4001,
 ]);
 
 /**
@@ -130,6 +131,21 @@ function sort_by_number(ids, numbers = roster_numbers()) {
   return [...ids].sort((a, b) => number_of(a) - number_of(b) || a - b);
 }
 
+/**
+ * 构建显示编号 → 真实角色 ID 的反查表（供各选人页面在 era.input() 后还原真实 cid）。
+ * @param {number[]} ids 候选角色 ID 表
+ * @param {Map<number, number>} [numbers] 当前画面实际使用的编号
+ * @returns {Map<number, number>}
+ */
+function number_to_cid_map(ids, numbers = roster_numbers()) {
+  const map = new Map();
+  for (const cid of ids) {
+    const num = numbers.get(cid) ?? sort_number_of(cid);
+    map.set(num, cid);
+  }
+  return map;
+}
+
 module.exports = {
   PORT_DATA_VERSION,
   init_portcflag,
@@ -137,4 +153,5 @@ module.exports = {
   roster_numbers,
   swap_sort_numbers,
   sort_by_number,
+  number_to_cid_map,
 };

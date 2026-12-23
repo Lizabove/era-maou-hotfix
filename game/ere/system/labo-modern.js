@@ -28,6 +28,7 @@ const { has_maou_talent } = require('#/chara/maou-sovereign-talent');
 const { weapon_restore } = require('#/system/equip/weapon-restore');
 const { KARMA_BANDS } = require('#/page/components/chara-data');
 const { get_hero_name_color } = require('#/utils/hero-rarity');
+const { roster_numbers, sort_by_number } = require('#/chara/chara-portcflag');
 const { chara_callname, chara_name } = require('#/utils/callname-utils');
 const {
   ACCEL_AWAKEN_TALENTS,
@@ -367,6 +368,10 @@ function get_state_label(cid) {
     if (cflag(cid, 1802) >= 1) return '采集园';
     return '城内待机';
   }
+  if (st === 14) {
+    const gate = require('#/invasion/invasion-arcana-fort').get_fort_garrison_gate_of(cid);
+    return gate ? `${gate.short}堡镇守` : '堡垒镇守';
+  }
   const map = {
     2: '侵攻勇者',
     3: '迎击驻守',
@@ -377,6 +382,7 @@ function get_state_label(cid) {
     11: '召唤醉',
     12: '异界远征',
     13: '界域总督',
+    14: '堡垒镇守',
   };
   return map[st] || `状态#${st}`;
 }
@@ -475,16 +481,21 @@ function build_labo_ui_payload(subject_cid, last_notice = null) {
   const discount = has_maou_talent('2B') ? 0.75 : 1.0;
   const discountPct = discount < 1 ? 25 : 0;
 
-  const added = era.getAddedCharacters().filter((id) => base(id, 0) >= 1);
+  const numbers = roster_numbers();
+  const added = sort_by_number(
+    era.getAddedCharacters().filter((id) => base(id, 0) >= 1),
+    numbers,
+  );
   const subjects = added.map((id) => {
     const bw = get_brainwash_status(id);
     const retreat = get_retreat_state(id);
+    const dispNo = numbers.get(id) ?? id;
     let loveTag = '';
     if (talent(id, 85)) loveTag = '爱慕';
     else if (talent(id, 76)) loveTag = '淫乱';
     return {
       cid: id,
-      noText: `NO.${String(id).padStart(3, '0')}`,
+      noText: `NO.${String(dispNo).padStart(3, '0')}`,
       name: chara_callname(id),
       nameColor: get_hero_name_color(id) || '',
       lv: cflag(id, 9),
@@ -524,9 +535,10 @@ function build_labo_ui_payload(subject_cid, last_notice = null) {
   const markReb = mark(cid, 3);
   const unbrainwashable = talent(cid, 152) !== 0;
 
+  const activeDispNo = numbers.get(cid) ?? cid;
   const activeSubject = {
     cid,
-    noText: `NO.${String(cid).padStart(3, '0')}`,
+    noText: `NO.${String(activeDispNo).padStart(3, '0')}`,
     name: chara_callname(cid),
     nameColor: get_hero_name_color(cid) || '',
     isMaster,

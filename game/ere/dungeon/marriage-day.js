@@ -873,7 +873,7 @@ async function marriage_day_you(cid, y = 1) {
       );
     } else if (inner_wife) {
       await era.printAndWait(
-        `「从今往后不只是您的血脉，也是${(era.get('talent:0:122') || 0) !== 0 ? '父王大人' : '母皇大人'}名正言顺的新娘了呢❤」`,
+        `「从今往后不只是您的血脉，也是${(era.get('talent:0:122') || 0) !== 0 ? '父王大人' : '母后大人'}名正言顺的新娘了呢❤」`,
       );
       await era.printAndWait(
         `${name_of(cid)}常常柔情似水地凝望着你，一脸自豪地贴在你身旁侍奉着，努力修行着如何成为最讨你欢心的魔妃。`,
@@ -979,7 +979,7 @@ async function marriage_day_you(cid, y = 1) {
         `${name_of(cid)}经常在身边露出妖艳亲昵的笑容，主动跨坐在你腿上摩挲着你的${body}。`,
       );
       await era.printAndWait(
-        `「${(era.get('talent:0:122') || 0) !== 0 ? '父王大人' : '母皇大人'}……既然娶了人家，今晚可不许再去别的房间哦❤」`,
+        `「${(era.get('talent:0:122') || 0) !== 0 ? '父王大人' : '母后大人'}……既然娶了人家，今晚可不许再去别的房间哦❤」`,
       );
     } else if (u_text && u_text.lust) {
       await era.printAndWait(u_text.lust[0]);

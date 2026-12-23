@@ -442,12 +442,15 @@ function char_custom_look_page(arg, cid = era_flag.target) {
     print_arr_group(ARR_发型, talent(cid, T_发型), 12);
 
     era.print('■=== 头发长度 ===■');
-    // `(TALENT:头发长度-1)/100`：长度 101-300 映到 0-2 档
-    print_arr_group(
-      ARR_头发长度,
-      Math.trunc((talent(cid, T_头发长度) - 1) / 100),
-      13,
-    );
+    // `(TALENT:头发长度-1)/100`：长度 101-300 映到 0-2 档；0 为未设定（不得因 -0 === 0 误亮第 0 档）
+    {
+      const hair_len = talent(cid, T_头发长度);
+      print_arr_group(
+        ARR_头发长度,
+        hair_len > 0 ? Math.trunc((hair_len - 1) / 100) : -1,
+        13,
+      );
+    }
 
     era.print('■=== 状态 ===■');
     print_arr_group(ARR_头发状态, talent(cid, T_头发状态), 14);
@@ -467,7 +470,14 @@ function char_custom_look_page(arg, cid = era_flag.target) {
     print_arr_group(ARR_唇, talent(cid, T_唇), 23);
 
     era.print('■=== 体型 ===■');
-    print_arr_group(ARR_体型, Math.trunc((talent(cid, T_体型) - 1) / 100), 24);
+    {
+      const body_val = talent(cid, T_体型);
+      print_arr_group(
+        ARR_体型,
+        body_val > 0 ? Math.trunc((body_val - 1) / 100) : -1,
+        24,
+      );
+    }
 
     era.print('■=== 阴毛状态 ===■');
     print_arr_group(ARR_阴毛状态, pubic_index(talent(cid, T_阴毛状态)), 25);

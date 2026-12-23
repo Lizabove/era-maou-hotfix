@@ -56,7 +56,7 @@ const {
   get_medicine_need_summary,
   evaluate_medicine_target,
 } = require('#/system/equip/medicine-target-filter');
-const { life_list } = require('#/page/page-life-list');
+const { life_list, resolve_life_list_cid } = require('#/page/page-life-list');
 const { change_screen } = require('#/page/components/screen-change');
 const { chara_callname } = require('#/utils/callname-utils');
 const { pad_display } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
@@ -1189,25 +1189,29 @@ async function use_exp_item(count) {
       }
       continue;
     }
-    // 非法目标 → 重问
-    if (!era.getAddedCharacters().includes(result)) {
+    // 非法目标 → 重问（先将显示编号反查为真实角色 ID）
+    const picked_cid =
+      typeof resolve_life_list_cid === 'function'
+        ? resolve_life_list_cid(result)
+        : result;
+    if (!era.getAddedCharacters().includes(picked_cid)) {
       continue;
     }
     // 卖却済み・臨死中的角色不可选
-    if ((era.get(`cflag:${result}:1`) || 0) !== 0) {
+    if ((era.get(`cflag:${picked_cid}:1`) || 0) !== 0) {
       era.print('此人物尚不可选择');
       // 提示后等键再重画选人屏（ADR-0009：换屏前的输出先经按键确认）
       await era.waitAnyKey();
       continue;
     }
     // 阶段购买等级上限（与 [15] 提升等级 chara_info_up_level 严格对齐）
-    const stage_cap_info = get_current_stage_lv_cap(result);
+    const stage_cap_info = get_current_stage_lv_cap(picked_cid);
     const lv_cap =
-      result === 0
+      picked_cid === 0
         ? stage_cap_info.cap
         : Math.min(stage_cap_info.cap, Math.max(20, era.get('cflag:0:9') || 20));
-    // 经验值到手（RESULT == 0 即魔王，MASTER 也是 0）
-    chara(result).dungeon.战斗经验 = chara(result).dungeon.战斗经验 + gained;
+    // 经验值到手（picked_cid == 0 即魔王，MASTER 也是 0）
+    chara(picked_cid).dungeon.战斗经验 = chara(picked_cid).dungeon.战斗经验 + gained;
     era.print(`得到了${gained}点经验值`);
     const gained_lv = lvup(result, undefined, lv_cap);
     if (gained_lv > 0) {

@@ -72,7 +72,8 @@ const {
   clothtype_special_text,
 } = require('#/page/page-clothtype');
 const { get_clothtype_main2 } = require('#/system/cloth-lookup');
-const { print_row } = require('#/page/page-life-list');
+const { print_row, resolve_life_list_cid } = require('#/page/page-life-list');
+const { roster_numbers, sort_by_number } = require('#/chara/chara-portcflag');
 const { change_screen } = require('#/page/components/screen-change');
 const { wearing_cloth_able } = require('#/system/train/cloth');
 const { with_style } = require('#/utils/text-style');
@@ -511,7 +512,8 @@ const WEAPON_PREFIXES = [
  * 特别服装（CFLAG:42）、武器（CFLAG:550）、两个戒指（CFLAG:551/552）。
  */
 function life_list_tailor() {
-  for (const cid of era.getAddedCharacters()) {
+  const numbers = roster_numbers();
+  for (const cid of sort_by_number(era.getAddedCharacters(), numbers)) {
     if (cid === 0) continue; // 主人公は排除
     if ((era.get(`base:${cid}:0`) || 0) < 1) continue; // 臨死中
     if (cflag(cid, 1) !== 0) continue; // 調教中以外は排除
@@ -542,7 +544,7 @@ function life_list_tailor() {
         fragments.push({ content: '] ' });
       }
     }
-    print_row(cid, fragments, 4);
+    print_row(cid, fragments, 4, numbers.get(cid) ?? cid);
   }
 }
 
@@ -1446,17 +1448,21 @@ async function tailor_main() {
     if (result === 999) {
       return 0;
     }
+    const picked_cid =
+      typeof resolve_life_list_cid === 'function'
+        ? resolve_life_list_cid(result)
+        : result;
     // 三项检查：范围外 / 濒死 / 非待机（均静默回循环头）
-    if (result < 1 || !era.getAddedCharacters().includes(result)) {
+    if (picked_cid < 1 || !era.getAddedCharacters().includes(picked_cid)) {
       continue;
     }
-    if ((era.get(`base:${result}:0`) || 0) < 1) {
+    if ((era.get(`base:${picked_cid}:0`) || 0) < 1) {
       continue;
     }
-    if (cflag(result, 1) !== 0) {
+    if (cflag(picked_cid, 1) !== 0) {
       continue;
     }
-    await tailor_core(result);
+    await tailor_core(picked_cid);
     // 回到本函数头（重画成员列表）
   }
 }

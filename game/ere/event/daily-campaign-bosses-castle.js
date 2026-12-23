@@ -1024,6 +1024,8 @@ async function run_daily_campaign_bosses_castle(rand = (n) => Math.floor(Math.ra
     if (!cid) continue;
     if ((era.get(`cflag:${cid}:1`) || 0) !== 0) continue;
     if ((era.get(`cflag:${cid}:1710`) || 0) !== 0) continue;
+    if ((era.get(`cflag:${cid}:1802`) || 0) >= 1) continue;
+    if ((era.get(`cflag:${cid}:9392`) || 0) > 0) continue;
     if ((era.get(`mark:${cid}:3`) || 0) > 1) continue;
 
     const base_hp = era.get(`base:${cid}:体力`) || 0;

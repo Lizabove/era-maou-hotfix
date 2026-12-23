@@ -38,6 +38,11 @@ const { campaign_menu } = require('#/page/page-campaign');
 const { run_chronicle_menu, is_chronicle_unlocked } = require('#/page/page-chronicle');
 const { invasion_bait_menu } = require('#/invasion/invasion-bait');
 const { sort_unique_first, get_category_badge } = require('#/chara/chara-category');
+const {
+  roster_numbers,
+  sort_by_number,
+  number_to_cid_map,
+} = require('#/chara/chara-portcflag');
 const { log_caught_error } = require('#/utils/safe-catch');
 
 function get0(key) {
@@ -50,8 +55,12 @@ function get0(key) {
  */
 async function select_and_run_interrogate() {
   const day = era_flag.day_count || 0;
+  const numbers = roster_numbers();
   const candidates = sort_unique_first(
-    era.getAddedCharacters().filter((cid) => can_interrogate(cid)),
+    sort_by_number(
+      era.getAddedCharacters().filter((cid) => can_interrogate(cid)),
+      numbers,
+    ),
   );
   if (candidates.length === 0) {
     await era.printAndWait(
@@ -59,6 +68,7 @@ async function select_and_run_interrogate() {
     );
     return 0;
   }
+  const by_num = number_to_cid_map(candidates, numbers);
 
   for (;;) {
     await change_screen();
@@ -85,9 +95,10 @@ async function select_and_run_interrogate() {
       const faith = get0(`cflag:${cid}:152`);
       const hp = get0(`base:${cid}:0`);
       const max_hp = get0(`maxbase:${cid}:0`);
+      const num = numbers.get(cid) ?? cid;
       era.printButton(
         `${badge.content} ${chara_callname(cid)}（顺从Lv${obey} / 反抗Lv${reb} / 信仰${faith} / HP ${hp}/${max_hp}）${cd_left > 0 ? ` [冷却剩${cd_left}天]` : ''}`,
-        cid,
+        num,
         { disabled: cd_left > 0 },
       );
     }
@@ -95,8 +106,9 @@ async function select_and_run_interrogate() {
     era.printButton('返回耗时行动总枢（不占时段）', 999);
     const sel = await era.input();
     if (sel === 999) return 0;
-    if (candidates.includes(sel)) {
-      const res = await chara_interrogate(sel);
+    const picked_cid = by_num.get(sel);
+    if (picked_cid !== undefined && candidates.includes(picked_cid)) {
+      const res = await chara_interrogate(picked_cid);
       if (res === 1) return 1;
     }
   }
@@ -108,8 +120,12 @@ async function select_and_run_interrogate() {
  */
 async function select_and_run_theater() {
   const today_key = (era_flag.day_count || 0) + 1;
+  const numbers = roster_numbers();
   const candidates = sort_unique_first(
-    era.getAddedCharacters().filter((cid) => can_run_theater(cid)),
+    sort_by_number(
+      era.getAddedCharacters().filter((cid) => can_run_theater(cid)),
+      numbers,
+    ),
   );
   if (candidates.length === 0) {
     await era.printAndWait(
@@ -117,6 +133,7 @@ async function select_and_run_theater() {
     );
     return 0;
   }
+  const by_num = number_to_cid_map(candidates, numbers);
 
   for (;;) {
     await change_screen();
@@ -145,9 +162,10 @@ async function select_and_run_theater() {
         get_look_info(cid, '职业') === '无'
           ? get_look_info(cid, '成为勇者前的生活') || '村女'
           : get_look_info(cid, '职业');
+      const num = numbers.get(cid) ?? cid;
       era.printButton(
         `${badge.content} ${chara_callname(cid)} ${state_tag}（${job_label}）${done_today ? ' [今日已演]' : ''}`,
-        cid,
+        num,
         { disabled: done_today },
       );
     }
@@ -155,8 +173,9 @@ async function select_and_run_theater() {
     era.printButton('返回耗时行动总枢（不占时段）', 999);
     const sel = await era.input();
     if (sel === 999) return 0;
-    if (candidates.includes(sel)) {
-      const res = await run_chara_theater_menu(sel);
+    const picked_cid = by_num.get(sel);
+    if (picked_cid !== undefined && candidates.includes(picked_cid)) {
+      const res = await run_chara_theater_menu(picked_cid);
       if (res === 1) return 1;
     }
   }
@@ -167,10 +186,14 @@ async function select_and_run_theater() {
  * @returns {Promise<number>} 1 = 已消耗半日，0 = 取消返回
  */
 async function select_and_run_dynasty() {
+  const numbers = roster_numbers();
   const candidates = sort_unique_first(
-    era
-      .getAddedCharacters()
-      .filter((cid) => can_open_maternity_and_dynasty_menu(cid)),
+    sort_by_number(
+      era
+        .getAddedCharacters()
+        .filter((cid) => can_open_maternity_and_dynasty_menu(cid)),
+      numbers,
+    ),
   );
   if (candidates.length === 0) {
     await era.printAndWait(
@@ -178,6 +201,7 @@ async function select_and_run_dynasty() {
     );
     return 0;
   }
+  const by_num = number_to_cid_map(candidates, numbers);
 
   for (;;) {
     await change_screen();
@@ -200,17 +224,19 @@ async function select_and_run_dynasty() {
       if (get0(`cflag:${cid}:9342`) === 1) tags.push('[永久母乳固本]');
       const lineage = get_offspring_lineage_title(cid);
       if (lineage) tags.push(`〖${lineage}〗`);
+      const num = numbers.get(cid) ?? cid;
       era.printButton(
         `${chara_callname(cid)} ${tags.join(' ')}`,
-        cid,
+        num,
       );
     }
     era.drawLine();
     era.printButton('返回耗时行动总枢（不占时段）', 999);
     const sel = await era.input();
     if (sel === 999) return 0;
-    if (candidates.includes(sel)) {
-      const res = await run_maternity_and_dynasty_menu(sel);
+    const picked_cid = by_num.get(sel);
+    if (picked_cid !== undefined && candidates.includes(picked_cid)) {
+      const res = await run_maternity_and_dynasty_menu(picked_cid);
       if (res === 1) return 1;
     }
   }
@@ -221,20 +247,25 @@ async function select_and_run_dynasty() {
  * @returns {Promise<number>} 1 = 已消耗半日，0 = 取消返回
  */
 async function select_and_run_marriage() {
+  const numbers = roster_numbers();
   const candidates = sort_unique_first(
-    era
-      .getAddedCharacters()
-      .filter(
-        (cid) =>
-          cid > 0 &&
-          get0(`cflag:${cid}:1`) === 0 &&
-          check_able_to_marriage(cid) !== 1,
-      ),
+    sort_by_number(
+      era
+        .getAddedCharacters()
+        .filter(
+          (cid) =>
+            cid > 0 &&
+            get0(`cflag:${cid}:1`) === 0 &&
+            check_able_to_marriage(cid) !== 1,
+        ),
+      numbers,
+    ),
   );
   if (candidates.length === 0) {
     await era.printAndWait('当前城内没有可办理魔宫婚礼或赐婚的在籍眷属（侵攻中的勇者需先俘虏入城）。');
     return 0;
   }
+  const by_num = number_to_cid_map(candidates, numbers);
 
   for (;;) {
     await change_screen();
@@ -251,14 +282,16 @@ async function select_and_run_marriage() {
 
     for (const cid of candidates) {
       const fav = get0(`cflag:${cid}:2`);
-      era.printButton(`${chara_callname(cid)} [好感：${fav}]`, cid);
+      const num = numbers.get(cid) ?? cid;
+      era.printButton(`${chara_callname(cid)} [好感：${fav}]`, num);
     }
     era.drawLine();
     era.printButton('返回耗时行动总枢（不占时段）', 999);
     const sel = await era.input();
     if (sel === 999) return 0;
-    if (candidates.includes(sel)) {
-      const res = await marriage(sel);
+    const picked_cid = by_num.get(sel);
+    if (picked_cid !== undefined && candidates.includes(picked_cid)) {
+      const res = await marriage(picked_cid);
       if (res === 1) return 1;
     }
   }

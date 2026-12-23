@@ -85,7 +85,7 @@
 
 const era = require('#/era-electron');
 const { SCENE, with_scene } = require('#/page/components/scene-background');
-const { life_list } = require('#/page/page-life-list');
+const { life_list, resolve_life_list_cid } = require('#/page/page-life-list');
 const { search_family } = require('#/chara/chara-family');
 const { chara_id_output } = require('#/chara/chara-stats');
 const { enter_lover, LOVER_NAMES } = require('#/dungeon/dungeon-lovers');
@@ -799,7 +799,7 @@ async function marriage_you(arg) {
     (era.get(`cflag:${arg}:9355`) || 0) !== 1
   ) {
     era.print(
-      `「能披上婚纱成为${(era.get('talent:0:122') || 0) !== 0 ? '父王大人' : '母皇大人'}的新娘……这是${name}自诞生以来最幸福的一天❤」`,
+      `「能披上婚纱成为${(era.get('talent:0:122') || 0) !== 0 ? '父王大人' : '母后大人'}的新娘……这是${name}自诞生以来最幸福的一天❤」`,
     );
     if ((chara(arg).chara.结婚爱情 || 0) < 15) {
       chara(arg).chara.结婚爱情 = 15;
@@ -985,27 +985,31 @@ async function slave_sub_menu(arg, no_page) {
       if ((page + 1) * SLAVE_PAGE_SIZE <= added_ids().length) page += 1;
       continue;
     }
-    if (pick < 0 || !added_ids().includes(pick)) {
+    const picked_cid =
+      typeof resolve_life_list_cid === 'function'
+        ? resolve_life_list_cid(pick)
+        : pick;
+    if (picked_cid < 0 || !added_ids().includes(picked_cid)) {
       return { partner: null, no_page: page }; // 越界（ID 世界改写）
     }
-    if ((era.get(`cflag:${pick}:1`) || 0) === 2) {
-      era.print(`${name_of(pick)}尚未在支配之下。`);
+    if ((era.get(`cflag:${picked_cid}:1`) || 0) === 2) {
+      era.print(`${name_of(picked_cid)}尚未在支配之下。`);
       return { partner: null, no_page: page };
     }
-    if ((era.get(`cflag:${pick}:1`) || 0) !== 0) {
-      era.print(`${name_of(pick)}处于无法出席婚礼的状态。`);
+    if ((era.get(`cflag:${picked_cid}:1`) || 0) !== 0) {
+      era.print(`${name_of(picked_cid)}处于无法出席婚礼的状态。`);
       return { partner: null, no_page: page };
     }
-    if ((era.get(`cflag:${pick}:601`) || 0) !== 0) {
-      era.print(`${name_of(pick)}已婚了。`);
+    if ((era.get(`cflag:${picked_cid}:601`) || 0) !== 0) {
+      era.print(`${name_of(picked_cid)}已婚了。`);
       return { partner: null, no_page: page };
     }
     // 自恋条件：内层只有这一支，命中即回重画
-    if (pick === arg) {
-      era.print(`${name_of(pick)}并不是一个自恋狂。`);
+    if (picked_cid === arg) {
+      era.print(`${name_of(picked_cid)}并不是一个自恋狂。`);
       return { partner: null, no_page: page };
     }
-    return { partner: pick, no_page: page };
+    return { partner: picked_cid, no_page: page };
   }
 }
 

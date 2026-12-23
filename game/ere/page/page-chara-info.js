@@ -218,6 +218,13 @@ function show_chara_act(cid) {
       color: '#ffd700',
     };
   }
+  if (state === 14) {
+    const gate = require('#/invasion/invasion-arcana-fort').get_fort_garrison_gate_of(cid);
+    return {
+      content: gate ? `[${gate.short}堡镇守]` : '[堡垒镇守]',
+      color: '#ffd700',
+    };
+  }
   if (state === 0) {
     if ((era.get(`cflag:${cid}:1710`) || 0) >= 400) {
       return { content: '[打工中]', color: '#ffd700' };
@@ -248,8 +255,16 @@ function compare_chara_act(a, b, act = 2) {
   if (a === b) return 0;
   const state_a = era.get(`cflag:${a}:1`) || 0;
   const state_b = era.get(`cflag:${b}:1`) || 0;
-  const rank_a = (state_a + 11 - act) % 11;
-  const rank_b = (state_b + 11 - act) % 11;
+  const rank_of = (st) => {
+    if (st >= 0 && st <= 10) return (st + 11 - act) % 11;
+    // 12 远征 / 13 总督 / 14 圣灵堡垒镇守：独立排位，不与 0..10 取模撞桶
+    if (st === 12) return 12;
+    if (st === 13) return 13;
+    if (st === 14) return 14;
+    return 11 + Math.max(0, st);
+  };
+  const rank_a = rank_of(state_a);
+  const rank_b = rank_of(state_b);
   if (rank_a !== rank_b) return rank_a < rank_b ? -1 : 1;
   // 这一支的条件按「(状态 ∈ {2,3}) && 楼层不等」结合，不是「状态 2 直
   // 接过、状态 3 才比楼层」——两态都吃楼层条件，楼层相等时整支不命中，

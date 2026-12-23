@@ -85,6 +85,7 @@ const era = require('#/era-electron');
 const { SCENE, with_scene } = require('#/page/components/scene-background');
 const { get_look_info } = require('#/chara/look-info'); // #389 起的全量真身
 const { get_category_badge, is_inner_circle, is_random_hero, is_summoned_monster, is_unique_cast, sort_unique_first } = require('#/chara/chara-category');
+const { roster_numbers, sort_by_number } = require('#/chara/chara-portcflag');
 const { print_button_grid, select_yes_no } = require('#/utils/button-grid');
 const { chara_callname } = require('#/utils/callname-utils');
 const {
@@ -103,9 +104,20 @@ const COLOR_PREGNANT = '#64ff64';
 /** SETCOLOR 100,200,100——派遣标签 */
 const COLOR_DISPATCH = '#64c864';
 
-/** 已加入角色里除魔王（0 号）以外的 ID（升序）——`FOR COUNT, 1, CHARANUM` 的改写 */
-function slave_ids() {
-  return sort_unique_first(era.getAddedCharacters().filter((cid) => cid !== 0));
+/** 已加入角色里除魔王（0 号）以外的 ID（按换号排序编号升序，保留分类置顶） */
+function slave_ids(numbers = roster_numbers()) {
+  return sort_unique_first(
+    sort_by_number(era.getAddedCharacters().filter((cid) => cid !== 0), numbers),
+  );
+}
+
+/** 将玩家输入的显示编号反查为真实角色 ID（0 号恒为魔王，未命中返回 -1） */
+function resolve_life_list_cid(picked, numbers = roster_numbers()) {
+  if (picked === 0) return 0;
+  for (const [cid, num] of numbers.entries()) {
+    if (num === picked) return cid;
+  }
+  return -1;
 }
 
 /** CFLAG 读数的缺省处理（未声明下标 undefined → 0，#13） */
@@ -120,16 +132,19 @@ function talent(cid, idx) {
 
 /**
  * 一行列表：编号按钮格 ＋ 正文文本格（见文件头第 2 条）。
- * @param {number} cid 角色 ID（按钮的 accelerator）
+ * @param {number} cid 角色 ID
  * @param {Array<{content: string, color?: string}>} fragments 正文片段
  * @param {number} num_width 编号格的列宽（编号字段宽，含方括号）
+ * @param {number} [display_num] 显示编号/按钮快捷键（默认取 roster_numbers）
  */
-function print_row(cid, fragments, num_width) {
+function print_row(cid, fragments, num_width, display_num) {
+  const num =
+    display_num !== undefined ? display_num : (roster_numbers().get(cid) ?? cid);
   era.printMultiColumns([
     {
       type: 'button',
-      accelerator: cid,
-      content: String(cid),
+      accelerator: num,
+      content: String(num),
       config: { showAcc: false, align: 'left', width: num_width },
     },
     {
@@ -315,6 +330,7 @@ function base_field_text(cid, name_width, lv_width) {
  * @param {boolean} [show_master] MODE 2 时是否画魔王行（缺省不画）
  */
 function life_list(no_page = 0, mode = 1, num_page = 20, show_master = false) {
+  const numbers = roster_numbers();
   // 编号字段宽 = 本页最大序号 (NO_PAGE+1)*NUM_PAGE 的位数
   const max_num_len = String((no_page + 1) * num_page).length;
   // 名字与等级的字段宽（MAX_ATK_LEN/MAX_DEF_LEN 是死计算，见文件头）
@@ -339,6 +355,7 @@ function life_list(no_page = 0, mode = 1, num_page = 20, show_master = false) {
         },
       ],
       num_width,
+      0,
     );
   } else if (mode === 2) {
     // MODE 2：分支体为空，只画列表——show_master 时补魔王行（2026-10-24 拍板 6a）
@@ -353,6 +370,7 @@ function life_list(no_page = 0, mode = 1, num_page = 20, show_master = false) {
           },
         ],
         num_width,
+        0,
       );
     }
   } else {
@@ -367,11 +385,12 @@ function life_list(no_page = 0, mode = 1, num_page = 20, show_master = false) {
         },
       ],
       num_width,
+      0,
     );
   }
 
   // 列表：窗口按位置开（文件头第 1 条），逐行渲染 + 空位补行
-  const window_ids = slave_ids().slice(
+  const window_ids = slave_ids(numbers).slice(
     no_page * num_page,
     (no_page + 1) * num_page,
   );
@@ -397,6 +416,7 @@ function life_list(no_page = 0, mode = 1, num_page = 20, show_master = false) {
         ...tail_fragments(cid),
       ],
       num_width,
+      numbers.get(cid) ?? cid,
     );
   }
   // COUNT >= CHARANUM → PRINTL（页高固定）
@@ -499,7 +519,8 @@ function is_salave(cid) {
  * @param {number} [num_page] 每页行数
  */
 function life_list_enemy(no_page = 0, num_page = 20) {
-  const matches = era.getAddedCharacters().filter(is_enemy);
+  const numbers = roster_numbers();
+  const matches = sort_by_number(era.getAddedCharacters().filter(is_enemy), numbers);
   for (const cid of matches.slice(
     no_page * num_page,
     (no_page + 1) * num_page,
@@ -537,7 +558,10 @@ function max_page_enemy(num_page) {
  * @param {number} [num_page] 每页行数
  */
 function life_list_salave(no_page = 0, num_page = 20) {
-  const matches = sort_unique_first(era.getAddedCharacters().filter(is_salave));
+  const numbers = roster_numbers();
+  const matches = sort_unique_first(
+    sort_by_number(era.getAddedCharacters().filter(is_salave), numbers),
+  );
   for (const cid of matches.slice(
     no_page * num_page,
     (no_page + 1) * num_page,
@@ -575,5 +599,6 @@ module.exports = {
   max_page_enemy,
   max_page_salave,
   print_row,
+  resolve_life_list_cid,
   select_yes_no,
 };

@@ -191,7 +191,7 @@ async function run_offspring_baptism_ceremony(
     { color: '#ffd700' },
   );
   await era.printAndWait(
-    `流淌着魔王与${mom_name}血脉的少女在魔宫深处长大成人，今日正式踏入魔界大殿，单膝跪在黑曜石王座前等待${(era.get('talent:0:122') || 0) !== 0 ? '父王' : '母皇'}（魔王）的赐名与册封。`,
+    `流淌着魔王与${mom_name}血脉的少女在魔宫深处长大成人，今日正式踏入魔界大殿，单膝跪在黑曜石王座前等待${(era.get('talent:0:122') || 0) !== 0 ? '父王' : '母后'}（魔王）的赐名与册封。`,
   );
 
   // 第一步：赐名仪式（正文不手写 [0]/[1]/[2] 前缀，由引擎自动拼接）
@@ -299,7 +299,7 @@ async function run_offspring_baptism_ceremony(
       era.set(`cflag:${child}:553`, 63);
     }
     await era.printAndWait(
-      `「不负${(era.get('talent:0:122') || 0) !== 0 ? '父王' : '母皇'}与${mom_name}母亲之名！儿臣定当执掌魔剑，为您踏平人类诸国！」`,
+      `「不负${(era.get('talent:0:122') || 0) !== 0 ? '父王' : '母后'}与${mom_name}母亲之名！儿臣定当执掌魔剑，为您踏平人类诸国！」`,
       { color: '#ffd700' },
     );
     await era.printAndWait(
@@ -317,7 +317,7 @@ async function run_offspring_baptism_ceremony(
       era.set(`cflag:${child}:553`, 64);
     }
     await era.printAndWait(
-      `「深渊的秘典已在儿臣掌中苏醒……${(era.get('talent:0:122') || 0) !== 0 ? '父王' : '母皇'}，请尽情驱使我的魔力吧。」`,
+      `「深渊的秘典已在儿臣掌中苏醒……${(era.get('talent:0:122') || 0) !== 0 ? '父王' : '母后'}，请尽情驱使我的魔力吧。」`,
       { color: '#ffd700' },
     );
     await era.printAndWait(
@@ -356,7 +356,7 @@ async function run_offspring_baptism_ceremony(
       );
     }
     await era.printAndWait(
-      `「${(era.get('talent:0:122') || 0) !== 0 ? '父、父王' : '母、母皇'}……为什么……？」${child_name} 绝望地颤抖着被拖入幽暗的地牢。`,
+      `「${(era.get('talent:0:122') || 0) !== 0 ? '父、父王' : '母、母后'}……为什么……？」${child_name} 绝望地颤抖着被拖入幽暗的地牢。`,
     );
     await era.printAndWait(
       `【铁石心肠】已生效！${child_name} 的皇女保护豁免已被彻底剥夺，现在可以对她执行【地牢审讯】【公开/猎奇处刑】【肉体改造】与【奴隶贩卖】！`,

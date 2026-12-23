@@ -148,6 +148,7 @@ on(
 
 async function eventtrain_k6(rand) {
   const _t220 = era_flag.target;
+  if ((era.get(`ex_talent:${_t220}:2`) || 0) !== 0) return 0;
   if (((era.get(`talent:${_t220}:220`) || 0) !== 0 || (_t220 >= 201 && _t220 <= 210) || _t220 === 100) && (era.get(`ex_talent:${_t220}:2`) || 0) === 0) return 0;
 
   const {
@@ -905,6 +906,7 @@ async function k6_kojo2(rand) {
 
 async function eventend_k6(rand) {
   const _t220 = era_flag.target;
+  if ((era.get(`ex_talent:${_t220}:2`) || 0) !== 0) return 0;
   if (((era.get(`talent:${_t220}:220`) || 0) !== 0 || (_t220 >= 201 && _t220 <= 210) || _t220 === 100) && (era.get(`ex_talent:${_t220}:2`) || 0) === 0) return 0;
 
   const {

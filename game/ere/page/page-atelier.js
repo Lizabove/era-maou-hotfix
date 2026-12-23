@@ -19,6 +19,11 @@ const {
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const {
+  roster_numbers,
+  sort_by_number,
+  number_to_cid_map,
+} = require('#/chara/chara-portcflag');
+const {
   CFLAG_CORE_LV,
   CFLAG_ACTIVE_RECIPE,
   CFLAG_SUPERVISOR,
@@ -751,7 +756,8 @@ async function select_atelier_supervisor() {
       title: `由 ${default_sup.name} 执掌工坊：综合产出 +${default_sup.yield_pct}%、大成功率 +${default_sup.great_pct}%|特性：${default_sup.tags.join('、')}`,
     },
   );
-  const added = era.getAddedCharacters();
+  const numbers = roster_numbers();
+  const added = sort_by_number(era.getAddedCharacters(), numbers);
   const candidates = [];
   for (const cid of added) {
     // 跳过魔王(0)与已作为默认选项[0]的露露姆(37)，彻底修复露露姆重复选主管白嫖加成的 Bug
@@ -759,14 +765,16 @@ async function select_atelier_supervisor() {
     if (!is_valid_atelier_supervisor(cid)) continue;
     const info = evaluate_supervisor_bonus(cid);
     candidates.push(info);
+    const num = numbers.get(cid) ?? cid;
     era.printButton(
       `${info.name} / 综合产出 +${info.yield_pct}% / 大成功 +${info.great_pct}%`,
-      cid,
+      num,
       {
         title: `委任 ${info.name} 担任工坊主管：综合产出 +${info.yield_pct}%、大成功率 +${info.great_pct}%|特性：${info.tags.join('、')}`,
       },
     );
   }
+  const by_num = number_to_cid_map(candidates.map((c) => c.cid), numbers);
   era.printButton('取消', 999, { title: '保持当前主管不变，返回工坊主页。' });
 
   const pick = await era.input();
@@ -787,7 +795,8 @@ async function select_atelier_supervisor() {
     }
     return;
   }
-  const chosen = candidates.find((c) => c.cid === pick);
+  const picked_cid = by_num.get(pick);
+  const chosen = candidates.find((c) => c.cid === picked_cid);
   if (chosen) {
     era.set(`cflag:${chosen.cid}:${CFLAG_GARDEN_WORKER}`, 0);
     era.set(`cflag:0:${CFLAG_SUPERVISOR}`, chosen.cid);
@@ -829,7 +838,8 @@ async function select_garden_workers() {
     era.print(
       '　※ 1人1岗规则：仅限在城待命的战俘或眷属；若被调入调教室、派去驻防、打工或委任主管，将自动解除苦力排班。',
     );
-    const added = era.getAddedCharacters();
+    const numbers = roster_numbers();
+    const added = sort_by_number(era.getAddedCharacters(), numbers);
     const valid_ids = [];
     const worker_grid = [];
     for (const cid of added) {
@@ -837,8 +847,9 @@ async function select_garden_workers() {
       valid_ids.push(cid);
       const active = cur_set.has(cid);
       const name = era.get(`callname:${cid}:-1`) || `角色#${cid}`;
+      const num = numbers.get(cid) ?? cid;
       worker_grid.push([
-        cid,
+        num,
         `${active ? '★排班中' : '　待命中'} ${name}`,
         {
           color: active ? '#66ff99' : '#7ec8ff',
@@ -848,6 +859,7 @@ async function select_garden_workers() {
         },
       ]);
     }
+    const by_num = number_to_cid_map(valid_ids, numbers);
     if (valid_ids.length === 0) {
       era.print('　当前城内暂无空闲角色可供排班');
     } else {
@@ -869,13 +881,14 @@ async function select_garden_workers() {
       await era.printAndWait('已清空全部魔导采集园苦力排班。');
       continue;
     }
-    if (valid_ids.includes(pick)) {
-      if (cur_set.has(pick)) {
-        era.set(`cflag:${pick}:${CFLAG_GARDEN_WORKER}`, 0);
+    const picked_cid = by_num.get(pick);
+    if (picked_cid !== undefined && valid_ids.includes(picked_cid)) {
+      if (cur_set.has(picked_cid)) {
+        era.set(`cflag:${picked_cid}:${CFLAG_GARDEN_WORKER}`, 0);
       } else if (cur_workers.length >= MAX_GARDEN_WORKERS) {
         await era.printAndWait(`魔导采集园最多同时容纳 ${MAX_GARDEN_WORKERS} 名苦力，请先解除一人！`);
       } else {
-        era.set(`cflag:${pick}:${CFLAG_GARDEN_WORKER}`, 1);
+        era.set(`cflag:${picked_cid}:${CFLAG_GARDEN_WORKER}`, 1);
       }
     }
   }

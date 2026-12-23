@@ -25,7 +25,8 @@ const { resolve_talent_conflicts } = require('#/chara/chara-make-inherit');
 const { clear_non_offspring_family_relations } = require('#/chara/chara-family');
 const { record_wardrobe_unlock } = require('#/system/wardrobe');
 const { get_look_info } = require('#/chara/look-info');
-const { life_list_item } = require('#/page/page-life-list');
+const { life_list_item, resolve_life_list_cid } = require('#/page/page-life-list');
+const { roster_numbers, sort_by_number } = require('#/chara/chara-portcflag');
 const {
   sort_unique_first,
   is_non_combatant_wife,
@@ -1690,30 +1691,34 @@ async function dispatch_campaign_slave(no_page) {
     '远征咒印';
   for (;;) {
     await change_screen();
+    const numbers = roster_numbers();
     const candidate_ids = sort_unique_first(
-      era.getAddedCharacters().filter((c) => {
-        if (c <= 0 || is_non_combatant_wife(c)) return false;
-        if (is_pending_removal(c)) return false;
-        if ((era.get(`cflag:${c}:9343`) || 0) === 1) return false;
-        if (chara(c).stronghold.魔王之影) return false;
-        if (ptj_dispatch_state(c).active) return false;
-        if ((era.get(`base:${c}:0`) || 0) < 1) return false;
-        const st = chara(c).invasion.状态;
-        if (st !== 0 && st !== 12) return false;
-        // 仅展示已驯服/顺从/陷落/士兵化/魔裔或已持本次咒印的角色，彻底排除未调教战俘与已处死/示众/放逐角色
-        return (
-          (era.get(`talent:${c}:${talent_slot}`) || 0) !== 0 ||
-          (era.get(`cflag:${c}:0`) || 0) > 0 ||
-          (era.get(`talent:${c}:254`) || 0) !== 0 ||
-          (era.get(`talent:${c}:220`) || 0) !== 0 ||
-          (era.get(`talent:${c}:85`) || 0) !== 0 ||
-          (era.get(`talent:${c}:76`) || 0) !== 0 ||
-          (era.get(`mark:${c}:2`) || 0) >= 3 ||
-          (era.get(`abl:${c}:10`) || 0) >= 3 ||
-          (era.get(`cflag:${c}:9`) || 0) >= 20 ||
-          (era.get(`ex_talent:${c}:2`) || 0) !== 0
-        );
-      }),
+      sort_by_number(
+        era.getAddedCharacters().filter((c) => {
+          if (c <= 0 || is_non_combatant_wife(c)) return false;
+          if (is_pending_removal(c)) return false;
+          if ((era.get(`cflag:${c}:9343`) || 0) === 1) return false;
+          if (chara(c).stronghold.魔王之影) return false;
+          if (ptj_dispatch_state(c).active) return false;
+          if ((era.get(`base:${c}:0`) || 0) < 1) return false;
+          const st = chara(c).invasion.状态;
+          if (st !== 0 && st !== 12) return false;
+          // 仅展示已驯服/顺从/陷落/士兵化/魔裔或已持本次咒印的角色，彻底排除未调教战俘与已处死/示众/放逐角色
+          return (
+            (era.get(`talent:${c}:${talent_slot}`) || 0) !== 0 ||
+            (era.get(`cflag:${c}:0`) || 0) > 0 ||
+            (era.get(`talent:${c}:254`) || 0) !== 0 ||
+            (era.get(`talent:${c}:220`) || 0) !== 0 ||
+            (era.get(`talent:${c}:85`) || 0) !== 0 ||
+            (era.get(`talent:${c}:76`) || 0) !== 0 ||
+            (era.get(`mark:${c}:2`) || 0) >= 3 ||
+            (era.get(`abl:${c}:10`) || 0) >= 3 ||
+            (era.get(`cflag:${c}:9`) || 0) >= 20 ||
+            (era.get(`ex_talent:${c}:2`) || 0) !== 0
+          );
+        }),
+        numbers,
+      ),
     );
     const max_page = Math.max(
       0,
@@ -1732,40 +1737,41 @@ async function dispatch_campaign_slave(no_page) {
       if (no_page < max_page) no_page += 1;
       continue;
     }
-    if (result <= 0 || !candidate_ids.includes(result)) {
+    const picked_cid = resolve_life_list_cid(result, numbers);
+    if (picked_cid <= 0 || !candidate_ids.includes(picked_cid)) {
       continue;
     }
-    if (chara(result).dungeon.体力 < 1) {
+    if (chara(picked_cid).dungeon.体力 < 1) {
       continue;
     }
-    if (chara(result).stronghold.魔王之影) {
-      era.print(`由于${chara_callname(result)}是魔王之影而无法派遣`);
+    if (chara(picked_cid).stronghold.魔王之影) {
+      era.print(`由于${chara_callname(picked_cid)}是魔王之影而无法派遣`);
       await era.waitAnyKey();
       continue;
     }
-    if (chara(result).invasion.状态 === 12) {
-      era.print(`${chara_callname(result)}已经被派遣了`);
+    if (chara(picked_cid).invasion.状态 === 12) {
+      era.print(`${chara_callname(picked_cid)}已经被派遣了`);
       await era.waitAnyKey();
       continue;
     }
-    if (chara(result).invasion.状态 !== 0) {
-      era.print(`${chara_callname(result)}当前无法被派遣`);
+    if (chara(picked_cid).invasion.状态 !== 0) {
+      era.print(`${chara_callname(picked_cid)}当前无法被派遣`);
       await era.waitAnyKey();
       continue;
     }
 
     // 若尚未持有该战役咒印，检查是否已陷落/屈服Lv3/顺从Lv3/等级>=20
-    if ((era.get(`talent:${result}:${talent_slot}`) || 0) === 0) {
+    if ((era.get(`talent:${picked_cid}:${talent_slot}`) || 0) === 0) {
       const can_bestow =
-        (era.get(`cflag:${result}:0`) || 0) > 0 ||
-        (era.get(`talent:${result}:254`) || 0) !== 0 ||
-        (era.get(`talent:${result}:220`) || 0) !== 0 ||
-        (era.get(`talent:${result}:85`) || 0) !== 0 ||
-        (era.get(`talent:${result}:76`) || 0) !== 0 ||
-        (era.get(`mark:${result}:2`) || 0) >= 3 ||
-        (era.get(`abl:${result}:10`) || 0) >= 3 ||
-        (era.get(`cflag:${result}:9`) || 0) >= 20 ||
-        (era.get(`ex_talent:${result}:2`) || 0) !== 0;
+        (era.get(`cflag:${picked_cid}:0`) || 0) > 0 ||
+        (era.get(`talent:${picked_cid}:254`) || 0) !== 0 ||
+        (era.get(`talent:${picked_cid}:220`) || 0) !== 0 ||
+        (era.get(`talent:${picked_cid}:85`) || 0) !== 0 ||
+        (era.get(`talent:${picked_cid}:76`) || 0) !== 0 ||
+        (era.get(`mark:${picked_cid}:2`) || 0) >= 3 ||
+        (era.get(`abl:${picked_cid}:10`) || 0) >= 3 ||
+        (era.get(`cflag:${picked_cid}:9`) || 0) >= 20 ||
+        (era.get(`ex_talent:${picked_cid}:2`) || 0) !== 0;
       if (!can_bestow) {
         era.print(
           `无法派遣没有【${slot_name}】且尚未顺从（需爱慕/淫乱/屈服Lv3/顺从Lv3或LV≥20）的奴隶`,
@@ -1773,23 +1779,23 @@ async function dispatch_campaign_slave(no_page) {
         await era.waitAnyKey();
         continue;
       }
-      era.set(`talent:${result}:${talent_slot}`, 1);
+      era.set(`talent:${picked_cid}:${talent_slot}`, 1);
       era.print(
-        `★ 魔王亲自在 ${chara_callname(result)} 身上烙下了【${slot_name}】，准许她作为主力出征！`,
+        `★ 魔王亲自在 ${chara_callname(picked_cid)} 身上烙下了【${slot_name}】，准许她作为主力出征！`,
       );
     }
 
-    chara(result).invasion.状态 = 12;
-    require('#/system/equip/weapon-restore').weapon_restore(result);
-    chara(result).dungeon.侵攻阶层 = Math.max(
+    chara(picked_cid).invasion.状态 = 12;
+    require('#/system/equip/weapon-restore').weapon_restore(picked_cid);
+    chara(picked_cid).dungeon.侵攻阶层 = Math.max(
       1,
       (era_flag.campaign_story_progress || 0) + 1,
     );
-    chara(result).invasion.回城标志 = 0;
-    chara(result).dungeon.目标阶层 = 6;
-    chara(result).invasion.存档点 = 1;
+    chara(picked_cid).invasion.回城标志 = 0;
+    chara(picked_cid).dungeon.目标阶层 = 6;
+    chara(picked_cid).invasion.存档点 = 1;
     era.print(
-      `派遣了${chara_callname(result)}（Lv.${chara(result).chara.等级 || 1}）前往远征猎场第 ${chara(result).dungeon.侵攻阶层} 层！`,
+      `派遣了${chara_callname(picked_cid)}（Lv.${chara(picked_cid).chara.等级 || 1}）前往远征猎场第 ${chara(picked_cid).dungeon.侵攻阶层} 层！`,
     );
     era.print(
       '※ 远征队每日换日自动推进（达标主力 Lv.>推荐等级 1人推1层/6日、2人推2层/3日、3人+推3层/2日）；也可点 [3] 亲自督战额外推 1 层并手选赐福。',

@@ -406,6 +406,7 @@ async function run_daily_lulum_castle(rand = (n) => Math.floor(Math.random() * n
   if (!era.getAddedCharacters().includes(CID)) return false;
   if ((era.get(`cflag:${CID}:1`) || 0) !== 0) return false;
   if ((era.get(PTJ_ACTIVE_KEY) || 0) !== 0) return false;
+  if ((era.get(`cflag:${CID}:1802`) || 0) >= 1 || (era.get(`cflag:${CID}:9392`) || 0) > 0) return false;
   if ((era.get(`mark:${CID}:3`) || 0) > 1) return false;
 
   const base_hp = era.get(`base:${CID}:体力`) || 0;

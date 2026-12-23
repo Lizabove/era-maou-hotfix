@@ -105,6 +105,7 @@ function standby_roster() {
       get0(`base:${cid}:0`) > 0 &&
       get0(`cflag:${cid}:1`) === 0 &&
       get0(`cflag:${cid}:1710`) < 400 &&
+      get0(`cflag:${cid}:1802`) < 1 &&
       get0(`cflag:${cid}:9392`) === 0,
   );
 }
@@ -1021,7 +1022,7 @@ async function run_senior_persuade_scene(senior_cid, junior_cid) {
       if (PERSUADE_VOICE[senior_cid]) {
         era.print(` ${s_name}：${PERSUADE_VOICE[senior_cid]}`);
       } else if ((era.get(`ex_talent:${senior_cid}:2`) || 0) !== 0) {
-        const p_title = (era.get('talent:0:122') || 0) !== 0 ? '父王大人' : '母皇大人';
+        const p_title = (era.get('talent:0:122') || 0) !== 0 ? '父王大人' : '母后大人';
         era.print(` ${s_name}：「${p_title}向来赏罚分明，别白费力气硬扛了，早点顺从吧。」`);
       } else {
         era.print(
@@ -1485,7 +1486,7 @@ async function dsc_theater(rand = default_rand) {
  */
 function can_run_theater(cid) {
   if (cid <= 0) return false;
-  if ((era.get(`talent:${cid}:376`) || 0) !== 0 || (era.get(`cflag:${cid}:9392`) || 0) > 0) return false;
+  if ((era.get(`talent:${cid}:376`) || 0) !== 0 || (era.get(`cflag:${cid}:1802`) || 0) >= 1 || (era.get(`cflag:${cid}:9392`) || 0) > 0) return false;
   if (get0(`cflag:${cid}:1`) !== 0) return false;
   const pool = standby_roster().filter((x) => x !== cid);
   return pool.length >= 1;

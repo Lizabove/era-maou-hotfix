@@ -123,7 +123,8 @@ const { bait_status_badge, invasion_bait_menu } = require('#/invasion/invasion-b
 // 【2026-10-25】魔王当前的状态与地城概况共用（page-main-menu 的 draw_maou_status）
 const { draw_maou_status } = require('#/page/page-main-menu');
 const { change_screen } = require('#/page/components/screen-change');
-const { life_list_item } = require('#/page/page-life-list');
+const { life_list_item, resolve_life_list_cid } = require('#/page/page-life-list');
+const { roster_numbers, sort_by_number } = require('#/chara/chara-portcflag');
 const {
   ending_1,
   ending_3,
@@ -4508,7 +4509,8 @@ async function pick_hero(state, rejected) {
   state.prev_page = 0;
   state.prev_list_pos = 0;
   const added = era.getAddedCharacters();
-  const candidates = added.filter((cid) => !rejected(cid));
+  const numbers = roster_numbers();
+  const candidates = sort_by_number(added.filter((cid) => !rejected(cid)), numbers);
   // MAX_PAGE = ⌈YUSYA_I / NUM_PAGE⌉ - 1
   const max_page = Math.ceil(candidates.length / NUM_PAGE) - 1;
   // 没有候选人：PRINTW + RESTART
@@ -4573,15 +4575,16 @@ async function pick_hero(state, rejected) {
       }
       continue;
     }
+    const picked_cid = resolve_life_list_cid(result, numbers);
     // 越界（CHARANUM 在 ID 世界不能直接换成「已加入数」：编制可以
     // 稀疏，数量会误伤合法的 ID —— 改判「是不是已加入角色」）
-    if (result < 0 || !added.includes(result)) {
+    if (picked_cid < 0 || !added.includes(picked_cid)) {
       continue;
     }
-    if (rejected(result)) {
+    if (rejected(picked_cid)) {
       continue; // 选中项不合法则重问
     }
-    return result; // YUSYA_I = RESULT
+    return picked_cid; // YUSYA_I = RESULT
   }
 }
 

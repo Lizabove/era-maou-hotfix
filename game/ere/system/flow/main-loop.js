@@ -106,6 +106,7 @@ require('#/kojo/kojo-k19-fia');
 require('#/kojo/kojo-k904-fia');
 require('#/kojo/kojo-k34-double');
 require('#/kojo/kojo-monster-follower');
+require('#/kojo/kojo-offspring-opening');
 try {
   require('#/kojo/kojo-k901-qiong');
 } catch (_) {

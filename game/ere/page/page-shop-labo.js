@@ -138,7 +138,7 @@ const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { weapon_restore } = require('#/system/equip/weapon-restore');
 const { wearing_cloth_able } = require('#/system/train/cloth');
-const { life_list } = require('#/page/page-life-list');
+const { life_list, resolve_life_list_cid } = require('#/page/page-life-list');
 const { change_screen } = require('#/page/components/screen-change');
 const { char_size_generate } = require('#/chara/chara-body');
 const { char_create } = require('#/chara/chara-custom');
@@ -323,16 +323,20 @@ async function pick_slave(cfg) {
       }
       continue;
     }
-    if (result < 0 || !era.getAddedCharacters().includes(result)) {
+    const picked_cid =
+      typeof resolve_life_list_cid === 'function'
+        ? resolve_life_list_cid(result)
+        : result;
+    if (picked_cid < 0 || !era.getAddedCharacters().includes(picked_cid)) {
       continue; // RESULT < 0 || RESULT >= CHARANUM → GOTO INPUT_LOOP
     }
-    if (base(result, 0) < 1) {
+    if (base(picked_cid, 0) < 1) {
       continue; // 臨死中のキャラは排除
     }
-    if (cfg.master === false && result === MASTER) {
+    if (cfg.master === false && picked_cid === MASTER) {
       continue; // RESULT == MASTER → GOTO INPUT_LOOP（SOULBOUND 族）
     }
-    const verdict = cfg.guard ? cfg.guard(result) : null;
+    const verdict = cfg.guard ? cfg.guard(picked_cid) : null;
     if (verdict !== null && verdict !== undefined) {
       const text = typeof verdict === 'string' ? verdict : verdict.text;
       era.print(text);
@@ -341,7 +345,7 @@ async function pick_slave(cfg) {
       }
       return { cancelled: true }; // 各检查的 RETURN 0
     }
-    return { cancelled: false, cid: result };
+    return { cancelled: false, cid: picked_cid };
   }
 }
 

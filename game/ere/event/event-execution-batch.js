@@ -79,6 +79,11 @@ const { change_screen } = require('#/page/components/screen-change');
 const { call_handler } = require('#/system/event-bus-lite');
 // 0.6.0：自己人排除（处刑名单）
 const { is_inner_circle, is_unique_cast } = require('#/chara/chara-category');
+const {
+  roster_numbers,
+  sort_by_number,
+  number_to_cid_map,
+} = require('#/chara/chara-portcflag');
 const { search_family } = require('#/chara/chara-family');
 const { exucution_koujo } = require('#/kojo/kojo-system');
 const {
@@ -211,7 +216,7 @@ function roster_row(cid) {
  * @param {number} mode 0=全部 1=隐藏专属与收藏[☆] 2=仅看已勾选【处刑认可】
  * @returns {number[]}
  */
-function collect_candidates(added, mode = 0) {
+function collect_candidates(added, mode = 0, numbers) {
   const out = [];
   for (const cid of added) {
     if (cid <= 0) continue;
@@ -225,14 +230,15 @@ function collect_candidates(added, mode = 0) {
     }
     out.push(cid);
   }
-  return out;
+  return sort_by_number(out, numbers || roster_numbers());
 }
 
 /**
- * 渲染当前页角色列表，快捷键 = 角色 ID。
+ * 渲染当前页角色列表，快捷键 = 换号后的显示编号。
  * @param {number[]} page_items 当前页角色 ID 切片
+ * @param {Map<number, number>} [numbers] 编号映射表
  */
-function print_roster(page_items) {
+function print_roster(page_items, numbers) {
   if (page_items.length === 0) {
     era.print(
       '（当前筛选视图下暂无可处刑对象，可点击下方 [2002] 切换筛选视图）',
@@ -240,9 +246,11 @@ function print_roster(page_items) {
     );
     return;
   }
+  const num_map = numbers || roster_numbers();
   for (const cid of page_items) {
     const color = get_hero_name_color(cid);
-    era.printButton(roster_row(cid), cid, color ? { color } : undefined);
+    const num = num_map.get(cid) ?? cid;
+    era.printButton(roster_row(cid), num, color ? { color } : undefined);
   }
 }
 
@@ -671,7 +679,9 @@ async function batch_execution(rand_n = default_rand) {
           }
         }
 
-        const candidates = collect_candidates(added, filter_mode);
+        const numbers = roster_numbers();
+        const candidates = collect_candidates(added, filter_mode, numbers);
+        const by_num = number_to_cid_map(candidates, numbers);
         const total_pages = Math.max(1, Math.ceil(candidates.length / NUM_PAGE));
         if (no_page >= total_pages) no_page = total_pages - 1;
         if (no_page < 0) no_page = 0;
@@ -729,7 +739,7 @@ async function batch_execution(rand_n = default_rand) {
           '标签：[售]可卖出\u00A0\u00A0[☆]收藏中\u00A0\u00A0[兵]已士兵化\u00A0\u00A0[SP]特殊角色',
         );
         era.drawLine();
-        print_roster(page_items);
+        print_roster(page_items, numbers);
         era.drawLine();
 
         const pillory_count = added.filter(
@@ -796,8 +806,9 @@ async function batch_execution(rand_n = default_rand) {
           continue screen;
         }
         // CASEELSE：切换处刑标签
-        if (result > 0 && added.includes(result)) {
-          chara(result).patch.待处刑标签 = chara(result).patch.待处刑标签
+        const picked_cid = by_num.get(result);
+        if (picked_cid !== undefined && picked_cid > 0 && added.includes(picked_cid)) {
+          chara(picked_cid).patch.待处刑标签 = chara(picked_cid).patch.待处刑标签
             ? 0
             : 1;
         }

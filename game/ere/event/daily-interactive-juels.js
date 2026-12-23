@@ -48,6 +48,7 @@ function is_in_castle(cid) {
   if (cid <= 0) return false;
   if ((era.get(`cflag:${cid}:1`) || 0) !== 0) return false;
   if ((era.get(`cflag:${cid}:1710`) || 0) >= 400) return false;
+  if ((era.get(`cflag:${cid}:1802`) || 0) >= 1) return false;
   if ((era.get(`cflag:${cid}:9392`) || 0) > 0) return false;
   if ((era.get(`talent:${cid}:153`) || 0) !== 0) {
     const due = era.get(`cflag:${cid}:110`) || 0;

@@ -46,6 +46,11 @@ const {
   count_dungeon_workshops,
 } = require('#/system/atelier-homestead');
 const { log_caught_error } = require('#/utils/safe-catch');
+const {
+  roster_numbers,
+  sort_by_number,
+  number_to_cid_map,
+} = require('#/chara/chara-portcflag');
 
 function apply_battle_exp_and_lvup(cid, gain) {
   era.set(`exp:${cid}:80`, (era.get(`exp:${cid}:80`) || 0) + gain);
@@ -127,22 +132,24 @@ function add_succubus_essence(delta) {
  */
 function get_castle_targets(include_maou = true) {
   const added = era.getAddedCharacters ? era.getAddedCharacters() : [];
-  return added.filter((cid) => {
+  const filtered = added.filter((cid) => {
     if (cid < 0) return false;
     if (
       cid >= 200 &&
       !(cid >= 201 && cid <= 210) &&
       (era.get(`talent:${cid}:220`) || 0) === 0 &&
-      (era.get(`cflag:${cid}:9387`) || 0) === 0
+      (era.get(`cflag:${cid}:9387`) || 0) === 0 &&
+      (era.get(`ex_talent:${cid}:2`) || 0) === 0
     ) {
       return false;
     }
     if (cid === 0) return include_maou;
     const st = era.get(`cflag:${cid}:1`) ?? 0;
-    // 严格排除：-1(除名) / 1(阵亡) / 2(敌军侵攻中) / 8(广场便器示众) / 9(被狂王军掳走) / 12(外派远征出击中)
-    if (st === -1 || st === 1 || st === 2 || st === 8 || st === 9 || st === 12) return false;
+    // 严格排除：-1(除名) / 1(阵亡) / 2(敌军侵攻中) / 8(广场便器示众) / 9(被狂王军掳走) / 12(外派远征出击中) / 13(界域总督) / 14(圣灵堡垒镇守)
+    if (st === -1 || st === 1 || st === 2 || st === 8 || st === 9 || st === 12 || st === 13 || st === 14) return false;
     return true;
   });
+  return sort_by_number(filtered, roster_numbers());
 }
 
 /**
@@ -642,6 +649,8 @@ async function spend_succubus_essence(sel) {
       await era.printAndWait('当前城内没有可灌注的部下或俘虏。');
       return true;
     }
+    const numbers = roster_numbers();
+    const by_num = number_to_cid_map(targets, numbers);
     await change_screen();
     era.print('请选择要接受【淫魔精粹/魅魔洗礼】的角色（单次消耗 2 枚淫魔精粹，支持批量灌注）：');
     era.drawLine();
@@ -652,15 +661,18 @@ async function spend_succubus_essence(sel) {
       const rebel = era.get(`mark:${cid}:3`) || 0;
       const atk = chara(cid).dungeon.攻击力 || 0;
       const def = chara(cid).dungeon.防御力 || 0;
+      const num = numbers.get(cid) ?? cid;
       era.printButton(
         `${cname}（Lv.${lv}|好感：${fav}|攻/防：${atk}/${def}${rebel > 0 ? `|反抗刻印Lv.${rebel}` : ''}）`,
-        cid,
+        num,
       );
     }
     era.drawLine();
     era.printButton('取消返回', 999);
-    const picked = await era.input();
-    if (picked === 999 || !targets.includes(picked)) return true;
+    const raw_picked = await era.input();
+    if (raw_picked === 999) return true;
+    const picked = by_num.get(raw_picked);
+    if (picked === undefined || !targets.includes(picked)) return true;
 
     const batches = await prompt_essence_batch_count(
       `对【${chara_callname(picked)}】执行眷属魅魔洗礼`,

@@ -132,7 +132,7 @@ async function daily_pregnancy_scenes(rand = default_rand) {
       const due = era.get(`cflag:${cid}:110`) || 0;
       if (!due) continue; // 没有出産日（尚未落定）不演
       const st = era.get(`cflag:${cid}:1`) || 0;
-      if (st === 2 || st === 8 || st === 9 || st === -1) continue; // 侵攻敌军/出击中/被狂王带走/已除名跳过
+      if (st === 2 || st === 8 || st === 9 || st === 12 || st === 13 || st === 14 || st === -1) continue; // 侵攻敌军/示众/被狂王带走/远征/总督/堡垒镇守/已除名跳过
       const mask = mask_of(cid);
       // 临月：前三日命中，前两日留作顺延重试（四档窗口两两错开，
       // 一人一晨至多落进一档）

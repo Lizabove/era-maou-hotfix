@@ -356,11 +356,11 @@ function adapt_female_maou_string(str) {
   if (out.includes('笨蛋夫君')) out = out.replaceAll('笨蛋夫君', '笨蛋姐姐');
   if (out.includes('是我的夫君')) out = out.replaceAll('我的夫君', '我的心上人');
   if (out.includes('丈夫大人')) out = out.replaceAll('丈夫大人', '老婆大人');
-  if (out.includes('父王大人')) out = out.replaceAll('父王大人', '母皇大人');
-  if (out.includes('父王（魔王）')) out = out.replaceAll('父王（魔王）', '母皇（魔王）');
-  if (out.includes('不负父王与')) out = out.replaceAll('不负父王与', '不负母皇与');
-  if (out.includes('父王，请尽情')) out = out.replaceAll('父王，请尽情', '母皇，请尽情');
-  if (out.includes('父、父王……为什么')) out = out.replaceAll('父、父王……为什么', '母、母皇……为什么');
+  if (out.includes('父王大人')) out = out.replaceAll('父王大人', '母后大人');
+  if (out.includes('父王（魔王）')) out = out.replaceAll('父王（魔王）', '母后（魔王）');
+  if (out.includes('不负父王与')) out = out.replaceAll('不负父王与', '不负母后与');
+  if (out.includes('父王，请尽情')) out = out.replaceAll('父王，请尽情', '母后，请尽情');
+  if (out.includes('父、父王……为什么')) out = out.replaceAll('父、父王……为什么', '母、母后……为什么');
   if (out.includes('父亲大人')) out = out.replaceAll('父亲大人', '母亲大人');
   if (out.includes('他可是个很棒的男人')) out = out.replaceAll('他可是个很棒的男人', '她可是最棒的主人');
   try {

@@ -382,6 +382,16 @@ function get_chara(no) {
   return era.getAddedCharacters().includes(no) ? no : -1;
 }
 
+/** 是否真正在城内待机（排除离城状态、打工、采集园驻扎、闭关特训） */
+function is_in_castle_standby(cid) {
+  return (
+    (era.get(`cflag:${cid}:1`) || 0) === 0 &&
+    (era.get(`cflag:${cid}:1710`) || 0) < 400 &&
+    (era.get(`cflag:${cid}:1802`) || 0) < 1 &&
+    (era.get(`cflag:${cid}:9392`) || 0) === 0
+  );
+}
+
 /**
  * 朝フェラ候选的过滤 + 适性值 A（两个调用点共用同一段
  * 筛选块）。七条排除检查任一命中即返回 null；通过则回 A：
@@ -417,8 +427,7 @@ function fellatio_aptitude(cid) {
   ) {
     return null;
   }
-  if ((era.get(`cflag:${cid}:1`) || 0) !== 0) return null; // 不在魔王房间
-  if ((era.get(`cflag:${cid}:1710`) || 0) >= 400 || (era.get(`cflag:${cid}:9392`) || 0) > 0) return null;
+  if (!is_in_castle_standby(cid)) return null; // 不在魔王城待机（离城/驻守/打工/采集/闭关）
   if (
     (era.get(`cflag:${cid}:601`) || 0) !== 0 &&
     (era.get(`cflag:${cid}:601`) || 0) !== 901
@@ -486,7 +495,7 @@ function virgin_offer_blocked(cid) {
   }
   const status = era.get(`cflag:${cid}:1`) || 0; // 魔王部屋にいない
   if (status !== 0 && status !== 1) return true;
-  if ((era.get(`cflag:${cid}:1710`) || 0) >= 400 || (era.get(`cflag:${cid}:9392`) || 0) > 0) return true;
+  if ((era.get(`cflag:${cid}:1710`) || 0) >= 400 || (era.get(`cflag:${cid}:1802`) || 0) >= 1 || (era.get(`cflag:${cid}:9392`) || 0) > 0) return true;
   if ((era.get('flag:38') || 0) === 0 && era.get(`cflag:${cid}:62`)) {
     return true; // もうダメだぞ（一次限定の発生済）
   }
@@ -624,7 +633,7 @@ async function offervirgin_check(rand = default_rand) {
   if (VIRGIN_OFFER_VOICE[cid]?.enter) {
     await era.printAndWait(VIRGIN_OFFER_VOICE[cid].enter);
   } else if ((era.get(`ex_talent:${cid}:2`) || 0) !== 0) {
-    await era.printAndWait(`「${(era.get('talent:0:122') || 0) !== 0 ? '父王' : '母皇'}大人……今晚，请把${name}真正变成属于您的大人吧❤」`);
+    await era.printAndWait(`「${(era.get('talent:0:122') || 0) !== 0 ? '父王' : '母后'}大人……今晚，请把${name}真正变成属于您的大人吧❤」`);
   }
   if (era.get(`cflag:${cid}:49`)) {
     era.print(`那只手，曾经那么的抗拒${master}，`);
@@ -811,8 +820,7 @@ function night_ok_flag(cid) {
   ) {
     return null; // 育儿中或临月
   }
-  if ((era.get(`cflag:${cid}:1`) || 0) !== 0) return null;
-  if ((era.get(`cflag:${cid}:1710`) || 0) >= 400 || (era.get(`cflag:${cid}:9392`) || 0) > 0) return null;
+  if (!is_in_castle_standby(cid)) return null;
   const marriage = era.get(`cflag:${cid}:601`) || 0;
   if (marriage !== 0 && marriage !== 901) return null;
   if (era.get(`talent:${cid}:151`)) return null; // 绝不侍奉
@@ -1020,7 +1028,7 @@ async function dog_walk(rand = default_rand, opts = {}) {
   // 「CFLAG:1 != 0 或 CFLAG:0 == 0」——按并集写，不构造重复支。
   if (
     walking !== 0 &&
-    ((era.get(`cflag:${picked()}:1`) || 0) !== 0 ||
+    (!is_in_castle_standby(picked()) ||
       (era.get(`cflag:${picked()}:0`) || 0) === 0 ||
       is_inner_circle(picked()) ||
       (is_unique_cast(picked()) &&
@@ -1185,7 +1193,19 @@ async function onesho(rand = default_rand, opts = {}) {
   const execOneshoBody = async () => {
   for (const cid of era.getAddedCharacters()) {
     const st_onesho = era.get(`cflag:${cid}:1`) || 0;
-    if (st_onesho === 2 || st_onesho === 3 || st_onesho === 8 || st_onesho === 9 || st_onesho === 12 || st_onesho === -1) {
+    if (
+      st_onesho === 2 ||
+      st_onesho === 3 ||
+      st_onesho === 8 ||
+      st_onesho === 9 ||
+      st_onesho === 12 ||
+      st_onesho === 13 ||
+      st_onesho === 14 ||
+      st_onesho === -1 ||
+      (era.get(`cflag:${cid}:1710`) || 0) >= 400 ||
+      (era.get(`cflag:${cid}:1802`) || 0) >= 1 ||
+      (era.get(`cflag:${cid}:9392`) || 0) > 0
+    ) {
       continue;
     }
     if (
@@ -1944,7 +1964,7 @@ async function run_event_newday() {
     const isekaiMorningPool = added.filter(
       (cid) =>
         cid > 0 &&
-        (era.get(`cflag:${cid}:1`) || 0) === 0 &&
+        is_in_castle_standby(cid) &&
         get_isekai_preset_of(cid)?.hooks?.morning?.length > 0,
     );
     if (isekaiMorningPool.length > 0) {

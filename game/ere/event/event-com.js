@@ -7,6 +7,7 @@
 
 const era = require('#/era-electron');
 const { on, TIER } = require('#/system/event/registry');
+const { game } = require('#/facade/game');
 
 on(
   'EVENTCOM',
@@ -17,6 +18,12 @@ on(
     }
     // TFLAG:100 = 0
     era.set('tflag:100', 0);
+    // 单回合消费的高位瞬态旗标：每回合开始前清零，防止跨回合或换人后误触发刻印/漏精/口上
+    game.train.对象膣内射精 = 0; // tflag:38
+    game.train.屈服刻印结算 = 0; // tflag:200
+    game.system.V虫产卵 = 0; // tflag:120
+    game.system.A虫产卵 = 0; // tflag:121
+    game.system.反抗刻印回避 = 0; // tflag:150
     // 逐行重绘抑制 —— 不镜像（没有对应语义）
   },
   TIER.PRI,

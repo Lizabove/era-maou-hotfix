@@ -27,6 +27,11 @@ const era = require('#/era-electron');
 const { party_char_del } = require('#/dungeon/dungeon-party');
 // 0.6.0：自己人（露露姆 / 魔王直属后代）不可出售
 const { is_inner_circle } = require('#/chara/chara-category');
+const {
+  roster_numbers,
+  sort_by_number,
+  number_to_cid_map,
+} = require('#/chara/chara-portcflag');
 // 【悬赏 2026-10-24 P1】事件上报
 // 【实绩 2026-10-24 P2】图鉴/计数上报
 const { counter_report_sale, codex_report_chara, codex_report_talents } = require('#/system/achievement-bus');
@@ -631,9 +636,14 @@ async function chara_sale({
       { color: '#9ca8b8' },
     );
     era.drawLine({ content: '‥' });
+    const numbers = roster_numbers();
+    const sale_ids = sort_by_number(
+      era.getAddedCharacters().filter((cid) => sale_candidate(cid)),
+      numbers,
+    );
+    const by_num = number_to_cid_map(sale_ids, numbers);
     let listed_count = 0;
-    for (const cid of era.getAddedCharacters()) {
-      if (!sale_candidate(cid)) continue;
+    for (const cid of sale_ids) {
       listed_count += 1;
       // 列表估价会把全局目标留在最后一名候选人；取消单次出售时恢复的
       // 是这个值，而非进入页面前的目标。
@@ -644,7 +654,8 @@ async function chara_sale({
           ? `[评价额：${price.toLocaleString('en-US')}点]`
           : '[不能卖掉]';
       const favorite = value('cflag', cid, 700) ? ' [☆]' : '';
-      era.printButton(`${chara_callname(cid)} ${price_text}${favorite}`, cid);
+      const num = numbers.get(cid) ?? cid;
+      era.printButton(`${chara_callname(cid)} ${price_text}${favorite}`, num);
     }
     if (listed_count === 0) {
       era.print('（当前尚无满足【可被卖】条件的在城待命角色）', {
@@ -653,11 +664,12 @@ async function chara_sale({
     }
     era.drawLine({ content: '‥' });
     era.printButton('- 返回', 999);
-    const selected = await era.input({ useRule: false });
-    if (selected === 999) {
+    const raw_selected = await era.input({ useRule: false });
+    if (raw_selected === 999) {
       era_flag.target = game.event.上次调教对象;
       return 999;
     }
+    const selected = by_num.has(raw_selected) ? by_num.get(raw_selected) : raw_selected;
     if (!era.getAddedCharacters().includes(selected) || selected === 0)
       continue;
     if (chara(selected).stronghold.出售与助手资格 < 1) continue;

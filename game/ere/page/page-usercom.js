@@ -909,9 +909,7 @@ on('USERCOM', async (result) => {
       era_flag.assi = target_record;
     }
     era_flag.assiplay = era_flag.player !== MASTER ? 1 : 0;
-    require('#/system/train/passout').switch_passout_context(target, era_flag.target);
-    require('#/system/train/continuous-kiss').clear_kiss(target);
-    require('#/system/train/continuous-kiss').clear_kiss(era_flag.target);
+    require('#/system/train/target-swap').reset_transient_context(target, era_flag.target);
     return;
   }
   // 【2026-10-25 拍板 A】对象交代（[914]）：TARGET ↔ ASSI，原对象转旁观

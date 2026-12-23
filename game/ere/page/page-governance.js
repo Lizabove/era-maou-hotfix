@@ -16,6 +16,10 @@ const { chara_callname } = require('#/utils/callname-utils');
 const { emit_generic_subpage_ui } = require('#/utils/subpage-ui-payload');
 const { log_caught_error } = require('#/utils/safe-catch');
 const {
+  roster_numbers,
+  number_to_cid_map,
+} = require('#/chara/chara-portcflag');
+const {
   REALMS,
   DECREE_NAMES,
   STATUS_BIT_FIRST_UNLOCK,
@@ -58,15 +62,18 @@ async function pick_governor_menu(realm) {
   for (;;) {
     await change_screen();
     const cur_cid = get_governor_cid(realm);
+    const numbers = roster_numbers();
     const added = era.getAddedCharacters ? era.getAddedCharacters() : [];
     const candidates = added.filter(can_be_governor);
-    // 原主王女置顶
+    // 原主王女置顶，其余按换号顺序排列
+    const num_of = (c) => numbers.get(c) ?? c;
     candidates.sort((a, b) => {
       const a_nat = is_native_governor(realm, a) ? 0 : 1;
       const b_nat = is_native_governor(realm, b) ? 0 : 1;
       if (a_nat !== b_nat) return a_nat - b_nat;
-      return a - b;
+      return num_of(a) - num_of(b) || a - b;
     });
+    const by_num = number_to_cid_map(candidates, numbers);
 
     era.drawLine({ isSolid: true });
     era.print([
@@ -98,9 +105,10 @@ async function pick_governor_menu(realm) {
       for (const cid of candidates) {
         const nat = is_native_governor(realm, cid);
         const days = era.get(`portcflag:${cid}:78`) || 0;
+        const num = numbers.get(cid) ?? cid;
         era.printButton(
           `${chara_callname(cid)}${nat ? ' ★原主王女（七日维稳+10 / 宣抚-45%）' : ' （七日维稳+6 / 宣抚-25%）'}${days > 0 ? ` [曾驻${days}日]` : ''}`,
-          cid,
+          num,
           { color: nat ? '#ffd700' : '#7ec8ff' },
         );
       }
@@ -128,11 +136,12 @@ async function pick_governor_menu(realm) {
       );
       return;
     }
-    if (candidates.includes(res)) {
-      const ok = await appoint_governor(realm, res);
+    const picked_cid = by_num.get(res);
+    if (picked_cid !== undefined && candidates.includes(picked_cid)) {
+      const ok = await appoint_governor(realm, picked_cid);
       if (ok) {
         await era.printAndWait(
-          `已任命 ${chara_callname(res)} 出任【${cfg.name}】总督！`,
+          `已任命 ${chara_callname(picked_cid)} 出任【${cfg.name}】总督！`,
         );
         return;
       }

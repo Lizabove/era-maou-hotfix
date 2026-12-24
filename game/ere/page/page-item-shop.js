@@ -1567,7 +1567,7 @@ const USE_EFFECTS = {
   33: '延续对象的寿命',
   40: '提高当日受孕初判和换日确认的通过率，换日后失效',
   41: '使对象开始生长阴毛',
-  [YIN_MARK_ITEM]: '多部位刻绘淫纹（13处可选，首次即Lv2、上限Lv5；3天后定型，各部位可深化纹样并展示于个人能力页）',
+  [YIN_MARK_ITEM]: '为未刻部位打底初刻淫纹（13处可选，1天定型；已刻部位请在能力提升页耗宝珠无冷却深化并提升宝珠获取倍率）',
 };
 
 /**
@@ -1585,7 +1585,8 @@ async function apply_use_effect(bought, cid) {
         era.print(`《${name}的淫纹已经定型中了》`);
         era.print(`  距离下次可刻还要 ${yin_timer(cid)} 天`);
       } else {
-        era.print(`《${name}的全身淫纹已全部刻满》`);
+        era.print(`《${name}的 13 处淫纹已全部打底完成》`);
+        era.print('  已刻部位请在【能力提升】页的 [91] 淫纹深化 中耗宝珠无冷却升阶');
       }
       return false;
     }

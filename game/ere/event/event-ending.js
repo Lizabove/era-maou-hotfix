@@ -1304,8 +1304,45 @@ async function ending_heaven_final() {
   }
 }
 
+/**
+ * 补领已征服界域因周回继承未随行而缺失的专属角色（B1）。
+ * @param {number} realm_idx 0=人间界(35菲娅) / 1=精灵(31琼) / 2=龙脉(32普林希斯) / 3=天界(33嘉德)
+ * @param {(n: number) => number} [rand]
+ * @returns {Promise<boolean>} true=已完成领取流程（或角色已在队），false=无效界域
+ */
+async function claim_realm_conquest_gift(realm_idx, rand) {
+  if (realm_idx === 0) {
+    if (!in_party(35)) {
+      era.addCharacter(35);
+      await add_chara_ex(35);
+      apply_preset_stats(35);
+      await char_init(35);
+      era.print('*已重新传召人间界皇族公主菲娅入城*');
+      await era.waitAnyKey();
+    }
+    return true;
+  }
+  if (realm_idx === 1) {
+    await char_gift(1, rand);
+    return true;
+  }
+  if (realm_idx === 2) {
+    await char_gift(5, rand);
+    return true;
+  }
+  if (realm_idx === 3) {
+    await char_gift(6, rand);
+    if (in_party(33) && (era_exflag.route_33 || 0) < 501) {
+      era_exflag.route_33 = 501;
+    }
+    return true;
+  }
+  return false;
+}
+
 module.exports = {
   char_gift,
+  claim_realm_conquest_gift,
   end10_55,
   ending_1: (...args) => with_music('ending', async (...a) => { const r = await ending_1(...a); call_handler('ach:codex_end', 'realm_human'); return r; }),
   ending_2: (...args) => with_music('defeat', () => { try { emit_story_scene_ui('结局 / 魔王败亡'); } catch (_) {} return ending_2(...args); }),

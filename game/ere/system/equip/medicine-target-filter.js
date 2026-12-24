@@ -211,16 +211,16 @@ function evaluate_medicine_target(item_id, cid) {
     let statusText;
     if (ok) {
       if (lv === 0) {
-        statusText = '未刻绘（首次→Lv.2，可选部位）';
+        statusText = '未刻绘（首次→Lv.2，可选部位打底）';
       } else if (lv < 5) {
-        statusText = `淫纹 Lv.${lv}→Lv.${Math.min(5, lv + 1)}（已刻 ${siteCount}/13 处）`;
+        statusText = `淫纹 Lv.${lv}→Lv.${Math.min(5, lv + 1)}（已打底 ${siteCount}/13 处）`;
       } else {
-        statusText = `淫纹 Lv.${lv}（可继续扩刻 ${siteCount}/13 处）`;
+        statusText = `淫纹 Lv.${lv}（可继续打底 ${siteCount}/13 处）`;
       }
     } else if (timer > 0) {
-      statusText = `定型中（剩余 ${timer} 天，已刻 ${siteCount}/13 处）`;
+      statusText = `定型中（剩余 ${timer} 天，已打底 ${siteCount}/13 处）`;
     } else {
-      statusText = '全身淫纹已全部刻满';
+      statusText = '13/13 处已全部打底（请在能力提升页耗宝珠深化）';
     }
     return {
       cid,

@@ -32,13 +32,57 @@ const { log_caught_error } = require('#/utils/safe-catch');
 const { emit_merit_shop_ui } = require('#/utils/subpage-ui-payload');
 
 const CANCEL_ACC = 0;
+const CHARA_FILTER_ACC = 20;
 const RESET_ACC = 998;
 const RETURN_ACC = 999;
 
-/** 继承区（每轮勾选，全套合计 14 点预算） */
+/** 核心剧情固定角色号（筛选器快捷预设 [902] 使用） */
+const CORE_STORY_CIDS = new Set([17, 20, 21, 22, 23, 24, 31, 32, 33, 34, 35, 36, 37]);
+
+/** 继承角色人数阶梯计费（0人=0 / 1~5人=1 / 6~15人=2 / 16+人=3） */
+function calc_chara_inherit_cost(count) {
+  const n = Math.max(0, Math.floor(Number(count) || 0));
+  if (n <= 0) return 0;
+  if (n <= 5) return 1;
+  if (n <= 15) return 2;
+  return 3;
+}
+
+/** 返回通关档全部可继承角色 ID（cid > 0，升序） */
+function get_inheritable_roster() {
+  const added = era.getAddedCharacters ? era.getAddedCharacters() : [];
+  return added.filter((cid) => cid > 0).sort((a, b) => a - b);
+}
+
+/** 判断角色是否为核心剧情角色（固定剧情角色或十阶远征唯一首领） */
+function is_core_story_chara(cid) {
+  if (CORE_STORY_CIDS.has(cid)) return true;
+  return (era.get(`cflag:${cid}:9387`) || 0) > 0;
+}
+
+/** 判断角色是否已陷落（爱慕 85 或 淫乱 76） */
+function is_fallen_chara(cid) {
+  return (era.get(`talent:${cid}:85`) || 0) === 1 || (era.get(`talent:${cid}:76`) || 0) === 1;
+}
+
+/** 读取角色简短标签（用于细选名册列表展示） */
+function format_roster_entry_label(cid) {
+  const name = era.get(`callname:${cid}:-1`) || `角色#${cid}`;
+  const lv = era.get(`cflag:${cid}:9`) || 0;
+  const aff = era.get(`cflag:${cid}:2`) || 0;
+  const tags = [];
+  if (cid === 37) tags.push('默认补回');
+  if (era.get(`talent:${cid}:85`) === 1) tags.push('爱慕');
+  else if (era.get(`talent:${cid}:76`) === 1) tags.push('淫乱');
+  if ((era.get(`cflag:${cid}:9387`) || 0) > 0) tags.push('首领');
+  const tagText = tags.length > 0 ? ` [${tags.join('·')}]` : '';
+  return `#${cid} ${name} Lv.${lv} 好感${aff}${tagText}`;
+}
+
+/** 继承区（每轮勾选；角色继承按人数阶梯 1/2/3 点计费，全套满编合计 14 点预算） */
 const INHERITS = [
   { key: 'money', btn: 1, name: '旧朝金库 / 继承金钱', desc: '通关档的金库余额原样带入新周目', cost: 1 },
-  { key: 'chara', btn: 2, name: '后宫随行 / 继承角色', desc: '名册全员连同等级、好感、素质与调教进度一并带走', cost: 3 },
+  { key: 'chara', btn: 2, name: '后宫随行 / 继承角色', desc: '可按人细分勾选；阶梯计费 1~5人=1点 / 6~15人=2点 / 16+人=3点', cost: 3 },
   { key: 'items', btn: 3, name: '刑具封存 / 继承道具', desc: '调教道具、药剂与陷阱的库存持有物原样保留', cost: 1 },
   { key: 'monsters', btn: 4, name: '旧部魔军 / 继承魔物', desc: '召唤囤下的魔物兵库存全量保留', cost: 1 },
   { key: 'facilities', btn: 5, name: '不朽迷宫 / 继承设施', desc: '九层地下城的设施、已装陷阱与魔导戒指布防原样保留', cost: 2 },
@@ -84,14 +128,40 @@ const RECRUIT = {
 
 const BUDGET_HINT = '只有买断扣永久魔玉。继承和招募只占本轮预算；下次按永久余额重置，不累积。';
 
-/** 勇者空位数（支持 1..16 与 41..88 全 64 槽，且若未勾选 [2] 后宫随行则开局必有 64 个空位） */
-function free_hero_slots(sel = null) {
+/** 勇者空位数（支持 1..16 与 41..88 全 64 槽；细选继承时按实际保留名单动态释放被剔除槽位） */
+function free_hero_slots(sel = null, selected_charas = null) {
   if (sel && !sel.chara) return 64;
   try {
-    const { get_free_random_hero_slots } = require('#/chara/chara-category');
+    const {
+      get_free_random_hero_slots,
+      is_random_hero_slot,
+      is_special_hero_occupant,
+    } = require('#/chara/chara-category');
+    if (sel?.chara && selected_charas instanceof Set) {
+      let occupied = 0;
+      for (const cid of selected_charas) {
+        if (is_random_hero_slot(cid) && !is_special_hero_occupant(cid)) {
+          occupied += 1;
+        }
+      }
+      return Math.max(0, 64 - occupied);
+    }
+    if (sel?.chara && Array.isArray(selected_charas)) {
+      let occupied = 0;
+      for (const cid of selected_charas) {
+        if (is_random_hero_slot(cid) && !is_special_hero_occupant(cid)) {
+          occupied += 1;
+        }
+      }
+      return Math.max(0, 64 - occupied);
+    }
     return get_free_random_hero_slots(true).length;
   } catch (_) {
-    const added = era.getAddedCharacters ? era.getAddedCharacters() : [];
+    const added = selected_charas
+      ? [...selected_charas]
+      : era.getAddedCharacters
+        ? era.getAddedCharacters()
+        : [];
     let n = 0;
     for (let slot = 1; slot <= 16; slot += 1) {
       if (!added.includes(slot)) n += 1;
@@ -100,10 +170,23 @@ function free_hero_slots(sel = null) {
   }
 }
 
-function inherit_only_cost(sel) {
+/** 计算角色继承当前实际占用点数（兼容未传明细时按通关档总人数计算） */
+function current_chara_inherit_cost(sel, selected_charas = null) {
+  if (!sel?.chara) return 0;
+  if (selected_charas instanceof Set) return calc_chara_inherit_cost(selected_charas.size);
+  if (Array.isArray(selected_charas)) return calc_chara_inherit_cost(selected_charas.length);
+  return calc_chara_inherit_cost(get_inheritable_roster().length);
+}
+
+function inherit_only_cost(sel, selected_charas = null) {
   let total = 0;
   for (const it of INHERITS) {
-    if (sel[it.key]) total += it.cost;
+    if (!sel[it.key]) continue;
+    if (it.key === 'chara') {
+      total += current_chara_inherit_cost(sel, selected_charas);
+    } else {
+      total += it.cost;
+    }
   }
   return total;
 }
@@ -116,15 +199,15 @@ function buyout_only_cost(draft_buy) {
   return total;
 }
 
-function budget_used(sel, recruits) {
-  return inherit_only_cost(sel) + recruits * RECRUIT.cost;
+function budget_used(sel, recruits, selected_charas = null) {
+  return inherit_only_cost(sel, selected_charas) + recruits * RECRUIT.cost;
 }
 
-function preview(sel, draft_buy, recruits) {
+function preview(sel, draft_buy, recruits, selected_charas = null) {
   const held = jade();
   const spent = buyout_only_cost(draft_buy);
   const balance = held - spent;
-  const used = budget_used(sel, recruits);
+  const used = budget_used(sel, recruits, selected_charas);
   return { held, spent, balance, used, remain: balance - used };
 }
 
@@ -149,10 +232,13 @@ function set_eff_state(key, next_state, draft_buy, draft_state) {
   }
 }
 
-function draw_shop(sel, draft_buy, draft_state, recruits, notice = '') {
-  const { held, spent, balance, used, remain } = preview(sel, draft_buy, recruits);
-  const freeSlots = free_hero_slots(sel);
+function draw_shop(sel, draft_buy, draft_state, recruits, notice = '', selected_charas = new Set()) {
+  const roster = get_inheritable_roster();
+  const { held, spent, balance, used, remain } = preview(sel, draft_buy, recruits, selected_charas);
+  const freeSlots = free_hero_slots(sel, selected_charas);
   const maxRecruitable = Math.min(RECRUIT.cap, freeSlots);
+  const charaSelCount = sel.chara ? selected_charas.size : 0;
+  const charaCurCost = sel.chara ? calc_chara_inherit_cost(charaSelCount) : calc_chara_inherit_cost(roster.length);
 
   era.drawLine({ isSolid: true });
   era.print('功勋商店 / 轮回血契与旧日功勋');
@@ -160,21 +246,34 @@ function draw_shop(sel, draft_buy, draft_state, recruits, notice = '') {
   era.print(`本轮预算剩 ${remain} / ${balance} 点（已预留 ${used} 点）`);
   era.print(BUDGET_HINT);
   era.drawLine();
-  era.print('── 轮回继承 / 每轮勾选，不勾项重置回初始 ──');
+  era.print('── 轮回继承 / 每轮勾选，不勾项重置回初始（角色支持按人细选与阶梯计费）──');
   print_button_grid(
     INHERITS.map((it) => {
       const checked = Boolean(sel[it.key]);
-      const canClick = checked || remain >= it.cost;
+      const displayCost = it.key === 'chara' ? charaCurCost : it.cost;
+      const canClick = checked || remain >= Math.min(displayCost, it.key === 'chara' ? 1 : it.cost);
+      const label =
+        it.key === 'chara' && checked
+          ? `${it.name} (${charaSelCount}/${roster.length}人) / ${displayCost}点预算 √已选`
+          : `${it.name} / ${displayCost}点预算${checked ? ' √已选' : canClick ? '' : ' (不足)'}`;
       return [
         it.btn,
-        `${it.name} / ${it.cost}点预算${checked ? ' √已选' : canClick ? '' : ' (不足)'}`,
+        label,
         {
           disabled: !canClick,
-          title: `${it.name} / 本轮占 ${it.cost} 点预算，不扣魔玉 / 状态：${checked ? '已勾选（再点取消）' : canClick ? '未勾选' : '预算不足'}|效果：${it.desc}`,
+          title: `${it.name} / 本轮占 ${displayCost} 点预算，不扣魔玉 / 状态：${checked ? '已勾选（再点取消）' : canClick ? '未勾选' : '预算不足'}|效果：${it.desc}`,
         },
       ];
     }),
     2,
+  );
+  era.printButton(
+    `筛选随行名册（当前保留 ${charaSelCount}/${roster.length} 人 · 阶梯费 ${sel.chara ? charaCurCost : 0} 点预算）`,
+    CHARA_FILTER_ACC,
+    {
+      disabled: roster.length === 0,
+      title: '按人细分勾选要继承的角色，支持快捷筛选（全选/仅核心剧情/仅已陷落/清空）。阶梯计费：1~5人=1点、6~15人=2点、16+人=3点。',
+    },
   );
   era.print('── 王权法则 / 一次买断，已购可 0 玉切换启停，未启程前可再点撤回 ──');
   print_button_grid(
@@ -302,26 +401,40 @@ function draw_shop(sel, draft_buy, draft_state, recruits, notice = '') {
       ownedSummary: [],
       sections: [
         {
-          title: '轮回继承 / 仅占本轮预算，不勾项重置回初始',
-          items: INHERITS.map((it) => {
-            const checked = Boolean(sel[it.key]);
-            const canClick = checked || remain >= it.cost;
-            return {
-              acc: it.btn,
-              name: it.name,
-              owned: 0,
-              priceText: checked
-                ? `已勾选 / ${it.cost} 点预算（再点取消）`
-                : canClick
-                  ? `${it.cost} 点预算`
-                  : `${it.cost} 点（预算不足）`,
-              note: it.desc,
-              affordable: canClick,
-              disabled: !canClick,
-              isActive: checked,
-              tooltip: `${it.name} / 本轮占 ${it.cost} 点预算，不扣魔玉 | ${it.desc}`,
-            };
-          }),
+          title: '轮回继承 / 仅占本轮预算，不勾项重置回初始（角色可细选并按人数阶梯计费）',
+          items: [
+            ...INHERITS.map((it) => {
+              const checked = Boolean(sel[it.key]);
+              const displayCost = it.key === 'chara' ? charaCurCost : it.cost;
+              const canClick = checked || remain >= Math.min(displayCost, it.key === 'chara' ? 1 : it.cost);
+              return {
+                acc: it.btn,
+                name: it.key === 'chara' && checked ? `${it.name} (${charaSelCount}/${roster.length}人)` : it.name,
+                owned: 0,
+                priceText: checked
+                  ? `已勾选 / ${displayCost} 点预算（再点取消）`
+                  : canClick
+                    ? `${displayCost} 点预算`
+                    : `${displayCost} 点（预算不足）`,
+                note: it.desc,
+                affordable: canClick,
+                disabled: !canClick,
+                isActive: checked,
+                tooltip: `${it.name} / 本轮占 ${displayCost} 点预算，不扣魔玉 | ${it.desc}`,
+              };
+            }),
+            {
+              acc: CHARA_FILTER_ACC,
+              name: '筛选随行名册（细选继承角色）',
+              owned: charaSelCount,
+              priceText: `当前 ${charaSelCount}/${roster.length} 人 · ${sel.chara ? charaCurCost : 0} 点`,
+              note: '逐人勾选或快捷筛选；1~5人=1点 / 6~15人=2点 / 16+人=3点',
+              affordable: roster.length > 0,
+              disabled: roster.length === 0,
+              isActive: charaSelCount > 0,
+              tooltip: '打开随行名册筛选子菜单，只带走想保留的角色并释放其余槽位。',
+            },
+          ],
         },
         {
           title: '王权法则 / 一次买断，未启程可撤回，已购可 0 玉切换启停',
@@ -426,9 +539,129 @@ function draw_shop(sel, draft_buy, draft_state, recruits, notice = '') {
 }
 
 /**
+ * 随行名册细选子菜单（支持分页逐人切换 + 快捷预设 + 阶梯预算实时校验）。
+ * @param {Set<number>} selected_charas
+ * @param {number} max_chara_budget 当前可供角色继承占用的最大预算点数
+ * @returns {Promise<void>}
+ */
+async function select_inherit_roster_menu(selected_charas, max_chara_budget) {
+  const PAGE_SIZE = 20;
+  let page = 0;
+  let notice = '';
+
+  for (;;) {
+    const roster = get_inheritable_roster();
+    const maxPage = Math.max(0, Math.ceil(roster.length / PAGE_SIZE) - 1);
+    if (page > maxPage) page = maxPage;
+    const slice = roster.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+    const curCount = selected_charas.size;
+    const curCost = calc_chara_inherit_cost(curCount);
+
+    await require('#/page/components/screen-change').change_screen();
+    era.drawLine({ isSolid: true });
+    era.print('【筛选随行名册 / 继承角色细选】');
+    era.print(`当前已选：${curCount}/${roster.length} 人 | 阶梯费用：${curCost} 点预算（可用上限 ${max_chara_budget} 点）`);
+    era.print('计费规则：0 人 = 0 点 ｜ 1~5 人 = 1 点 ｜ 6~15 人 = 2 点 ｜ 16+ 人 = 3 点');
+    if (roster.includes(37) && !selected_charas.has(37)) {
+      era.print('※ 提示：未勾选露露姆（#37），二周目开局将自动补回初始状态露露姆。');
+    }
+    era.drawLine();
+    print_button_grid(
+      [
+        [901, `全选全部 (${roster.length}人/${calc_chara_inherit_cost(roster.length)}点)`],
+        [902, '仅留核心剧情角色'],
+        [903, '仅留已陷落(爱慕/淫乱)'],
+        [904, '清空全部 (0人/0点)'],
+      ],
+      2,
+    );
+    era.drawLine();
+    if (slice.length === 0) {
+      era.print('通关档中没有可继承的角色。');
+    } else {
+      for (const cid of slice) {
+        const checked = selected_charas.has(cid);
+        era.printButton(
+          `${checked ? '√ ' : '○ '}${format_roster_entry_label(cid)}`,
+          1000 + cid,
+        );
+      }
+    }
+    if (notice) {
+      era.print([{ content: `▶ ${notice}`, color: '#80ff00' }]);
+      notice = '';
+    }
+    era.drawLine();
+    print_button_grid(
+      [
+        [990, '上一页', { disabled: page <= 0 }],
+        [991, '下一页', { disabled: page >= maxPage }],
+        [999, `确认返回（已选 ${curCount} 人 · ${curCost} 点）`],
+      ],
+      3,
+    );
+
+    const pick = await era.input();
+    if (pick === 999) return;
+    if (pick === 990) {
+      if (page > 0) page -= 1;
+      continue;
+    }
+    if (pick === 991) {
+      if (page < maxPage) page += 1;
+      continue;
+    }
+    const applyPreset = (ids, label) => {
+      const nextCost = calc_chara_inherit_cost(ids.length);
+      if (nextCost > max_chara_budget) {
+        notice = `【${label}】共 ${ids.length} 人需 ${nextCost} 点预算，超出当前可用上限 ${max_chara_budget} 点，请先逐人取消或释放其他预算。`;
+        return;
+      }
+      selected_charas.clear();
+      for (const id of ids) selected_charas.add(id);
+      notice = `已应用【${label}】：保留 ${selected_charas.size} 人（占 ${nextCost} 点预算）。`;
+    };
+    if (pick === 901) {
+      applyPreset(roster, '全选全部');
+      continue;
+    }
+    if (pick === 902) {
+      applyPreset(roster.filter(is_core_story_chara), '仅留核心剧情角色');
+      continue;
+    }
+    if (pick === 903) {
+      applyPreset(roster.filter(is_fallen_chara), '仅留已陷落');
+      continue;
+    }
+    if (pick === 904) {
+      selected_charas.clear();
+      notice = '已清空随行名册（0 人 · 0 点预算）。';
+      continue;
+    }
+    if (pick > 1000) {
+      const cid = pick - 1000;
+      if (!roster.includes(cid)) continue;
+      if (selected_charas.has(cid)) {
+        selected_charas.delete(cid);
+        notice = `已取消继承 ${format_roster_entry_label(cid)}（当前 ${selected_charas.size} 人 · ${calc_chara_inherit_cost(selected_charas.size)} 点）。`;
+      } else {
+        const nextCost = calc_chara_inherit_cost(selected_charas.size + 1);
+        if (nextCost > max_chara_budget) {
+          notice = `再勾选 1 人后共 ${selected_charas.size + 1} 人，需 ${nextCost} 点预算，超出当前可用上限 ${max_chara_budget} 点。`;
+          continue;
+        }
+        selected_charas.add(cid);
+        notice = `已勾选继承 ${format_roster_entry_label(cid)}（当前 ${selected_charas.size} 人 · ${nextCost} 点）。`;
+      }
+    }
+  }
+}
+
+/**
  * 功勋商店主交互循环（草稿事务化：本函数内绝不提前扣玉、绝不写 global.sav）。
  * @returns {Promise<null | {
  *   inherit: Record<string, boolean>,
+ *   inherit_charas: number[],
  *   recruit: number,
  *   buyouts: string[],
  *   state_overrides: Record<string, number>,
@@ -438,6 +671,7 @@ function draw_shop(sel, draft_buy, draft_state, recruits, notice = '') {
  */
 async function merit_shop(initialNotice = '') {
   const sel = {};
+  const selected_charas = new Set();
   const draft_buy = {};
   const draft_state = {};
   let recruits = 0;
@@ -445,7 +679,7 @@ async function merit_shop(initialNotice = '') {
 
   for (;;) {
     await require('#/page/components/screen-change').change_screen();
-    draw_shop(sel, draft_buy, draft_state, recruits, notice);
+    draw_shop(sel, draft_buy, draft_state, recruits, notice, selected_charas);
     notice = '';
     const result = await era.input();
 
@@ -455,6 +689,7 @@ async function merit_shop(initialNotice = '') {
 
     if (result === RESET_ACC) {
       for (const k of Object.keys(sel)) delete sel[k];
+      selected_charas.clear();
       for (const k of Object.keys(draft_buy)) delete draft_buy[k];
       for (const k of Object.keys(draft_state)) delete draft_state[k];
       recruits = 0;
@@ -462,13 +697,36 @@ async function merit_shop(initialNotice = '') {
       continue;
     }
 
+    if (result === CHARA_FILTER_ACC) {
+      const roster = get_inheritable_roster();
+      if (roster.length === 0) {
+        notice = '当前通关档中没有可继承的角色。';
+        continue;
+      }
+      const { remain } = preview(sel, draft_buy, recruits, selected_charas);
+      const curCharaCost = sel.chara ? calc_chara_inherit_cost(selected_charas.size) : 0;
+      const maxCharaBudget = Math.max(0, remain + curCharaCost);
+      await select_inherit_roster_menu(selected_charas, maxCharaBudget);
+      sel.chara = selected_charas.size > 0;
+      const maxSlots = Math.min(RECRUIT.cap, free_hero_slots(sel, selected_charas));
+      let clamp_msg = '';
+      if (recruits > maxSlots) {
+        recruits = maxSlots;
+        clamp_msg = `（勇者空位仅余 ${maxSlots} 个，宿命俘虏已同步下调至 ${recruits} 名）`;
+      }
+      notice = sel.chara
+        ? `随行名册已更新：保留 ${selected_charas.size}/${roster.length} 人（占 ${calc_chara_inherit_cost(selected_charas.size)} 点预算）。${clamp_msg}`
+        : '未勾选任何随行角色，已自动取消【后宫随行 / 继承角色】。';
+      continue;
+    }
+
     if (result === RETURN_ACC) {
-      const { remain } = preview(sel, draft_buy, recruits);
+      const { remain } = preview(sel, draft_buy, recruits, selected_charas);
       if (remain < 0) {
         notice = `本轮预算超出 ${-remain} 点，请先取消部分勾选项。`;
         continue;
       }
-      const maxSlots = Math.min(RECRUIT.cap, free_hero_slots(sel));
+      const maxSlots = Math.min(RECRUIT.cap, free_hero_slots(sel, selected_charas));
       if (recruits > maxSlots) {
         recruits = maxSlots;
         notice = `当前勇者空位仅余 ${maxSlots} 个，宿命俘虏已自动调整为 ${recruits} 名，请确认后再次启程。`;
@@ -477,35 +735,55 @@ async function merit_shop(initialNotice = '') {
       const buyouts = ALL_PERMANENT.filter((r) => draft_buy[r.key]).map((r) => r.key);
       return {
         inherit: { ...sel },
+        inherit_charas: sel.chara ? [...selected_charas].sort((a, b) => a - b) : [],
         recruit: recruits,
         buyouts,
         state_overrides: { ...draft_state },
-        inherit_cost: inherit_only_cost(sel),
+        inherit_cost: inherit_only_cost(sel, selected_charas),
         buyout_cost: buyout_only_cost(draft_buy),
       };
     }
 
     const it = INHERITS.find((x) => x.btn === result);
     if (it) {
-      const { remain } = preview(sel, draft_buy, recruits);
+      const { remain } = preview(sel, draft_buy, recruits, selected_charas);
       if (!sel[it.key]) {
+        if (it.key === 'chara') {
+          const roster = get_inheritable_roster();
+          const fullCost = calc_chara_inherit_cost(roster.length);
+          if (remain < fullCost) {
+            notice =
+              remain >= 1 && roster.length > 0
+                ? `全选 ${roster.length} 名角色需 ${fullCost} 点预算，本轮仅剩 ${remain} 点；请点 [20] 筛选随行名册（1~5人=1点 / 6~15人=2点）。`
+                : `勾选【${it.name}】至少需 1 点预算，本轮仅剩 ${remain} 点。`;
+            continue;
+          }
+          selected_charas.clear();
+          for (const cid of roster) selected_charas.add(cid);
+          sel.chara = roster.length > 0;
+          const maxSlots = Math.min(RECRUIT.cap, free_hero_slots(sel, selected_charas));
+          let clamp_msg = '';
+          if (recruits > maxSlots) {
+            recruits = maxSlots;
+            clamp_msg = `（原档勇者空位仅余 ${maxSlots} 个，宿命俘虏已同步下调至 ${recruits} 名）`;
+          }
+          notice = `已勾选继承全部 ${selected_charas.size} 名角色（占 ${fullCost} 点预算），可点 [20] 筛选随行名册。${clamp_msg}`;
+          continue;
+        }
         if (remain < it.cost) {
           notice = `勾选【${it.name}】需 ${it.cost} 点预算，本轮仅剩 ${remain} 点。`;
           continue;
         }
         sel[it.key] = true;
-        let clamp_msg = '';
-        if (it.key === 'chara') {
-          const maxSlots = Math.min(RECRUIT.cap, free_hero_slots(sel));
-          if (recruits > maxSlots) {
-            recruits = maxSlots;
-            clamp_msg = `（原档勇者空位仅余 ${maxSlots} 个，宿命俘虏已同步下调至 ${recruits} 名）`;
-          }
-        }
-        notice = `已勾选继承项【${it.name}】，占用本轮预算 ${it.cost} 点，不扣魔玉。${clamp_msg}`;
+        notice = `已勾选继承项【${it.name}】，占用本轮预算 ${it.cost} 点，不扣魔玉。`;
       } else {
         sel[it.key] = false;
-        notice = `已取消继承项【${it.name}】，释放 ${it.cost} 点本轮预算。`;
+        if (it.key === 'chara') {
+          selected_charas.clear();
+          notice = `已取消继承项【${it.name}】，清空随行名册并释放对应预算。`;
+        } else {
+          notice = `已取消继承项【${it.name}】，释放 ${it.cost} 点本轮预算。`;
+        }
       }
       continue;
     }
@@ -525,7 +803,7 @@ async function merit_shop(initialNotice = '') {
         notice = `已取消预选买断【${rule.name}】，不再预扣 ${rule.cost} 枚永久魔玉。`;
         continue;
       }
-      const { remain } = preview(sel, draft_buy, recruits);
+      const { remain } = preview(sel, draft_buy, recruits, selected_charas);
       if (remain < rule.cost) {
         notice = `买断【${rule.name}】需 ${rule.cost} 枚魔玉，扣除本轮预留后可用 ${remain} 枚。`;
         continue;
@@ -537,8 +815,8 @@ async function merit_shop(initialNotice = '') {
     }
 
     if (result === RECRUIT.btn) {
-      const { remain } = preview(sel, draft_buy, recruits);
-      const maxSlots = Math.min(RECRUIT.cap, free_hero_slots(sel));
+      const { remain } = preview(sel, draft_buy, recruits, selected_charas);
+      const maxSlots = Math.min(RECRUIT.cap, free_hero_slots(sel, selected_charas));
       if (recruits >= RECRUIT.cap) {
         notice = `宿命俘虏至多携带 ${RECRUIT.cap} 名。`;
         continue;
@@ -574,8 +852,9 @@ async function merit_shop(initialNotice = '') {
  * 未勾选的继承项 → 对应域清回初始。**必须在 reset_run_progress 之前调**
  * （在 loadData(98) 载入的全量上做减法）。
  * @param {object} sel merit_shop 返回的 inherit 集合
+ * @param {number[]|null} [inherit_charas=null] 细选保留的角色 ID 列表（null 表示保留全部）
  */
-function apply_inheritance_choices(sel) {
+function apply_inheritance_choices(sel, inherit_charas = null) {
   if (!sel.money) {
     // 与一周目新档同值（event-first.js 的初始对），并同步清零魔界银行存款与负债
     era_flag.money = 15000;
@@ -586,7 +865,9 @@ function apply_inheritance_choices(sel) {
     era_exflag.bank_deadline = 0;
     era_exflag.bank_interest_day = 0;
   }
-  if (!sel.chara) {
+  const keepAll = sel.chara && !Array.isArray(inherit_charas);
+  const keepNone = !sel.chara || (Array.isArray(inherit_charas) && inherit_charas.length === 0);
+  if (keepNone) {
     for (const cid of era.getAddedCharacters()) {
       if (cid > 0) era.removeCharacter(cid);
     }
@@ -605,6 +886,24 @@ function apply_inheritance_choices(sel) {
     // 未继承角色时清零一周目亡者死亡/复活标记（flag:1000..1099），防止旧周目亡者泄漏到二周目研究所
     for (let f = 1000; f <= 1099; f += 1) era.set(`flag:${f}`, 0);
   } else {
+    if (!keepAll) {
+      const keepSet = new Set(inherit_charas);
+      for (const cid of [...era.getAddedCharacters()]) {
+        if (cid > 0 && !keepSet.has(cid)) {
+          era.removeCharacter(cid);
+          if (cid >= 1 && cid <= 99) {
+            era.set(`flag:${1000 + cid}`, 0);
+          }
+        }
+      }
+      const present = new Set(era.getAddedCharacters());
+      if (era_flag.target > 0 && !present.has(era_flag.target)) era_flag.target = -1;
+      if (era_flag.assi > 0 && !present.has(era_flag.assi)) era_flag.assi = -1;
+      if ((era.get('flag:1') || 0) > 0 && !present.has(era.get('flag:1'))) era.set('flag:1', -1);
+      if ((era.get('flag:2') || 0) > 0 && !present.has(era.get('flag:2'))) era.set('flag:2', -1);
+      if (era_flag.target_record > 0 && !present.has(era_flag.target_record)) era_flag.target_record = -1;
+      if (era_flag.assi_record > 0 && !present.has(era_flag.assi_record)) era_flag.assi_record = -1;
+    }
     const mgr = era.get('cflag:0:9367') || 0;
     if (mgr > 0 && !era.getAddedCharacters().includes(mgr)) {
       era.set('cflag:0:9367', 0);
@@ -686,14 +985,18 @@ async function settle_merit(cart, recruits, prepare, skip_commit = false) {
     if (!previous.get(key)) draft[key] = true;
   }
   const inherit = cart?.inherit || {};
-  const { spent, remain } = preview(inherit, draft, recruits);
+  const inherit_charas =
+    Array.isArray(cart?.inherit_charas) && cart.inherit_charas.length > 0
+      ? cart.inherit_charas
+      : null;
+  const { spent, remain } = preview(inherit, draft, recruits, inherit_charas);
   if (remain < 0) throw new Error('本轮预算不足');
 
   let charged = false;
   try {
     apply_merit_own_changes(cart);
     const actual_recruits = prepare ? await prepare() : recruits;
-    const budgetUsed = budget_used(inherit, actual_recruits);
+    const budgetUsed = budget_used(inherit, actual_recruits, inherit_charas);
     if (skip_commit) return { actual_recruits, spent: 0, budgetUsed };
     if (spent + budgetUsed > jade()) throw new Error('本轮预算不足');
     if (spent > 0) {
@@ -763,6 +1066,10 @@ async function prepare_merit_start(cart, inject) {
 
 module.exports = {
   merit_shop,
+  select_inherit_roster_menu,
+  calc_chara_inherit_cost,
+  get_inheritable_roster,
+  free_hero_slots,
   apply_inheritance_choices,
   apply_merit_own_changes,
   commit_merit_transaction,
@@ -772,6 +1079,7 @@ module.exports = {
   STAMPS,
   RECRUIT,
   CANCEL_ACC,
+  CHARA_FILTER_ACC,
   RESET_ACC,
   RETURN_ACC,
 };

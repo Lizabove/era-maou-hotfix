@@ -56,6 +56,10 @@ const {
 } = require('#/page/page-merit-shop');
 const { log_caught_error } = require('#/utils/safe-catch');
 
+/** 二周目继承侵攻度但未随行对应界域女主时的待补领位掩码（cflag:0:9469）：
+ *  bit0=人间界(35菲娅) / bit1=精灵界(31琼) / bit2=龙之山脉(32普林希斯) / bit3=天界(33嘉德) */
+const SLOT_NGPLUS_MISSING_REALM_GIFTS = 9469;
+
 /**
  * 98 号槽是否存在「像样的」通关档：备注存在且以「一周目通关」开头。
  * @returns {boolean}
@@ -180,6 +184,7 @@ function reset_run_progress() {
   era.set('cflag:0:9385', 0); // 主线章节归零
   require('#/system/atelier-resonance').reset_run(); // 本周目神装记录、残响和定向次数，保留精粹
   for (let c = 9450; c <= 9454; c += 1) era.set(`cflag:0:${c}`, 0); // 五界关隘犒赏掩码与据点战报阶段归零
+  era.set(`cflag:0:${SLOT_NGPLUS_MISSING_REALM_GIFTS}`, 0); // 清零上轮未领界域贡品标记
   for (let f = 560; f <= 570; f += 1) era.set(`flag:${f}`, 0); // comseq 长度+序列槽
   era.set('flag:556', 0);
   // 银行计息日与按天数/回合打戳的轻量标记归零，避免 day_count 重置后首日倒挂或撞键跳过
@@ -235,10 +240,15 @@ async function ensure_ngplus_base_cast(kept_chara) {
 
   // 先定目标，再复用选人页的助手判定（排除当前目标）。旧档缺现选值时才看历史。
   const { is_trainable, is_assistable } = require('#/page/page-select-target');
-  const targets = kept_chara ? [era_flag.target, era.get('flag:1'), era_flag.target_record, 17] : [17];
+  const added_ids = (era.getAddedCharacters ? era.getAddedCharacters() : []).filter((cid) => cid > 0);
+  const targets = kept_chara
+    ? [era_flag.target, era.get('flag:1'), era_flag.target_record, 17, ...added_ids]
+    : [17];
   era_flag.target = targets.find((cid) => is_trainable(cid) === 0) ?? -1;
   const solo = kept_chara && era.get('cflag:0:9396') === 1 && era_flag.assi < 1;
-  const assistants = kept_chara ? [era_flag.assi, era.get('flag:2'), era_flag.assi_record, 37] : [37];
+  const assistants = kept_chara
+    ? [era_flag.assi, era.get('flag:2'), era_flag.assi_record, 37]
+    : [37];
   era_flag.assi = solo ? -1 : assistants.find((cid) =>
     is_assistable(cid) === 0 && era.get(`cflag:${cid}:9343`) !== 1,
   ) ?? -1;
@@ -353,14 +363,20 @@ async function start_second_run() {
   }
 
   // ③.6 未勾选的继承域 → 清回初始（必须在重置之前，对载入全量做减法）
-  apply_inheritance_choices(cart.inherit);
+  apply_inheritance_choices(cart.inherit, cart.inherit_charas);
+  const kept_any_chara = Boolean(
+    cart.inherit.chara &&
+      (!Array.isArray(cart.inherit_charas) || cart.inherit_charas.length > 0),
+  );
   // 通关档从 98 号槽直接载入，不经过 EVENTLOAD。只迁移确实继承的旧角色。
-  if (cart.inherit.chara) require('#/event/line-common').migrate_line_flags();
+  if (kept_any_chara) require('#/event/line-common').migrate_line_flags();
   // ④ 重置本局进度（时间轴、四界、天神宫、各线、悬赏板）
   reset_run_progress();
-  // ④.1 保底班底（未勾选角色时补回玛奥17与露露姆37，防空城死档）
-  await ensure_ngplus_base_cast(Boolean(cart.inherit.chara));
-  // ④.2 继承侵攻度与四界臣服旗标（方案E1：直通终盘沙盒，解锁 Stage 11 Lv.500 威权锁与十阶位面远征）
+  // ④.1 保底班底（未继承任何角色时补回玛奥17与露露姆37，防空城死档）
+  await ensure_ngplus_base_cast(kept_any_chara);
+  // ④.2 继承侵攻度与四界臣服旗标（方案E1：直通终盘沙盒，解锁 Stage 11 Lv.500 威权锁与十阶位面远征；
+  //      B1：对应专属角色未随行时记录待补领位掩码，缺失圣灵骑士的堡垒位清零允许重打）
+  let missing_gift_notice = '';
   if (cart.inherit.invade) {
     era_flag.human_realm_invasion = invade_snapshot.human;
     era_flag.elf_realm_invasion = invade_snapshot.elf;
@@ -372,7 +388,57 @@ async function start_second_run() {
     era_flag.heaven_conquered = invade_snapshot.heaven_conquered;
     era.set('cflag:0:9380', invade_snapshot.campaign_max);
     era.set('cflag:0:9397', invade_snapshot.campaign_cleared_mask);
-    era_flag.arcana_fort_stage = invade_snapshot.arcana_fort_stage;
+
+    const kept_now = new Set(era.getAddedCharacters ? era.getAddedCharacters() : []);
+    let kept_fort_mask = 0;
+    let cleared_fort_count = 0;
+    const FORT_KNIGHTS = [
+      [22, 1], // 东·黑方片
+      [21, 2], // 南·银黑桃
+      [23, 4], // 西·白梅花
+      [20, 8], // 北·金红桃
+    ];
+    for (const [k_cid, bit] of FORT_KNIGHTS) {
+      if ((invade_snapshot.arcana_fort_stage & bit) !== 0) {
+        if (kept_now.has(k_cid)) {
+          kept_fort_mask |= bit;
+        } else {
+          cleared_fort_count += 1;
+        }
+      }
+    }
+    era_flag.arcana_fort_stage = kept_fort_mask;
+
+    let missing_gift_mask = 0;
+    const missing_names = [];
+    if (invade_snapshot.human_fallen !== 0 && !kept_now.has(35)) {
+      missing_gift_mask |= 1;
+      missing_names.push('人间界公主(菲娅)');
+    }
+    if (invade_snapshot.elf_conquered !== 0 && !kept_now.has(31)) {
+      missing_gift_mask |= 2;
+      missing_names.push('精灵圣女(琼)');
+    }
+    if (invade_snapshot.dragon_conquered !== 0 && !kept_now.has(32)) {
+      missing_gift_mask |= 4;
+      missing_names.push('龙族公主(普林希斯)');
+    }
+    if (invade_snapshot.heaven_conquered !== 0 && !kept_now.has(33)) {
+      missing_gift_mask |= 8;
+      missing_names.push('天使下任主神(嘉德)');
+    }
+    era.set(`cflag:0:${SLOT_NGPLUS_MISSING_REALM_GIFTS}`, missing_gift_mask);
+    const notes = [];
+    if (missing_names.length > 0) {
+      notes.push(`待补领界域贡品：${missing_names.join('、')}（可在侵略页 [10] 传召或再次出兵满 100% 领取）`);
+    }
+    if (cleared_fort_count > 0) {
+      notes.push(`${cleared_fort_count} 座未随行圣灵骑士堡垒已重置，可重打俘获`);
+    }
+    if (notes.length > 0) {
+      missing_gift_notice = `※ ${notes.join('；')}。`;
+    }
+
     for (let i = 0; i < 5; i += 1) {
       era.set(`cflag:0:${9450 + i}`, invade_snapshot.gate_masks[i] || 0);
     }
@@ -388,7 +454,7 @@ async function start_second_run() {
         era.set(`cflag:${cid}:9389`, 1);
       }
     }
-  } else if (cart.inherit.chara) {
+  } else if (kept_any_chara) {
     let chara_awk_mask = 0;
     for (const cid of era.getAddedCharacters ? era.getAddedCharacters() : []) {
       const st = era.get(`cflag:${cid}:9387`) || 0;
@@ -443,6 +509,9 @@ async function start_second_run() {
     era.print('四大界域的征服旗帜已经重置，新的猎物正在门外等候。');
     era.print(`永久魔玉：本次买断扣 ${spent} 枚，余额 ${balance} 枚。`);
     era.print(`本轮预算：继承和招募占用 ${budgetUsed} 点，剩 ${balance - budgetUsed} 点。下次按永久余额重置，不累积。`);
+    if (missing_gift_notice) {
+      era.print(missing_gift_notice);
+    }
     if (auto_saved) {
       era.print('（二周目开局继承状态已自动保存至 99 号自动存档。）');
     } else {
@@ -454,6 +523,7 @@ async function start_second_run() {
 }
 
 module.exports = {
+  SLOT_NGPLUS_MISSING_REALM_GIFTS,
   clear_save_exists,
   ensure_ngplus_base_cast,
   reset_run_progress,

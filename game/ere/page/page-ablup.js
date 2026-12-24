@@ -15,6 +15,11 @@
  */
 
 const era = require('#/era-electron');
+const {
+  get_engraved_sites,
+  yin_level,
+  can_deepen_any_site,
+} = require('#/system/train/wish-mark');
 const juel_page_slots = require('#/data/juel-page-slots');
 const { decide_ablup } = require('#/system/train/ablup');
 const { pad_left } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
@@ -145,11 +150,30 @@ async function show_ablup_select(cid) {
     tail.push([40, `${fetish}中毒 - LV ${lv40}${mark_p}`]);
     tailAbilities.push({ acc: 40, label: `${fetish}中毒`, level: lv40, canUpgrade: mark_p === UPG_MARK, lost: false });
   }
+  if (cid > 0 && get_engraved_sites(cid).length > 0) {
+    const yinCanUp = can_deepen_any_site(cid);
+    const yinMark = yinCanUp ? UPG_MARK : '';
+    tail.push([91, `淫纹深化 - LV ${yin_level(cid)}${yinMark}`]);
+    tailAbilities.push({
+      acc: 91,
+      label: '淫纹深化',
+      level: yin_level(cid),
+      canUpgrade: yinCanUp,
+      lost: false,
+    });
+  }
   print_button_grid(tail, 4);
   if (cid > 0 && (era.get('talent:0:325') || 0) === 1) {
     era.printButton(
       '- 魔导洗脑手术 & 助手闭关代劳特训（金币消反抗 / 催化素质 / 委托四狂）',
       90,
+    );
+  }
+  if (cid > 0 && get_engraved_sites(cid).length > 0) {
+    const yinCanUp = can_deepen_any_site(cid);
+    era.printButton(
+      `- 淫纹深化（耗宝珠无冷却升阶${yinCanUp ? ' *' : ''}）`,
+      91,
     );
   }
   // [100] 异界综合征行是调试专用，不绘制

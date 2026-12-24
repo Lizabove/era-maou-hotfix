@@ -65,25 +65,44 @@ const YIN_STAGE_COLORS = ['', '#f4a6c8', '#f07ab0', '#ee4d9b', '#ff2e93'];
 /** 阶段名称 */
 const YIN_STAGE_LABELS = ['', '初刻', '绽放', '侵蚀', '深渊'];
 
-/** 13 个可刻绘部位与 4 阶段纯 Unicode 纹样（无生僻私用区，兼顾 EraMono SC / MS Mincho） */
+/** 13 个可刻绘部位与 4 阶段纯 Unicode 纹样（无生僻私用区，兼顾 EraMono SC / MS Mincho）
+ *  GVT 保守档宝珠倍率：
+ *    - C 主部位（下腹部）：+10% / +20% / +35% / +50%
+ *    - V 主部位（腹部）：+10% / +20% / +35% / +50%
+ *    - B 主部位（左/右乳房）：单侧 +5% / +10% / +18% / +25%（双侧满 +50%）
+ *    - A 主部位（左/右臀部）：单侧 +5% / +10% / +18% / +25%（双侧满 +50%）
+ *    - 次要部位（背/喉/额/左颊/右颊/左内股/右内股）：单处全四感 +1% / +2% / +3% / +4%（7 处满 +28%）
+ */
 const YIN_SITES = [
-  { id: 0, key: 'lower_abdomen', label: '下腹部', patterns: ['', '~ε♡з~', '❦~ε♡з~❧', '❦✦ε♥з✦❧', '❖❦✧ε♥з✧❧❖'] },
-  { id: 1, key: 'abdomen', label: '腹部', patterns: ['', '·ε♡з·', '❧·ε♡з·❦', '❧✧ε♥з✧❦', '✦❧✧ε♥з✧❦✦'] },
-  { id: 2, key: 'left_breast', label: '左乳房', patterns: ['', '·з♡ε·', '❦·з♥ε·✦', '❦~з♥ε·✧❧', '❖❦~з♥ε·✧❧❖'] },
-  { id: 3, key: 'right_breast', label: '右乳房', patterns: ['', '·ε♡з·', '✦·ε♥з·❧', '❦✧·ε♥з~❧', '❖❦✧·ε♥з~❧❖'] },
-  { id: 4, key: 'left_hip', label: '左臀部', patterns: ['', '~з♡ε~', '❧~з♡ε~❦', '❧✦з♥ε✦❦', '✦❧✦з♥ε✦❦✦'] },
-  { id: 5, key: 'right_hip', label: '右臀部', patterns: ['', '~ε♡з~', '❦~ε♡з~❧', '❦✦ε♥з✦❧', '✦❦✦ε♥з✦❧✦'] },
-  { id: 6, key: 'back', label: '后背', patterns: ['', '∫ ·♡· ∫', '∫~·ღ♡ღ·~∫', '∫☽✦ε♥з✦☾∫', '∫☽❦✧ε♥з✧❧☾∫'] },
-  { id: 7, key: 'throat', label: '喉下部', patterns: ['', '(♡)', '☾♡☽', '☾ღ♥ღ☽', '✧☾❦♥❧☽✧'] },
-  { id: 8, key: 'forehead', label: '额头', patterns: ['', '·◇·', '✧◇✧', '✦☾◈☽✦', '❖✧☾♥☽✧❖'] },
-  { id: 9, key: 'left_cheek', label: '左颊', patterns: ['', '♡·◇', '♥·❖', '♥✧❖·✦', '♥✦❖✧❧'] },
-  { id: 10, key: 'right_cheek', label: '右颊', patterns: ['', '◇·♡', '❖·♥', '✦·❖✧♥', '❦✧❖✦♥'] },
-  { id: 11, key: 'left_thigh', label: '左内股', patterns: ['', '│♡▲', '│∫♥▲', '│∫✧♥▲', '║∫❦♥✧▲'] },
-  { id: 12, key: 'right_thigh', label: '右内股', patterns: ['', '▲♡│', '▲♥∫│', '▲♥✧∫│', '▲✧♥❦∫║'] },
+  { id: 0, key: 'lower_abdomen', label: '下腹部', group: 'C', juelId: 0, juelLabel: '阴核', bonusByStage: [0, 10, 20, 35, 50], patterns: ['', '~ε♡з~', '❦~ε♡з~❧', '❦✦ε♥з✦❧', '❖❦✧ε♥з✧❧❖'] },
+  { id: 1, key: 'abdomen', label: '腹部', group: 'V', juelId: 1, juelLabel: '私处', bonusByStage: [0, 10, 20, 35, 50], patterns: ['', '·ε♡з·', '❧·ε♡з·❦', '❧✧ε♥з✧❦', '✦❧✧ε♥з✧❦✦'] },
+  { id: 2, key: 'left_breast', label: '左乳房', group: 'B', juelId: 14, juelLabel: '乳房', bonusByStage: [0, 5, 10, 18, 25], patterns: ['', '·з♡ε·', '❦·з♥ε·✦', '❦~з♥ε·✧❧', '❖❦~з♥ε·✧❧❖'] },
+  { id: 3, key: 'right_breast', label: '右乳房', group: 'B', juelId: 14, juelLabel: '乳房', bonusByStage: [0, 5, 10, 18, 25], patterns: ['', '·ε♡з·', '✦·ε♥з·❧', '❦✧·ε♥з~❧', '❖❦✧·ε♥з~❧❖'] },
+  { id: 4, key: 'left_hip', label: '左臀部', group: 'A', juelId: 2, juelLabel: '肛门', bonusByStage: [0, 5, 10, 18, 25], patterns: ['', '~з♡ε~', '❧~з♡ε~❦', '❧✦з♥ε✦❦', '✦❧✦з♥ε✦❦✦'] },
+  { id: 5, key: 'right_hip', label: '右臀部', group: 'A', juelId: 2, juelLabel: '肛门', bonusByStage: [0, 5, 10, 18, 25], patterns: ['', '~ε♡з~', '❦~ε♡з~❧', '❦✦ε♥з✦❧', '✦❦✦ε♥з✦❧✦'] },
+  { id: 6, key: 'back', label: '后背', group: 'ALL', juelId: null, juelLabel: '全四感', bonusByStage: [0, 1, 2, 3, 4], patterns: ['', '∫ ·♡· ∫', '∫~·ღ♡ღ·~∫', '∫☽✦ε♥з✦☾∫', '∫☽❦✧ε♥з✧❧☾∫'] },
+  { id: 7, key: 'throat', label: '喉下部', group: 'ALL', juelId: null, juelLabel: '全四感', bonusByStage: [0, 1, 2, 3, 4], patterns: ['', '(♡)', '☾♡☽', '☾ღ♥ღ☽', '✧☾❦♥❧☽✧'] },
+  { id: 8, key: 'forehead', label: '额头', group: 'ALL', juelId: null, juelLabel: '全四感', bonusByStage: [0, 1, 2, 3, 4], patterns: ['', '·◇·', '✧◇✧', '✦☾◈☽✦', '❖✧☾♥☽✧❖'] },
+  { id: 9, key: 'left_cheek', label: '左颊', group: 'ALL', juelId: null, juelLabel: '全四感', bonusByStage: [0, 1, 2, 3, 4], patterns: ['', '♡·◇', '♥·❖', '♥✧❖·✦', '♥✦❖✧❧'] },
+  { id: 10, key: 'right_cheek', label: '右颊', group: 'ALL', juelId: null, juelLabel: '全四感', bonusByStage: [0, 1, 2, 3, 4], patterns: ['', '◇·♡', '❖·♥', '✦·❖✧♥', '❦✧❖✦♥'] },
+  { id: 11, key: 'left_thigh', label: '左内股', group: 'ALL', juelId: null, juelLabel: '全四感', bonusByStage: [0, 1, 2, 3, 4], patterns: ['', '│♡▲', '│∫♥▲', '│∫✧♥▲', '║∫❦♥✧▲'] },
+  { id: 12, key: 'right_thigh', label: '右内股', group: 'ALL', juelId: null, juelLabel: '全四感', bonusByStage: [0, 1, 2, 3, 4], patterns: ['', '▲♡│', '▲♥∫│', '▲♥✧∫│', '▲✧♥❦∫║'] },
 ];
 
-/** 每次刻绘把定型倒计时重置为 3 天（适配本作 100 日主线节奏） */
-const TIMER_ON_ENGRAVE = 3;
+/** 每次商店打底刻绘把定型倒计时重置为 1 天（次日即可继续打底新部位） */
+const TIMER_ON_ENGRAVE = 1;
+
+/** 能力页耗宝珠深化（无冷却）的阶段消耗表（按 nextStage 2/3/4 索引） */
+const DEEPEN_PRIMARY_COSTS = {
+  2: { sens: 1500, lust: 1000 },
+  3: { sens: 6000, lust: 4000 },
+  4: { sens: 20000, lust: 12000 },
+};
+const DEEPEN_SECONDARY_COSTS = {
+  2: { lust: 2000, sub: 1000 },
+  3: { lust: 6000, sub: 3000 },
+  4: { lust: 15000, sub: 8000 },
+};
 
 /** 素质号（`yml/Talent.yml`）—— 已有 42/43/346，本次新建 348-351 */
 const T_EASY_WET = 42; // 容易湿（有等级）
@@ -177,6 +196,53 @@ function get_site_pattern(site_id, stage) {
   return site.patterns[s] || '';
 }
 
+/** 获取指定部位与阶段对应的单处宝珠加成百分比 */
+function get_site_bonus_pct(site_id, stage) {
+  const site = YIN_SITES[site_id];
+  if (!site || !Array.isArray(site.bonusByStage)) return 0;
+  const s = Math.min(MAX_SITE_STAGE, Math.max(0, Math.trunc(stage)));
+  return site.bonusByStage[s] || 0;
+}
+
+/** 格式化指定部位在某阶段的宝珠加成文案 */
+function format_site_bonus(site_id, stage) {
+  const site = YIN_SITES[site_id];
+  if (!site) return '';
+  const pct = get_site_bonus_pct(site_id, stage);
+  if (pct <= 0) return '';
+  return `${site.juelLabel}珠+${pct}%`;
+}
+
+/** 计算角色当前全身 13 处淫纹提供的四感宝珠倍率加成（百分比整数） */
+function get_yin_juel_bonuses(cid) {
+  let c = 0;
+  let v = 0;
+  let a = 0;
+  let b = 0;
+  let all = 0;
+  for (const site of YIN_SITES) {
+    const stage = get_site_stage(cid, site.id);
+    if (stage <= 0) continue;
+    const pct = site.bonusByStage[stage] || 0;
+    if (site.group === 'C') c += pct;
+    else if (site.group === 'V') v += pct;
+    else if (site.group === 'A') a += pct;
+    else if (site.group === 'B') b += pct;
+    else all += pct;
+  }
+  return {
+    c,
+    v,
+    a,
+    b,
+    all,
+    totalC: c + all,
+    totalV: v + all,
+    totalA: a + all,
+    totalB: b + all,
+  };
+}
+
 /** 返回角色全部已刻绘部位条目（按 YIN_SITES 顺序） */
 function get_engraved_sites(cid) {
   const out = [];
@@ -187,13 +253,23 @@ function get_engraved_sites(cid) {
       id: site.id,
       key: site.key,
       label: site.label,
+      group: site.group,
+      juelId: site.juelId,
+      juelLabel: site.juelLabel,
       stage,
       stageLabel: YIN_STAGE_LABELS[stage] || '',
       pattern: site.patterns[stage] || '',
       color: YIN_STAGE_COLORS[stage] || '#f07ab0',
+      bonusPct: get_site_bonus_pct(site.id, stage),
+      bonusText: format_site_bonus(site.id, stage),
     });
   }
   return out;
+}
+
+/** 是否仍有未打底初刻的部位（stage === 0） */
+function has_unengraved_site(cid) {
+  return YIN_SITES.some((s) => get_site_stage(cid, s.id) === 0);
 }
 
 /** 是否仍有可继续刻绘或深化的部位 */
@@ -201,9 +277,87 @@ function has_upgradable_site(cid) {
   return YIN_SITES.some((s) => get_site_stage(cid, s.id) < MAX_SITE_STAGE);
 }
 
-/** 现在能不能刻（定型倒计时归 0，且总等级未满 5 或仍有部位未满阶） */
+/** 是否仍有已初刻且未满阶、可走能力页耗宝珠深化的部位 */
+function has_deepenable_site(cid) {
+  return YIN_SITES.some((s) => {
+    const st = get_site_stage(cid, s.id);
+    return st >= 1 && st < MAX_SITE_STAGE;
+  });
+}
+
+/** 商店是否能为该角色打底新部位（定型倒计时归 0 且仍有未刻部位） */
 function can_engrave(cid) {
-  return yin_timer(cid) === 0 && (yin_level(cid) < 5 || has_upgradable_site(cid));
+  return yin_timer(cid) === 0 && has_unengraved_site(cid);
+}
+
+/** 查询某已刻部位深化到下一阶所需的宝珠条件（无冷却，不看 yin_timer） */
+function get_deepen_requirement(cid, site_id) {
+  const site = YIN_SITES[site_id];
+  if (!site) {
+    return { ok: false, reason: '无效部位', curStage: 0, nextStage: 0, costs: [], bonusBefore: 0, bonusAfter: 0 };
+  }
+  const curStage = get_site_stage(cid, site_id);
+  const bonusBefore = get_site_bonus_pct(site_id, curStage);
+  if (curStage <= 0) {
+    return { ok: false, reason: '需先在道具商店打底初刻', curStage, nextStage: 1, costs: [], bonusBefore, bonusAfter: get_site_bonus_pct(site_id, 1) };
+  }
+  if (curStage >= MAX_SITE_STAGE) {
+    return { ok: false, reason: '已达最高阶段', curStage, nextStage: curStage, costs: [], bonusBefore, bonusAfter: bonusBefore };
+  }
+  const nextStage = curStage + 1;
+  const bonusAfter = get_site_bonus_pct(site_id, nextStage);
+  const costs = [];
+  if (site.group !== 'ALL') {
+    const cfg = DEEPEN_PRIMARY_COSTS[nextStage];
+    costs.push({
+      id: site.juelId,
+      label: site.juelLabel,
+      need: cfg.sens,
+      have: get(`juel:${cid}:${site.juelId}`),
+    });
+    costs.push({
+      id: 5,
+      label: '欲情',
+      need: cfg.lust,
+      have: get(`juel:${cid}:5`),
+    });
+  } else {
+    const cfg = DEEPEN_SECONDARY_COSTS[nextStage];
+    const haveSub = get(`juel:${cid}:6`);
+    const haveShame = get(`juel:${cid}:8`);
+    const useShame = haveShame > haveSub;
+    costs.push({
+      id: 5,
+      label: '欲情',
+      need: cfg.lust,
+      have: get(`juel:${cid}:5`),
+    });
+    costs.push({
+      id: useShame ? 8 : 6,
+      label: useShame ? '耻情' : '屈服',
+      need: cfg.sub,
+      have: useShame ? haveShame : haveSub,
+    });
+  }
+  const shortage = costs.filter((c) => c.have < c.need);
+  return {
+    ok: shortage.length === 0,
+    reason: shortage.length > 0 ? `${shortage.map((c) => `${c.label}珠不足`).join('、')}` : '',
+    curStage,
+    nextStage,
+    costs,
+    bonusBefore,
+    bonusAfter,
+  };
+}
+
+/** 当前是否有任意已刻部位满足耗宝珠深化条件（无冷却） */
+function can_deepen_any_site(cid) {
+  return YIN_SITES.some((s) => {
+    const st = get_site_stage(cid, s.id);
+    if (st < 1 || st >= MAX_SITE_STAGE) return false;
+    return get_deepen_requirement(cid, s.id).ok;
+  });
 }
 
 const msg = (s) => era.printAndWait(s);
@@ -302,7 +456,7 @@ async function grant_by_level(cid) {
 }
 
 /**
- * 互动选择要刻绘或深化的淫纹部位。
+ * 互动选择要打底初刻的淫纹部位（商店仅允许选择未刻部位；已刻部位请走能力页耗宝珠无冷却深化）。
  * @param {number} cid 目标角色
  * @returns {Promise<number>} 选中的部位 ID（0..12），取消返回 -1
  */
@@ -312,19 +466,20 @@ async function choose_yin_site(cid) {
     const engraved_count = get_engraved_sites(cid).length;
     era.drawLine();
     era.print(
-      `请选择要为 ${who} 刻绘或深化淫纹的部位（单部位上限阶段 ${MAX_SITE_STAGE}，当前总等级 Lv.${yin_level(cid)}，已刻 ${engraved_count}/${YIN_SITES.length} 处）：`,
+      `请选择要为 ${who} 打底初刻淫纹的新部位（定型冷却 ${TIMER_ON_ENGRAVE} 天，总等级 Lv.${yin_level(cid)}，已刻 ${engraved_count}/${YIN_SITES.length} 处）：`,
     );
+    era.print('（已刻部位请在【能力提升】页的 [91] 淫纹深化 中耗宝珠无冷却升阶）');
     for (const site of YIN_SITES) {
       const stage = get_site_stage(cid, site.id);
       let desc;
       if (stage === 0) {
-        desc = `${site.label}　未刻绘 → 初刻 ${site.patterns[1]}`;
+        desc = `${site.label}　未刻绘 → 初刻 ${site.patterns[1]}（${format_site_bonus(site.id, 1)}）`;
       } else if (stage < MAX_SITE_STAGE) {
-        desc = `${site.label}　阶段${stage}→${stage + 1} ${site.patterns[stage + 1]}`;
+        desc = `${site.label}　阶段${stage}/${MAX_SITE_STAGE} · 请在能力提升页耗宝珠深化（${format_site_bonus(site.id, stage)}）`;
       } else {
-        desc = `${site.label}　已满阶 ${site.patterns[MAX_SITE_STAGE]}`;
+        desc = `${site.label}　已满阶 ${site.patterns[MAX_SITE_STAGE]}（${format_site_bonus(site.id, MAX_SITE_STAGE)}）`;
       }
-      era.printButton(desc, site.id, { disabled: stage >= MAX_SITE_STAGE });
+      era.printButton(desc, site.id, { disabled: stage > 0 });
     }
     era.drawLine();
     era.printButton('取消返回', 999);
@@ -334,37 +489,16 @@ async function choose_yin_site(cid) {
       Number.isInteger(pick) &&
       pick >= 0 &&
       pick < YIN_SITES.length &&
-      get_site_stage(cid, pick) < MAX_SITE_STAGE
+      get_site_stage(cid, pick) === 0
     ) {
       return pick;
     }
   }
 }
 
-/**
- * 刻绘一次淫纹：
- *   - 写入指定部位（默认 0 下腹部），旧档首次扩刻时自动固化原下腹部阶段；
- *   - 总等级 `MAX(旧+1, 2)`（上限 5，仅总等级提升时加体力/精力与按等级发素质）；
- *   - 每次刻绘都将定型倒计时重置为 3 天。
- * @param {number} cid 目标
- * @param {number} [site_id=0] 部位 ID（0..12）
- * @returns {Promise<number>} 新的总等级（0 = 未刻，例如计时未归 0 或该部位已满阶）
- */
-async function engrave_yin(cid, site_id = 0) {
-  if (!can_engrave(cid)) return 0;
-  if (!Number.isInteger(site_id) || site_id < 0 || site_id >= YIN_SITES.length) return 0;
-  const site = YIN_SITES[site_id];
-  const cur_stage = get_site_stage(cid, site_id);
-  if (cur_stage >= MAX_SITE_STAGE) return 0;
-
-  const who = chara_callname(cid);
+/** 内部共用：当总等级未满 5 时推进总等级并发放体力/精力与素质 */
+async function maybe_advance_yin_level(cid, who) {
   const old_lv = yin_level(cid);
-  if (!has_explicit_sites(cid) && old_lv > 0) {
-    write_site_stage(cid, 0, legacy_abdomen_stage(cid));
-  }
-  const next_stage = Math.min(MAX_SITE_STAGE, cur_stage + 1);
-  write_site_stage(cid, site_id, next_stage);
-
   const lv = old_lv < 5 ? Math.max(old_lv + 1, 2) : old_lv;
   const lv_up = lv > old_lv;
   if (lv_up) {
@@ -373,17 +507,124 @@ async function engrave_yin(cid, site_id = 0) {
     era.add(`maxbase:${cid}:0`, 200); // MAXBASE:体力
     era.add(`base:${cid}:1`, 5); // BASE:精力
     era.add(`maxbase:${cid}:1`, 5); // MAXBASE:精力
-  }
-  era.set(`portcflag:${cid}:${PF_YIN_TIMER}`, TIMER_ON_ENGRAVE);
-  const pattern = site.patterns[next_stage] || '';
-  await msg(
-    `＜${who}的【${site.label}】刻下了淫纹（${YIN_STAGE_LABELS[next_stage]}） ${pattern}＞`,
-  );
-  if (lv_up) {
     await msg(`＜${who}获得了淫纹LV${lv}＞`);
     await grant_by_level(cid);
   }
   return lv;
+}
+
+/**
+ * 商店打底初刻一个未刻部位：
+ *   - 仅允许对未刻部位（stage === 0）执行，写入阶段 1 并置 timer = 1 天；
+ *   - 老档仅有 mark:5 > 0 而无部位位图时，自动固化原下腹部阶段；
+ *   - 总等级 `MAX(旧+1, 2)`（上限 5，仅总等级提升时加体力/精力与按等级发素质）。
+ * @param {number} cid 目标
+ * @param {number} [site_id=0] 部位 ID（0..12）
+ * @returns {Promise<number>} 新的总等级（0 = 未刻，例如计时未归 0 或该部位已刻绘）
+ */
+async function engrave_yin(cid, site_id = 0) {
+  if (!can_engrave(cid)) return 0;
+  if (!Number.isInteger(site_id) || site_id < 0 || site_id >= YIN_SITES.length) return 0;
+  const site = YIN_SITES[site_id];
+  const cur_stage = get_site_stage(cid, site_id);
+  if (cur_stage !== 0) return 0;
+
+  const who = chara_callname(cid);
+  const old_lv = yin_level(cid);
+  if (!has_explicit_sites(cid) && old_lv > 0) {
+    write_site_stage(cid, 0, legacy_abdomen_stage(cid));
+  }
+  write_site_stage(cid, site_id, 1);
+  era.set(`portcflag:${cid}:${PF_YIN_TIMER}`, TIMER_ON_ENGRAVE);
+  const pattern = site.patterns[1] || '';
+  await msg(
+    `＜${who}的【${site.label}】刻下了淫纹（${YIN_STAGE_LABELS[1]}） ${pattern}（${format_site_bonus(site_id, 1)}）＞`,
+  );
+  return await maybe_advance_yin_level(cid, who);
+}
+
+/**
+ * 能力页耗宝珠深化一个已刻部位（无冷却，不重置 yin_timer）：
+ *   - 需 `1 <= stage < 4` 且对应宝珠充足；
+ *   - 扣除宝珠后阶段 +1，若总等级未满 5 同步推进总等级并发放素质。
+ * @param {number} cid 目标
+ * @param {number} site_id 部位 ID（0..12）
+ * @returns {Promise<number>} 深化后阶段（0 = 未执行）
+ */
+async function deepen_yin_site(cid, site_id) {
+  const req = get_deepen_requirement(cid, site_id);
+  if (!req.ok) return 0;
+  const site = YIN_SITES[site_id];
+  const who = chara_callname(cid);
+  const old_lv = yin_level(cid);
+  if (!has_explicit_sites(cid) && old_lv > 0) {
+    write_site_stage(cid, 0, legacy_abdomen_stage(cid));
+  }
+  for (const c of req.costs) {
+    const cur = get(`juel:${cid}:${c.id}`);
+    era.set(`juel:${cid}:${c.id}`, Math.max(0, cur - c.need));
+  }
+  write_site_stage(cid, site_id, req.nextStage);
+  const pattern = site.patterns[req.nextStage] || '';
+  const costText = req.costs.map((c) => `${c.label}珠-${c.need}`).join(' / ');
+  await msg(
+    `＜消耗 ${costText}，${who}的【${site.label}】淫纹深化至【${YIN_STAGE_LABELS[req.nextStage]}】（阶段${req.nextStage}/${MAX_SITE_STAGE}） ${pattern}（${format_site_bonus(site_id, req.nextStage)}）＞`,
+  );
+  await maybe_advance_yin_level(cid, who);
+  return req.nextStage;
+}
+
+/**
+ * 能力提升页「[91] 淫纹深化」交互循环菜单（无冷却，支持连续升满）。
+ * @param {number} cid 目标角色
+ */
+async function open_yin_deepen_menu(cid) {
+  const who = chara_callname(cid);
+  for (;;) {
+    const engraved = get_engraved_sites(cid);
+    const b = get_yin_juel_bonuses(cid);
+    era.drawLine();
+    era.print(`【${who} 的淫纹深化】（无冷却 · 消耗宝珠直接升阶）`);
+    era.print(
+      `当前总等级 Lv.${yin_level(cid)} | 已刻 ${engraved.length}/${YIN_SITES.length} 处 | 宝珠增幅：阴核+${b.totalC}% / 私处+${b.totalV}% / 肛门+${b.totalA}% / 乳房+${b.totalB}%`,
+    );
+    era.print(
+      `宝珠余额：阴核 ${get(`juel:${cid}:0`)} / 私处 ${get(`juel:${cid}:1`)} / 肛门 ${get(`juel:${cid}:2`)} / 乳房 ${get(`juel:${cid}:14`)} / 欲情 ${get(`juel:${cid}:5`)} / 屈服 ${get(`juel:${cid}:6`)} / 耻情 ${get(`juel:${cid}:8`)}`,
+    );
+    era.drawLine();
+    if (engraved.length === 0) {
+      era.print('尚未刻绘任何部位，请先前往道具商店购买「淫纹刻绘」打底初刻。');
+    } else {
+      for (const entry of engraved) {
+        if (entry.stage >= MAX_SITE_STAGE) {
+          era.printButton(
+            `${entry.label}　${entry.pattern}　已满阶（${entry.bonusText}）`,
+            entry.id,
+            { disabled: true },
+          );
+          continue;
+        }
+        const req = get_deepen_requirement(cid, entry.id);
+        const costStr = req.costs.map((c) => `${c.label}${c.need}(余${c.have})`).join(' + ');
+        const tail = req.ok ? '' : ` [${req.reason}]`;
+        era.printButton(
+          `${entry.label}　阶段${entry.stage}→${req.nextStage} ${get_site_pattern(entry.id, req.nextStage)}　${entry.juelLabel}珠+${req.bonusBefore}%→+${req.bonusAfter}% | 耗 ${costStr}${tail}`,
+          entry.id,
+          { disabled: !req.ok },
+        );
+      }
+    }
+    era.drawLine();
+    era.printButton('返回能力提升', 999);
+    const pick = await era.input();
+    if (pick === 999) return;
+    if (Number.isInteger(pick) && pick >= 0 && pick < YIN_SITES.length) {
+      const req = get_deepen_requirement(cid, pick);
+      if (req.ok) {
+        await deepen_yin_site(cid, pick);
+      }
+    }
+  }
 }
 
 /**
@@ -423,6 +664,8 @@ module.exports = {
   YIN_STAGE_COLORS,
   YIN_STAGE_LABELS,
   TIMER_ON_ENGRAVE,
+  DEEPEN_PRIMARY_COSTS,
+  DEEPEN_SECONDARY_COSTS,
   has_penis,
   purge_penis_only_talents,
   yin_level,
@@ -431,11 +674,20 @@ module.exports = {
   yin_fixed,
   get_site_stage,
   get_site_pattern,
+  get_site_bonus_pct,
+  format_site_bonus,
+  get_yin_juel_bonuses,
   get_engraved_sites,
+  has_unengraved_site,
   has_upgradable_site,
+  has_deepenable_site,
   can_engrave,
+  get_deepen_requirement,
+  can_deepen_any_site,
   choose_yin_site,
   engrave_yin,
+  deepen_yin_site,
+  open_yin_deepen_menu,
   grant_by_level,
   tick_yin,
 };

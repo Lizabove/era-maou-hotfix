@@ -126,6 +126,7 @@ const { change_screen } = require('#/page/components/screen-change');
 const { life_list_item, resolve_life_list_cid } = require('#/page/page-life-list');
 const { roster_numbers, sort_by_number } = require('#/chara/chara-portcflag');
 const {
+  claim_realm_conquest_gift,
   ending_1,
   ending_3,
   ending_4,
@@ -4010,6 +4011,71 @@ async function sengen_video(rand = default_rand) {
  *
  * @returns {Promise<void>}
  */
+/** 二周目继承侵攻度但未随行对应界域女主时的待补领位掩码槽（与 page-newgame-plus.js 同源） */
+const SLOT_NGPLUS_MISSING_REALM_GIFTS = 9469;
+
+const REALM_GIFT_DEFS = [
+  { realmIdx: 0, bit: 1, cid: 35, label: '人间界公主·菲娅', area: 81, max: 10000 },
+  { realmIdx: 1, bit: 2, cid: 31, label: '精灵圣女·琼', area: 86, max: 20000 },
+  { realmIdx: 2, bit: 4, cid: 32, label: '龙族公主·普林希斯', area: 88, max: 35000 },
+  { realmIdx: 3, bit: 8, cid: 33, label: '天使下任主神·嘉德', area: 90, max: 50000 },
+];
+
+/** 获取当前待补领的界域专属角色清单（自动剔除已在队角色，并兼容老二周目缺菲娅存档） */
+function get_missing_realm_gifts() {
+  const added = new Set(era.getAddedCharacters ? era.getAddedCharacters() : []);
+  let mask = era.get(`cflag:0:${SLOT_NGPLUS_MISSING_REALM_GIFTS}`) || 0;
+  let dirty = false;
+  for (const def of REALM_GIFT_DEFS) {
+    if ((mask & def.bit) !== 0 && added.has(def.cid)) {
+      mask &= ~def.bit;
+      dirty = true;
+    }
+  }
+  if (dirty) {
+    era.set(`cflag:0:${SLOT_NGPLUS_MISSING_REALM_GIFTS}`, mask);
+  }
+  const out = REALM_GIFT_DEFS.filter((def) => (mask & def.bit) !== 0);
+  // 老二周目存档兜底：人间界已征服、菲娅未在队、未死亡记录、非展品（flag:84 === 0）
+  if (
+    !out.some((d) => d.realmIdx === 0) &&
+    era_flag.human_realm_fallen !== 0 &&
+    !added.has(35) &&
+    (era.get('flag:1035') || 0) === 0 &&
+    (era.get('flag:84') || 0) === 0
+  ) {
+    out.unshift(REALM_GIFT_DEFS[0]);
+  }
+  return out;
+}
+
+/** 传召已征服界域的待补领贡品菜单（不占时段） */
+async function claim_missing_realm_gifts_menu(rand = default_rand) {
+  for (;;) {
+    const missing = get_missing_realm_gifts();
+    if (missing.length === 0) {
+      await era.printAndWait('当前没有待补领的已征服界域贡品。');
+      return;
+    }
+    await change_screen();
+    era.drawLine({ isSolid: true });
+    era.print('【传召已征服界域贡品 / 补领未随行专属俘虏】（不占时段）');
+    era.drawLine();
+    for (const def of missing) {
+      era.printButton(`- 补领：${def.label}`, def.realmIdx + 1);
+    }
+    era.drawLine();
+    era.printButton('- 返回', 999);
+    const pick = await number_input();
+    if (pick === 999) return;
+    const hit = missing.find((d) => d.realmIdx + 1 === pick);
+    if (!hit) continue;
+    await claim_realm_conquest_gift(hit.realmIdx, rand);
+    const mask = era.get(`cflag:0:${SLOT_NGPLUS_MISSING_REALM_GIFTS}`) || 0;
+    era.set(`cflag:0:${SLOT_NGPLUS_MISSING_REALM_GIFTS}`, mask & ~hit.bit);
+  }
+}
+
 async function invasion_check() {
   // 人间界：FLAG:81 >= 10000 && FLAG:82 == 0 → ENDING_1
   if (
@@ -4051,6 +4117,16 @@ async function invasion_check() {
     era.print('威望+10'); // PRINTL
     await grant_conquest_milestone_army_boost(103);
     return;
+  }
+  // B1 补触：二周目继承侵攻度但未随行专属角色（或老二周目缺菲娅）时，再次出兵满 100% 自动补发
+  const missing_gifts = get_missing_realm_gifts();
+  for (const def of missing_gifts) {
+    if ((era.get(`flag:${def.area}`) || 0) >= def.max) {
+      await claim_realm_conquest_gift(def.realmIdx);
+      const mask = era.get(`cflag:0:${SLOT_NGPLUS_MISSING_REALM_GIFTS}`) || 0;
+      era.set(`cflag:0:${SLOT_NGPLUS_MISSING_REALM_GIFTS}`, mask & ~def.bit);
+      return;
+    }
   }
   // 天神宫：侵攻度满 50000 且救援战未演 → HEAVEN_RESCUE
   await heaven_rescue();
@@ -4288,6 +4364,14 @@ async function post_conquest_menu(rand = default_rand) {
   }
   era.printButton('- 向着世界之外', 9, { title: '进入逐阶开放的远征猎场：派遣自己培养的部下出征，每层可自选深渊赐福，击败守军生擒位面首领。' }); // 旧文本作「向著」，#60 归一为简体
   era.printButton('- 远征位面首领图鉴与个人面板（不占时段）', 8, { title: '不占时段；查看已开放远征猎场的位面首领人设，外貌与完整档案面板。' });
+  const missing_gifts = get_missing_realm_gifts();
+  if (missing_gifts.length > 0) {
+    era.printButton(
+      `- 传召已征服界域贡品 / 补领未随行专属俘虏（待领：${missing_gifts.map((d) => d.label).join('、')}）`,
+      10,
+      { title: '不占时段；二周目继承侵攻度但未随行对应专属角色时，可在此直接补领。' },
+    );
+  }
   era.drawLine();
   era.printButton('- 退出', 999);
   // [1000] 的分子/分母走具名门面（#502 起；此前的「无门面、直读」注释
@@ -4317,6 +4401,7 @@ async function post_conquest_menu(rand = default_rand) {
         { acc: 7, label: '四界总督府' },
         { acc: 9, label: '向着世界之外', accent: 'primary' },
         { acc: 8, label: '首领图鉴' },
+        ...(missing_gifts.length > 0 ? [{ acc: 10, label: '补领贡品' }] : []),
         { acc: 88, label: '魔界诱饵' },
         { acc: 999, label: '返回据点', isExit: true },
       ],
@@ -4354,6 +4439,10 @@ async function post_conquest_menu(rand = default_rand) {
     }
     if (result === 9) {
       return await campaign_menu(rand);
+    }
+    if (result === 10 && missing_gifts.length > 0) {
+      await claim_missing_realm_gifts_menu(rand);
+      return RESTART;
     }
     if (result === 5 && !shrine_unlocked) {
       // [5] 的派发检查与按钮渲染同款（route_33 > 500）：

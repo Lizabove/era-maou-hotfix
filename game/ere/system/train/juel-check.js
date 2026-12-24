@@ -78,6 +78,11 @@ const { NBSP, pad_left } = require('#/utils/display-width'); // #577：对齐补
 const { log_caught_error } = require('#/utils/safe-catch');
 const { emit_ablup_ui } = require('#/utils/subpage-ui-payload');
 const { with_deferred_flush } = require('#/utils/text-style');
+const {
+  get_yin_juel_bonuses,
+  get_engraved_sites,
+  open_yin_deepen_menu,
+} = require('#/system/train/wish-mark');
 
 /**
  * ABLUPxx 是 run_juel_check 输入分发的全部目标。ABLUP_IDS 是
@@ -346,6 +351,9 @@ function render_settlement_row(cid, row) {
 function juel_check_main(cid, rng) {
   // 【2026-10-29 拍板 A】BONUS 只影响正值轴（反感/不快/抑郁汇入「否定」池，不放大）
   const bonus = get_juel_bonus(cid);
+  const yin_b = get_yin_juel_bonuses(cid);
+  const apply_yin_mult = (val, pct) =>
+    pct > 0 ? Math.floor((val * (100 + pct)) / 100) : val;
   // 绝顶「×1000」的读取口径修正：`ex` 是**本次调教到目前为止**的累积
   // （调教域表在 endTrain 一并删除，见文件头），本回合的那几次还在 `nowex` 里
   // ——只读 `ex` 会把**最后一回合**的绝顶全部漏掉，这正是玩家说的
@@ -359,31 +367,27 @@ function juel_check_main(cid, rng) {
     const raw = palam_to_gain(era.get(`palam:${cid}:${count}`) || 0);
     const gain = apply_juel_bonus(raw, bonus);
     if (count === 0) {
-      // 阴核 + EX:0（阴蒂/阴茎绝顶）× 1000（持有 236 Ｃ性向 时宝珠+50%）
+      // 阴核 + EX:0（阴蒂/阴茎绝顶）× 1000（持有 236 Ｃ性向 时宝珠+50%；淫纹加算乘区）
       const c_base = gain + climax_of(0) * 1000;
-      era.set(
-        `gotjuel:${cid}:0`,
-        (era.get(`talent:${cid}:236`) || 0) ? Math.floor(c_base * 1.5) : c_base,
-      );
+      const c_val = (era.get(`talent:${cid}:236`) || 0) ? Math.floor(c_base * 1.5) : c_base;
+      era.set(`gotjuel:${cid}:0`, apply_yin_mult(c_val, yin_b.totalC));
     } else if (count === 1) {
-      // 私处 + EX:1（私处绝顶）（持有 234 Ｖ性向 时宝珠+50%；持有 375 两穴狂 时再 ×1.25，AM `SOURCE.ERB:610-655`）
+      // 私处 + EX:1（私处绝顶）（持有 234 Ｖ性向 时宝珠+50%；持有 375 两穴狂 时再 ×1.25；淫纹加算乘区）
       let v_val = gain + climax_of(1) * 1000;
       if (era.get(`talent:${cid}:234`) || 0) v_val = Math.floor(v_val * 1.5);
       if (era.get(`talent:${cid}:375`) || 0) v_val = Math.floor(v_val * 1.25);
-      era.set(`gotjuel:${cid}:1`, v_val);
+      era.set(`gotjuel:${cid}:1`, apply_yin_mult(v_val, yin_b.totalV));
     } else if (count === 2) {
-      // 肛门 + EX:2（肛门绝顶）（持有 235 Ａ性向 时宝珠+50%；持有 375 两穴狂 时再 ×1.25，AM `SOURCE.ERB:610-655`）
+      // 肛门 + EX:2（肛门绝顶）（持有 235 Ａ性向 时宝珠+50%；持有 375 两穴狂 时再 ×1.25；淫纹加算乘区）
       let a_val = gain + climax_of(2) * 1000;
       if (era.get(`talent:${cid}:235`) || 0) a_val = Math.floor(a_val * 1.5);
       if (era.get(`talent:${cid}:375`) || 0) a_val = Math.floor(a_val * 1.25);
-      era.set(`gotjuel:${cid}:2`, a_val);
+      era.set(`gotjuel:${cid}:2`, apply_yin_mult(a_val, yin_b.totalA));
     } else if (count === 14) {
-      // 乳房 + EX:3（乳房绝顶）（持有 237 Ｂ性向 时宝珠+50%）
+      // 乳房 + EX:3（乳房绝顶）（持有 237 Ｂ性向 时宝珠+50%；淫纹加算乘区）
       const b_base = gain + climax_of(3) * 1000;
-      era.set(
-        `gotjuel:${cid}:14`,
-        (era.get(`talent:${cid}:237`) || 0) ? Math.floor(b_base * 1.5) : b_base,
-      );
+      const b_val = (era.get(`talent:${cid}:237`) || 0) ? Math.floor(b_base * 1.5) : b_base;
+      era.set(`gotjuel:${cid}:14`, apply_yin_mult(b_val, yin_b.totalB));
     } else if (count === 15) {
       // 局部 + EX:4（癖好绝顶，原版 eraMaou 自由局部调教）
       era.set(`gotjuel:${cid}:15`, gain + climax_of(4) * 1000);
@@ -450,6 +454,11 @@ function juel_check_main(cid, rng) {
   // 的「連続絶頂{n}COMBO」「獲得的珠增加了{n}%」）。只在 BONUS > 0 时打。
   if (bonus > 0) {
     era.print(`连续绝顶 ${era.get(`ex:${cid}:17`) || 0} COMBO！获得的宝珠增加了 ${bonus}%`);
+  }
+  if (yin_b.totalC > 0 || yin_b.totalV > 0 || yin_b.totalA > 0 || yin_b.totalB > 0) {
+    era.print(
+      `淫纹宝珠增幅：阴核+${yin_b.totalC}% / 私处+${yin_b.totalV}% / 肛门+${yin_b.totalA}% / 乳房+${yin_b.totalB}%`,
+    );
   }
   // 上一条输出与横线之间没有空行——不补 println（#595）
   era.drawLine();
@@ -598,6 +607,10 @@ async function run_juel_check() {
     const result = await era.input(); // INPUT
     if (result === 90 && target > 0 && (era.get('talent:0:325') || 0) === 1) {
       await require('#/system/train-accelerator').open_train_accelerator_menu(target);
+      continue;
+    }
+    if (result === 91 && target > 0 && get_engraved_sites(target).length > 0) {
+      await open_yin_deepen_menu(target);
       continue;
     }
     if (result === 888) {

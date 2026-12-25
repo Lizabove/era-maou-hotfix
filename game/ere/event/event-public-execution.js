@@ -189,6 +189,16 @@ async function public_execution(cid, rand_n = default_rand) {
   chara(0).event.勋章经验 += 1;
   era.print('得到了用勇者力量形成的勋章');
   era.print('勋章经验+1');
+  try {
+    const res = require('#/system/stronghold/maou-cult').report_execution_preach(cid, 'public');
+    if (res && res.eff_score > 0) {
+      era.print(
+        `【${res.cult_name} · 公开血祭布道${res.is_sacred ? '（破圣×2）' : ''}】传教度+${res.eff_score}，畏怖+${res.eff_dread}${res.god_name ? `，${res.god_name}动摇+${res.god_dmg}` : ''}${res.attenuated ? '（已触及当日处刑软上限，超出按 25% 折算）' : ''}`,
+        { color: '#ffb8b8' },
+      );
+      for (const n of res.notes) era.print(n, { color: '#ffd27d' });
+    }
+  } catch (_) {}
   if (family_id >= 0) era.set(`cstr:${family_id}:5`, fate);
   archive_fate(cid, fate);
   return dispose_character(cid, {

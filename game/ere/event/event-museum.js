@@ -1476,6 +1476,17 @@ async function museum(a, rand_n = default_rand) {
   era.set('tstr:30', archive_title);
   video_maturo(a);
 
+  try {
+    const res = require('#/system/stronghold/maou-cult').report_execution_preach(a, 'museum');
+    if (res && res.eff_score > 0) {
+      era.print(
+        `【${res.cult_name} · 标本神罚布道${res.is_sacred ? '（破圣×2）' : ''}】传教度+${res.eff_score}，畏怖+${res.eff_dread}${res.god_name ? `，${res.god_name}动摇+${res.god_dmg}` : ''}${res.attenuated ? '（已触及当日处刑软上限，超出按 25% 折算）' : ''}`,
+        { color: '#ffb8b8' },
+      );
+      for (const n of res.notes) era.print(n, { color: '#ffd27d' });
+    }
+  } catch (_) {}
+
   const target_chara = chara(a);
   for (const [owner, field] of [
     [target_chara.chara, '武装'],

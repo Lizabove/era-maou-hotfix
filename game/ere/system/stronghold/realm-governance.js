@@ -817,6 +817,13 @@ async function settle_ten_day_governance(rand = default_rand) {
       extra_notes.push('王道教化：龙族已献上四件套秘宝');
     }
 
+    if (decree === 2 && new_stab >= 50) {
+      try {
+        const cult_note = require('#/system/stronghold/maou-cult').report_governance_preach(realm);
+        if (cult_note) extra_notes.push(cult_note);
+      } catch (_) {}
+    }
+
     for (const note of extra_notes) {
       era.print(`│　└ ${note}`);
     }

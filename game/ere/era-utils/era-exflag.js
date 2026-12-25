@@ -755,4 +755,28 @@ era_exflag.set_milk_policy = (v) => {
   era_exflag.train_output_policy = (v % 3) * 10 + video;
 };
 
+// —— 魔王布道与神权颠覆系统（exflag:9039-9048）——
+for (const [prop, slot] of [
+  ['cult_faith_score', 9039],
+  ['cult_grace_axis', 9040],
+  ['cult_dread_axis', 9041],
+  ['cult_stream_power', 9042],
+  ['cult_stream_expire', 9043],
+  ['cult_tribute_cd', 9044],
+  ['cult_policy_bits', 9045],
+  ['cult_oldgods_a', 9046],
+  ['cult_oldgods_b', 9047],
+  ['cult_daily_exec_cap', 9048],
+]) {
+  Object.defineProperty(era_exflag, prop, {
+    get() {
+      return era_exflag.get(slot);
+    },
+    set(v) {
+      era_exflag.set(slot, v);
+    },
+    enumerable: true,
+  });
+}
+
 module.exports = era_exflag;

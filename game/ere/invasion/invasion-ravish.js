@@ -67,7 +67,7 @@ function shuffle_in_place(list, rand) {
  * @param {(n: number) => number} [rand] RAND:N 随机源
  * @returns {Promise<number>} 恒 return 0（调用点不消费）
  */
-async function invasion_ryouzyoku(area, sinkou, rand = default_rand) {
+async function invasion_ryouzyoku(area, sinkou, rand = default_rand, meta_out = null) {
   // 侵攻ポイントを調整（整数除算で 0..10 档）
   const point = Math.floor(sinkou / 5000);
 
@@ -93,6 +93,10 @@ async function invasion_ryouzyoku(area, sinkou, rand = default_rand) {
   // Fisher-Yates 无放回洗牌并按可用池长截断，绝不重复播放同一类型
   shuffle_in_place(pool, rand);
   const selected = pool.slice(0, Math.min(3, pool.length));
+  if (meta_out && typeof meta_out === 'object') {
+    meta_out.monsters = selected.map((e) => item_name(e.id)).filter(Boolean);
+    meta_out.types = selected.map((e) => e.type);
+  }
 
   const INV_DISPATCH = {
     1: orc_inv,

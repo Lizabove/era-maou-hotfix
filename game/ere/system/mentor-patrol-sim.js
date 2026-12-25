@@ -27,6 +27,17 @@ const { with_style } = require('#/utils/text-style');
 const { has_maou_talent } = require('#/chara/maou-sovereign-talent');
 const { estimate_chara } = require('#/system/stronghold/sale');
 const { log_caught_error } = require('#/utils/safe-catch');
+const {
+  is_headless_virgin_loss_allowed,
+  set_headless_virgin_loss_allowed,
+} = require('#/system/train/headless-patrol-state');
+
+class SilencedInputError extends Error {
+  constructor(message = 'run_silenced 拦截到未预期的 era.input() 交互调用') {
+    super(message);
+    this.name = 'SilencedInputError';
+  }
+}
 
 // ── PortCFlag 持久化键名（game/yml/PortCFlag.yml id 77-84） ──
 const KEY_PATROL_MODE = '特训·代训课题';
@@ -247,16 +258,17 @@ function calc_mentor_allowance(aid) {
 
 // 含 era.input() 子菜单、极端破坏性、或系统控制指令 —— 严禁无头调用
 const HARD_BLACKLIST = new Set([
-  41, 42, 46, 47, 48, 49, // 鞭打/针刺/灌肠/拘束衣/践踏/电极
+  41, 42, 44, 46, 47, 48, 49, // 鞭打/针刺/绳子(二级子菜单)/灌肠/拘束衣/践踏/电极
   52, 53, 54, 55, 58, 59, // 利尿/水晶球/野外/放置/浴室/新婚
-  62, 64, 65, 66, 68, 71, 72, // 3P与多人/剃毛等
+  62, 64, 65, 66, 68, 71, 72, 73, // 3P与多人/剃毛/拨弄发型(多级子菜单)等
   74, // 拔出（仅必要时）
   80, 81, 82, 83, 85, 87, 88, 89, 90, // 强制口交/拳交/放尿/穿环/兽奸/乳内
   100, 101, 102, 103, 104, 105, 106, 107, 108, 109, // 触手全族
-  110, // 穿脱衣子菜单
+  110, 111, // 穿脱衣/着装子菜单
   120, 121, 122, // 深度G点/子宫口/互捅
   138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, // 乳头奸/尿道/局部
-  163, // 鼻钩
+  163, 164, 168, // 鼻钩/肛用振动棒选尺寸/尿道口径等子菜单
+  201, 207, 208, // 斗技场/触手交互子菜单
   999,
 ]);
 
@@ -266,7 +278,7 @@ const V_PENETRATION_COMS = new Set([
 ]);
 
 // 持续挂载类器具指令（TEQUIP 对应号等于指令号；挂上后防抖不再重复切换）
-const TOGGLE_EQUIP_COMS = new Set([10, 11, 12, 13, 14, 15, 16, 17, 19, 43, 44, 45]);
+const TOGGLE_EQUIP_COMS = new Set([10, 11, 12, 13, 14, 15, 16, 17, 19, 43, 45]);
 
 // 消耗品指令映射
 const CONSUMABLE_COMS = {
@@ -275,7 +287,7 @@ const CONSUMABLE_COMS = {
 };
 
 // 受控进阶体验池（仅堕落开发课且 exp:50 < 3 时限时放行，不造成永久损毁、不含子菜单）
-const CONTROLLED_ABN_COMS = new Set([3, 7, 13, 19, 43, 44, 57, 63]);
+const CONTROLLED_ABN_COMS = new Set([3, 7, 13, 19, 43, 57, 63]);
 
 // 指令属性标签（用于效用打分器）
 const COM_TAGS = {
@@ -325,13 +337,11 @@ const COM_TAGS = {
   // 轻度拘束/羞耻/沟通
   40: { axes: ['lust'], base: 28, cost: 16 }, // 打屁股
   43: { axes: ['lust', 'abn'], base: 34, equip: true, cost: 10 }, // 眼罩
-  44: { axes: ['lust', 'abn'], base: 36, equip: true, cost: 14 }, // 绳子
   56: { axes: ['love'], base: 38, gentle: true, cost: 6 }, // 交谈
   57: { axes: ['lust', 'abn'], base: 40, cost: 12 }, // 羞耻PLAY
   60: { axes: ['love', 'service'], base: 44, gentle: true, cost: 8 }, // 助手接吻
   61: { axes: ['service', 'c'], base: 46, cost: 12 }, // 强制舔阴
   63: { axes: ['c', 'lust', 'abn'], base: 52, cost: 16 }, // 磨镜
-  73: { axes: ['love'], base: 30, gentle: true, cost: 5 }, // 拨弄发型
   135: { axes: ['service', 'lust'], base: 44, cost: 12 }, // 自助舔舐
   136: { axes: ['v', 'lust'], base: 56, cost: 20 }, // 开脚屈曲位
   137: { axes: ['a', 'lust'], base: 56, cost: 22 }, // 开脚屈曲位肛交
@@ -362,6 +372,7 @@ async function run_silenced(fn) {
     printInColRows: era.printInColRows,
     printMultiColumns: era.printMultiColumns,
     clear: era.clear,
+    input: era.input,
   };
   const noop = () => 0;
   const async_noop = async () => 0;
@@ -375,6 +386,9 @@ async function run_silenced(fn) {
     era.printInColRows = noop;
     era.printMultiColumns = noop;
     era.clear = async_noop;
+    era.input = async () => {
+      throw new SilencedInputError();
+    };
     return await fn();
   } finally {
     era.print = saved.print;
@@ -386,6 +400,7 @@ async function run_silenced(fn) {
     era.printInColRows = saved.printInColRows;
     era.printMultiColumns = saved.printMultiColumns;
     era.clear = saved.clear;
+    era.input = saved.input;
   }
 }
 
@@ -433,6 +448,7 @@ function pick_next_command({
   used_abn_this_shift,
   prev_com,
   prev2_com,
+  blocked_coms = null,
 }) {
   const protect_virgin =
     (opts & OPT_PROTECT_VIRGIN) !== 0 && (era.get(`talent:${student_cid}:0`) || 0) !== 0;
@@ -469,12 +485,18 @@ function pick_next_command({
   const mentor_serv = era.get(`abl:${mentor_cid}:16`) || 0;
   const mentor_tech = era.get(`abl:${mentor_cid}:12`) || 0;
 
+  const is_full_moon = (era_flag.date || 0) === 15;
+  const mentor_virgin = (era.get(`talent:${mentor_cid}:0`) || 0) !== 0;
+
   let best_com = -1;
   let best_score = -Infinity;
 
   for (const id of usable) {
     if (HARD_BLACKLIST.has(id)) continue;
+    if (blocked_coms && blocked_coms.has(id)) continue;
     if (id === 50 || id === 51) continue; // 消耗品仅在 Phase 0 受控使用
+    if (is_full_moon && (id === 11 || id === 13)) continue; // 满月避免弹出产卵确认与未经同意产卵
+    if (mentor_virgin && id === 24) continue; // 避免弹出逆强奸处女确认并保护导师初体验
     if (protect_virgin && V_PENETRATION_COMS.has(id)) continue;
 
     // 持续器具防抖：已挂载就不再点（否则会摘下）
@@ -597,6 +619,8 @@ async function run_patrol_halfday_shift(student_cid, mentor_cid, mode) {
     selectcom: era_flag.selectcom,
     rebel_mark: era.get(`mark:${student_cid}:3`) || 0,
     cloth_mask: era.get(`cflag:${student_cid}:40`) || 0,
+    condom_pref_student: era.get(`cflag:${student_cid}:61`) || 0,
+    condom_pref_master: era.get('cflag:0:61') || 0,
   };
 
   let steps = 0;
@@ -622,6 +646,10 @@ async function run_patrol_halfday_shift(student_cid, mentor_cid, mode) {
 
     // 暗室宽衣（收工时原样恢复着衣掩码，避免衣着阻挡部位开发）
     era.set(`cflag:${student_cid}:40`, 0);
+    // 临时抑制用套交互确认，收工时原样恢复
+    era.set(`cflag:${student_cid}:61`, 2);
+    era.set('cflag:0:61', 2);
+    set_headless_virgin_loss_allowed((opts & OPT_PROTECT_VIRGIN) === 0);
     // 开启独立无头调教会话
     era.beginTrain(0, mentor_cid, student_cid);
     try {
@@ -648,6 +676,7 @@ async function run_patrol_halfday_shift(student_cid, mentor_cid, mode) {
       let used_abn = false;
       let prev_com = -1;
       let prev2_com = -1;
+      const session_blocked = new Set();
 
       for (let s = 0; s < max_steps; s += 1) {
         const cur_hp = era.get(`base:${student_cid}:0`) || 0;
@@ -669,6 +698,7 @@ async function run_patrol_halfday_shift(student_cid, mentor_cid, mode) {
           used_abn_this_shift: used_abn,
           prev_com,
           prev2_com,
+          blocked_coms: session_blocked,
         });
         if (!pick) {
           if (steps === 0) blocked = true;
@@ -683,7 +713,21 @@ async function run_patrol_halfday_shift(student_cid, mentor_cid, mode) {
         }
 
         era_flag.selectcom = pick.com;
-        const res = await execute_command_round(pick.com);
+        let res;
+        try {
+          res = await execute_command_round(pick.com);
+        } catch (err) {
+          if (err instanceof SilencedInputError) {
+            log_caught_error(`system/mentor-patrol-sim:silenced_input:com${pick.com}`, err);
+            session_blocked.add(pick.com);
+            if (cons && pick.need_credit) {
+              era.add(`item:${cons.item_id}`, -1);
+              supply_bill -= cons.price;
+            }
+            continue;
+          }
+          throw err;
+        }
         if (!res || res.missing || res.cancelled || res.pending !== undefined) {
           // 若是赊账补的消耗品但指令取消了，退回库存与账单
           if (cons && pick.need_credit) {
@@ -734,7 +778,10 @@ async function run_patrol_halfday_shift(student_cid, mentor_cid, mode) {
       era_flag.prevcom = saved.prevcom;
       era_flag.nextcom = saved.nextcom;
       era_flag.selectcom = saved.selectcom;
-      // 恢复入室前着衣掩码
+      // 恢复入室前着衣掩码与无头保护状态
+      set_headless_virgin_loss_allowed(false);
+      era.set(`cflag:${student_cid}:61`, saved.condom_pref_student);
+      era.set('cflag:0:61', saved.condom_pref_master);
       era.set(`cflag:${student_cid}:40`, saved.cloth_mask);
       // 严守代入感铁律：代训绝不消去反抗刻印
       if ((era.get(`mark:${student_cid}:3`) || 0) < saved.rebel_mark) {
@@ -919,10 +966,15 @@ module.exports = {
   AFFECTION_SOFT_CAP,
   PATROL_COURSES,
   ARCHETYPES,
+  HARD_BLACKLIST,
+  SilencedInputError,
+  is_headless_virgin_loss_allowed,
   get_patrol_course,
   classify_mentor_archetype,
   calc_mentor_allowance,
   sum_core_juels,
+  pick_next_command,
+  run_silenced,
   run_patrol_halfday_shift,
   clear_patrol_fields,
   present_patrol_graduation_report,

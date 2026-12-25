@@ -449,6 +449,127 @@ function print_video_settle_flavor(who, tags, { is_private, is_virgin_loss }) {
   }
 }
 
+/** 当前是否具备使用录像水晶球录制特殊事件的条件（持有水晶球 item:6 且魔力源 item:28 >= 1）。 */
+function can_record_with_crystal() {
+  return (era.get('item:6') || 0) > 0 && (era.get('item:28') || 0) > 0;
+}
+
+/**
+ * 录制一颗特殊事件影像水晶球（主动献身初夜 / 侵略战地实录 / 阶段突破 / 魔王英姿）。
+ * 复用 `videoarchive` 与 `||v1|` 元数据格式，不新增存档表或 YAML 槽位。
+ * @param {object} opts
+ */
+function record_special_crystal({
+  title,
+  who = '',
+  is_private = true,
+  is_virgin = false,
+  tags = [],
+  add_stock = false,
+  consume_mana = true,
+  photo_exp_cid = 0,
+  gold = 0,
+  prestige = 0,
+}) {
+  if (consume_mana && (era.get('item:28') || 0) > 0) {
+    game.train.水晶球魔力源 -= 1;
+  }
+  const day = (era.get('flag:10000') || 0) + 1;
+  const clean_tags = [...new Set((Array.isArray(tags) ? tags : []).filter(Boolean))];
+  const encoded = `${title}${META_DELIM}${who}|${day}|${is_private ? 1 : 0}|${is_virgin ? 1 : 0}|${clean_tags.join(',')}`;
+  const stored = archive_first_empty(encoded);
+  if (add_stock) {
+    era_exflag.crystal_ball_stock += 1;
+  }
+  if (gold > 0) {
+    era_flag.money += gold;
+    era_exflag.legit_money += gold;
+  }
+  if (prestige > 0) {
+    era_exflag.prestige = (era_exflag.prestige || 0) + prestige;
+  }
+  if (photo_exp_cid > 0) {
+    era.add(`exp:${photo_exp_cid}:70`, 1);
+  }
+  return { stored, encoded, title, day, is_private };
+}
+
+/**
+ * 通用特殊事件水晶录制询问（私藏 / 刻录母晶 / 跳过）。
+ * 未持有水晶球（item:6）或魔力源（item:28）时静默跳过，不打断流程。
+ * @param {object} opts
+ */
+async function prompt_special_crystal_record({
+  prompt_line,
+  private_label,
+  public_label,
+  skip_label = '本次不录制',
+  private_title,
+  public_title,
+  who = '',
+  is_virgin = false,
+  tags = [],
+  private_flavor = '',
+  public_flavor = '',
+  public_gold = 0,
+  public_prestige = 0,
+  photo_exp_cid = 0,
+}) {
+  if (!can_record_with_crystal()) {
+    return { recorded: false, unavailable: true, choice: -1 };
+  }
+  const mana_left = era.get('item:28') || 0;
+  let choice;
+  for (;;) {
+    era.drawLine();
+    era.print(`${prompt_line}（剩余水晶球魔力源：${mana_left}）`, { color: '#ffd27d' });
+    era.printButton(private_label, 0);
+    era.printButton(public_label, 1);
+    era.printButton(skip_label, 2);
+    choice = Number(await era.input());
+    if (choice === 0 || choice === 1 || choice === 2) break;
+  }
+  if (choice === 2) {
+    return { recorded: false, choice: 2 };
+  }
+  const is_private = choice === 0;
+  const res = record_special_crystal({
+    title: is_private ? private_title : public_title,
+    who,
+    is_private,
+    is_virgin,
+    tags,
+    add_stock: !is_private,
+    consume_mana: true,
+    photo_exp_cid,
+    gold: is_private ? 0 : public_gold,
+    prestige: is_private ? 0 : public_prestige,
+  });
+  const flavor = is_private ? private_flavor : public_flavor;
+  if (flavor) {
+    era.print(flavor, { color: is_private ? '#e6b8ff' : '#ffd27d' });
+  }
+  if (is_private) {
+    era.print(
+      `《${res.title}》已收录至魔王私人书架（可在[设施]-[影像水晶球棚]随时重温）。`,
+      { color: '#b8e6c8' },
+    );
+  } else {
+    const extras = [];
+    if (public_gold > 0) extras.push(`黑市版权收益 +${public_gold} G`);
+    if (public_prestige > 0) extras.push(`威望 +${public_prestige}`);
+    era.print(
+      `《${res.title}》已收录至[影像水晶球棚]，并刻录母晶入库（可投放水晶球库存+1${extras.length ? `、${extras.join('、')}` : ''}）。`,
+      { color: '#b8d4ff' },
+    );
+  }
+  if (photo_exp_cid > 0) {
+    era.print('拍摄经验+1');
+  }
+  await era.waitAnyKey();
+  return { recorded: true, choice, ...res };
+}
+
 /** 在水晶球棚点选某颗水晶球时播放 3~5 行重温地文（兼容旧档纯片名）。 */
 function render_video_replay(raw) {
   const info = parse_video_entry(raw);
@@ -461,49 +582,100 @@ function render_video_replay(raw) {
     `你向这颗${day_hint}水晶球注入一丝魔力，柔和的幽光随即在昏暗的棚内铺展开来。`,
     { color: '#cccccc' },
   );
-  if (info.is_virgin || title.includes('初夜')) {
+  const is_voluntary_first = info.tags.includes('主动献身');
+  const is_maou_glory = info.tags.includes('魔王英姿') || info.tags.includes('破界决战');
+  const is_stage_break = info.tags.includes('阶段突破');
+  const is_war_ravish = info.tags.includes('战场凌辱') || info.tags.includes('魔物玩弄');
+  const is_invasion_doc = info.tags.includes('侵略纪实');
+
+  if (is_voluntary_first) {
     era.print(
-      `浮现的影像里，${subject}初次被彻底占有时的羞耻与战栗历历在目，染红的床单与破碎的啜泣被魔导晶核忠实定格。`,
+      `影像重现了那个静谧的夜晚——${subject}独自叩响寝宫房门，双颊绯红却目光坚定地走向床榻。`,
       { color: '#f2b8ff' },
     );
-  }
-  const has_bondage = info.tags.includes('紧缚调教') || title.includes('紧缚');
-  const has_outdoor = info.tags.includes('野外露出') || title.includes('野外');
-  const has_beast = info.tags.includes('魔兽交合') || title.includes('兽奸');
-  const has_anal = info.tags.includes('后庭开发') || title.includes('肛门');
-  const has_womb = info.tags.includes('深处开发') || title.includes('子宫');
-  if (has_bondage) {
     era.print(
-      `麻绳勒进白皙肌肤的红痕清晰可见，${subject}在无法挣脱的束缚中仰起脖颈，任凭浪潮般的快感席卷全身。`,
-      { color: '#d9d9d9' },
-    );
-  } else if (has_outdoor) {
-    era.print(
-      `旷野的风声混着压抑不住的喘息从晶球里透出，暴露在外的羞耻感让${subject}的眼波愈发迷离水润。`,
-      { color: '#d9d9d9' },
-    );
-  } else if (has_beast) {
-    era.print(
-      `画面记录着异形魔兽与${subject}荒诞而炽热的纠缠，理智在超越常理的刺激中寸寸瓦解。`,
-      { color: '#d9d9d9' },
-    );
-  } else if (has_womb) {
-    era.print(
-      `镜头忠实捕捉了深处被反复顶开时${subject}失神翻白、小腹微颤的媚态，连细微的呜咽都纤毫毕现。`,
-      { color: '#d9d9d9' },
-    );
-  } else if (has_anal) {
-    era.print(
-      `被彻底开发的后庭随着每一次进出羞耻地收缩，${subject}在背德与快感的夹击下彻底放弃了抵抗。`,
-      { color: '#d9d9d9' },
+      `没有铁链与逼迫，唯有轻颤的呼吸与她主动贴近的体温；将最珍贵的初夜亲手交付给魔王的那一刻，被晶核温柔而完整地定格。`,
+      { color: '#e6d6ff' },
     );
   } else {
-    era.print(
-      `光影流转间，${subject}在调教中逐渐卸下防备、染上情欲绯红的神情被一帧帧重现，余韵久久不散。`,
-      { color: '#d9d9d9' },
-    );
+    if (info.is_virgin || title.includes('初夜')) {
+      era.print(
+        `浮现的影像里，${subject}初次被彻底占有时的羞耻与战栗历历在目，染红的床单与破碎的啜泣被魔导晶核忠实定格。`,
+        { color: '#f2b8ff' },
+      );
+    }
+    const has_bondage = info.tags.includes('紧缚调教') || title.includes('紧缚');
+    const has_outdoor = info.tags.includes('野外露出') || title.includes('野外');
+    const has_beast = info.tags.includes('魔兽交合') || title.includes('兽奸');
+    const has_anal = info.tags.includes('后庭开发') || title.includes('肛门');
+    const has_womb = info.tags.includes('深处开发') || title.includes('子宫');
+    if (is_maou_glory) {
+      era.print(
+        `水晶光影化作硝烟弥漫的阵前，${subject}屹立于暗黑魔焰与翻涌旗海之中，举手投足尽显君临天下的魔王威仪。`,
+        { color: '#ffd27d' },
+      );
+      era.print(
+        `强敌在绝对的力量差距前崩解溃败，三军震天的欢呼穿透晶面回荡耳畔，将这场巅峰英姿永远铭刻。`,
+        { color: '#d9d9d9' },
+      );
+    } else if (is_stage_break) {
+      era.print(
+        `画面记录下要塞城垣在暗黑雷霆中轰然崩塌的瞬间，魔王军的黑底红纹战旗随之高高插上「${subject}」废墟之巅。`,
+        { color: '#ffcf99' },
+      );
+      era.print(
+        `溃逃的守军与滚滚浓烟交织成史诗般的攻城画卷，清晰诉说着四界防线在魔王铁蹄下节节沦陷的辉煌战绩。`,
+        { color: '#d9d9d9' },
+      );
+    } else if (is_war_ravish) {
+      era.print(
+        `硝烟未散的战地上，成群魔物正围绕「${subject}」的俘虏们肆意喧嚣，原始而狂热的凌辱狂欢席卷了整片营地。`,
+        { color: '#f2b8c6' },
+      );
+      era.print(
+        `镜头忠实捕捉了防线崩盘后的混乱与屈辱，连远处的战鼓与哀鸣都仿佛近在咫尺。`,
+        { color: '#d9d9d9' },
+      );
+    } else if (has_bondage) {
+      era.print(
+        `麻绳勒进白皙肌肤的红痕清晰可见，${subject}在无法挣脱的束缚中仰起脖颈，任凭浪潮般的快感席卷全身。`,
+        { color: '#d9d9d9' },
+      );
+    } else if (has_outdoor) {
+      era.print(
+        `旷野的风声混着压抑不住的喘息从晶球里透出，暴露在外的羞耻感让${subject}的眼波愈发迷离水润。`,
+        { color: '#d9d9d9' },
+      );
+    } else if (has_beast) {
+      era.print(
+        `画面记录着异形魔兽与${subject}荒诞而炽热的纠缠，理智在超越常理的刺激中寸寸瓦解。`,
+        { color: '#d9d9d9' },
+      );
+    } else if (has_womb) {
+      era.print(
+        `镜头忠实捕捉了深处被反复顶开时${subject}失神翻白、小腹微颤的媚态，连细微的呜咽都纤毫毕现。`,
+        { color: '#d9d9d9' },
+      );
+    } else if (has_anal) {
+      era.print(
+        `被彻底开发的后庭随着每一次进出羞耻地收缩，${subject}在背德与快感的夹击下彻底放弃了抵抗。`,
+        { color: '#d9d9d9' },
+      );
+    } else {
+      era.print(
+        `光影流转间，${subject}在调教中逐渐卸下防备、染上情欲绯红的神情被一帧帧重现，余韵久久不散。`,
+        { color: '#d9d9d9' },
+      );
+    }
   }
-  if (info.is_private) {
+  if (is_invasion_doc) {
+    era.print(
+      info.is_private
+        ? `这颗战地典藏水晶打着魔王亲印，静静陈列在寝宫暗格中，只供你独自回味昔日征伐。`
+        : `刻录的母晶已入库魔城投放槽，这份来自前线的震撼影像正成为震慑四境、扬名魔界的绝佳素材。`,
+      { color: info.is_private ? '#b8e6c8' : '#b8d4ff' },
+    );
+  } else if (info.is_private) {
     era.print(
       `这颗水晶球打着魔王亲印，从未流出过魔城半步，只供你在闲暇时独自细细回味。`,
       { color: '#b8e6c8' },
@@ -809,8 +981,11 @@ async function event_video_day(cid) {
 
 module.exports = {
   archive_title,
+  can_record_with_crystal,
   event_video_day,
   parse_video_entry,
+  prompt_special_crystal_record,
+  record_special_crystal,
   render_video_replay,
   sell_video,
   video_backup,

@@ -1034,12 +1034,19 @@ async function chara_interrogate(cid) {
         }
       });
       if (w.weak_faith) {
+        const cult_bonus = (() => {
+          try {
+            return require('#/system/stronghold/maou-cult').get_interrogate_cult_bonus();
+          } catch (_) {
+            return { extra_faith_drop: 0, juel_mult: 1 };
+          }
+        })();
         const old_faith = w.faith > 0 ? w.faith : 60;
-        const new_faith = Math.max(5, old_faith - 30);
+        const new_faith = Math.max(5, old_faith - (30 + cult_bonus.extra_faith_drop));
         era.set(`cflag:${cid}:152`, new_faith);
         karma(cid, -25);
-        const j6 = Math.max(200, Math.round(2200 * scale));
-        const j4 = Math.max(120, Math.round(1100 * scale));
+        const j6 = Math.max(200, Math.round(2200 * scale * cult_bonus.juel_mult));
+        const j4 = Math.max(120, Math.round(1100 * scale * cult_bonus.juel_mult));
         era.add(`juel:${cid}:6`, j6); // 屈服
         era.add(`juel:${cid}:4`, j4); // 恭顺
         if (new_faith <= 30) {
@@ -1053,6 +1060,11 @@ async function chara_interrogate(cid) {
         await era.printAndWait(
           ` ★ 弱点直击（消耗半日）！${name}的信仰值跌落至 ${new_faith}，善恶值-25，屈服宝珠+${j6}，恭顺宝珠+${j4}！`,
         );
+        if (new_faith <= 30) {
+          try {
+            await require('#/system/stronghold/maou-cult').report_interrogate_recantation(cid);
+          } catch (_) {}
+        }
       } else {
         const j6 = Math.max(100, Math.round(750 * scale));
         karma(cid, -10);

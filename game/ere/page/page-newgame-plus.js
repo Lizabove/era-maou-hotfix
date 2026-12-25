@@ -197,6 +197,9 @@ function reset_run_progress() {
   era.set('flag:580', 10);
   era.set('flag:582', 0);
   era.set('flag:583', 1); // 二周目亦不再向悬赏板强塞 0 号首单「初次调教」
+  try {
+    require('#/system/stronghold/maou-cult').reset_cult_on_ng_plus();
+  } catch (_) {}
 }
 
 /**

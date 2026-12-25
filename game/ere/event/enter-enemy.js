@@ -188,6 +188,9 @@ async function enter_enemy(arg0 = 0, rand) {
       era.addCharacter(chara_id); // ADDCHARA CHARA
       await add_chara_ex(chara_id); // add_chara_ex（扁平化直传）
       result = await char_make(chara_id, 998, arg0, rand);
+      try {
+        require('#/system/stronghold/maou-cult').apply_cult_initial_faith_suppression(chara_id);
+      } catch (_) {}
     } else {
       // 異国の勇者の判定をする（缺省判定恒非异国，文件头）
       const inport = await char_make_inport(1, rand_n);
@@ -213,6 +216,9 @@ async function enter_enemy(arg0 = 0, rand) {
           era.addCharacter(chara_id);
           await add_chara_ex(chara_id);
           result = await char_make(chara_id, 0, 0, rand);
+          try {
+            require('#/system/stronghold/maou-cult').apply_cult_initial_faith_suppression(chara_id);
+          } catch (_) {}
         }
       } else {
         foreign = true;
@@ -563,6 +569,9 @@ async function get_enemy(rand) {
     era.addCharacter(chara_id);
     await add_chara_ex(chara_id);
     result = await char_make(chara_id, 0, 0, rand);
+    try {
+      require('#/system/stronghold/maou-cult').apply_cult_initial_faith_suppression(chara_id);
+    } catch (_) {}
   } else {
     result = inport; // LOCAL = 1（异国路径，RESULT 沿用）
   }
@@ -607,6 +616,7 @@ async function get_enemy(rand) {
 
 module.exports = {
   MAX_CHARANUM,
+  chara_cap_reached,
   enter_enemy,
   k_11_lily,
   k_34_crazylord,

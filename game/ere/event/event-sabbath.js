@@ -283,16 +283,62 @@ async function sabbath_day(cid, rand = default_rand) {
   if ((era_flag.day_count || 0) % 3 !== 0) {
     return 0;
   }
-  // 无法术且无咒术排除
-  if (talent(cid, 242) === 0 && talent(cid, 250) === 0) {
-    return 0;
-  }
   // 未陷落排除
   if (cflag(cid, 0) === 0) {
     return 0;
   }
   // 信仰值需 ≥40
   if (cflag(cid, 152) < 40) {
+    return 0;
+  }
+
+  // 若已立教且该角色已归入改宗祭司团（含修女/巫女/圣女/圣武士/审判密探/法术/咒术/冒渎者），
+  // 升级为「{教团名}」魔王降临礼并结算布道推进
+  try {
+    const cult = require('#/system/stronghold/maou-cult');
+    if (cult.is_cult_founded() && cult.is_cult_priestess(cid)) {
+      const name = chara_callname(cid);
+      const res = cult.report_sabbath_preach(cid);
+      era.println();
+      era.print(
+        `【${res.cult_name} · 安息日礼拜】${name}身披圣职礼袍主持了献给「${res.cult_name}」的魔王降临礼，`,
+      );
+      if (talent(cid, 315) === 12) {
+        await era.printAndWait(
+          `昔日的圣女当众将大海女神的圣水倾覆于祭坛之外，向信众宣讲着侍奉魔王大人的无上荣光……`,
+        );
+      } else if (talent(cid, 315) === 11) {
+        await era.printAndWait(
+          `昔日的巫女摘下丰饶花冠践于足下，引着信众齐声咏唱起属于魔王的暗夜祷词……`,
+        );
+      } else if (talent(cid, 315) === 2) {
+        await era.printAndWait(
+          `曾经的修女轻抚胸前改铸的暗黑圣徽，温柔而坚定地带领信众向魔王献上虔诚誓言……`,
+        );
+      } else if (talent(cid, 315) === 29 || talent(cid, 315) === 31) {
+        await era.printAndWait(
+          `曾经执守秩序的骑士单膝跪于投影水晶前，以魔王之名重新颁布了新教戒律……`,
+        );
+      } else if (talent(cid, 250)) {
+        await era.printAndWait(
+          `她以咒文改写地底死亡女神的古老祭礼，将阴冷香火尽数献入魔王神座之下……`,
+        );
+      } else {
+        await era.printAndWait(
+          `她借法阵点亮影像水晶，让纯洁神圣女神的信徒们在震撼中纷纷改宗归心……`,
+        );
+      }
+      era.print(
+        `　└ 传教度+${res.score}，恩宠+${res.grace}${res.dread ? `，畏怖+${res.dread}` : ''}${res.god_name ? `，${res.god_name}动摇+${res.god_dmg}` : ''}`,
+      );
+      for (const n of res.notes) era.print(`　${n}`, { color: '#ffd27d' });
+      await era.waitAnyKey();
+      return 0;
+    }
+  } catch (_) {}
+
+  // 无法术且无咒术排除（原版无名淫荡女神集会门槛）
+  if (talent(cid, 242) === 0 && talent(cid, 250) === 0) {
     return 0;
   }
 

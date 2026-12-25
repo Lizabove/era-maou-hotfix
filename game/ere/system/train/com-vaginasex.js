@@ -421,6 +421,9 @@ async function com_ejac_player_milk(b) {
 async function confirm_lost_virgin() {
   const cid = era_flag.target;
   if (tal(cid, 0)) {
+    if (require('#/system/train/headless-patrol-state').is_headless_virgin_loss_allowed()) {
+      return 1;
+    }
     era.print(`夺取${name_of(cid)}的处女吗？`);
     era.printButton('- 来吧女人', 0);
     era.printButton('- 让她继续做女孩', 1);

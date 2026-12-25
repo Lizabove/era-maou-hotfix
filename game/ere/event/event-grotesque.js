@@ -19,6 +19,7 @@ const {
 const {
   play_execution_persona_prelude,
 } = require('#/event/execution-persona-theater');
+const { video_maturo } = require('#/system/stronghold/sell-video');
 
 function default_rand(n) {
   return Math.floor(Math.random() * n);
@@ -207,6 +208,20 @@ async function grotesque(cid, rand_n = default_rand) {
   era.print('到手的勇者之力以勋章的形式保留下来了');
   era.print('勋章经验+1');
   chara(0).event.勋章经验 += 1;
+
+  era.set('tstr:30', `【猎奇处刑】${name}的${ending.fate}`);
+  video_maturo(cid);
+
+  try {
+    const res = require('#/system/stronghold/maou-cult').report_execution_preach(cid, 'grotesque');
+    if (res && res.eff_score > 0) {
+      era.print(
+        `【${res.cult_name} · 猎奇神罚布道${res.is_sacred ? '（破圣×2）' : ''}】传教度+${res.eff_score}，畏怖+${res.eff_dread}${res.god_name ? `，${res.god_name}动摇+${res.god_dmg}` : ''}${res.attenuated ? '（已触及当日处刑软上限，超出按 25% 折算）' : ''}`,
+        { color: '#ffb8b8' },
+      );
+      for (const n of res.notes) era.print(n, { color: '#ffd27d' });
+    }
+  } catch (_) {}
 
   archive_fate(cid, ending.fate);
   return dispose_character(cid, {

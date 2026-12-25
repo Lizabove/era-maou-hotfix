@@ -80,7 +80,11 @@ const {
 const { incest } = require('#/system/train/incest');
 const { aftertrain_cloth, soiling_cloth_no1 } = require('#/system/train/cloth');
 const { curse_equip_ring } = require('#/system/equip/equip-curse');
-const { event_video_day } = require('#/system/stronghold/sell-video');
+const {
+  can_record_with_crystal,
+  event_video_day,
+  record_special_crystal,
+} = require('#/system/stronghold/sell-video');
 const { ntr_video } = require('#/system/ntr');
 // H8（#177）起 DUNGEON_ROOM_DAY 真身：设施日结算（商店街税入 + 牧场）。
 // 随机源不注入（缺省 Math.random）——日结算的税额掷与迷宫推进的随机源
@@ -699,6 +703,32 @@ async function offervirgin_check(rand = default_rand) {
     }
   }
 
+  let crystal_choice = 2;
+  if (can_record_with_crystal()) {
+    const mana_left = era.get('item:28') || 0;
+    for (;;) {
+      era.drawLine();
+      era.print(
+        `床头恰好摆放着录像水晶球（剩余魔力源：${mana_left}）。要记录下${name}主动献上初夜的这一刻吗？`,
+        { color: '#e6b8ff' },
+      );
+      era.printButton('悄悄启动水晶记录并私藏（消耗1份魔力源，仅入私人书架）', 0);
+      era.printButton('启动水晶记录并刻录母晶（消耗1份魔力源，入棚并+1可投放库存）', 1);
+      era.printButton('不用记录，只留作两人之间的秘密', 2);
+      crystal_choice = Number(await era.input());
+      if (crystal_choice === 0 || crystal_choice === 1 || crystal_choice === 2) break;
+    }
+    if (crystal_choice === 0) {
+      await era.printAndWait(
+        `你指尖微动，床头的水晶球悄然亮起一缕幽微紫光，无声定格下${name}泛红的眼角与主动贴近的身影……`,
+      );
+    } else if (crystal_choice === 1) {
+      await era.printAndWait(
+        `你抬手激活悬于床榻一侧的水晶球，魔导晶核静静流转，准备将${name}甘愿献身魔王的模样悉数封存……`,
+      );
+    }
+  }
+
   era.print(`${name}将处女奉献给了${master}……`);
   await era.printAndWait('【处女丧失】'); // PRINTW
   if (VIRGIN_OFFER_VOICE[cid]?.accept) {
@@ -790,6 +820,26 @@ async function offervirgin_check(rand = default_rand) {
     chara(cid).train.着衣状态 -= 64; // CFLAG:40 -= 64
     era.set(`cflag:${cid}:50`, 0);
     chara(cid).chara.特别服装类型 = 0;
+  }
+
+  if (crystal_choice === 0 || crystal_choice === 1) {
+    const is_private = crystal_choice === 0;
+    const rec = record_special_crystal({
+      title: is_private ? `【初夜私藏】${name}主动献上的初夜` : `【主动献身】${name}的初夜献礼`,
+      who: name,
+      is_private,
+      is_virgin: true,
+      tags: ['初夜破处', '主动献身'],
+      add_stock: !is_private,
+      consume_mana: true,
+      photo_exp_cid: cid,
+    });
+    era.print('拍摄经验+1');
+    await era.printAndWait(
+      is_private
+        ? `《${rec.title}》已封存至魔王私人书架（可在[设施]-[影像水晶球棚]随时重温）。`
+        : `《${rec.title}》已收录至[影像水晶球棚]，同时刻录母晶入库（可投放水晶球库存+1）。`,
+    );
   }
 
   era.drawLine();
@@ -1911,6 +1961,9 @@ async function run_event_nextday() {
     default_rand,
   );
   sengen_video_de(); // #502 真身（本文件）
+  try {
+    await require('#/system/stronghold/maou-cult').settle_cult_daily(default_rand);
+  } catch (_) {}
   maou_kouho();
 
   // 魔城夜幕日常池：若当晚已触发处女献上或夜袭，则夜间日常池本晚轮空

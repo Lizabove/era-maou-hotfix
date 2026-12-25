@@ -398,3 +398,44 @@
   id: 9038
   name: "train_output_policy"
   type: "number"
+# —— 魔王布道与神权颠覆系统（id 9039-9048）——
+"魔教总传教度":
+  id: 9039
+  name: "cult_faith_score"
+  type: "number"
+"魔教恩宠崇拜值":
+  id: 9040
+  name: "cult_grace_axis"
+  type: "number"
+"魔教畏怖神罚值":
+  id: 9041
+  name: "cult_dread_axis"
+  type: "number"
+"魔教水晶布道热度":
+  id: 9042
+  name: "cult_stream_power"
+  type: "number"
+"魔教水晶布道余日":
+  id: 9043
+  name: "cult_stream_expire"
+  type: "number"
+"魔教活人供奉冷却":
+  id: 9044
+  name: "cult_tribute_cd"
+  type: "number"
+"魔教教团策略位域":
+  id: 9045
+  name: "cult_policy_bits"
+  type: "number"
+"魔教旧神动摇槽甲":
+  id: 9046
+  name: "cult_oldgods_a"
+  type: "number"
+"魔教旧神动摇槽乙":
+  id: 9047
+  name: "cult_oldgods_b"
+  type: "number"
+"魔教日处刑限额戳":
+  id: 9048
+  name: "cult_daily_exec_cap"
+  type: "number"

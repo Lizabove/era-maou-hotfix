@@ -243,6 +243,18 @@ function print_menu() {
   era.printButton('看看已拍的影像水晶球', 99, {
     title: '浏览已用影像水晶球记录下的调教影像目录与回放棚（需至少 1 名待机部下护卫）。',
   });
+  try {
+    const cult = require('#/system/stronghold/maou-cult');
+    if (cult.is_cult_unlocked()) {
+      era.printButton(
+        `进入【${cult.is_cult_founded() ? cult.get_cult_name() : '魔王布道圣殿'}】（不占时段｜${cult.is_cult_founded() ? `Lv.${cult.get_cult_level()}` : '可立教'}）`,
+        98,
+        {
+          title: '自定义教团名号、投放布道水晶与颠覆四界旧神神权（不消耗半日时段）。',
+        },
+      );
+    }
+  } catch (_) {}
   era.drawLine();
   era.printButton('返回', 100, {
     title: '离开设施/设备巡视菜单并返回魔王城主菜单。',
@@ -283,6 +295,23 @@ function build_infrastructure_stage_payload(selectable_count) {
         summary: '炼金素材、淫魔精粹、能力种子与军械库',
         tooltip: '打开魔城综合宝库（使用/分配炼金素材、淫魔精粹、能力种子与查看军械库存）。',
       },
+      ...(() => {
+        try {
+          const cult = require('#/system/stronghold/maou-cult');
+          if (!cult.is_cult_unlocked()) return [];
+          return [
+            {
+              acc: 98,
+              title: cult.is_cult_founded() ? cult.get_cult_name() : '魔王布道圣殿',
+              badge: cult.is_cult_founded() ? `Lv.${cult.get_cult_level()}` : '可立教',
+              summary: '自定义教团名号、投放布道水晶与颠覆四界旧神神权',
+              tooltip: '进入魔王布道圣殿：自定义教团名、查看六尊旧神状态、投放布道水晶球与设定供奉策略。',
+            },
+          ];
+        } catch (_) {
+          return [];
+        }
+      })(),
     ],
     facilities: [
       {
@@ -517,6 +546,13 @@ async function infrastructure(selectable_count) {
     if (result === 500) {
       await require('#/page/page-main-menu').show_panel_page(0);
       return 0;
+    }
+    if (result === 98) {
+      const cult = require('#/system/stronghold/maou-cult');
+      if (cult.is_cult_unlocked()) {
+        await cult.open_cult_sanctum();
+        return 0;
+      }
     }
     if (selectable_count === 0 && result !== 100) {
       await era.printAndWait(

@@ -143,6 +143,73 @@ const { arcana_fort } = require('#/invasion/invasion-arcana-fort');
 // 狂王线（2026-10-23）：狂王城独立剧情副本
 const { kyouou_castle } = require('#/event/event-kyouou');
 const { invasion_ryouzyoku } = require('#/invasion/invasion-ravish');
+const { prompt_special_crystal_record } = require('#/system/stronghold/sell-video');
+
+const KYOTEN_REALM_NAMES = {
+  1: '人间界',
+  2: '精灵族的领域',
+  3: '龙之山脉',
+  4: '天界',
+};
+
+/** 侵略战地/阶段突破/魔王英姿通用随军水晶录制提示（无水晶或无魔力源时静默跳过）。 */
+async function prompt_invasion_crystal({
+  kind,
+  region_name,
+  detail,
+  sinkou = 0,
+  stage_num = 1,
+}) {
+  if (kind === 'ravish') {
+    const public_gold = Math.min(8000, Math.max(1200, Math.floor((sinkou || 0) / 2)));
+    return prompt_special_crystal_record({
+      prompt_line: `前线魔物军团的凌辱狂欢正酣，是否用随军录像水晶记录下这幕战地实况？`,
+      private_label: `随军水晶摄录并私藏（消耗1份魔力源，入影像水晶球棚重温）`,
+      public_label: `摄录并刻录母晶流通（消耗1份魔力源，入棚 + 可投放库存+1 + 版权收益 ${public_gold} G）`,
+      private_title: `【私藏·战地】${region_name}·${detail}凌辱实录`,
+      public_title: `【战地实录】${region_name}·${detail}凌辱纪实`,
+      who: `${region_name}前线（${detail}）`,
+      tags: ['侵略纪实', '战场凌辱', '魔物玩弄', region_name],
+      private_flavor: `随军魔晶将硝烟中肆虐的魔物狂欢逐帧封存，你将其收归寝宫暗格，留待战后独赏。`,
+      public_flavor: `这颗充满冲击力的战地实录母晶迅速送往魔城工坊复制，引得四方好事者争相传阅。`,
+      public_gold,
+    });
+  }
+  if (kind === 'stage') {
+    const public_gold = 2000 + Math.max(1, Number(stage_num) || 1) * 1000;
+    return prompt_special_crystal_record({
+      prompt_line: `魔王军刚刚达成【${region_name}·${detail}】的阶段突破，是否启动随军录像水晶铭刻这一历史时刻？`,
+      private_label: `水晶铭刻并私藏（消耗1份魔力源，入影像水晶球棚重温）`,
+      public_label: `刻录宣威母晶（消耗1份魔力源，入棚 + 可投放库存+1 + 威望+1 + 收益 ${public_gold} G）`,
+      private_title: `【私藏·破关】${region_name}·${detail}`,
+      public_title: `【阶段突破】${region_name}·${detail}`,
+      who: `${region_name}·${detail}`,
+      tags: ['侵略纪实', '阶段突破', region_name],
+      private_flavor: `黑底红纹战旗插上防线的震撼画面被魔晶完整锁入，静静化作征伐记忆里的一枚勋章。`,
+      public_flavor: `捷报影像被刻录成宣威母晶送回魔城，四境势力很快便会目睹这道不可阻挡的攻城狂潮。`,
+      public_gold,
+      public_prestige: 1,
+    });
+  }
+  const is_gauntlet = String(detail || '').includes('破界决战');
+  const public_gold = is_gauntlet ? 5000 : 2500;
+  const public_prestige = is_gauntlet ? 2 : 1;
+  return prompt_special_crystal_record({
+    prompt_line: `魔王大人亲临阵前大显神威（${detail}），是否用录像水晶拍下这绝佳的魔王英姿？`,
+    private_label: `水晶收录并私藏（消耗1份魔力源，入影像水晶球棚重温）`,
+    public_label: `刻录魔王宣威母晶（消耗1份魔力源，入棚 + 可投放库存+1 + 威望+${public_prestige} + 收益 ${public_gold} G）`,
+    private_title: `【私藏·魔王英姿】${region_name}·${detail}`,
+    public_title: `【魔王英姿】${region_name}·${detail}`,
+    who: `${chara_nickname(0)}（${region_name}）`,
+    tags: is_gauntlet
+      ? ['侵略纪实', '魔王英姿', '破界决战', region_name]
+      : ['侵略纪实', '魔王英姿', region_name],
+    private_flavor: `晶核忠实记录了魔王亲临阵前、一锤定音的绝世风姿，你将这颗私藏影像收入寝宫。`,
+    public_flavor: `魔王亲征的威武身影随母晶传遍魔城内外，全军士气与威望随之节节攀升！`,
+    public_gold,
+    public_prestige,
+  });
+}
 const { chara } = require('#/facade/chara');
 const { ptj_dispatch_state } = require('#/system/bank-ptj');
 const { is_pending_removal } = require('#/event/event-execution-common');
@@ -1215,6 +1282,14 @@ async function kyoten_event(arg, options = {}) {
       if (next === 2 || next === 4) {
         const gate_bit = (arg - 1) * 2 + (next === 2 ? 0 : 1);
         await grant_conquest_milestone_army_boost(gate_bit);
+      }
+      if (!options.skip_crystal_prompt) {
+        await prompt_invasion_crystal({
+          kind: 'stage',
+          region_name: KYOTEN_REALM_NAMES[arg] || '前线',
+          detail: stage_obj.forward_banner,
+          stage_num: next,
+        });
       }
     }
   }
@@ -2616,6 +2691,12 @@ async function run_realm_final_boss_gauntlet(region, rand = default_rand) {
       `★ 【破界决战大捷】我方队列全歼${region.name}关底大将阵列，${region.name}侵攻度正式突破 100%（${full_max}/${full_max}）！`,
     );
     era.drawLine();
+    await prompt_invasion_crystal({
+      kind: 'maou_glory',
+      region_name: region.name,
+      detail: '破界决战大捷',
+      sinkou: full_max,
+    });
 
     if (region.kyoten_arg !== null) {
       await kyoten_event(region.kyoten_arg, {
@@ -2624,6 +2705,7 @@ async function run_realm_final_boss_gauntlet(region, rand = default_rand) {
         sinkou: full_max,
         inv_type: 2,
         rand,
+        skip_crystal_prompt: true,
       });
     }
     await invasion_check();
@@ -3445,6 +3527,11 @@ async function invasion_event_challenge(
       era_exflag.legit_money -= 3000;
       era_exflag.defeated_heroes_bits = kill_bits;
       era_exflag.prestige = era_exflag.prestige + 1;
+      await prompt_invasion_crystal({
+        kind: 'maou_glory',
+        region_name: info.place,
+        detail: `智擒${info.foe}`,
+      });
       return 0;
     }
     // 开挂失败
@@ -3481,6 +3568,11 @@ async function invasion_event_challenge(
       await era.waitAnyKey();
       chara(0).dungeon.气力 = Math.trunc(chara(0).dungeon.气力 / 2); // BASE:MASTER:1
       chara(yusya).dungeon.战斗经验 += 500; // EXP:YUSYA_I:80
+      await prompt_invasion_crystal({
+        kind: 'maou_glory',
+        region_name: info.place,
+        detail: `力斩${info.foe}`,
+      });
       return 0;
     }
     // 不开挂失败
@@ -3773,10 +3865,21 @@ async function sengen_video(rand = default_rand) {
     } else {
       era.print('当前没有可以用于投放的水晶球');
     }
+    let cult_open = false;
+    try {
+      cult_open = require('#/system/stronghold/maou-cult').is_cult_unlocked();
+    } catch (_) {}
+    if (cult_open) {
+      era.printButton('转入魔界布道投放（提升魔王教团信仰与旧神动摇）', 5);
+    }
     era.drawLine();
     era.printButton('离开', 999);
 
     const result = await number_input();
+    if (result === 5 && cult_open) {
+      await require('#/system/stronghold/maou-cult').deploy_cult_crystals(rand);
+      continue;
+    }
     if (stock <= 0 && result !== 999) continue;
     if ((result === 3 || result === 4) && !has_active_promotion()) continue;
 
@@ -4716,7 +4819,16 @@ async function monster_result_section(region, inkou, rand) {
   await era.waitAnyKey(); // WAIT
   // CALL INVASION_RYOUZYOKU, <地区号>, SINKOU（#470 的真身）
   // 【#802】侵略凌辱场景是叙述大块，整块走 narrative
-  await with_style('narrative', () => invasion_ryouzyoku(region.ravish_area, sinkou, rand));
+  const ravish_meta = {};
+  await with_style('narrative', () => invasion_ryouzyoku(region.ravish_area, sinkou, rand, ravish_meta));
+  if (ravish_meta.monsters && ravish_meta.monsters.length > 0) {
+    await prompt_invasion_crystal({
+      kind: 'ravish',
+      region_name: region.name,
+      detail: ravish_meta.monsters.slice(0, 2).join('与'),
+      sinkou,
+    });
+  }
   // 5% 概率抓到负隅顽抗的勇者（GET_ENEMY 返回 0 = 人数上限早退）
   if (rand(100) < 5) {
     era.print('好像抓到了负隅顽抗的勇者……'); // PRINTFORMW
@@ -4890,7 +5002,16 @@ async function brute_result_section(region, yusya_i, inkou, rand) {
   await era.waitAnyKey(); // WAIT
   // CALL INVASION_RYOUZYOKU, <地区号>, SINKOU
   // 【#802】同 [0]：侵略凌辱场景整块走 narrative
-  await with_style('narrative', () => invasion_ryouzyoku(region.ravish_area, sinkou, rand));
+  const ravish_meta = {};
+  await with_style('narrative', () => invasion_ryouzyoku(region.ravish_area, sinkou, rand, ravish_meta));
+  if (ravish_meta.monsters && ravish_meta.monsters.length > 0) {
+    await prompt_invasion_crystal({
+      kind: 'ravish',
+      region_name: region.name,
+      detail: ravish_meta.monsters.slice(0, 2).join('与'),
+      sinkou,
+    });
+  }
   // 9% 概率抓到负隅顽抗的勇者（比 [0] 的 5% 高；GET_ENEMY 之后
   // 无条件 `EX_FLAG:99 += 1`，与 [0] 的「只在该行之下」不同）
   if (rand(100) < 9) {

@@ -1612,7 +1612,11 @@ async function look_info(cid) {
       s.add(kojo ? '「信仰着' : '[信仰：');
       let god = '';
       if (t(cid, T_服从) === 1) {
-        god = `魔王大人${heart(3)}`;
+        let maou_faith_label = '魔王大人';
+        try {
+          maou_faith_label = require('#/system/stronghold/maou-cult').get_cult_display_faith_title();
+        } catch (_) {}
+        god = `${maou_faith_label}${heart(3)}`;
       } else if (t(cid, T_淫乱_T) === 1) {
         god = `无名的淫荡女神${heart(3)}`;
       } else if (t(cid, T_种族) === 9) {

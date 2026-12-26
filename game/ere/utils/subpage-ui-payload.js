@@ -211,7 +211,7 @@ function build_ablup_ui_payload(cid) {
     quickActions.push({ acc: 90, label: '速成闭关' });
   }
   if (
-    cid > 0 &&
+    cid >= 0 &&
     require('#/system/train/wish-mark').get_engraved_sites(cid).length > 0
   ) {
     quickActions.push({ acc: 91, label: '淫纹深化' });

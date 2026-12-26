@@ -220,7 +220,10 @@ function evaluate_medicine_target(item_id, cid) {
     } else if (timer > 0) {
       statusText = `定型中（剩余 ${timer} 天，已打底 ${siteCount}/13 处）`;
     } else {
-      statusText = '13/13 处已全部打底（请在能力提升页耗宝珠深化）';
+      statusText =
+        cid === 0
+          ? '13/13 处已全部打底（请在能力提升页耗淫魔精粹与金币深化）'
+          : '13/13 处已全部打底（请在能力提升页耗宝珠深化）';
     }
     return {
       cid,

@@ -150,7 +150,7 @@ async function show_ablup_select(cid) {
     tail.push([40, `${fetish}中毒 - LV ${lv40}${mark_p}`]);
     tailAbilities.push({ acc: 40, label: `${fetish}中毒`, level: lv40, canUpgrade: mark_p === UPG_MARK, lost: false });
   }
-  if (cid > 0 && get_engraved_sites(cid).length > 0) {
+  if (cid >= 0 && get_engraved_sites(cid).length > 0) {
     const yinCanUp = can_deepen_any_site(cid);
     const yinMark = yinCanUp ? UPG_MARK : '';
     tail.push([91, `淫纹深化 - LV ${yin_level(cid)}${yinMark}`]);
@@ -169,10 +169,12 @@ async function show_ablup_select(cid) {
       90,
     );
   }
-  if (cid > 0 && get_engraved_sites(cid).length > 0) {
+  if (cid >= 0 && get_engraved_sites(cid).length > 0) {
     const yinCanUp = can_deepen_any_site(cid);
     era.printButton(
-      `- 淫纹深化（耗宝珠无冷却升阶${yinCanUp ? ' *' : ''}）`,
+      cid === 0
+        ? `- 淫纹深化（耗淫魔精粹与金币无冷却升阶${yinCanUp ? ' *' : ''}）`
+        : `- 淫纹深化（耗宝珠无冷却升阶${yinCanUp ? ' *' : ''}）`,
       91,
     );
   }

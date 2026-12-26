@@ -310,7 +310,7 @@ async function ability_up_core(arg) {
     }
     if (
       result === 91 &&
-      arg > 0 &&
+      arg >= 0 &&
       require('#/system/train/wish-mark').get_engraved_sites(arg).length > 0
     ) {
       await require('#/system/train/wish-mark').open_yin_deepen_menu(arg);

@@ -1586,7 +1586,11 @@ async function apply_use_effect(bought, cid) {
         era.print(`  距离下次可刻还要 ${yin_timer(cid)} 天`);
       } else {
         era.print(`《${name}的 13 处淫纹已全部打底完成》`);
-        era.print('  已刻部位请在【能力提升】页的 [91] 淫纹深化 中耗宝珠无冷却升阶');
+        era.print(
+          cid === 0
+            ? '  已刻部位请在【能力提升】页的 [91] 淫纹深化 中耗淫魔精粹与金币无冷却升阶'
+            : '  已刻部位请在【能力提升】页的 [91] 淫纹深化 中耗宝珠无冷却升阶',
+        );
       }
       return false;
     }

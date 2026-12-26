@@ -92,6 +92,9 @@ const YIN_SITES = [
 /** 每次商店打底刻绘把定型倒计时重置为 1 天（次日即可继续打底新部位） */
 const TIMER_ON_ENGRAVE = 1;
 
+/** 调教高阶结晶【🔮淫魔精粹】存储位（与 page-treasury.js / juel-check.js 一致） */
+const CFLAG_SUCCUBUS_ESSENCE = 9430;
+
 /** 能力页耗宝珠深化（无冷却）的阶段消耗表（按 nextStage 2/3/4 索引） */
 const DEEPEN_PRIMARY_COSTS = {
   2: { sens: 1500, lust: 1000 },
@@ -102,6 +105,18 @@ const DEEPEN_SECONDARY_COSTS = {
   2: { lust: 2000, sub: 1000 },
   3: { lust: 6000, sub: 3000 },
   4: { lust: 15000, sub: 8000 },
+};
+
+/** 魔王本人（cid === 0）能力页无冷却深化消耗表（方案 A：淫魔精粹 + 金币，按 nextStage 2/3/4 索引） */
+const DEEPEN_MASTER_PRIMARY_COSTS = {
+  2: { essence: 1, money: 10000 },
+  3: { essence: 3, money: 30000 },
+  4: { essence: 6, money: 60000 },
+};
+const DEEPEN_MASTER_SECONDARY_COSTS = {
+  2: { essence: 1, money: 5000 },
+  3: { essence: 2, money: 15000 },
+  4: { essence: 4, money: 30000 },
 };
 
 /** 素质号（`yml/Talent.yml`）—— 已有 42/43/346，本次新建 348-351 */
@@ -307,15 +322,38 @@ function get_deepen_requirement(cid, site_id) {
   const nextStage = curStage + 1;
   const bonusAfter = get_site_bonus_pct(site_id, nextStage);
   const costs = [];
-  if (site.group !== 'ALL') {
+  if (cid === 0) {
+    const cfg =
+      site.group !== 'ALL'
+        ? DEEPEN_MASTER_PRIMARY_COSTS[nextStage]
+        : DEEPEN_MASTER_SECONDARY_COSTS[nextStage];
+    costs.push({
+      kind: 'essence',
+      id: CFLAG_SUCCUBUS_ESSENCE,
+      label: '淫魔精粹',
+      unit: '枚',
+      need: cfg.essence,
+      have: get(`cflag:0:${CFLAG_SUCCUBUS_ESSENCE}`),
+    });
+    costs.push({
+      kind: 'money',
+      id: 'money',
+      label: '金币',
+      unit: 'G',
+      need: cfg.money,
+      have: era_flag.money || 0,
+    });
+  } else if (site.group !== 'ALL') {
     const cfg = DEEPEN_PRIMARY_COSTS[nextStage];
     costs.push({
+      kind: 'juel',
       id: site.juelId,
       label: site.juelLabel,
       need: cfg.sens,
       have: get(`juel:${cid}:${site.juelId}`),
     });
     costs.push({
+      kind: 'juel',
       id: 5,
       label: '欲情',
       need: cfg.lust,
@@ -327,12 +365,14 @@ function get_deepen_requirement(cid, site_id) {
     const haveShame = get(`juel:${cid}:8`);
     const useShame = haveShame > haveSub;
     costs.push({
+      kind: 'juel',
       id: 5,
       label: '欲情',
       need: cfg.lust,
       have: get(`juel:${cid}:5`),
     });
     costs.push({
+      kind: 'juel',
       id: useShame ? 8 : 6,
       label: useShame ? '耻情' : '屈服',
       need: cfg.sub,
@@ -342,7 +382,12 @@ function get_deepen_requirement(cid, site_id) {
   const shortage = costs.filter((c) => c.have < c.need);
   return {
     ok: shortage.length === 0,
-    reason: shortage.length > 0 ? `${shortage.map((c) => `${c.label}珠不足`).join('、')}` : '',
+    reason:
+      shortage.length > 0
+        ? `${shortage
+            .map((c) => (c.kind === 'juel' ? `${c.label}珠不足` : `${c.label}不足`))
+            .join('、')}`
+        : '',
     curStage,
     nextStage,
     costs,
@@ -468,14 +513,18 @@ async function choose_yin_site(cid) {
     era.print(
       `请选择要为 ${who} 打底初刻淫纹的新部位（定型冷却 ${TIMER_ON_ENGRAVE} 天，总等级 Lv.${yin_level(cid)}，已刻 ${engraved_count}/${YIN_SITES.length} 处）：`,
     );
-    era.print('（已刻部位请在【能力提升】页的 [91] 淫纹深化 中耗宝珠无冷却升阶）');
+    era.print(
+      cid === 0
+        ? '（已刻部位请在【能力提升】页的 [91] 淫纹深化 中消耗淫魔精粹与金币无冷却升阶）'
+        : '（已刻部位请在【能力提升】页的 [91] 淫纹深化 中耗宝珠无冷却升阶）',
+    );
     for (const site of YIN_SITES) {
       const stage = get_site_stage(cid, site.id);
       let desc;
       if (stage === 0) {
         desc = `${site.label}　未刻绘 → 初刻 ${site.patterns[1]}（${format_site_bonus(site.id, 1)}）`;
       } else if (stage < MAX_SITE_STAGE) {
-        desc = `${site.label}　阶段${stage}/${MAX_SITE_STAGE} · 请在能力提升页耗宝珠深化（${format_site_bonus(site.id, stage)}）`;
+        desc = `${site.label}　阶段${stage}/${MAX_SITE_STAGE} · ${cid === 0 ? '请在能力提升页耗淫魔精粹与金币深化' : '请在能力提升页耗宝珠深化'}（${format_site_bonus(site.id, stage)}）`;
       } else {
         desc = `${site.label}　已满阶 ${site.patterns[MAX_SITE_STAGE]}（${format_site_bonus(site.id, MAX_SITE_STAGE)}）`;
       }
@@ -561,12 +610,25 @@ async function deepen_yin_site(cid, site_id) {
     write_site_stage(cid, 0, legacy_abdomen_stage(cid));
   }
   for (const c of req.costs) {
-    const cur = get(`juel:${cid}:${c.id}`);
-    era.set(`juel:${cid}:${c.id}`, Math.max(0, cur - c.need));
+    if (c.kind === 'essence') {
+      const cur = get(`cflag:0:${CFLAG_SUCCUBUS_ESSENCE}`);
+      era.set(`cflag:0:${CFLAG_SUCCUBUS_ESSENCE}`, Math.max(0, cur - c.need));
+    } else if (c.kind === 'money') {
+      era_flag.money = Math.max(0, (era_flag.money || 0) - c.need);
+    } else {
+      const cur = get(`juel:${cid}:${c.id}`);
+      era.set(`juel:${cid}:${c.id}`, Math.max(0, cur - c.need));
+    }
   }
   write_site_stage(cid, site_id, req.nextStage);
   const pattern = site.patterns[req.nextStage] || '';
-  const costText = req.costs.map((c) => `${c.label}珠-${c.need}`).join(' / ');
+  const costText = req.costs
+    .map((c) => {
+      if (c.kind === 'essence') return `淫魔精粹-${c.need}枚`;
+      if (c.kind === 'money') return `金币-${c.need}G`;
+      return `${c.label}珠-${c.need}`;
+    })
+    .join(' / ');
   await msg(
     `＜消耗 ${costText}，${who}的【${site.label}】淫纹深化至【${YIN_STAGE_LABELS[req.nextStage]}】（阶段${req.nextStage}/${MAX_SITE_STAGE}） ${pattern}（${format_site_bonus(site_id, req.nextStage)}）＞`,
   );
@@ -584,12 +646,18 @@ async function open_yin_deepen_menu(cid) {
     const engraved = get_engraved_sites(cid);
     const b = get_yin_juel_bonuses(cid);
     era.drawLine();
-    era.print(`【${who} 的淫纹深化】（无冷却 · 消耗宝珠直接升阶）`);
+    era.print(
+      cid === 0
+        ? `【${who} 的淫纹深化】（无冷却 · 消耗淫魔精粹与金币直接升阶）`
+        : `【${who} 的淫纹深化】（无冷却 · 消耗宝珠直接升阶）`,
+    );
     era.print(
       `当前总等级 Lv.${yin_level(cid)} | 已刻 ${engraved.length}/${YIN_SITES.length} 处 | 宝珠增幅：阴核+${b.totalC}% / 私处+${b.totalV}% / 肛门+${b.totalA}% / 乳房+${b.totalB}%`,
     );
     era.print(
-      `宝珠余额：阴核 ${get(`juel:${cid}:0`)} / 私处 ${get(`juel:${cid}:1`)} / 肛门 ${get(`juel:${cid}:2`)} / 乳房 ${get(`juel:${cid}:14`)} / 欲情 ${get(`juel:${cid}:5`)} / 屈服 ${get(`juel:${cid}:6`)} / 耻情 ${get(`juel:${cid}:8`)}`,
+      cid === 0
+        ? `当前持有：淫魔精粹 ${get(`cflag:0:${CFLAG_SUCCUBUS_ESSENCE}`)} 枚 / 金币 ${era_flag.money || 0} G`
+        : `宝珠余额：阴核 ${get(`juel:${cid}:0`)} / 私处 ${get(`juel:${cid}:1`)} / 肛门 ${get(`juel:${cid}:2`)} / 乳房 ${get(`juel:${cid}:14`)} / 欲情 ${get(`juel:${cid}:5`)} / 屈服 ${get(`juel:${cid}:6`)} / 耻情 ${get(`juel:${cid}:8`)}`,
     );
     era.drawLine();
     if (engraved.length === 0) {
@@ -605,7 +673,9 @@ async function open_yin_deepen_menu(cid) {
           continue;
         }
         const req = get_deepen_requirement(cid, entry.id);
-        const costStr = req.costs.map((c) => `${c.label}${c.need}(余${c.have})`).join(' + ');
+        const costStr = req.costs
+          .map((c) => `${c.label}${c.need}${c.unit || ''}(余${c.have})`)
+          .join(' + ');
         const tail = req.ok ? '' : ` [${req.reason}]`;
         era.printButton(
           `${entry.label}　阶段${entry.stage}→${req.nextStage} ${get_site_pattern(entry.id, req.nextStage)}　${entry.juelLabel}珠+${req.bonusBefore}%→+${req.bonusAfter}% | 耗 ${costStr}${tail}`,
@@ -664,8 +734,11 @@ module.exports = {
   YIN_STAGE_COLORS,
   YIN_STAGE_LABELS,
   TIMER_ON_ENGRAVE,
+  CFLAG_SUCCUBUS_ESSENCE,
   DEEPEN_PRIMARY_COSTS,
   DEEPEN_SECONDARY_COSTS,
+  DEEPEN_MASTER_PRIMARY_COSTS,
+  DEEPEN_MASTER_SECONDARY_COSTS,
   has_penis,
   purge_penis_only_talents,
   yin_level,

@@ -1,8 +1,9 @@
 /**
  * @file 专属角色独立染色与随机勇者四阶品质染色助手（v0.8.1）。
  *
- * 1. 专属角色（12名具名女主角 17/20/21/22/23/24/31/32/33/34/35/37 + 10名远征位面首领 cflag:9387=1..10）：
+ * 1. 专属角色（12名具名女主角 17/20/21/22/23/24/31/32/33/34/35/37 + 10名远征位面首领 cflag:9387=1..10）及其直属后代（专属血裔）：
  *    - 独立为最高优先级的 `unique` 档位，专属皇家绯樱粉（#ff77aa），彻底与随机勇者四档颜色解耦。
+ *    - 专属血裔仅在染色与标签上保留粉名，不改变 `is_unique_character` 对本体角色的判定语义。
  * 2. 随机勇者正统 2×2 四档稀有度（CFLAG:9319 = 1..4，由【容易陷落(73)】×【精锐英杰(268)】正交构成）：
  *    - 4 legendary（🟡橙品传说，7%）：容易陷落(1) + 精锐英杰(1) -> #ff9900
  *    - 3 epic      （🟣紫品天骄，18%）：心防坚毅(0) + 精锐英杰(1) -> #c766ff
@@ -13,6 +14,7 @@
 'use strict';
 
 const era = require('#/era-electron');
+const { maternal_profile } = require('#/chara/lineage-identity');
 
 const CFLAG_RARITY_TIER = 9319;
 
@@ -66,13 +68,29 @@ function can_be_campaign_boss(cid) {
 }
 
 /**
- * 判断指定角色的品质分级（专属角色返回 'unique'，异界勇者返回 'isekai'，随机勇者返回四档之一）
+ * 判断指定角色是否为专属角色（12名具名女主角或10名远征位面首领）的直属后代。
+ * 仅用于保留皇家绯樱粉（#ff77aa）与「专属血裔」标签，不改变 `is_unique_character` 语义。
+ * @param {number} cid
+ * @returns {boolean}
+ */
+function is_unique_lineage_offspring(cid) {
+  if (!cid || cid <= 0) return false;
+  if ((era.get(`ex_talent:${cid}:2`) || 0) === 0) return false;
+  const mother = maternal_profile(cid);
+  if (!mother || mother.pending) return false;
+  if (UNIQUE_HEROINE_IDS.has(mother.cid)) return true;
+  const boss_stage = mother.boss || 0;
+  return boss_stage >= 1 && boss_stage <= 10;
+}
+
+/**
+ * 判断指定角色的品质分级（专属角色及专属血裔返回 'unique'，异界勇者返回 'isekai'，随机勇者返回四档之一）
  * @param {number} cid
  * @returns {'unique'|'isekai'|'legendary'|'epic'|'rare'|'common'|null}
  */
 function get_hero_rarity(cid) {
   if (!cid || cid <= 0) return null;
-  if (is_unique_character(cid)) return 'unique';
+  if (is_unique_character(cid) || is_unique_lineage_offspring(cid)) return 'unique';
   if (is_isekai_character(cid)) return 'isekai';
 
   const explicit_tier = era.get(`cflag:${cid}:${CFLAG_RARITY_TIER}`) || 0;
@@ -110,6 +128,7 @@ function get_hero_rarity_label(cid) {
   if (is_isekai_character(cid)) return RARITY_LABELS.isekai;
   const boss_stage = era.get(`cflag:${cid}:9387`) || 0;
   if (boss_stage >= 1 && boss_stage <= 10) return '位面首领';
+  if (is_unique_lineage_offspring(cid)) return '专属血裔';
   const r = get_hero_rarity(cid);
   return r ? RARITY_LABELS[r] : '';
 }
@@ -120,6 +139,7 @@ module.exports = {
   RARITY_COLORS,
   RARITY_LABELS,
   is_unique_character,
+  is_unique_lineage_offspring,
   is_isekai_character,
   can_be_campaign_boss,
   get_hero_rarity,

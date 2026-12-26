@@ -10,10 +10,13 @@
  * 引擎能反射出全部已注册表），因此只交换本项目目前实际使用的角色数值表
  * （cflag/talent/ex_talent/base/maxbase/abl/exp/mark/stain/tequip/source/
  * palam/juel/gotjuel，按各表声明的元素上限）与两个字符串表（cstr/tstr）。
- * 不覆盖 portcflag/c_relation/c_relation_sub——后两者是按 [角色][角色] 二维
- * 矩阵寻址的关系表，交换语义需要同时改写矩阵里所有指向这两个角色的行，
- * 不是按 cid 整表互换。范围表不含 callname：姓名（callname:cid:-1）与
- * 称呼（callname:cid:-2）两槽由调用方显式处理（transferapp 的称呼互换）。
+ * 不覆盖 portcflag 的其余字段（以及 c_relation/c_relation_sub——后两者是按
+ * [角色][角色] 二维矩阵寻址的关系表，交换语义需要同时改写矩阵里所有指向这两个
+ * 角色的行，不是按 cid 整表互换）。但 **4 个肉体侧淫纹字段**（淫纹等级 / 淫纹
+ * 时计 / 淫纹部位·躯干 / 淫纹部位·肢颜）会随 `mark:5` 一同归属肉体定向互换，
+ * 确保灵魂转移后淫纹与肉体保持一致、且不串换排序编号/角色线/打工编制等字段。
+ * 范围表不含 callname：姓名（callname:cid:-1）与称呼（callname:cid:-2）两槽由
+ * 调用方显式处理（transferapp 的称呼互换）。
  *
  * **换号不走数据互换（#545 返工）**：ere 的角色 ID 即身份，搬数据互换会把
  * 身份与人拆开（读点如 kojo-k1-confident.js 的 `(no:assi || assi) === 17`
@@ -39,6 +42,20 @@ const {
 } = require('#/chara/chara-family');
 const { char_size_generate } = require('#/chara/chara-body');
 const { ex_talentname } = require('#/chara/chara-ex');
+const {
+  PF_YIN_LEVEL,
+  PF_YIN_TIMER,
+  PF_YIN_SITES_LO,
+  PF_YIN_SITES_HI,
+} = require('#/system/train/wish-mark');
+
+/** 随肉体互换的定向 portcflag 字段（仅限淫纹 4 项，绝不整表互换 portcflag） */
+const BODY_PORTCFLAG_FIELDS = [
+  PF_YIN_LEVEL,
+  PF_YIN_TIMER,
+  PF_YIN_SITES_LO,
+  PF_YIN_SITES_HI,
+];
 
 function default_rand(n) {
   return Math.floor(Math.random() * n);
@@ -98,6 +115,9 @@ function swap_chara(a, b) {
   }
   for (const table of STRING_CHARA_TABLES) {
     for (let i = 0; i < 100; i += 1) swap_var(table, a, b, i, '');
+  }
+  for (const field of BODY_PORTCFLAG_FIELDS) {
+    swap_var('portcflag', a, b, field, 0);
   }
 }
 

@@ -1,26 +1,40 @@
 {
   "schema": 1,
-  "version": 1005011,
+  "version": 1005012,
   "patchRev": 0,
-  "versionName": "1.5.11",
+  "versionName": "1.5.12",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-25T14:18:23.612Z",
-  "releaseId": "51eae7b9930a68defdd3af1171bf1efeb0e47891cbdfbdcf1365c6812bd26711",
-  "notes": "修复暗室托教隐藏交互卡死与同源无头输入隐患；新增自主献上初夜与侵略随军水晶记录及专属重温；实装魔王布道与神权颠覆系统（自定义教团名、恩宠/畏怖双轴、六尊旧神独立动摇与覆灭、五大布道入口、去金钱化魔力源进贡与活人供奉）。纯脚本 T1 热更，不更换引擎、不废旧档。",
+  "publishedAt": "2026-12-26T10:19:21.764Z",
+  "releaseId": "0b42e8ba4dc8c16f17eb56a84c768435d75b810918f41473cb7017ae0d8d5ccc",
+  "notes": "v1.5.12 (2026-12-26)：\n1. 玛奥（K5）魔改口上全量精修，并完成原版主文件微创校订；\n2. 菲娅（K19 / K904 共享层）双宿主微创清毒及魔改添笔层、新玩法层全量精修；\n3. 开放魔王本人 [91] 淫纹深化，消耗淫魔精粹与金币提升部位等级，肉体互换时身体侧淫纹状态随肉体同步交换；\n4. 专属血裔保留粉名与「专属血裔」标识，母方持有精锐英杰时子嗣 100% 稳定继承。",
   "changelog": {
-    "version": 1005011,
-    "versionName": "1.5.11",
-    "date": "2026-12-25",
-    "title": "暗室托教隐藏输入防卡死、初夜与侵略随军水晶记录、魔王布道与神权颠覆系统（T1 热更版）",
+    "version": 1005012,
+    "versionName": "1.5.12",
+    "date": "2026-12-26",
+    "title": "玛奥与菲娅全套魔改口上深度精修、魔王本人淫纹深化与肉体互换同步、专属血裔粉名与精锐英杰必传（T1 热更版）",
     "items": [
-      "**暗室托教无头巡航防卡死修复**：修复休息结算自动代训选中 `[44]` 绳子进入隐藏拘束类型选择菜单导致画面卡死的问题；同步将 `[73]` 拨弄发型等交互子菜单指令加入无头黑名单，规避满月 `[11]/[13]` 产卵确认、安全套询问与处女确认弹窗，并为静默封装层补齐 `era.input()` 哨兵拦截兜底。",
-      "**录像水晶球拓展（主动献上初夜 + 侵略随军摄录）**：持有水晶球与魔力源时，可在「自主献上初夜」以及侵略战的「魔物凌辱 / 阶段突破 / 破界决战大捷 / 魔王亲征应战」节点选择私藏收录或公开刻录（入棚存档并增加可投放水晶球库存）；影像水晶球棚同步新增对应专属重温地文。",
-      "**魔王布道与神权颠覆系统（中后期帝国向）**：征服人间界或城内拥有首名改宗圣职角色后，解锁 `[设施]-[98] 魔王布道圣殿`（不占半日时段），支持自定义教团名号并动态嵌入人物信仰栏、安息日集会与四界教化播报。引入「恩宠/崇拜」与「畏怖/神罚」双轴教义、6 尊旧神独立神权动摇与倾覆里程碑（全灭触发诸神黄昏），打通水晶球布道投放、公开/猎奇处刑与标本血祭（含圣职破圣加倍与每日防爆刷软上限）、安息日祭司团礼拜、总督府「王道教化」与牢房审讯「公开弃教宣言」五大入口；去金钱化回报聚焦每周免费魔力源进贡、新俘虏初始信仰压制、审讯破防加速、威望与 7 日冷却活人供奉事件（支持性别筛选与满员折算）。",
-      "**更新方式与旧档兼容**：纯脚本 T1 热更（游戏版本 `1005011`，最低支持版本仍为 `1000002`，不更换引擎、不废旧档）；在更新公告弹窗点击「立即更新」，下载完成后点击「重载」即可生效。"
+      "**玛奥（17 / K5）全套魔改口上精修与原版微创清理**：对玛奥全部魔改加厚层与新增玩法口上完成去 AI 味精修，紧扣农家红发小麦肌、贫乳/乳房钝感、腿心敏感与嘴硬反噬声线，全面拉开 2→7 档好感梯度，清零机械拼接句头、旁白人称错位与无门控服装穿帮；逐条核对源码前置门（补齐剃毛、丰胸/乳头奸、扶她改造等改造后反差反应），并在完整保留原版正文风味的前提下完成宿主文件 127 处错别字与占位符微创清理。",
+      "**菲娅（35 / K19 & K904 共享层）全套魔改口上精修与多项门控错位修复**：对菲娅加厚层与新增玩法层（K904 自动共享）全量升级为每档 3 条旁白与台词一体的自足变体，修复旧版随机仅出静音旁白的问题，统一王族娇小绝壁白虎少女声线与称呼梯度，并保留原版中文正文完成双宿主微创清理。同步修复多项语义与路由缺陷：修正「磨镜」女/扶她魔王默认分支与助手分支分流、修复「自由局部调教」初回癖好占位符未解析、修正兽奸系列 11 处对象错位与「兽奸PLAY」召唤/退场开关误写、修正「践踏奴隶 / 屈曲位肛交 / 乳头奸 / 浴尿(乳内) / 骑乘位侵犯 / 肛塞(灌肠封堵) / 正常位SP / 站立后背位 / 后背位SP / 死斗场…",
+      "**魔王本人开放「淫纹深化」与灵魂转移淫纹随肉体互换**：能力提升页（及现代界面快捷按钮）正式对魔王本人开放 `[91] 淫纹深化` 无冷却升阶，消耗「淫魔精粹 + 金币」（主要部位 1/3/6 枚 + 1万/3万/6万 G，次要部位 1/2/4 枚 + 5千/1.5万/3万 G），商店与药品筛选提示同步适配；修复「灵魂转移」肉体互换后淫纹残留原壳的问题，现将 4 项肉体侧淫纹数据定向随肉体互换，且不串换排序编号、角色线与打工编制。",
+      "**专属血裔粉名保留与【精锐英杰】母系必传**：12 位核心专属女主与 10 位远征位面首领的直属魔裔后代在名册与界面中保留皇家绯樱粉（`#ff77aa`）与「专属血裔」品质标签（不影响本体专属角色判定）；【精锐英杰】纳入母系战斗特性必传清单，生母持有时 100% 遗传给女儿，素质说明同步补全。",
+      "**更新方式与旧档兼容**：纯脚本 T1 热更（游戏版本 `1005012`，最低支持版本仍为 `1000002`，不更换引擎、不废旧档）；在更新公告弹窗点击「立即更新」，下载完成后点击「重载」即可生效。"
     ]
   },
   "changelogHistory": [
+    {
+      "version": 1005012,
+      "versionName": "1.5.12",
+      "date": "2026-12-26",
+      "title": "玛奥与菲娅全套魔改口上深度精修、魔王本人淫纹深化与肉体互换同步、专属血裔粉名与精锐英杰必传（T1 热更版）",
+      "items": [
+        "**玛奥（17 / K5）全套魔改口上精修与原版微创清理**：对玛奥全部魔改加厚层与新增玩法口上完成去 AI 味精修，紧扣农家红发小麦肌、贫乳/乳房钝感、腿心敏感与嘴硬反噬声线，全面拉开 2→7 档好感梯度，清零机械拼接句头、旁白人称错位与无门控服装穿帮；逐条核对源码前置门（补齐剃毛、丰胸/乳头奸、扶她改造等改造后反差反应），并在完整保留原版正文风味的前提下完成宿主文件 127 处错别字与占位符微创清理。",
+        "**菲娅（35 / K19 & K904 共享层）全套魔改口上精修与多项门控错位修复**：对菲娅加厚层与新增玩法层（K904 自动共享）全量升级为每档 3 条旁白与台词一体的自足变体，修复旧版随机仅出静音旁白的问题，统一王族娇小绝壁白虎少女声线与称呼梯度，并保留原版中文正文完成双宿主微创清理。同步修复多项语义与路由缺陷：修正「磨镜」女/扶她魔王默认分支与助手分支分流、修复「自由局部调教」初回癖好占位符未解析、修正兽奸系列 11 处对象错位与「兽奸PLAY」召唤/退场开关误写、修正「践踏奴隶 / 屈曲位肛交 / 乳头奸 / 浴尿(乳内) / 骑乘位侵犯 / 肛塞(灌肠封堵) / 正常位SP / 站立后背位 / 后背位SP / 死斗场…",
+        "**魔王本人开放「淫纹深化」与灵魂转移淫纹随肉体互换**：能力提升页（及现代界面快捷按钮）正式对魔王本人开放 `[91] 淫纹深化` 无冷却升阶，消耗「淫魔精粹 + 金币」（主要部位 1/3/6 枚 + 1万/3万/6万 G，次要部位 1/2/4 枚 + 5千/1.5万/3万 G），商店与药品筛选提示同步适配；修复「灵魂转移」肉体互换后淫纹残留原壳的问题，现将 4 项肉体侧淫纹数据定向随肉体互换，且不串换排序编号、角色线与打工编制。",
+        "**专属血裔粉名保留与【精锐英杰】母系必传**：12 位核心专属女主与 10 位远征位面首领的直属魔裔后代在名册与界面中保留皇家绯樱粉（`#ff77aa`）与「专属血裔」品质标签（不影响本体专属角色判定）；【精锐英杰】纳入母系战斗特性必传清单，生母持有时 100% 遗传给女儿，素质说明同步补全。",
+        "**更新方式与旧档兼容**：纯脚本 T1 热更（游戏版本 `1005012`，最低支持版本仍为 `1000002`，不更换引擎、不废旧档）；在更新公告弹窗点击「立即更新」，下载完成后点击「重载」即可生效。"
+      ]
+    },
     {
       "version": 1005011,
       "versionName": "1.5.11",
@@ -624,13 +638,13 @@
     }
   ],
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/f7a6aa23917330e0f4814e05cd0529870546d49f/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@f7a6aa23917330e0f4814e05cd0529870546d49f/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/380f51757b332ed58bd214e0ce109771f4ad07f9/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@380f51757b332ed58bd214e0ce109771f4ad07f9/game"
   ],
   "gameUpdateZip": {
-    "sha256": "b28fac1beca87459d859bec039f697cfd419909cf58dd8f1fc55cd29ca957d2d",
-    "size": 10895385,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.5.11/maou-redux-game-update.zip"
+    "sha256": "9ada7b162233c039c386c1945e91246a3bcedb5383c1484f5f9aab689e4543db",
+    "size": 11253608,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.5.12/maou-redux-game-update.zip"
   },
   "engineAsar": {
     "sha256": "a6cb854ee44ef2eab15fcb539333112048b0cc17a4c89c3e51899ddfab864dc9",
@@ -705,8 +719,8 @@
       "sha256": "0d8a991ab8016a69742b5b1606a31b9916cb49799e8325119a85e4e62bc382a5"
     },
     "ere/chara/chara-make-inherit.js": {
-      "size": 29862,
-      "sha256": "b9810d67da893cacbd2afbc73cf538ae6236ed3e84705ce5b9c27717c57f8cb7"
+      "size": 29933,
+      "sha256": "ac2f91a056192b9518737af1da9010eb08febc1303d9749d45e416cc48570583"
     },
     "ere/chara/chara-make-inport.js": {
       "size": 8160,
@@ -745,8 +759,8 @@
       "sha256": "44efc437d2318eda198571d6371e28c244c67d65631b70330bd85b52afa694c9"
     },
     "ere/chara/chara-soul-transfer.js": {
-      "size": 12123,
-      "sha256": "4231ba56920e81899a1ead90c7e254fd795552b587d2af5357fa1cd517b257fd"
+      "size": 12857,
+      "sha256": "ec81ea489b9009eb6a6b3993557577b527b77ae9b26da8053d2060bdabd35597"
     },
     "ere/chara/chara-stats.js": {
       "size": 3753,
@@ -937,8 +951,8 @@
       "sha256": "0cc1108c48756864bc96dc52ff3cd70b49686eb4e31c839afd570592f29b5e15"
     },
     "ere/data/talent-help.js": {
-      "size": 50125,
-      "sha256": "5ee88fe9d0012ee6fbbda836f18dd255a2c64d08064b5ef2618adab3f3af6bae"
+      "size": 50158,
+      "sha256": "f53c98665d3f9be1a34feb8b509fc05f03c0dc596ae99c4b033775dbfbded608"
     },
     "ere/data/tutorial-expand.js": {
       "size": 1990,
@@ -1605,12 +1619,12 @@
       "sha256": "cdb429e8ea55e2c6a872a1a26506e983f9982479d6dd87cefd37649b1454fee5"
     },
     "ere/kojo/kojo-k19-fia.js": {
-      "size": 520411,
-      "sha256": "d2a81b31f667f27426d5d60fd69dc1572725741cc00379434f6c6a821a170a73"
+      "size": 517401,
+      "sha256": "69d33a381c70c54d9f4146d157b27ed4bf5a0a312a2d2a95808e36df00464691"
     },
     "ere/kojo/kojo-k19-thicken.js": {
-      "size": 186957,
-      "sha256": "255918063279d67c2554722cf9da59c26a706c16ecad1ebb519009ecdbbfe42d"
+      "size": 510596,
+      "sha256": "7e7a3f3f0b2299bf6f805a91a9d009b878386fb16d1ff3e407bdb7ae390b3645"
     },
     "ere/kojo/kojo-k2-thicken.js": {
       "size": 187203,
@@ -1665,16 +1679,16 @@
       "sha256": "8ecb704c23c8d86bfa00ea19a6a8795f644946da2649ebc8eeae0b4c014af11c"
     },
     "ere/kojo/kojo-k5-mao.js": {
-      "size": 639295,
-      "sha256": "10397ea65850c656c55670f89c80cd54c585650dadd690319af73c6fd82492ac"
+      "size": 635453,
+      "sha256": "bed4c55a63e986ff3d6ad5d3be8fca9f1183d6bb47bb35338a4049e5c4ecf28a"
     },
     "ere/kojo/kojo-k5-setpieces.js": {
       "size": 6034,
       "sha256": "6e802df2feac45589439d9c42806448b3b969b3acedbd9fbc58e06147fb03fe9"
     },
     "ere/kojo/kojo-k5-thicken.js": {
-      "size": 237554,
-      "sha256": "dd5be716c3b820ee0adc49db1a794b1b5b912ede9c5fc78aac9da2590c41ff58"
+      "size": 568797,
+      "sha256": "cc446790b82be469c18610a20ce3600cdb1f530d6c20b1f65c2d8d5e2fcbe658"
     },
     "ere/kojo/kojo-k6-thicken.js": {
       "size": 163299,
@@ -1757,8 +1771,8 @@
       "sha256": "211018b09aed7d5d23be420d278fb90fc81ef9fdcfb0bbb3de0a5e1d6d8b5282"
     },
     "ere/kojo/kojo-k904-fia.js": {
-      "size": 519670,
-      "sha256": "3a47880991958f3df37f161be237d2b7bd2841698a561e3111d49d211544bde5"
+      "size": 516375,
+      "sha256": "d1e3ff590cb3be9682531f791b4c52e882c0ba5fe287765c14d13860f0b309b5"
     },
     "ere/kojo/kojo-k904-setpieces.js": {
       "size": 9256,
@@ -1817,8 +1831,8 @@
       "sha256": "5cf6d4d4dc4d6b5824f7b9af5ff977d7ba4a34bcc776f58ac479b06b8c9495fd"
     },
     "ere/kojo/kojo-newplay-k19.js": {
-      "size": 96441,
-      "sha256": "947dac913d5c0d43dc0b904a3b1a6381553383d2455d3c9396877e536e25478a"
+      "size": 239795,
+      "sha256": "b40951a84af4a92fdb30cdf975f05d87bb5add7154731f8a640d099b0f25133d"
     },
     "ere/kojo/kojo-newplay-k2.js": {
       "size": 101163,
@@ -1833,8 +1847,8 @@
       "sha256": "236d0d5be6c1d8509d6b717b2a6f1a68ebaf1d5869298a6608bb386384cfd2b0"
     },
     "ere/kojo/kojo-newplay-k5.js": {
-      "size": 83246,
-      "sha256": "432e49d10f0a1ec2bfa3f7fdba9a886c446ad3171c019f44d47698ddb806185e"
+      "size": 164699,
+      "sha256": "f239ab5abc8f7ef6b10339e0f503f6edcd8759d1d8742a0b18e2651df51bbdc7"
     },
     "ere/kojo/kojo-newplay-k6.js": {
       "size": 93687,
@@ -1985,12 +1999,12 @@
       "sha256": "8a58c255a1f3e4552c8edad5a741c7bbefd6cd25b11f133aef58d4807b0e6782"
     },
     "ere/page/page-ability-up.js": {
-      "size": 17652,
-      "sha256": "3616c99620cdf3b989a63f3a5b5f1454d13a3f360a34c2dd8acf83dedac0dc65"
+      "size": 17653,
+      "sha256": "7324e9562551ae06bed349a6d9d6043864f243f995034c074bdf6998a0ec7f7b"
     },
     "ere/page/page-ablup.js": {
-      "size": 7991,
-      "sha256": "89a0b5ef41810d87da43af969c1b9c989ab40ffcf77efee1623736ffa2f3bfd9"
+      "size": 8108,
+      "sha256": "1f32100a2252a914005e4d93ad4916e4d8b30032c6844cf0c7df33f6ca70dfe2"
     },
     "ere/page/page-achievement.js": {
       "size": 6118,
@@ -2129,8 +2143,8 @@
       "sha256": "3120b2367901e2114f11f6afcdfcd251965b4d48f25795c4223e2181d0fc1c74"
     },
     "ere/page/page-item-shop.js": {
-      "size": 67974,
-      "sha256": "8d96f5ee85aa99b0cbe35ef5306cc213ed68e698e8205a9287a3878e0028a803"
+      "size": 68141,
+      "sha256": "ec7ac5c092c6389ecaad49009908543312edaf1e0169281f48a00d8368476fce"
     },
     "ere/page/page-ledger.js": {
       "size": 4012,
@@ -2301,8 +2315,8 @@
       "sha256": "13a2f4d6557fbb11689cd14c5babc0bf2000385a39819876bcb7f1bc0d0db701"
     },
     "ere/system/equip/medicine-target-filter.js": {
-      "size": 9895,
-      "sha256": "04ab0d0caa0eb6c563dc95d425f145e2be0ab6646cdb85803cb8b2ff2609c32e"
+      "size": 10021,
+      "sha256": "53a69ac3161c02264001b463c8fa13aa06e22f589eecc6d7f9ce76eb0176f59c"
     },
     "ere/system/equip/weapon-restore.js": {
       "size": 7987,
@@ -2673,8 +2687,8 @@
       "sha256": "1858943d5b42790ab38ccdef0f127eaf7f9170e73acd05d580aa5f3c7344ee27"
     },
     "ere/system/train/wish-mark.js": {
-      "size": 30352,
-      "sha256": "bcfe0149f28fc4dc95824f95209e87e6dd61faf05a744999d0e04a3c43b521b9"
+      "size": 32725,
+      "sha256": "eecfa25fcc685aa62df86afaa9d0aab6d18179e47ea7923b7ccc5857fb412e1b"
     },
     "ere/system/turnend-settle.js": {
       "size": 34279,
@@ -2709,8 +2723,8 @@
       "sha256": "de0435b5d364e48564635ded82a6a2489c65d75ff3420db07e7215bc1ff2ffb6"
     },
     "ere/utils/hero-rarity.js": {
-      "size": 4466,
-      "sha256": "45853c7b4a0844443bff6dcd1890d1cd210c1a700dcbfe18e7017e98bd76117b"
+      "size": 5498,
+      "sha256": "ff4e227ba613e2f94429a8baa7e80f1cfb48fe2a7d65e10553bc12e2bc8eb9db"
     },
     "ere/utils/hover-decorate.js": {
       "size": 3458,
@@ -2733,8 +2747,8 @@
       "sha256": "1e946eb65f4c4c695128ac10a360a16376673344c0f599ea5c2ef2eeb069cf99"
     },
     "ere/utils/subpage-ui-payload.js": {
-      "size": 35090,
-      "sha256": "218550a2b3c71fc005ce883502dc4cde26793cdcc523d1710254c88df027ff63"
+      "size": 35091,
+      "sha256": "b8a9046c99009481a6676135c6ce9a5df57bd5da0c9a648851cfe6552b96e7f4"
     },
     "ere/utils/text-audit.js": {
       "size": 26969,
@@ -3881,8 +3895,8 @@
       "sha256": "425b9268575f446f1d9141a6cc27692562cb564fa9db4e8bddf1190336eff550"
     },
     "yml/GameBase.yml": {
-      "size": 81166,
-      "sha256": "0cb71caa5d0c913addaa37c79d2c9eeebabfa4c9d590d58416442727f338ce28"
+      "size": 81410,
+      "sha256": "1a590f89b5a10d1606b52042163a124ccf71f2ea9850ba114dbdf60eacc4e576"
     },
     "yml/Global.yml": {
       "size": 5333,

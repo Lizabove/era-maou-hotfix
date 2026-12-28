@@ -1,27 +1,42 @@
 {
   "schema": 1,
-  "version": 1005012,
+  "version": 1006000,
   "patchRev": 0,
-  "versionName": "1.5.12",
+  "versionName": "1.6.0",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-26T10:19:21.764Z",
-  "releaseId": "0b42e8ba4dc8c16f17eb56a84c768435d75b810918f41473cb7017ae0d8d5ccc",
-  "notes": "v1.5.12 (2026-12-26)：\n1. 玛奥（K5）魔改口上全量精修，并完成原版主文件微创校订；\n2. 菲娅（K19 / K904 共享层）双宿主微创清毒及魔改添笔层、新玩法层全量精修；\n3. 开放魔王本人 [91] 淫纹深化，消耗淫魔精粹与金币提升部位等级，肉体互换时身体侧淫纹状态随肉体同步交换；\n4. 专属血裔保留粉名与「专属血裔」标识，母方持有精锐英杰时子嗣 100% 稳定继承。",
+  "publishedAt": "2026-12-28T14:52:47.780Z",
+  "releaseId": "9c5e43a7c72444d29f4acaec18536657754deb284cf58a0107c582eba76ddd6f",
+  "notes": "# v1.6.0 (2026-12-28) — 百日节奏与四阶破冰重构、狂王亲卫高危突袭、社区五项实测修复与引擎防旧页头残影、尿意失禁轴及琼口上更新（T3+T4 全量发版 · 引擎 v5.0.0-maou.13）\n\n- **百日焦点主力与四阶破冰门禁**：据点城务/羁绊/互动日常引入四阶破冰门禁，零调教初俘不再无铺垫触发熟稔日常（露露姆直属眷属与反抗夜动静保持正常）；未陷落角色日常好感设 600 软顶，日常导演优先加权收藏角色与近期调教主力，聚焦百日内 4~6 位核心女主养成体验。\n- **精粹灌注、宝石箱与暗室托教收口**：`[702]` 淫魔精粹灌注移除永久攻防/体力上限叠加与消反抗刻印，改为要求亲手调教破冰深化（≥2 次且反抗 ≤1，或已陷落）、每角色限 6 次的纯宝珠/好感/回体强化；`411` 宝石箱对未破冰角色仅发军费不白送屈服宝珠与好感；助手暗室托教与高阶闭关同步接入破冰深化门禁（保留露露姆实用度、伴侣光环、四种能力种子与陷落等级追平不变）。\n- **狂王亲卫猎杀队（半主动高危博弈入口）**：侵略出征页 `[4]` 与征服后菜单 `[11]` 新增带红字警告的高危突袭入口，敌方双词条猎杀队动态锚定出战部下战力 115%~135% 且无怪海护航；胜者获重金、勋章、淫魔精粹、敌情密函、经验与 16% 侵攻度，开启狂王俘虏线时战败将自然进入狂王俘虏/NTR 线（后续可经地下城再捕或攻打圣灵堡垒解救）。\n- **社区五项实测修复与婚礼水晶录像**：修复勇者与魔王可重复结婚及魔王侧未婚显示错位，统一为后宫多妻语义并支持择偶离婚，新增婚礼水晶录像与影像水晶球棚重温；修复衣橱两件「日常服装」重名（对齐裁缝店「日常裙装 / 日常裤装」）；修复助手榨乳归属主目标、能力升级后重复产奶与换人丢奶；双层修复侵略录像缺少 `[1]` 按钮的问题（引擎 `v5.0.0-maou.13` 同步为旧子页顶栏增加输入世代号校验与按钮语义防误藏）。\n- **调教尿意轴与失禁判定重构及琼（K901）口上更新**：实装分指令膀胱压迫增量与漏尿癖倍率、接通绝顶失禁与憋胀溢漏判定及漏后回落，润色公共失禁与高尿意提示地文；同步推进圣女琼人设文档、口上与失禁/高尿意动态挂点更新。\n- **更新方式与旧档兼容**：本版为 **T3+T4 全量里程碑版**（游戏版本 `1006000`，最低支持版本仍为 `1000002`，旧存档无缝读取，内置引擎 `v5.0.0-maou.13`）；旧整合包玩家可直接通过游戏内热更自动升级脚本与 `app.asar`（下载后按提示重启即可），亦可直接下载本版 Win64 全量整合包覆盖游玩。",
   "changelog": {
-    "version": 1005012,
-    "versionName": "1.5.12",
-    "date": "2026-12-26",
-    "title": "玛奥与菲娅全套魔改口上深度精修、魔王本人淫纹深化与肉体互换同步、专属血裔粉名与精锐英杰必传（T1 热更版）",
+    "version": 1006000,
+    "versionName": "1.6.0",
+    "date": "2026-12-28",
+    "title": "百日节奏与四阶破冰重构、狂王亲卫高危突袭、社区五项实测修复与引擎防旧页头残影、尿意失禁轴及琼口上更新（T3+T4 全量发版 · 引擎 v5.0.0-maou.13）",
     "items": [
-      "**玛奥（17 / K5）全套魔改口上精修与原版微创清理**：对玛奥全部魔改加厚层与新增玩法口上完成去 AI 味精修，紧扣农家红发小麦肌、贫乳/乳房钝感、腿心敏感与嘴硬反噬声线，全面拉开 2→7 档好感梯度，清零机械拼接句头、旁白人称错位与无门控服装穿帮；逐条核对源码前置门（补齐剃毛、丰胸/乳头奸、扶她改造等改造后反差反应），并在完整保留原版正文风味的前提下完成宿主文件 127 处错别字与占位符微创清理。",
-      "**菲娅（35 / K19 & K904 共享层）全套魔改口上精修与多项门控错位修复**：对菲娅加厚层与新增玩法层（K904 自动共享）全量升级为每档 3 条旁白与台词一体的自足变体，修复旧版随机仅出静音旁白的问题，统一王族娇小绝壁白虎少女声线与称呼梯度，并保留原版中文正文完成双宿主微创清理。同步修复多项语义与路由缺陷：修正「磨镜」女/扶她魔王默认分支与助手分支分流、修复「自由局部调教」初回癖好占位符未解析、修正兽奸系列 11 处对象错位与「兽奸PLAY」召唤/退场开关误写、修正「践踏奴隶 / 屈曲位肛交 / 乳头奸 / 浴尿(乳内) / 骑乘位侵犯 / 肛塞(灌肠封堵) / 正常位SP / 站立后背位 / 后背位SP / 死斗场…",
-      "**魔王本人开放「淫纹深化」与灵魂转移淫纹随肉体互换**：能力提升页（及现代界面快捷按钮）正式对魔王本人开放 `[91] 淫纹深化` 无冷却升阶，消耗「淫魔精粹 + 金币」（主要部位 1/3/6 枚 + 1万/3万/6万 G，次要部位 1/2/4 枚 + 5千/1.5万/3万 G），商店与药品筛选提示同步适配；修复「灵魂转移」肉体互换后淫纹残留原壳的问题，现将 4 项肉体侧淫纹数据定向随肉体互换，且不串换排序编号、角色线与打工编制。",
-      "**专属血裔粉名保留与【精锐英杰】母系必传**：12 位核心专属女主与 10 位远征位面首领的直属魔裔后代在名册与界面中保留皇家绯樱粉（`#ff77aa`）与「专属血裔」品质标签（不影响本体专属角色判定）；【精锐英杰】纳入母系战斗特性必传清单，生母持有时 100% 遗传给女儿，素质说明同步补全。",
-      "**更新方式与旧档兼容**：纯脚本 T1 热更（游戏版本 `1005012`，最低支持版本仍为 `1000002`，不更换引擎、不废旧档）；在更新公告弹窗点击「立即更新」，下载完成后点击「重载」即可生效。"
+      "**百日焦点主力与四阶破冰门禁**：据点城务/羁绊/互动日常引入四阶破冰门禁，零调教初俘不再无铺垫触发熟稔日常（露露姆直属眷属与反抗夜动静保持正常）；未陷落角色日常好感设 600 软顶，日常导演优先加权收藏角色与近期调教主力，聚焦百日内 4~6 位核心女主养成体验。",
+      "**精粹灌注、宝石箱与暗室托教收口**：`[702]` 淫魔精粹灌注移除永久攻防/体力上限叠加与消反抗刻印，改为要求亲手调教破冰深化（≥2 次且反抗 ≤1，或已陷落）、每角色限 6 次的纯宝珠/好感/回体强化；`411` 宝石箱对未破冰角色仅发军费不白送屈服宝珠与好感；助手暗室托教与高阶闭关同步接入破冰深化门禁（保留露露姆实用度、伴侣光环、四种能力种子与陷落等级追平不变）。",
+      "**狂王亲卫猎杀队（半主动高危博弈入口）**：侵略出征页 `[4]` 与征服后菜单 `[11]` 新增带红字警告的高危突袭入口，敌方双词条猎杀队动态锚定出战部下战力 115%~135% 且无怪海护航；胜者获重金、勋章、淫魔精粹、敌情密函、经验与 16% 侵攻度，开启狂王俘虏线时战败将自然进入狂王俘虏/NTR 线（后续可经地下城再捕或攻打圣灵堡垒解救）。",
+      "**社区五项实测修复与婚礼水晶录像**：修复勇者与魔王可重复结婚及魔王侧未婚显示错位，统一为后宫多妻语义并支持择偶离婚，新增婚礼水晶录像与影像水晶球棚重温；修复衣橱两件「日常服装」重名（对齐裁缝店「日常裙装 / 日常裤装」）；修复助手榨乳归属主目标、能力升级后重复产奶与换人丢奶；双层修复侵略录像缺少 `[1]` 按钮的问题（引擎 `v5.0.0-maou.13` 同步为旧子页顶栏增加输入世代号校验与按钮语义防误藏）。",
+      "**调教尿意轴与失禁判定重构及琼（K901）口上更新**：实装分指令膀胱压迫增量与漏尿癖倍率、接通绝顶失禁与憋胀溢漏判定及漏后回落，润色公共失禁与高尿意提示地文；同步推进圣女琼人设文档、口上与失禁/高尿意动态挂点更新。",
+      "**更新方式与旧档兼容**：本版为 **T3+T4 全量里程碑版**（游戏版本 `1006000`，最低支持版本仍为 `1000002`，旧存档无缝读取，内置引擎 `v5.0.0-maou.13`）；旧整合包玩家可直接通过游戏内热更自动升级脚本与 `app.asar`（下载后按提示重启即可），亦可直接下载本版 Win64 全量整合包覆盖游玩。"
     ]
   },
   "changelogHistory": [
+    {
+      "version": 1006000,
+      "versionName": "1.6.0",
+      "date": "2026-12-28",
+      "title": "百日节奏与四阶破冰重构、狂王亲卫高危突袭、社区五项实测修复与引擎防旧页头残影、尿意失禁轴及琼口上更新（T3+T4 全量发版 · 引擎 v5.0.0-maou.13）",
+      "items": [
+        "**百日焦点主力与四阶破冰门禁**：据点城务/羁绊/互动日常引入四阶破冰门禁，零调教初俘不再无铺垫触发熟稔日常（露露姆直属眷属与反抗夜动静保持正常）；未陷落角色日常好感设 600 软顶，日常导演优先加权收藏角色与近期调教主力，聚焦百日内 4~6 位核心女主养成体验。",
+        "**精粹灌注、宝石箱与暗室托教收口**：`[702]` 淫魔精粹灌注移除永久攻防/体力上限叠加与消反抗刻印，改为要求亲手调教破冰深化（≥2 次且反抗 ≤1，或已陷落）、每角色限 6 次的纯宝珠/好感/回体强化；`411` 宝石箱对未破冰角色仅发军费不白送屈服宝珠与好感；助手暗室托教与高阶闭关同步接入破冰深化门禁（保留露露姆实用度、伴侣光环、四种能力种子与陷落等级追平不变）。",
+        "**狂王亲卫猎杀队（半主动高危博弈入口）**：侵略出征页 `[4]` 与征服后菜单 `[11]` 新增带红字警告的高危突袭入口，敌方双词条猎杀队动态锚定出战部下战力 115%~135% 且无怪海护航；胜者获重金、勋章、淫魔精粹、敌情密函、经验与 16% 侵攻度，开启狂王俘虏线时战败将自然进入狂王俘虏/NTR 线（后续可经地下城再捕或攻打圣灵堡垒解救）。",
+        "**社区五项实测修复与婚礼水晶录像**：修复勇者与魔王可重复结婚及魔王侧未婚显示错位，统一为后宫多妻语义并支持择偶离婚，新增婚礼水晶录像与影像水晶球棚重温；修复衣橱两件「日常服装」重名（对齐裁缝店「日常裙装 / 日常裤装」）；修复助手榨乳归属主目标、能力升级后重复产奶与换人丢奶；双层修复侵略录像缺少 `[1]` 按钮的问题（引擎 `v5.0.0-maou.13` 同步为旧子页顶栏增加输入世代号校验与按钮语义防误藏）。",
+        "**调教尿意轴与失禁判定重构及琼（K901）口上更新**：实装分指令膀胱压迫增量与漏尿癖倍率、接通绝顶失禁与憋胀溢漏判定及漏后回落，润色公共失禁与高尿意提示地文；同步推进圣女琼人设文档、口上与失禁/高尿意动态挂点更新。",
+        "**更新方式与旧档兼容**：本版为 **T3+T4 全量里程碑版**（游戏版本 `1006000`，最低支持版本仍为 `1000002`，旧存档无缝读取，内置引擎 `v5.0.0-maou.13`）；旧整合包玩家可直接通过游戏内热更自动升级脚本与 `app.asar`（下载后按提示重启即可），亦可直接下载本版 Win64 全量整合包覆盖游玩。"
+      ]
+    },
     {
       "version": 1005012,
       "versionName": "1.5.12",
@@ -638,19 +653,19 @@
     }
   ],
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/380f51757b332ed58bd214e0ce109771f4ad07f9/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@380f51757b332ed58bd214e0ce109771f4ad07f9/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/a178f8c7e92afc4ad9f2408c9e600a07823b0a5b/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@a178f8c7e92afc4ad9f2408c9e600a07823b0a5b/game"
   ],
   "gameUpdateZip": {
-    "sha256": "9ada7b162233c039c386c1945e91246a3bcedb5383c1484f5f9aab689e4543db",
-    "size": 11253608,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.5.12/maou-redux-game-update.zip"
+    "sha256": "8b136f1e97d98ada7f83732488eb228ca1ff92f30c7f96c7923b1816515fad3a",
+    "size": 11275269,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.6.0/maou-redux-game-update.zip"
   },
   "engineAsar": {
-    "sha256": "a6cb854ee44ef2eab15fcb539333112048b0cc17a4c89c3e51899ddfab864dc9",
-    "size": 60950068,
+    "sha256": "3e360baa422d267eac813a409aad5779dc4b6023411bdfa1fd3f7a7a08622448",
+    "size": 60955491,
     "urls": [
-      "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.5.0/app.asar"
+      "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.6.0/app.asar"
     ]
   },
   "files": {
@@ -731,8 +746,8 @@
       "sha256": "6c8d254c1ba3d03630420b6287a580a7d2f5c2822a49eba19f81f20ff09aa457"
     },
     "ere/chara/chara-marriage.js": {
-      "size": 58320,
-      "sha256": "a20bc06fb2039d576b217fcfb472a8dafa185b07505450d433c654a93fb883ef"
+      "size": 65483,
+      "sha256": "d3899008f45ba6b3284a232c90d18d03c2357172e7a9a2848ea8a3ba78dd0837"
     },
     "ere/chara/chara-name-edit.js": {
       "size": 7726,
@@ -783,8 +798,8 @@
       "sha256": "ea5ce86903b8f20ff443cc8d73281748a69e6cdc91f139656457a4330b420bb5"
     },
     "ere/chara/look-info.js": {
-      "size": 34711,
-      "sha256": "38f1c082367d6707bae17399ec1e24d49862a036db9ead568648de7e1b3cd763"
+      "size": 35207,
+      "sha256": "00fe8b1d7fdb2c87364a89f1a593756c7c48a780f7cd07a9bd5249314160a679"
     },
     "ere/chara/look.js": {
       "size": 89422,
@@ -887,12 +902,12 @@
       "sha256": "3a9bad618c0785a70437827816d59855a336ba323cd52995e6872647a465c6b3"
     },
     "ere/data/help-topic-catalog.js": {
-      "size": 27555,
-      "sha256": "a50c264f88fa1a2ae558103210ba2eb35402af8eec104860af42b9f6eb3db70e"
+      "size": 27876,
+      "sha256": "bd1867613e84a654b166627b25db5bec6af903f383b15123c1e4e3c0a454043f"
     },
     "ere/data/hover-descriptions.js": {
-      "size": 38665,
-      "sha256": "324fc377f96fb20faa77f6cad8d70865463bfaec2c10d3fa5cc6618dd82e57de"
+      "size": 38712,
+      "sha256": "18a65f8a38a61e528a618e9cf61b8724ff492733c0ca90bbc802f3ba0e006fcb"
     },
     "ere/data/isekai-rosters/index.js": {
       "size": 2288,
@@ -1115,56 +1130,60 @@
       "sha256": "9d868ca0bef227a757eed17d16639f4c4050ccee7919ec4980616b1cc4da24b4"
     },
     "ere/event/daily-campaign-bosses-castle.js": {
-      "size": 51087,
-      "sha256": "7d42541abf64e10a0f12a4cac6aa7a9513e7e7ef009af1bfc8d6c8b6f702e127"
+      "size": 51815,
+      "sha256": "a880dd3dac47e253749b09609093e64366e8a352cd7c2dd5ef333089209f3ddd"
     },
     "ere/event/daily-club-castle.js": {
-      "size": 22495,
-      "sha256": "ce9baea7632712eec31c4efe9abaf8672d5e9ef8ad73aa85bc00ef52a1b1e015"
+      "size": 22897,
+      "sha256": "2fd8441ddbc2ef6d055dd32a33f1734359d4c406b01efcf572884b1432a66631"
     },
     "ere/event/daily-diamond-castle.js": {
-      "size": 20967,
-      "sha256": "277ceb331910585e7bbd964a047671652e6225a63ee55f293fff5e34f11ec44f"
+      "size": 21384,
+      "sha256": "e080c4713c672862f61dc29b1af5099cbf1d88fe4debc8547400f6b4e7aa13df"
     },
     "ere/event/daily-fia-castle.js": {
-      "size": 39106,
-      "sha256": "575c0d09229b694ccdd7f4b420b6eede4077ba9d3406d5ced27628e222f414db"
+      "size": 39523,
+      "sha256": "94ddbef68845b8b91b6baa20ae37e781cab869f752872358d83b0d33d39d3675"
     },
     "ere/event/daily-garde-castle.js": {
-      "size": 23073,
-      "sha256": "21ef21a2c236a106453b49251914285776d18cbd858ebc8aa7b58fe0721008e1"
+      "size": 23475,
+      "sha256": "6da78d90720a92df2ab139e25bfa10b24b4f00661f356c318fd71551186f5877"
     },
     "ere/event/daily-group-bonds.js": {
-      "size": 36631,
-      "sha256": "484b9362a08ce5769bebdfe6c8dd48862254d9a6f3b1b160077603468872b615"
+      "size": 36747,
+      "sha256": "79c896823094576e92deafb71fac1e7f2aa480aac5eec24b13a6abbea7ff5732"
     },
     "ere/event/daily-heart-castle.js": {
-      "size": 22834,
-      "sha256": "9592cf2c1c0f648692855084852dc6d605e5a3e3d7fc3293cc467ca852379677"
+      "size": 23236,
+      "sha256": "96ef02b77c5d72b3b9adc1e6f008ffd05f1778866273a38651b33b88c34adc59"
     },
     "ere/event/daily-interactive-juels.js": {
-      "size": 93404,
-      "sha256": "e3e19f51c3c70794878534545d325b2de7a629cb09599c365c7f4ec63e9738eb"
+      "size": 93975,
+      "sha256": "e6259e7b143fa15380636b6adc902ebf3e028808b2fbfd9cb480bbf8155724a1"
+    },
+    "ere/event/daily-intimacy-gate.js": {
+      "size": 3936,
+      "sha256": "13fbca8a05377221b9b3417f9f14a03ebf58a1bb2c30d5bdac0d4b5ff9e35542"
     },
     "ere/event/daily-kuixiluo-castle.js": {
-      "size": 26634,
-      "sha256": "22a61a2db3f96f929d7b85fc3caf4a8cc391a58cc5dbb3a2b4c3cc8899899c70"
+      "size": 27036,
+      "sha256": "05a26ac8926cd19319d9473ea5714c78c5cf09c40880a9460e61bbfc6578b9cb"
     },
     "ere/event/daily-lily-castle.js": {
-      "size": 24945,
-      "sha256": "7438d43b3503a928689cac23e8408ef1e5e8ccab9585f743ddcb6209e67227ff"
+      "size": 25347,
+      "sha256": "3b14f24aac2d68ea8950c8aba923cca539e248aa203c29fca7aef880de99ca22"
     },
     "ere/event/daily-living-scenes.js": {
-      "size": 77604,
-      "sha256": "ca05c0f5ed6916b2463b22a15f32f5dde71d067ea5ccc1692cf37d24fdd4530b"
+      "size": 77641,
+      "sha256": "f77e092d7e60b9ca6b31c72d6004fa3a76455b161e17e6d044b481ab0bcef2fc"
     },
     "ere/event/daily-lulum-castle.js": {
-      "size": 24908,
-      "sha256": "e5c0b18ed897429df2439472701f16f3b2c5989df8a6b4f4ca44cd0f99a1b039"
+      "size": 25325,
+      "sha256": "3b1e794aece76051f3464fb0e27bf50ded41bf45477158c565e1264ef1c6612e"
     },
     "ere/event/daily-mao-castle.js": {
-      "size": 22691,
-      "sha256": "9038a2dcc00c99f701bea639b899c533898c8aaafe78fc12b0bb2e588a3a4e59"
+      "size": 23108,
+      "sha256": "c6e8c291cb5ef0bfaede50bc3992163ad503e734b9ec7114caee157c8059317d"
     },
     "ere/event/daily-milestone-scenes.js": {
       "size": 16077,
@@ -1175,20 +1194,20 @@
       "sha256": "309b2aaea9f83c791469faeab123a69457699f5c4335678e86285d782b2fb8ba"
     },
     "ere/event/daily-princeth-castle.js": {
-      "size": 22080,
-      "sha256": "0236424174b458f5cef15cd9528565fecbc717fc2026d292577a601d80a4fe32"
+      "size": 22482,
+      "sha256": "fb07ece016bd3df6c2cc7692fb94c17b552686e23e94d7aa3cb7c73828654cd2"
     },
     "ere/event/daily-qiong-castle.js": {
-      "size": 22908,
-      "sha256": "63a5cd91a100b7943bf1fc4c9a6518f130041c1bb8c66bfda708e12616c65bcc"
+      "size": 23310,
+      "sha256": "b614892fc76568dba480d1d1807a1689c78e21abccb4fe8ee7b214cba5bcd21c"
     },
     "ere/event/daily-scenes.js": {
-      "size": 11044,
-      "sha256": "e81426a422918064d53e9f66a877f10787d047666f66fabda87981235c743f0d"
+      "size": 11529,
+      "sha256": "8b1c053bbb5a734b6d75ff2258ab6e45761cd1976a57f7e5b9a8f45030cdb381"
     },
     "ere/event/daily-spade-castle.js": {
-      "size": 22982,
-      "sha256": "5421384353f2d8fe94cf1881266177e665845830ac78867758340a827119c73e"
+      "size": 23384,
+      "sha256": "4f4a9ee9382609a105fdc11e5d093e4840d056a28c9d7ab36499d3f8937b8548"
     },
     "ere/event/ending-family.js": {
       "size": 15755,
@@ -1243,8 +1262,8 @@
       "sha256": "e66a7eb978983db3701c197b8ef41597bdce598a8e38766a31ad149771f35a74"
     },
     "ere/event/event-end.js": {
-      "size": 11666,
-      "sha256": "b335eb041157501edd476919e2f6a987ba9e5ff6fdcafd95294dd3778c801f68"
+      "size": 12441,
+      "sha256": "766a62f812943530b0330f24bf9d969ce48a19135af6d56f59d7bbccc10153ff"
     },
     "ere/event/event-endcheck.js": {
       "size": 45138,
@@ -1311,8 +1330,8 @@
       "sha256": "3b7ac18d381dd36bf74f1a06dc89bfeb24be0b3624312e306ba4fc678e690cdb"
     },
     "ere/event/event-train-normal.js": {
-      "size": 7791,
-      "sha256": "32938afc1d16f3e164507533868ac8379e8bb7ac71fc736b1331983176baa47c"
+      "size": 7943,
+      "sha256": "84ea151b267cb4762e6444a761f566f101d5944796c8a6b288998be5b5ccd783"
     },
     "ere/event/event-train.js": {
       "size": 5120,
@@ -1383,8 +1402,8 @@
       "sha256": "d6a619b5bc192a0209caa4f7817f5a9c49de8d60ed23ccffa589dcab4c2ea625"
     },
     "ere/event/source-check.js": {
-      "size": 178459,
-      "sha256": "3849a544f98a591388715f539a76a30792d19ccacec725ee7861cdf8f9c79024"
+      "size": 178790,
+      "sha256": "bd266cce499450a2f5a36d869ed40f53b62536c0ea2d762ed17c873848c08c07"
     },
     "ere/event/unique-awakening-events.js": {
       "size": 22552,
@@ -1735,16 +1754,16 @@
       "sha256": "9483fbcd1309eed0f956fc7de9eb00f1355e2ad1573dbe092f50f596b5e8c8c9"
     },
     "ere/kojo/kojo-k901-qiong.js": {
-      "size": 516467,
-      "sha256": "38ea9e8495d11ce6eb0ba2e725afb7d70bfb3e9441904c12ddd0b289e40661af"
+      "size": 524645,
+      "sha256": "55425e8873eadd400b1f52af5eb1695373872de56e0795071589897fd8cc648a"
     },
     "ere/kojo/kojo-k901-setpieces.js": {
       "size": 9362,
       "sha256": "4da7587005051c50bd2ed3c4e4c9ba5336faf35c07d6aeb891e3e4e69231bde7"
     },
     "ere/kojo/kojo-k901-thicken.js": {
-      "size": 204953,
-      "sha256": "b5959cbd03f7f07047c6b174e785c76b4c38384de76cceb205755a6c71039a09"
+      "size": 200805,
+      "sha256": "37cabc268766addf2016d1687d7bb74d70b1e548c2e0d38ac7f64b925100ae34"
     },
     "ere/kojo/kojo-k902-princeth.js": {
       "size": 612276,
@@ -1951,8 +1970,8 @@
       "sha256": "06503a132e3a0c8b6cb21017ca6a227c1b3a70e8cd683b596e3a2a4ce8ff031e"
     },
     "ere/page/components/chara-data.js": {
-      "size": 7495,
-      "sha256": "1afbdb550692910bd8dcd81854535cfdba63c2c08ed80713dd221ce2a3560fa5"
+      "size": 7467,
+      "sha256": "998df515fec3f3f4a6f9bb7352eab2c1b2c08b95f95c6fdef050b84b26623678"
     },
     "ere/page/components/chara-equip-status.js": {
       "size": 8659,
@@ -1999,8 +2018,8 @@
       "sha256": "8a58c255a1f3e4552c8edad5a741c7bbefd6cd25b11f133aef58d4807b0e6782"
     },
     "ere/page/page-ability-up.js": {
-      "size": 17653,
-      "sha256": "7324e9562551ae06bed349a6d9d6043864f243f995034c074bdf6998a0ec7f7b"
+      "size": 17692,
+      "sha256": "7120d9f43a709d42ce0f72e7de30ca417b75a32b9e1d50feec08a1a83e2d7756"
     },
     "ere/page/page-ablup.js": {
       "size": 8108,
@@ -2071,8 +2090,8 @@
       "sha256": "2318d3a9ba40954b898be835657a0e12193da56b19f6f155c314ab6c2d6e1b3b"
     },
     "ere/page/page-chara-info.js": {
-      "size": 61325,
-      "sha256": "53a43cde24cd7aad9700fe067162aa8dfe3c84ca2fc57cd560fb960b1bbf381b"
+      "size": 61765,
+      "sha256": "1bc3c4e2e6083e9797883f957bad551b52c342a65ea55b69c9d621cf05ce52f4"
     },
     "ere/page/page-chara-number-swap.js": {
       "size": 11456,
@@ -2096,7 +2115,7 @@
     },
     "ere/page/page-clothtype.js": {
       "size": 10917,
-      "sha256": "6c5daf017c563c2b0821a84c7ed53fb71976338cd8946d1b98097eed338dcaeb"
+      "sha256": "d822a7ee3604b7d650895bdb9b8334fd56e48667aacff3cee39d4d4239f6179c"
     },
     "ere/page/page-config-age.js": {
       "size": 19885,
@@ -2135,8 +2154,8 @@
       "sha256": "f2a93c074a0d0acc823a170299d5c3c086ac9fe09a5c66e12540b6051321825c"
     },
     "ere/page/page-invasion.js": {
-      "size": 251246,
-      "sha256": "50ad15dda064f45998981003a83fa5aeae2706938fc580d888d9dd8e00859f92"
+      "size": 260847,
+      "sha256": "71a8eab6910d121aee990774919a9d3ecf8765be0d42107b0d36f196911e3d75"
     },
     "ere/page/page-isekai-roster.js": {
       "size": 25944,
@@ -2211,8 +2230,8 @@
       "sha256": "df2e0d4e412236a389ade4239be36a463e9442f45a8ba5d6ff39628fbde4c280"
     },
     "ere/page/page-treasury.js": {
-      "size": 91570,
-      "sha256": "af9e628730425579cc004f37a46794e2a5bd47a92e3b6f027e7b264887684b51"
+      "size": 93583,
+      "sha256": "c605583ce0dc967589badb5049017270cb1f00ea7dec3439555bc929a890a0ed"
     },
     "ere/page/page-tutorial.js": {
       "size": 6088,
@@ -2256,7 +2275,7 @@
     },
     "ere/system/cloth-lookup.js": {
       "size": 7202,
-      "sha256": "409ec90167b02ba28b72b63f609cda16e81a792a48a82886931ec384f7b687a5"
+      "sha256": "15181e8159d8adb939421dde5a4d3f14d013172cb7958e8a7ad9d949dbfa6212"
     },
     "ere/system/cloth/cloth-condition.js": {
       "size": 3533,
@@ -2399,8 +2418,8 @@
       "sha256": "b91ac681f23b4b3cadd6346a7b161d317dbe1eb008f3f49b93516a1abd93252c"
     },
     "ere/system/stronghold/sale.js": {
-      "size": 30791,
-      "sha256": "39197555930c154058eeec1495d09a4db62c7bc87a48a29584463c9fc28bf690"
+      "size": 31160,
+      "sha256": "30c270e1fa6af8f68a54772a2e42c0ea4e2722afd0768a1dd8c73e49d38da7dd"
     },
     "ere/system/stronghold/sell-maturo-k0.js": {
       "size": 136646,
@@ -2411,16 +2430,16 @@
       "sha256": "7ba9860d7e78282a161db50769489e554dd2f61148626f156586a04ebf225fd8"
     },
     "ere/system/stronghold/sell-video.js": {
-      "size": 33594,
-      "sha256": "62972e469e5a8eda4adc023d58651c986011e6eba23cf0c4ce8978c0c0145a23"
+      "size": 35942,
+      "sha256": "c50cf570b686c8bced5be120925ba6d4ad1f906862e8fabc6968402599a95bf8"
     },
     "ere/system/stronghold/tax.js": {
       "size": 15408,
       "sha256": "0c836d31e07faa2008306b4313704f5d050c78ffe8860dec2caa71f53d7e8503"
     },
     "ere/system/train-accelerator.js": {
-      "size": 69298,
-      "sha256": "dca990c33a46e9477dd09cec5aa6239a95ac19d816e4f74b1aef45c3c2d41bf5"
+      "size": 71162,
+      "sha256": "f6826d1669c0dd62a0b9351cbc5f282c7f9c0e683b50def06a9b199ba97a7720"
     },
     "ere/system/train/ability-check.js": {
       "size": 2724,
@@ -2643,24 +2662,24 @@
       "sha256": "7e0fd8255b0fbe04038429fad547bdc8239799e8e055c5b5f68c63e45d8c32f6"
     },
     "ere/system/train/target-swap.js": {
-      "size": 12561,
-      "sha256": "4d180f9cfe82854a0d7a3865c6da11817a052fbe53f7c10dd5b63d1606d6af03"
+      "size": 13117,
+      "sha256": "3cdf62ab522560e3f8d4a4e014f52e167a41724a7df08efefd41173e1f74a4dd"
     },
     "ere/system/train/train-end.js": {
       "size": 6149,
       "sha256": "d7aee7ef0a20f38af514551c831cea056e8c3a0d7ef86571740fc09f155b0922"
     },
     "ere/system/train/train-loop.js": {
-      "size": 40597,
-      "sha256": "be1b8e5b6368526a5efd3bab0b8af807f54306593232d0c527eed1af5b94834e"
+      "size": 40719,
+      "sha256": "66be6c3a08812c0dec5d22b11d7c08a31b1f753a462e5115da5e310ede1fb4f8"
     },
     "ere/system/train/train-menu-order.js": {
       "size": 4450,
       "sha256": "a2380051d7798fcefdc00f5cc0c5fc6c7263a9a6dfc1633678e21c9f97aa053d"
     },
     "ere/system/train/train-message.js": {
-      "size": 48929,
-      "sha256": "51a6428800b9d7fad1e6a3959e36ff78f542cda64411ec16b277b8055dcac50b"
+      "size": 49943,
+      "sha256": "c3d95762b02288779a579adaad5ff54affff8f8b5eb6ac5b8bf94c61e6e8c043"
     },
     "ere/system/train/train-name.js": {
       "size": 12797,
@@ -2673,6 +2692,10 @@
     "ere/system/train/urethra-state.js": {
       "size": 1501,
       "sha256": "621d7edc0652395f8bccbb65484c93d62a83207b24aadaeaf3231f1d0d162a48"
+    },
+    "ere/system/train/urine-state.js": {
+      "size": 5108,
+      "sha256": "b0ccd1cb6fc7bd144bb33fd3848026eb2428db0f7bafcc2c572b3e60b33773cd"
     },
     "ere/system/train/v-able.js": {
       "size": 1654,
@@ -3895,8 +3918,8 @@
       "sha256": "425b9268575f446f1d9141a6cc27692562cb564fa9db4e8bddf1190336eff550"
     },
     "yml/GameBase.yml": {
-      "size": 81410,
-      "sha256": "1a590f89b5a10d1606b52042163a124ccf71f2ea9850ba114dbdf60eacc4e576"
+      "size": 81683,
+      "sha256": "9fdafc7cb5f71de3e0e4f4527adb84662dd764c220d3f49c1a9190f125cd28de"
     },
     "yml/Global.yml": {
       "size": 5333,
@@ -3927,8 +3950,8 @@
       "sha256": "3d312bd3311bf8b69852ae09bc6bbcb5c904c608a94d465ad249838436c95a63"
     },
     "yml/PortCFlag.yml": {
-      "size": 17209,
-      "sha256": "2dd77b4efaf532188f0c45cfaf6ad7ecd06f0fd82fdd94e7d13fa5d0e4acb06b"
+      "size": 17379,
+      "sha256": "f07e45d28e8dbe532a000caffbf380cb4f47b7db2655c5e9325618f17303b14b"
     },
     "yml/Source.yml": {
       "size": 792,

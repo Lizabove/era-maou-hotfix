@@ -12,6 +12,11 @@ const era = require('#/era-electron');
 const era_flag = require('#/era-utils/era-flag');
 const { with_style } = require('#/utils/text-style');
 const { register } = require('#/event/daily-scenes');
+const {
+  can_trigger_castle_daily,
+  apply_daily_favor,
+  get_focus_priority_score,
+} = require('#/event/daily-intimacy-gate');
 
 const MASK_NAME = '远征首领·城务日常进度';
 const LAST_DAY_NAME = '远征首领·城务日常冷却日';
@@ -59,8 +64,12 @@ function grant_boss_rewards(cid, rewards = {}) {
     }
   }
   if (rewards.favor) {
-    era.add(`cflag:${cid}:2`, rewards.favor);
-    parts.push(`好感度 +${rewards.favor}`);
+    const favRes = apply_daily_favor(cid, rewards.favor);
+    if (favRes.applied > 0) {
+      parts.push(`好感度 +${favRes.applied}${favRes.capped ? '（已达未陷落日常上限）' : ''}`);
+    } else if (favRes.capped) {
+      parts.push('好感度已达日常上限（需亲手调教继续深化）');
+    }
   }
   if (parts.length > 0) {
     era.print(`（${parts.join('，')}）`);
@@ -1023,6 +1032,7 @@ async function run_daily_campaign_bosses_castle(rand = (n) => Math.floor(Math.ra
     const cid = stage_to_cid.get(s.stage);
     if (!cid) continue;
     if ((era.get(`cflag:${cid}:1`) || 0) !== 0) continue;
+    if (!can_trigger_castle_daily(cid)) continue;
     if ((era.get(`cflag:${cid}:1710`) || 0) !== 0) continue;
     if ((era.get(`cflag:${cid}:1802`) || 0) >= 1) continue;
     if ((era.get(`cflag:${cid}:9392`) || 0) > 0) continue;
@@ -1049,7 +1059,15 @@ async function run_daily_campaign_bosses_castle(rand = (n) => Math.floor(Math.ra
   if (pool.length === 0) return false;
   if (rand(100) >= 65) return false;
 
-  const { scene, cid } = pool[rand(pool.length)];
+  // 焦点主力优先抽选：取最高优先分档（同分再随机）
+  let bestScore = -1;
+  for (const item of pool) {
+    const sc = get_focus_priority_score(item.cid);
+    item.focusScore = sc;
+    if (sc > bestScore) bestScore = sc;
+  }
+  const topPool = pool.filter((item) => item.focusScore === bestScore);
+  const { scene, cid } = topPool[rand(topPool.length)];
   const mask_key = `portcflag:${cid}:${MASK_NAME}`;
   const last_day_key = `portcflag:${cid}:${LAST_DAY_NAME}`;
   era.set(mask_key, (era.get(mask_key) || 0) | (1 << scene.bit));

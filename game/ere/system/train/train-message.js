@@ -60,6 +60,12 @@ const {
 const { game } = require('#/facade/game');
 // 【#802】地文/口上逐行着色（族内的 print 不各自带色，由打印层统一兜底）
 const { with_style } = require('#/utils/text-style');
+const {
+  TFLAG_INCONT_GRADE,
+  TFLAG_INCONT_REASON,
+  COM_URINE_BONUS,
+  eval_incontinence,
+} = require('#/system/train/urine-state');
 
 /**
  * train_message_b 的分支族（指令号 → 情景描写）。族工单在 com-<族>.js
@@ -776,97 +782,111 @@ function emit_sex_orgasm_afterglow() {
 function emit_incontinence() {
   const target = era_flag.target;
   const name = chara_callname(target);
-  const orgasms = tflag(29);
-  const diuretic = tq(target, 22); // 利尿剂
   const incontinent = tal(target, 57); // 漏尿癖
+  const urine = era.get(`base:${target}:11`) || 0;
   const cflag40 = era.get(`cflag:${target}:40`) || 0;
   const cflag42 = era.get(`cflag:${target}:42`) || 0;
-  const urine = diuretic || incontinent;
 
-  if (passout_state.get() >= 2 && orgasms >= 3 && urine) {
-    era.print(`${name}失去意识、尿到周围都是了……`);
-    return;
-  }
-  if (passout_state.get() >= 2 && orgasms >= 1 && urine) {
-    era.print(`${name}失去意识、尿液从阴部漏出来了……`);
-    return;
+  let grade = tflag(TFLAG_INCONT_GRADE);
+  let reason = tflag(TFLAG_INCONT_REASON);
+  if (grade <= 0 && reason <= 0) {
+    const ev = eval_incontinence(target);
+    grade = ev.grade;
+    reason = ev.reason;
   }
 
-  // 衣着四组共用的两支条件（放尿 / 失禁）
-  const burst =
-    (orgasms >= 5 && diuretic) || (orgasms >= 3 && diuretic && incontinent);
-  const leak = (orgasms >= 3 && incontinent) || (orgasms >= 1 && diuretic);
+  if (grade <= 0) {
+    if (
+      passout_state.get() < 2 &&
+      era_flag.selectcom !== 85 &&
+      !tq(target, 146) &&
+      urine >= 7500 &&
+      ((COM_URINE_BONUS[era_flag.selectcom] || 0) >= 250 || incontinent)
+    ) {
+      era.print(
+        urine >= 9000
+          ? `小腹已被急迫的尿意撑得微微发硬，${name}死死夹紧发抖的膝盖，连换一口气都透着快要关不住的惶恐……`
+          : `急涌上来的尿意顶得小腹阵阵发酸，${name}腿根绷得发紧，努力压住随时可能松开的颤意……`,
+      );
+    }
+    return;
+  }
+
+  if (passout_state.get() >= 2) {
+    era.print(
+      grade >= 3
+        ? `失去意识的${name}双腿无力敞开，滚烫的尿液毫无遮拦地倾泻而出，迅速浸湿了身下一大片……`
+        : `失神瘫软的${name}腿心一松，一缕温热清亮的尿液顺着腿缝悄无声息地渗了出来……`,
+    );
+    return;
+  }
+
+  // 衣着四组（burst = 2档及以上失禁倾泻 / leak = 1档微量渗漏）
+  const burst = grade >= 2;
+  const leak = grade === 1;
   const doll_bit = (cflag40 & 64) !== 0; // 着ぐるみ位
 
   if (cflag42 === 69 && doll_bit && burst) {
-    era.print(`${name}的尿布里升起了热气、`);
-    era.print('闻到了清晰的尿臭味、');
-    era.print('看来是太过兴奋、尿到尿布里去了……');
+    era.print(`滚烫的尿液毫无节制地灌满尿布，${name}股间迅速鼓胀沉重，清晰温热的尿气散了开来……`);
     return;
   }
   if (cflag42 === 69 && doll_bit && leak) {
-    era.print(`${name}的尿布里升起了热气、飘来了尿的味道……`);
+    era.print(`${name}的尿布里渗进一股滚烫湿意，很快腾起细微热气，飘来清晰的尿味……`);
     return;
   }
   if (cflag42 === 11 && doll_bit && burst) {
     era.print(
-      `${name}穿着${clothtype_special_text(target)}、但是、有尿臭味从里面飘散出来。`,
+      `${name}身上穿着的${clothtype_special_text(target)}猛地一僵，紧接着温热的尿臭味从缝隙里清晰散出，看来已在里面彻底失禁……`,
     );
-    era.print(`看来是太过兴奋、尿到${clothtype_special_text(target)}里去了……`);
     return;
   }
   if (cflag42 === 11 && doll_bit && leak) {
     era.print(
-      `刚才激烈动作的${clothtype_special_text(target)}、突然动作停止了。`,
+      `刚才还在发抖的${clothtype_special_text(target)}骤然僵住，股间缓缓洇出一团温热湿气，里面已悄然尿湿……`,
     );
-    era.print('看来、里面是尿湿了……');
     return;
   }
   if (cflag40 & 16 && burst) {
     era.print(
-      `不堪快感冲击的${name}、把${clothtype_main2_text(target)}弄湿也不在乎了，情不自禁地尿了起来……`,
+      `再也撑不住骤然涌来的冲击，${name}腿心一松，滚烫的尿液直接冲透${clothtype_main2_text(target)}淅淅沥沥地淌了下来……`,
     );
     return;
   }
   if (cflag40 & 16 && leak) {
     era.print(
-      `${clothtype_main2_text(target)}的股间冒起了热气、有黄色水迹在扩散……`,
+      `${clothtype_main2_text(target)}的股间迅速洇开一片深色水迹，温热的尿气顺着布料微微散开……`,
     );
     return;
   }
   if (cflag40 & 1 && burst) {
-    era.print(`${name}不堪快感的冲击、在内裤里大大方方地尿了……`);
+    era.print(`${name}彻底绷不住括约肌，滚烫的水流冲破内裤淅淅沥沥地淌了下来，顺着发抖的大腿内侧流成细股……`);
     return;
   }
   if (cflag40 & 1 && leak) {
-    era.print(`${name}的内裤冒起了热气、有黄色水迹在扩散……`);
+    era.print(`${name}紧夹的腿间猛地渗出一股温热，内裤裆部迅速洇开一片深色水渍，腾起细微热气……`);
     return;
   }
 
-  // 裸身十档（29 ≥ 7/5/3/1 × 尿具三态）
-  if (orgasms >= 7 && diuretic && incontinent) {
-    era.print(`随着止不住的尿液滴落、${name}的身体、抽搐痉挛了起来、`);
-    era.print('看来尿尿能让她有快感……');
-  } else if (orgasms >= 7 && diuretic) {
-    era.print(`痉挛中的${name}喷泉一样喷尿出来了……`);
-  } else if (orgasms >= 7 && incontinent) {
-    era.print(`痉挛中的${name}尿出一道细细的弧线……`);
-  } else if (orgasms >= 5 && diuretic && incontinent) {
-    era.print(`筋疲力尽的${name}喷泉一样喷尿出来了……`);
-  } else if (orgasms >= 5 && diuretic) {
-    era.print(`筋疲力尽的${name}尿出一道细细的弧线……`);
-  } else if (orgasms >= 5 && incontinent) {
-    era.print(`筋疲力尽的${name}不断滴尿、形成了个小水坑……`);
-  } else if (orgasms >= 3 && diuretic && incontinent) {
-    era.print(`颤抖中的${name}尿出一道细细的弧线……`);
-  } else if (orgasms >= 3 && diuretic) {
-    era.print(`震颤抖中的${name}不断滴尿、形成了个小水坑……`);
-  } else if (orgasms >= 3 && incontinent) {
-    era.print(`颤抖中的${name}从阴部漏出尿来了……`);
-  } else if (orgasms >= 1 && diuretic && incontinent) {
-    era.print(`${name}不断滴尿、形成了个小水坑……`);
-  } else if (orgasms >= 1 && diuretic) {
-    era.print(`${name}从阴部漏出尿来了……`);
+  // 裸身（reason === 2 憋胀压迫溢漏 vs reason === 1 绝顶失禁 × 5 档）
+  if (reason === 2) {
+    era.print(
+      grade === 1
+        ? `紧绷到极限的小腹终于没能守住，${name}双腿剧烈一颤，几股滚烫的尿液顺着紧夹的腿缝不受控制地挤了出来……`
+        : `再也压不住蓄满的尿意，${name}浑身猛地一僵，滚烫清亮的水流冲开合不拢的窄口哗地涌了出来，溅湿了身下床褥……`,
+    );
+    return;
+  }
+
+  if (grade === 1) {
+    era.print(`在高潮抽搐的余波里，${name}微颤的尿口没能咬紧，几滴滚烫的尿液混着爱液顺着腿根悄然滑落……`);
+  } else if (grade === 2) {
+    era.print(`绝顶瞬间浑身泄力，${name}紧夹的腿心骤然一松，一股温热尿液断断续续地淌下来，在身下洇开一小片湿洼……`);
+  } else if (grade === 3) {
+    era.print(`剧烈痉挛中再也关不住闸门，${name}敞开的腿间猛地飙出一道细亮滚烫的水弧，哗啦啦地洒落在褥面上……`);
+  } else if (grade === 4) {
+    era.print(`接连不断的高潮彻底冲垮了括约肌，筋疲力尽的${name}像决堤般喷出大片滚烫尿柱，伴着清脆水声湿透了腿根与床单……`);
+  } else {
+    era.print(`灭顶的绝顶与失禁彻底拧成一团，${name}弓起腰肢剧烈抽搐着，任由滚烫的尿液如喷泉般失控狂涌，在极致的羞耻痉挛里甚至再次攀上快感……`);
   }
 }
 

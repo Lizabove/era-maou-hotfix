@@ -44,9 +44,8 @@ const { log_caught_error } = require('#/utils/safe-catch');
  * 助手再跑一次 AFTERTRAIN，最后才还原「调教开始时的对象」。本作把这段拆成
  * 本函数：死亡登记 → 调教后检查（self_check）→ 衣装 → 时常发情蓄积 → 善恶值。
  *
- * ⚠ 母乳（tflag:35）是单槽，主链已经先结算过当前对象，换下来那位的母乳量
- *   会被覆盖 ⇒ 本函数只在 tflag:35 还有剩余时尝试一次（通常为 0）。这是
- *   单槽模型带来的已知偏差，记在交接文档。
+ * 母乳（tflag:35）已在主结算段按本场各参与者会话快照逐一消费并清零，
+ * 本函数不再重复调用 sell_milk()，杜绝归属错乱或升级能力后二次发奶。
  *
  * @param {number} cid 换下来的旧对象
  * @returns {Promise<void>}
@@ -100,7 +99,6 @@ async function settle_extra(cid) {
       await era.waitAnyKey();
       karma(cid, -2);
     }
-    await sell_milk();
   } finally {
     era_flag.target = prev_target;
   }
@@ -112,10 +110,12 @@ on(
     era.print('调教结束了。');
     await era.waitAnyKey();
 
-    // 复位前先记下本场结束时的在场 TARGET，供 other_participants 区分
-    // 「换人后执行过指令 / 直接结束」与「点两次 [914] 换回但从未动手」
+    // 复位前先记下本场结束时的在场 TARGET 及其实时会话快照（含 tflag:35 榨乳量），
+    // 供后续按角色独立结算母乳与补结算判断
+    let swap_mod = null;
     try {
-      require('#/system/train/target-swap').note_event_end?.(era_flag.target);
+      swap_mod = require('#/system/train/target-swap');
+      swap_mod.note_event_end?.(era_flag.target);
     } catch (_) {
       log_caught_error('event/event-end:note_event_end', _);
     }
@@ -126,6 +126,9 @@ on(
     era_flag.target = era_flag.target_backup; // TARGET = T:11
     if (era_flag.assi) {
       era_flag.assi = era_flag.assi_backup; // SIF ASSI → ASSI = T:12
+    }
+    if (swap_mod?.has_swapped?.() && era_flag.target > 0) {
+      swap_mod.load_session_tflags?.(era_flag.target);
     }
 
     // 失神時の口上非表示の回復（TFLAG:860 → FLAG:7）
@@ -154,8 +157,25 @@ on(
       era.drawLine();
     }
 
-    // 三笔卖出结算（母乳与死斗场 #335、录像 #336 起全为真身）
-    await sell_milk();
+    // 三笔卖出结算（母乳与死斗场 #335、录像 #336 起全为真身）。
+    // 若发生过对象交代，按本场实际参与者各自消费对应的会话榨乳快照，全部在能力升级前完成一次结算。
+    if (swap_mod?.has_swapped?.() && typeof swap_mod.take_session_milk === 'function') {
+      const milk_targets = [];
+      const seen = new Set();
+      for (const cid of [era_flag.target, ...(swap_mod.other_participants?.() || [])]) {
+        if (cid > 0 && !seen.has(cid)) {
+          seen.add(cid);
+          milk_targets.push(cid);
+        }
+      }
+      for (const cid of milk_targets) {
+        const units = swap_mod.take_session_milk(cid);
+        if (units > 0) await sell_milk(cid, units);
+      }
+      era.set('tflag:35', 0);
+    } else {
+      await sell_milk();
+    }
     await sell_video(era_flag.target, era_flag.assi);
     await sell_fightmoney();
 

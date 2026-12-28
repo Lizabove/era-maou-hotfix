@@ -343,7 +343,7 @@ async function ability_up_core(arg) {
         const obey = era.get(`abl:${arg}:10`) || 0;
         const lust = era.get(`abl:${arg}:11`) || 0;
         const hint_parts = [...blockers];
-        if (mark3 > 0) hint_parts.push(`持有反抗刻印 Lv.${mark3}（可在[99]或[500]->[702]消解）`);
+        if (mark3 > 0) hint_parts.push(`持有反抗刻印 Lv.${mark3}（可在下方[99]消除反抗刻印，或在实验室洗脑手术消解）`);
         if (obey >= 4 || lust >= 4) hint_parts.push(`高阶突破常需[异常经验：${abn}]，来源见角色档案「状态经验」`);
         hint_parts.push(`部分派生能力受【顺从 Lv.${obey} / 欲望 Lv.${lust}】前置等级或对应经验制约`);
         await era.printAndWait(

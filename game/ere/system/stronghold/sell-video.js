@@ -10,6 +10,7 @@ const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { chara_callname } = require('#/utils/callname-utils');
 const { video_slot } = require('#/system/train/video-slots');
+const { emit_ui } = require('#/utils/ui-bridge');
 const { log_caught_error } = require('#/utils/safe-catch');
 
 const ARCHIVE_SIZE = 20000;
@@ -519,6 +520,10 @@ async function prompt_special_crystal_record({
     return { recorded: false, unavailable: true, choice: -1 };
   }
   const mana_left = era.get('item:28') || 0;
+  // 脱离上一屏可能残留的 subpage 模式，防止旧顶栏 quickActions 误剥离 [0]/[1]/[2]
+  try {
+    emit_ui('scene', { mode: 'story', title: '影像水晶球摄录', subtitle: '' });
+  } catch (_) {}
   let choice;
   for (;;) {
     era.drawLine();
@@ -583,12 +588,50 @@ function render_video_replay(raw) {
     { color: '#cccccc' },
   );
   const is_voluntary_first = info.tags.includes('主动献身');
+  const is_wedding_doc = info.tags.includes('婚礼纪实');
+  const is_maou_wedding = info.tags.includes('魔王大婚');
+  const is_monster_wedding = info.tags.includes('异种婚典');
   const is_maou_glory = info.tags.includes('魔王英姿') || info.tags.includes('破界决战');
   const is_stage_break = info.tags.includes('阶段突破');
   const is_war_ravish = info.tags.includes('战场凌辱') || info.tags.includes('魔物玩弄');
   const is_invasion_doc = info.tags.includes('侵略纪实');
 
-  if (is_voluntary_first) {
+  if (is_wedding_doc) {
+    if (is_maou_wedding) {
+      era.print(
+        `魔宫礼堂的烛光与红毯在晶球中缓缓铺展，${subject}身披嫁衣站立于王座阶前，眉眼间映着动人的绯红。`,
+        { color: '#f2b8ff' },
+      );
+      era.print(
+        `誓约成立的瞬间与全场欢呼一同被魔导晶核永久定格，连${subject}轻颤的呼吸与指尖的余温都宛如近在咫尺。`,
+        { color: '#e6d6ff' },
+      );
+    } else if (is_monster_wedding) {
+      era.print(
+        `水晶光影浮现出那场荒诞而艳丽的异种婚礼——「${subject}」在魔城仪仗与喧嚣起哄声中完成了誓约仪式。`,
+        { color: '#f2b8c6' },
+      );
+      era.print(
+        `奇异的婚纱与魔界的狂热氛围交织在一起，将这场超越常理的结合忠实封印于晶面之内。`,
+        { color: '#d9d9d9' },
+      );
+    } else {
+      era.print(
+        `柔和的幽光重现了「${subject}」在魔城见证下交换婚戒、立下白头誓约的仪式片段。`,
+        { color: '#e6d6ff' },
+      );
+      era.print(
+        `喧嚣褪去后的短暂温情与羞涩笑意被晶核温柔收藏，随时等待主人再次开启重温。`,
+        { color: '#d9d9d9' },
+      );
+    }
+    if (info.is_virgin || title.includes('初夜')) {
+      era.print(
+        `新婚之夜的红烛余烬里，初尝禁果的羞耻与战栗同样被一并铭刻，留作难忘的初夜印记。`,
+        { color: '#f2b8ff' },
+      );
+    }
+  } else if (is_voluntary_first) {
     era.print(
       `影像重现了那个静谧的夜晚——${subject}独自叩响寝宫房门，双颊绯红却目光坚定地走向床榻。`,
       { color: '#f2b8ff' },
@@ -668,7 +711,14 @@ function render_video_replay(raw) {
       );
     }
   }
-  if (is_invasion_doc) {
+  if (is_wedding_doc) {
+    era.print(
+      info.is_private
+        ? `这颗婚礼典藏水晶打着魔王亲印，静静陈列在寝宫暗格中，只供你独自重温那场盛典。`
+        : `刻录的大典母晶已入库魔城投放槽，这段轰动一时的婚典影像正被四方传阅。`,
+      { color: info.is_private ? '#b8e6c8' : '#b8d4ff' },
+    );
+  } else if (is_invasion_doc) {
     era.print(
       info.is_private
         ? `这颗战地典藏水晶打着魔王亲印，静静陈列在寝宫暗格中，只供你独自回味昔日征伐。`

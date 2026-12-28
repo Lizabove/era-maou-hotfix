@@ -104,6 +104,8 @@ on('EVENTTRAIN', async () => {
   game.system.快乐刻印变动 = 0; // tflag:23 快乐刻印变动
   game.system.屈服刻印变动 = 0; // tflag:24 屈服刻印变动
   game.system.绝顶强度 = 0; // tflag:29 绝顶强度
+  era.set('tflag:9387', 0); // 本回合失禁档位（urine-state）
+  era.set('tflag:9388', 0); // 本回合失禁原因（1=绝顶 2=憋胀溢漏）
   game.system.榨乳中 = 0; // tflag:35 榨乳中
   game.system.上次调教者是助手 = 0; // tflag:50 上次调教者是助手
   game.system.V虫产卵 = 0; // tflag:120 V虫产卵

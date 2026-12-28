@@ -12,6 +12,7 @@ const era = require('#/era-electron');
 const era_flag = require('#/era-utils/era-flag');
 const { with_style } = require('#/utils/text-style');
 const { register } = require('#/event/daily-scenes');
+const { can_trigger_castle_daily, apply_daily_favor } = require('#/event/daily-intimacy-gate');
 
 const CID = 22;
 const MASK_KEY = 'portcflag:22:黑方片·城务日常进度';
@@ -54,8 +55,12 @@ function grant_diamond_rewards(rewards = {}) {
     }
   }
   if (rewards.favor) {
-    era.add(`cflag:${CID}:2`, rewards.favor);
-    parts.push(`好感度 +${rewards.favor}`);
+    const favRes = apply_daily_favor(CID, rewards.favor);
+    if (favRes.applied > 0) {
+      parts.push(`好感度 +${favRes.applied}${favRes.capped ? '（已达未陷落日常上限）' : ''}`);
+    } else if (favRes.capped) {
+      parts.push('好感度已达日常上限（需亲手调教继续深化）');
+    }
   }
   if (parts.length > 0) {
     era.print(`【结算】黑方片：${parts.join(' / ')}`);
@@ -359,6 +364,7 @@ const SCENES = [
 async function run_daily_diamond_castle(rand = (n) => Math.floor(Math.random() * n), slot = null) {
   if (!era.getAddedCharacters().includes(CID)) return false;
   if ((era.get(`cflag:${CID}:1`) || 0) !== 0) return false;
+  if (!can_trigger_castle_daily(CID)) return false;
   if ((era.get(PTJ_ACTIVE_KEY) || 0) !== 0) return false;
   if ((era.get(`cflag:${CID}:1802`) || 0) >= 1 || (era.get(`cflag:${CID}:9392`) || 0) > 0) return false;
   if ((era.get(`mark:${CID}:3`) || 0) > 1) return false;
@@ -421,8 +427,8 @@ async function run_daily_diamond_castle(rand = (n) => Math.floor(Math.random() *
   return true;
 }
 
-register('黑方片城务日常(晨)', (rand) => run_daily_diamond_castle(rand, 'morning'), { slot: 'morning', interactive: true, priority: 65, group: 'castle', key: '黑方片城务日常' });
-register('黑方片城务日常(午)', (rand) => run_daily_diamond_castle(rand, 'afternoon'), { slot: 'afternoon', interactive: true, priority: 70, group: 'castle', key: '黑方片城务日常' });
-register('黑方片城务日常(夜)', (rand) => run_daily_diamond_castle(rand, 'night'), { slot: 'night', interactive: true, priority: 55, group: 'castle', key: '黑方片城务日常' });
+register('黑方片城务日常(晨)', (rand) => run_daily_diamond_castle(rand, 'morning'), { slot: 'morning', interactive: true, priority: 65, group: 'castle', key: '黑方片城务日常', focusCid: CID });
+register('黑方片城务日常(午)', (rand) => run_daily_diamond_castle(rand, 'afternoon'), { slot: 'afternoon', interactive: true, priority: 70, group: 'castle', key: '黑方片城务日常', focusCid: CID });
+register('黑方片城务日常(夜)', (rand) => run_daily_diamond_castle(rand, 'night'), { slot: 'night', interactive: true, priority: 55, group: 'castle', key: '黑方片城务日常', focusCid: CID });
 
 module.exports = { SCENES, run_daily_diamond_castle, grant_diamond_rewards };

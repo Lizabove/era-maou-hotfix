@@ -26,6 +26,11 @@ const { chara } = require('#/facade/chara');
 const { chara_callname } = require('#/utils/callname-utils');
 const { with_style } = require('#/utils/text-style');
 const { register } = require('#/event/daily-scenes');
+const {
+  can_trigger_castle_daily,
+  apply_daily_favor,
+  get_focus_priority_score,
+} = require('#/event/daily-intimacy-gate');
 const { is_inner_circle, is_unique_cast } = require('#/chara/chara-category');
 
 function default_rand(n) {
@@ -133,8 +138,12 @@ function grant_scene_rewards(cid, rewards = {}) {
   }
   if (rewards.favor) {
     const fav = Math.max(8, Math.round(rewards.favor * Math.max(0.35, stage_scale)));
-    chara(cid).chara.好感度 += fav;
-    parts.push(`好感度 +${fav}`);
+    const favRes = apply_daily_favor(cid, fav);
+    if (favRes.applied > 0) {
+      parts.push(`好感度 +${favRes.applied}${favRes.capped ? '（已达未陷落日常上限）' : ''}`);
+    } else if (favRes.capped) {
+      parts.push('好感度已达日常上限（需亲手调教继续深化）');
+    }
   }
   if (rewards.master_en_pct) {
     const max_en = era.get('maxbase:0:1') || 1000;
@@ -1512,14 +1521,21 @@ async function trigger_interactive_juel_scene(rand = default_rand, phase = 'afte
   if (last_day > 0 && day - last_day < 3) return false;
   if (rand(100) >= 35) return false;
 
-  const added = era.getAddedCharacters().filter((cid) => is_in_castle(cid));
+  const added = era
+    .getAddedCharacters()
+    .filter((cid) => is_in_castle(cid) && can_trigger_castle_daily(cid));
   if (added.length === 0) return false;
 
-  // 筛选四类候选池（优先挑选 12 位专属角色与魔王后代！）
+  // 筛选四类候选池（优先焦点主力与 12 位专属角色/魔王后代）
   const sort_priority = (list) => {
-    const uniq = list.filter((c) => is_unique_cast(c));
-    const rest = list.filter((c) => !is_unique_cast(c));
-    return uniq.length > 0 ? uniq : rest;
+    if (list.length <= 1) return list;
+    let bestScore = -1;
+    const scored = list.map((c) => {
+      const sc = get_focus_priority_score(c) + (is_unique_cast(c) ? 5 : 0);
+      if (sc > bestScore) bestScore = sc;
+      return { c, sc };
+    });
+    return scored.filter((x) => x.sc === bestScore).map((x) => x.c);
   };
 
   // Pool A：淫乱或高欲望自慰池

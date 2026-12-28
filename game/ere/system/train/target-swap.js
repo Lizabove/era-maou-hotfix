@@ -144,8 +144,20 @@ function begin_session(target) {
   reset_passout_context();
 }
 
-/** 结束调教前记下此刻在场上的 TARGET，并在静默旁观者模式下恢复 assi 指针以便 EVENTEND 正常复位 */
+/** 取出并消费指定角色的会话榨乳量（tflag:35），杜绝换人归属错乱或二次发奶 */
+function take_session_milk(cid) {
+  if (!cid || cid <= 0) return 0;
+  const snap = session_tflags_by_cid.get(cid);
+  const live = era_flag.target === cid ? era.get('tflag:35') || 0 : 0;
+  const units = snap ? snap[35] || 0 : live;
+  if (snap) snap[35] = 0;
+  if (era_flag.target === cid) era.set('tflag:35', 0);
+  return units;
+}
+
+/** 结束调教前记下此刻在场上的 TARGET 及其实时会话快照，并在静默旁观者模式下恢复 assi 指针以便 EVENTEND 正常复位 */
 function note_event_end(target) {
+  if (target > 0) save_session_tflags(target);
   SESSION.ended_as_target = target > 0 ? target : 0;
   // 场内 [902]/[912] 需要跟随当前站位；EVENTEND 要把开场组合写回上次人选。
   if (SESSION.swapped && SESSION.list[0] > 0) {
@@ -339,6 +351,7 @@ module.exports = {
   has_silent_bystander,
   has_swapped,
   is_watcher,
+  load_session_tflags,
   note_event_end,
   other_participants,
   participants,
@@ -347,5 +360,6 @@ module.exports = {
   silent_bystander_cid,
   swap,
   switch_session_tflags,
+  take_session_milk,
   was_trained,
 };

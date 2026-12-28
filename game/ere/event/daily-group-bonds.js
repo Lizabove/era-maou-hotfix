@@ -18,6 +18,7 @@ const era = require('#/era-electron');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_callname } = require('#/utils/callname-utils');
 const { register } = require('#/event/daily-scenes');
+const { can_trigger_castle_daily } = require('#/event/daily-intimacy-gate');
 const { call_handler } = require('#/system/event-bus-lite');
 
 const default_rand = (n) => Math.floor(Math.random() * n);
@@ -66,7 +67,8 @@ function is_group_ready(cids) {
       era0(`cflag:${cid}:1`) === 0 &&
       era0(`cflag:${cid}:1710`) < 400 &&
       era0(`cflag:${cid}:1802`) < 1 &&
-      era0(`cflag:${cid}:9392`) === 0,
+      era0(`cflag:${cid}:9392`) === 0 &&
+      can_trigger_castle_daily(cid),
   );
 }
 

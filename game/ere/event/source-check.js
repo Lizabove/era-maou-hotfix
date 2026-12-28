@@ -80,6 +80,13 @@ const {
 const { seiin_start } = require('#/system/train/seiin');
 const { soiling_cloth_no1 } = require('#/system/train/cloth');
 const {
+  TFLAG_INCONT_GRADE,
+  TFLAG_INCONT_REASON,
+  TFLAG_BLADDER_WARN_STEP,
+  eval_incontinence,
+  urine_drop_after_leak,
+} = require('#/system/train/urine-state');
+const {
   EQUIP_COM_CHAIN,
   equip_com_family,
 } = require('#/system/train/com-family');
@@ -2786,34 +2793,18 @@ async function target_wormbaby_check() {
   }
 }
 
-// pissing_ecst_check：绝顶漏尿检查。TFLAG:29（绝顶强度
-// 累计）× TEQUIP:22（利尿剂）/ TALENT:57（漏尿癖）五档 if/else-if 级联，
-// 档位越高越倾向清空 TEQUIP:22；≥失禁档（2 档起）弄脏 STAIN:2/3 并调用
-// SOILING_CLOTH_NO1，微量失禁档（1 档）只弄脏不调用。
+// pissing_ecst_check：统一失禁结算（消费 train_message_a 前写入的 tflag:9387/9388，
+// AUTO 路径未预评估时自动调用 eval_incontinence 兜底）。
 async function pissing_ecst_check() {
-  const t29 = tflag(29);
-  const tequip22 = !!chara(cid).system.利尿剂;
   const tal57 = !!tal(57);
-
-  let grade = 0;
-  if (t29 >= 7 && tequip22 && tal57) {
-    grade = 5;
-  } else if ((t29 >= 7 && tequip22) || (t29 >= 5 && tequip22 && tal57)) {
-    grade = 4;
-  } else if (
-    (t29 >= 7 && tal57) ||
-    (t29 >= 5 && tequip22) ||
-    (t29 >= 3 && tequip22 && tal57)
-  ) {
-    grade = 3;
-  } else if (
-    (t29 >= 5 && tal57) ||
-    (t29 >= 3 && tequip22) ||
-    (t29 >= 1 && tequip22 && tal57)
-  ) {
-    grade = 2;
-  } else if ((t29 >= 3 && tal57) || (t29 >= 1 && tequip22)) {
-    grade = 1;
+  let grade = tflag(TFLAG_INCONT_GRADE);
+  if (grade <= 0) {
+    const ev = eval_incontinence(cid);
+    grade = ev.grade;
+    if (grade > 0) {
+      era.set(`tflag:${TFLAG_INCONT_GRADE}`, grade);
+      era.set(`tflag:${TFLAG_INCONT_REASON}`, ev.reason);
+    }
   }
   if (grade === 0) {
     return;
@@ -2823,6 +2814,12 @@ async function pissing_ecst_check() {
   chara(cid).system.放尿经验 += grade;
   if (grade >= 3 || (grade === 2 && !tal57)) {
     chara(cid).system.利尿剂 = 0;
+  }
+  const cur_urine = era.get(`base:${cid}:11`) || 0;
+  const next_urine = Math.max(0, cur_urine - urine_drop_after_leak(grade));
+  era.set(`base:${cid}:11`, next_urine);
+  if (next_urine < 7000) {
+    era.set(`tflag:${TFLAG_BLADDER_WARN_STEP}`, 0);
   }
   chara(cid).train.阴茎污渍 |= 32;
   chara(cid).train.阴道污渍 |= 32;
@@ -4798,6 +4795,15 @@ on('SOURCE_CHECK', async () => {
     chara(era_flag.assi).system.主人膣内射精 += tflag(7);
   } else if (era_flag.selectcom === 65 && era_flag.assi >= 1 && tflag(10)) {
     chara(era_flag.assi).system.对象膣内射精 += tflag(10);
+  }
+
+  // 失禁统一评估（供 emit_incontinence / pissing_ecst_check / kojo_message_palamcng 共享）
+  {
+    const strong_stim =
+      up(0) + up(1) + up(16) >= 3000 || up(9) >= 1500 || up(10) >= 1500;
+    const ev = eval_incontinence(cid, { strong_stim });
+    era.set(`tflag:${TFLAG_INCONT_GRADE}`, ev.grade);
+    era.set(`tflag:${TFLAG_INCONT_REASON}`, ev.reason);
   }
 
   // 调教文本的后半

@@ -936,6 +936,18 @@ function get_look_info(cid, kind) {
       return found >= 0 ? talentname(found) : cid === 0 ? '唯我独尊' : '不明';
     }
     case KIND.MARRIAGE_HISTORY: {
+      if (cid === 0) {
+        const added = (era.getAddedCharacters && era.getAddedCharacters()) || [];
+        const wives = added.filter(
+          (id) => id > 0 && (era.get(`cflag:${id}:601`) || 0) === 901,
+        );
+        if (wives.length === 1) {
+          return `已迎娶魔妃${era.get(`callname:${wives[0]}:-1`) || ''}`;
+        }
+        if (wives.length > 1) {
+          return `已迎娶${era.get(`callname:${wives[0]}:-1`) || ''}等${wives.length}位魔妃`;
+        }
+      }
       // （TALENT:320 压缩家族码；与「婚史」分支共用编码、算式不同）
       const UNIQUE_MARRIAGE_MAP = {
         0: '未立正妃（魔宫之主）',

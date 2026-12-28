@@ -142,6 +142,20 @@ function show_data(cid, rand = default_rand) {
  * @returns {Array<{content: string}>}
  */
 function marriage_fragments(cid, cflag) {
+  if (cid === 0) {
+    const added = (era.getAddedCharacters && era.getAddedCharacters()) || [];
+    const wives = added.filter(
+      (id) =>
+        id > 0 &&
+        (era.get(`cflag:${id}:601`) || 0) === MARRY_MASTER,
+    );
+    if (wives.length === 1) {
+      return [{ content: chara_callname(wives[0]) }];
+    }
+    if (wives.length > 1) {
+      return [{ content: `${chara_callname(wives[0])}等${wives.length}位魔妃` }];
+    }
+  }
   const marry = cflag(601);
   if (marry === MARRY_DOG) {
     return [{ content: '野狗' }];
@@ -162,20 +176,6 @@ function marriage_fragments(cid, cflag) {
     return name === undefined ? [] : [{ content: name.padEnd(14, '　') }];
   }
   if (marry === 0) {
-    if (cid === 0) {
-      const added = (era.getAddedCharacters && era.getAddedCharacters()) || [];
-      const wives = added.filter(
-        (id) =>
-          id > 0 &&
-          (era.get(`cflag:${id}:601`) || 0) === MARRY_MASTER,
-      );
-      if (wives.length === 1) {
-        return [{ content: chara_callname(wives[0]) }];
-      }
-      if (wives.length > 1) {
-        return [{ content: `${chara_callname(wives[0])}等${wives.length}位魔妃` }];
-      }
-    }
     // 未婚：有后代标记（EX_TALENT:2）时直接「无」
     if ((era.get(`ex_talent:${cid}:2`) || 0) !== 0) {
       return [{ content: '无' }];

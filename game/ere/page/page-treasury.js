@@ -51,6 +51,18 @@ const {
   sort_by_number,
   number_to_cid_map,
 } = require('#/chara/chara-portcflag');
+const {
+  can_trigger_castle_daily,
+  get_castle_intimacy_tier,
+  apply_daily_favor,
+} = require('#/event/daily-intimacy-gate');
+
+const ESSENCE_INFUSION_CAP = 6;
+const KEY_ESSENCE_INFUSION_COUNT = '精粹灌注次数';
+
+function get_essence_infusion_count(cid) {
+  return era.get(`portcflag:${cid}:${KEY_ESSENCE_INFUSION_COUNT}`) || 0;
+}
 
 function apply_battle_exp_and_lvup(cid, gain) {
   era.set(`exp:${cid}:80`, (era.get(`exp:${cid}:80`) || 0) + gain);
@@ -283,16 +295,22 @@ const CONSUMABLE_DIRECT_EFFECTS = {
   },
   411: {
     tag: '秘宝折现',
-    summary: '开启获得 +1,000G 军费，并赋予角色屈服宝珠 +500、好感 +100',
+    summary: '开启获得 +1,000G 军费；仅对已破冰角色额外赋予屈服宝珠 +500、好感 +100（未陷落受日常软顶限制）',
     apply(cid, count) {
       const gold = 1000 * count;
       era_flag.money += gold;
       era_exflag.legit_money += gold;
       if (cid > 0) {
+        if (get_castle_intimacy_tier(cid) < 1) {
+          return `开启宝石箱获得军费 +${gold} G（【${chara_callname(cid)}】尚未经魔王亲手调教破冰，仅凭财宝无法令其动摇，未获得屈服宝珠与好感）！`;
+        }
         era.set(`juel:${cid}:6`, (era.get(`juel:${cid}:6`) || 0) + 500 * count);
-        era.set(`cflag:${cid}:2`, (era.get(`cflag:${cid}:2`) || 0) + 100 * count);
+        const fav_res = apply_daily_favor(cid, 100 * count);
+        const cap_note =
+          fav_res.capped && fav_res.applied < 100 * count ? '（未陷落日常好感已达软顶）' : '';
+        return `开启宝石箱获得军费 +${gold} G，且【${chara_callname(cid)}】屈服宝珠 +${500 * count}、好感度 +${fav_res.applied}${cap_note}！`;
       }
-      return `开启宝石箱获得军费 +${gold} G${cid > 0 ? `，且【${chara_callname(cid)}】屈服宝珠 +${500 * count}、好感度 +${100 * count}` : ''}！`;
+      return `开启宝石箱获得军费 +${gold} G！`;
     },
   },
   412: {
@@ -531,7 +549,7 @@ function draw_succubus_essence_section() {
         '精粹灌注/魅魔洗礼 / 耗2枚',
         {
           disabled: essence < 2,
-          title: '每 2 枚【淫魔精粹】任选一名城内角色灌注：欲情宝珠 +600、恭顺宝珠 +600、好感 +150、永久攻防各 +2、最大体力 +40，并消减 1 级反抗刻印；持有 ≥4 枚时支持批量灌注。',
+          title: '需亲手调教破冰深化（≥2次且反抗≤1，或已陷落），每角色限 6 次；每 2 枚赋予欲情/恭顺宝珠各 +600、好感 +100（未陷落受日常软顶限制）并恢复体力 200（不再加永久攻防/上限或消反抗刻印）。',
         },
       ],
       [
@@ -652,20 +670,26 @@ async function spend_succubus_essence(sel) {
     const numbers = roster_numbers();
     const by_num = number_to_cid_map(targets, numbers);
     await change_screen();
-    era.print('请选择要接受【淫魔精粹/魅魔洗礼】的角色（单次消耗 2 枚淫魔精粹，支持批量灌注）：');
+    era.print(
+      `请选择要接受【淫魔精粹/魅魔洗礼】的角色（需亲手调教破冰深化 ≥2 次且反抗≤1 或已陷落｜每角色限 ${ESSENCE_INFUSION_CAP} 次｜单次消耗 2 枚）：`,
+    );
     era.drawLine();
     for (const cid of targets) {
       const cname = chara_callname(cid);
       const lv = era.get(`cflag:${cid}:9`) || 1;
       const fav = era.get(`cflag:${cid}:2`) || 0;
-      const rebel = era.get(`mark:${cid}:3`) || 0;
-      const atk = chara(cid).dungeon.攻击力 || 0;
-      const def = chara(cid).dungeon.防御力 || 0;
+      const tier_ok = can_trigger_castle_daily(cid, { minTier: 2, maxRebel: 1 });
+      const used = get_essence_infusion_count(cid);
+      const cap_ok = used < ESSENCE_INFUSION_CAP;
       const num = numbers.get(cid) ?? cid;
-      era.printButton(
-        `${cname}（Lv.${lv}|好感：${fav}|攻/防：${atk}/${def}${rebel > 0 ? `|反抗刻印Lv.${rebel}` : ''}）`,
-        num,
-      );
+      const status_tag = !tier_ok
+        ? '未破冰深化（需亲手调教≥2次且反抗≤1）'
+        : !cap_ok
+          ? `已达灌注上限 ${used}/${ESSENCE_INFUSION_CAP}`
+          : `已灌注 ${used}/${ESSENCE_INFUSION_CAP}|好感：${fav}`;
+      era.printButton(`${cname}（Lv.${lv}|${status_tag}）`, num, {
+        disabled: !tier_ok || !cap_ok,
+      });
     }
     era.drawLine();
     era.printButton('取消返回', 999);
@@ -674,36 +698,48 @@ async function spend_succubus_essence(sel) {
     const picked = by_num.get(raw_picked);
     if (picked === undefined || !targets.includes(picked)) return true;
 
-    const batches = await prompt_essence_batch_count(
-      `对【${chara_callname(picked)}】执行眷属魅魔洗礼`,
-      2,
-      essence,
-    );
-    if (batches <= 0) return true;
-
-    add_succubus_essence(-2 * batches);
-    era.set(`juel:${picked}:5`, (era.get(`juel:${picked}:5`) || 0) + 600 * batches);
-    era.set(`juel:${picked}:4`, (era.get(`juel:${picked}:4`) || 0) + 600 * batches);
-    era.set(`cflag:${picked}:2`, (era.get(`cflag:${picked}:2`) || 0) + 150 * batches);
-    era.set(`cflag:${picked}:13`, (era.get(`cflag:${picked}:13`) || 0) + 2 * batches);
-    era.set(`cflag:${picked}:14`, (era.get(`cflag:${picked}:14`) || 0) + 2 * batches);
-    const next_max_hp = (era.get(`maxbase:${picked}:0`) || 1000) + 40 * batches;
-    era.set(`maxbase:${picked}:0`, next_max_hp);
-    era.set(`base:${picked}:0`, Math.min(next_max_hp, (era.get(`base:${picked}:0`) || 0) + 400 * batches));
-    let rebel_str = '';
-    const cur_rebel = era.get(`mark:${picked}:3`) || 0;
-    if (cur_rebel > 0) {
-      const next_rebel = Math.max(0, cur_rebel - batches);
-      era.set(`mark:${picked}:3`, next_rebel);
-      rebel_str = `，反抗刻印消融至 Lv.${next_rebel}`;
+    if (!can_trigger_castle_daily(picked, { minTier: 2, maxRebel: 1 })) {
+      await era.printAndWait(
+        `【${chara_callname(picked)}】尚未完成魔王亲手破冰深化（需调教 ≥2 次、已破冰且反抗刻印 ≤1，或已陷落），无法接受精粹灌注！`,
+      );
+      return true;
     }
-    weapon_restore(picked);
+    const used = get_essence_infusion_count(picked);
+    const remaining_cap = ESSENCE_INFUSION_CAP - used;
+    if (remaining_cap <= 0) {
+      await era.printAndWait(
+        `【${chara_callname(picked)}】的精粹灌注次数已达上限（${used}/${ESSENCE_INFUSION_CAP}），无法继续灌注！`,
+      );
+      return true;
+    }
+
+    const max_usable_essence = Math.min(essence, remaining_cap * 2);
+    const batches = await prompt_essence_batch_count(
+      `对【${chara_callname(picked)}】执行眷属魅魔洗礼（剩余额度 ${remaining_cap} 次）`,
+      2,
+      max_usable_essence,
+    );
+    const actual_batches = Math.min(batches, remaining_cap);
+    if (actual_batches <= 0) return true;
+
+    add_succubus_essence(-2 * actual_batches);
+    const next_used = used + actual_batches;
+    era.set(`portcflag:${picked}:${KEY_ESSENCE_INFUSION_COUNT}`, next_used);
+    era.set(`juel:${picked}:5`, (era.get(`juel:${picked}:5`) || 0) + 600 * actual_batches);
+    era.set(`juel:${picked}:4`, (era.get(`juel:${picked}:4`) || 0) + 600 * actual_batches);
+    const fav_res = apply_daily_favor(picked, 100 * actual_batches);
+    const cap_note =
+      fav_res.capped && fav_res.applied < 100 * actual_batches ? '（未陷落日常好感已达软顶）' : '';
+    const cur_max_hp = era.get(`maxbase:${picked}:0`) || 1000;
+    const prev_hp = era.get(`base:${picked}:0`) || 0;
+    const next_hp = Math.min(cur_max_hp, prev_hp + 200 * actual_batches);
+    era.set(`base:${picked}:0`, next_hp);
     await era.printAndWait(
-      `${2 * batches} 枚【淫魔精粹】（共 ${batches} 次洗礼）化作绯红魔纹没入【${chara_callname(picked)}】体内！欲情宝珠 +${600 * batches}、恭顺宝珠 +${600 * batches}、好感度 +${150 * batches}，且永久基础攻击力 +${2 * batches}、防御力 +${2 * batches}、最大体力 +${40 * batches}${rebel_str}！`,
+      `${2 * actual_batches} 枚【淫魔精粹】（共 ${actual_batches} 次洗礼，${next_used}/${ESSENCE_INFUSION_CAP}）化作绯红魔纹没入【${chara_callname(picked)}】体内！欲情宝珠 +${600 * actual_batches}、恭顺宝珠 +${600 * actual_batches}、好感度 +${fav_res.applied}${cap_note}，体力恢复至 ${next_hp}/${cur_max_hp}！`,
     );
     if (picked > 0) {
       try {
-        require('#/event/line-expedition-bosses').on_boss_treasury_gift(picked, 'essence', batches);
+        require('#/event/line-expedition-bosses').on_boss_treasury_gift(picked, 'essence', actual_batches);
         const { check_sellassiable } = require('#/system/stronghold/sale');
         const { check_specialskil } = require('#/event/get-specialtalent');
         await check_sellassiable(picked);
@@ -1998,10 +2034,10 @@ function build_treasury_stage_payload() {
       acc: 702,
       label: '精粹灌注 / 魅魔洗礼',
       costText: '耗 2 枚',
-      summary: '选人加欲情/恭顺宝珠 +600、好感 +150、攻防 +2、消反抗刻印',
+      summary: '限破冰深化角色（6次上限）：欲情/恭顺宝珠 +600、好感 +100、回体 200',
       disabled: essence < 2,
       tooltip: clean_treasury_parens(
-        '每 2 枚淫魔精粹任选一名城内角色灌注：欲情宝珠 +600、恭顺宝珠 +600、好感 +150、永久攻防各 +2、最大体力 +40，并消减 1 级反抗刻印。',
+        '需亲手调教破冰深化（≥2次且反抗≤1，或已陷落），每角色限 6 次；每 2 枚赋予欲情/恭顺宝珠各 +600、好感 +100（未陷落受日常软顶限制）并恢复体力 200（不再加永久攻防/上限或消反抗刻印）。',
       ),
     },
     {
@@ -2220,6 +2256,10 @@ module.exports = {
   build_treasury_stage_payload,
   get_castle_targets,
   CFLAG_SUCCUBUS_ESSENCE,
+  ESSENCE_INFUSION_CAP,
+  KEY_ESSENCE_INFUSION_COUNT,
+  CONSUMABLE_DIRECT_EFFECTS,
+  get_essence_infusion_count,
   get_succubus_essence,
   add_succubus_essence,
   draw_succubus_essence_section,

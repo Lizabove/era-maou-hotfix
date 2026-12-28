@@ -27,6 +27,14 @@ const { resolve_talent_conflicts } = require('#/chara/chara-make-inherit');
 const { print_button_grid } = require('#/utils/button-grid');
 const { log_caught_error } = require('#/utils/safe-catch');
 const {
+  can_trigger_castle_daily,
+  get_castle_intimacy_tier,
+} = require('#/event/daily-intimacy-gate');
+
+function is_darkroom_eligible(cid) {
+  return can_trigger_castle_daily(cid, { minTier: 2, maxRebel: 1 });
+}
+const {
   KEY_PATROL_MODE,
   KEY_PATROL_OPTS,
   KEY_PATROL_INIT_JUEL,
@@ -794,6 +802,9 @@ async function open_train_accelerator_menu(cid) {
 
     era.drawLine();
     // ── 第三区：助手暗室托教（3日代训）与高阶素质闭关 ──
+    const darkroom_ok = is_darkroom_eligible(cid);
+    const darkroom_block_tip =
+      '需先由魔王亲手调教破冰 ≥2 次且反抗刻印 ≤1（或已陷落），方可委托助手暗室代训/闭关。';
     era.print([
       {
         content: ' ▌第三区：助手暗室托教（3日代训）与高阶素质闭关',
@@ -806,26 +817,34 @@ async function open_train_accelerator_menu(cid) {
           8,
           retreat.active && retreat.is_patrol
             ? '[特训中] 查看或中止暗室托教'
-            : '[助手暗室托教] 3日代训特训 / 按身价计津贴',
+            : darkroom_ok
+              ? '[助手暗室托教] 3日代训特训 / 按身价计津贴'
+              : '[助手暗室托教] 未破冰深化（需亲手调教≥2次）',
           {
-            disabled: retreat.active && !retreat.is_patrol,
+            disabled: retreat.active ? !retreat.is_patrol : !darkroom_ok,
             title:
               retreat.active && retreat.is_patrol
                 ? '查看当前暗室托教进度，或提前召回两人（已付津贴不退，已获宝珠保留）。'
-                : '选派一名空闲助手带入暗室代训 3 天（倾心侍奉 / 堕落开发 / 四感专攻），真实执教产宝珠，期满呈献战报并可一键升级。',
+                : !darkroom_ok
+                  ? darkroom_block_tip
+                  : '选派一名空闲助手带入暗室代训 3 天（倾心侍奉 / 堕落开发 / 四感专攻），真实执教产宝珠，期满呈献战报并可一键升级。',
           },
         ],
         [
           7,
           retreat.active && !retreat.is_patrol
             ? '[闭关中] 查看或中止高阶闭关'
-            : '[高阶素质闭关] 委托习得四狂/四淫 / 3天',
+            : darkroom_ok
+              ? '[高阶素质闭关] 委托习得四狂/四淫 / 3天'
+              : '[高阶素质闭关] 未破冰深化（需亲手调教≥2次）',
           {
-            disabled: retreat.active && retreat.is_patrol,
+            disabled: retreat.active ? retreat.is_patrol : !darkroom_ok,
             title:
               retreat.active && !retreat.is_patrol
                 ? '查看当前高阶闭关进度，或提前召回两人，已付学费不退。'
-                : '选派已陷落高技巧助手带入暗室闭关 3 天 / 极度施虐/女仆长缩至 2 天，耗 25,000~50,000 G + 媚药/润滑液，助手分润 30%。',
+                : !darkroom_ok
+                  ? darkroom_block_tip
+                  : '选派已陷落高技巧助手带入暗室闭关 3 天 / 极度施虐/女仆长缩至 2 天，耗 25,000~50,000 G + 媚药/润滑液，助手分润 30%。',
           },
         ],
       ],
@@ -1145,6 +1164,16 @@ async function open_mentor_retreat_submenu(cid) {
     return;
   }
 
+  if (!is_darkroom_eligible(cid)) {
+    const train_cnt = era.get(`cflag:${cid}:10`) || 0;
+    const rebel = era.get(`mark:${cid}:3`) || 0;
+    const tier = get_castle_intimacy_tier(cid);
+    await era.printAndWait(
+      `${name}尚未完成魔王亲手破冰深化（当前阶段 Tier ${tier}｜调教次数 ${train_cnt}/2｜反抗刻印 Lv.${rebel}，需反抗≤1 且至少已获屈服刻印或好感≥100，或已陷落），助手暂不敢擅自带入暗室托教/闭关。`,
+    );
+    return;
+  }
+
   for (;;) {
     await change_screen();
     emit_accel_subpage(
@@ -1332,6 +1361,16 @@ async function open_mentor_patrol_submenu(cid) {
 
   if ((era.get(`cflag:${cid}:1`) || 0) !== 0 || ptj_dispatch_state(cid).active) {
     await era.printAndWait(`${name}当前不在城内待命状态，无法安排暗室托教。`);
+    return;
+  }
+
+  if (!is_darkroom_eligible(cid)) {
+    const train_cnt = era.get(`cflag:${cid}:10`) || 0;
+    const rebel = era.get(`mark:${cid}:3`) || 0;
+    const tier = get_castle_intimacy_tier(cid);
+    await era.printAndWait(
+      `${name}尚未完成魔王亲手破冰深化（当前阶段 Tier ${tier}｜调教次数 ${train_cnt}/2｜反抗刻印 Lv.${rebel}，需反抗≤1 且至少已获屈服刻印或好感≥100，或已陷落），助手暂不敢擅自带入暗室托教/闭关。`,
+    );
     return;
   }
 
@@ -1721,6 +1760,7 @@ module.exports = {
   add_brainwash_erosion,
   apply_brainwash_stat_toll,
   get_retreat_state,
+  is_darkroom_eligible,
   open_train_accelerator_menu,
   open_labo_accelerator_hub,
   settle_mentor_retreats,

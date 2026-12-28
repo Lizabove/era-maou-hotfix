@@ -313,6 +313,14 @@ function chara_marriage_before(cid) {
  * @returns {string}
  */
 function marriage_bracket_text(cid) {
+  if (cid === 0) {
+    const added = (era.getAddedCharacters && era.getAddedCharacters()) || [];
+    const wives = added.filter(
+      (id) => id > 0 && (era.get(`cflag:${id}:601`) || 0) === 901,
+    );
+    if (wives.length === 1) return name_of(wives[0]);
+    if (wives.length > 1) return `${name_of(wives[0])}等${wives.length}位魔妃`;
+  }
   const spouse = era.get(`cflag:${cid}:601`) || 0;
   if (spouse === 900) return '野狗';
   if (spouse === 901) return name_of(0);
@@ -1014,7 +1022,7 @@ async function chara_info_individual_core(arg, chara_sort) {
       if (current > 0 && state === 0 && (era.get('talent:0:325') || 0) === 1) {
         era.printButton('魔导洗脑与闭关特训', 25, {
           title:
-            '打开【魔导洗脑手术 & 助手闭关代劳特训】：金币洗脑消除反抗刻印与反抗素质（累积洗脑侵蚀度）、部位敏化、催化高阶调教素质，或委托已陷落助手带入暗室闭关3天代劳习得【四狂/四淫】。',
+            '打开【魔导洗脑手术 & 助手闭关代劳特训】：金币洗脑消除反抗刻印与反抗素质（累积洗脑侵蚀度）、部位敏化、催化高阶调教素质，或委托已陷落助手带入暗室闭关3天代劳习得【四狂/四淫】（暗室代训/闭关需先由魔王亲手调教破冰 ≥2 次且反抗≤1，或已陷落）。',
         });
       }
       if (state === 0 && (era.get('talent:0:325') || 0) === 1) {

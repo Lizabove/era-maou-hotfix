@@ -220,7 +220,7 @@ const { is_chara_owned, snapshot_chara, restore_chara } = require('#/utils/chara
 const { quest_report } = require('#/system/quest-bus');
 const { NBSP, pad_left } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 const { with_style } = require('#/utils/text-style');
-const { emit_invasion_ui } = require('#/utils/subpage-ui-payload');
+const { emit_invasion_ui, emit_story_scene_ui } = require('#/utils/subpage-ui-payload');
 const { log_caught_error } = require('#/utils/safe-catch');
 const { equip_database } = require('#/system/equip/equip-lookup');
 const { equip_powerup } = require('#/system/equip/equip-check');
@@ -4475,6 +4475,14 @@ async function post_conquest_menu(rand = default_rand) {
       { title: '不占时段；二周目继承侵攻度但未随行对应专属角色时，可在此直接补领。' },
     );
   }
+  era.printButton(
+    '- 突袭狂王亲卫猎杀队（高危强敌 115%~135% / 高额悬赏 · 败则被狂王俘虏）',
+    11,
+    {
+      title:
+        '派遣一名可领兵部下孤军突袭狂王亲卫猎杀队（无怪海护航，敌方战力动态锚定我方 115%~135%）：胜者获重金、勋章、淫魔精粹、敌情密函与大量经验；开启狂王线时战败将被掳往狂王城！',
+    },
+  );
   era.drawLine();
   era.printButton('- 退出', 999);
   // [1000] 的分子/分母走具名门面（#502 起；此前的「无门面、直读」注释
@@ -4546,6 +4554,14 @@ async function post_conquest_menu(rand = default_rand) {
     if (result === 10 && missing_gifts.length > 0) {
       await claim_missing_realm_gifts_menu(rand);
       return RESTART;
+    }
+    if (result === 11) {
+      const raid_region =
+        [CAMPAIGN_REGIONS[1], CAMPAIGN_REGIONS[2], CAMPAIGN_REGIONS[3], CAMPAIGN_REGIONS[5]].find(
+          (r) => r && !is_realm_conquered(r),
+        ) || HUMAN_WORLD;
+      const raid_res = await run_kyouou_vanguard_raid(raid_region, rand);
+      return raid_res === 1 ? 1 : RESTART;
     }
     if (result === 5 && !shrine_unlocked) {
       // [5] 的派发检查与按钮渲染同款（route_33 > 500）：
@@ -5154,6 +5170,14 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
       title:
         '派遣一名已驯服部下借魔王气力轻装突袭（零魔物折损）：享 100% 攻城器械加成、触发叫阵与要塞事件，稳定赚取金币与统帅经验并推进 20% 侵攻度。',
     });
+    era.printButton(
+      '- 突袭狂王亲卫猎杀队（高危强敌 115%~135% / 高额悬赏 · 败则被狂王俘虏）',
+      4,
+      {
+        title:
+          '派遣一名可领兵部下孤军突袭狂王亲卫猎杀队（无怪海护航，敌方战力动态锚定我方 115%~135%）：胜者获重金、勋章、淫魔精粹、敌情密函、经验与 16% 侵攻度；开启狂王线时战败将被掳往狂王城！',
+      },
+    );
     const can_final_boss = is_final_boss_ready(region);
     const unrest_preview = get_unrest_penalty_safe();
     if (unrest_preview.unrest_cnt > 0) {
@@ -5249,6 +5273,13 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
         if ((await invasion_bait_menu(rand)) === 1) return 1;
         continue start1_loop;
       }
+      if (result === 4) {
+        const raid_res = await run_kyouou_vanguard_raid(region, rand);
+        if (raid_res === RESTART) {
+          continue start1_loop;
+        }
+        return 1;
+      }
       if (result >= 4 || result < 0) {
         continue;
       }
@@ -5256,6 +5287,12 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
         continue;
       }
       inv_type = result; // INV_TYPE = RESULT（0/1/2/3）
+      // 离开出兵菜单进入出征执行/战果段前切出 subpage，清掉残留的顶栏快捷按钮
+      try {
+        emit_story_scene_ui(`侵略作战 / ${region.name}`);
+      } catch (err) {
+        log_caught_error('page/page-invasion:start_campaign:emit_story_scene_ui', err);
+      }
       break;
     }
 
@@ -5647,9 +5684,223 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
   return 1;
 }
 
+/**
+ * Stage 3（半主动高危博弈）：构建动态锚定我方部下 115%~135% 战力的狂王亲卫猎杀队。
+ *
+ * @param {number} cid 出战部下角色 ID
+ * @param {number} area 战区 FLAG 编号
+ * @param {(n: number) => number} [rand]
+ */
+function build_kyouou_vanguard_enemy(cid, area, rand = default_rand) {
+  try {
+    require('#/system/equip/weapon-restore').weapon_restore(cid);
+  } catch (_) {
+    /* 测试环境或未初始化武器表时按现有面板计算 */
+  }
+  const scale_pct = 115 + rand(21); // 115..135
+  const ally_atk = Math.max(20, chara(cid).dungeon.攻击力 || 20);
+  const ally_def = Math.max(15, chara(cid).dungeon.防御力 || 15);
+  const ally_max_hp = Math.max(
+    1000,
+    era.get(`maxbase:${cid}:0`) || chara(cid).dungeon.体力 || 1000,
+  );
+  const ally_max_en = Math.max(
+    800,
+    era.get(`maxbase:${cid}:1`) || chara(cid).dungeon.气力 || 800,
+  );
+  const ally_lv = Math.max(10, era.get(`cflag:${cid}:9`) || 10);
+
+  const atk = Math.max(
+    55,
+    Math.round(Math.max(ally_atk, ally_def * 0.98) * (scale_pct / 100)),
+  );
+  const def = Math.max(
+    35,
+    Math.round(Math.max(ally_def, ally_atk * 0.78) * (Math.min(128, scale_pct) / 100)),
+  );
+  const hp = Math.max(1800, Math.round(ally_max_hp * (scale_pct / 100)));
+  const en = Math.max(1400, Math.round(ally_max_en * (scale_pct / 100)));
+  const lv = Math.max(15, Math.round(ally_lv * (scale_pct / 100)));
+
+  const prefix = era_flag.route_34 >= 10 ? '狂王残党·' : '狂王亲卫·';
+  const squad_pick = rand(3);
+  const squad_meta =
+    squad_pick === 0
+      ? { title: `${prefix}破阵猎手`, keywords: [809, 808] } // 破甲 + 蚀心
+      : squad_pick === 1
+        ? { title: `${prefix}圣锁捕奴队`, keywords: [805, 804] } // 2连击 + 圣盾
+        : { title: `${prefix}绯红审讯官`, keywords: [802, 812] }; // 魔攻 + 背水
+
+  void area;
+  return {
+    name: squad_meta.title,
+    lv,
+    atk,
+    def,
+    hp,
+    en,
+    keywords: squad_meta.keywords,
+    scale_pct,
+  };
+}
+
+/**
+ * Stage 3（半主动高危博弈）：突袭狂王亲卫猎杀队。
+ * - 动态锚定所选部下 115%~135% 战力，无怪海兵力护航；
+ * - 胜：重金、勋章 +2、淫魔精粹 +2、敌情密函 +1、大量战斗经验，若战区未征服则推进 16% 侵攻度；
+ * - 败：开启狂王线（FLAG:5 & 128）时直接进入狂王俘虏/NTR 线（cflag:cid:1 = 9）；关闭时重伤退回城内。
+ *
+ * @param {object} region 目标战区
+ * @param {(n: number) => number} [rand]
+ * @returns {Promise<number|typeof RESTART>} 1 = 消耗半日已结算；RESTART = 取消返回
+ */
+async function run_kyouou_vanguard_raid(region = HUMAN_WORLD, rand = default_rand) {
+  const page_state = {
+    no_page: 0,
+    list_pos: 0,
+    prev_page: 0,
+    prev_list_pos: 0,
+  };
+
+  for (;;) {
+    const picked = await pick_hero(page_state, brute_rejected);
+    if (picked === RESTART) {
+      return RESTART;
+    }
+
+    const enemy = build_kyouou_vanguard_enemy(picked, region.area, rand);
+    const cname = chara_callname(picked);
+    const ally_lv = era.get(`cflag:${picked}:9`) || 1;
+    const ally_atk = chara(picked).dungeon.攻击力 || 0;
+    const ally_def = chara(picked).dungeon.防御力 || 0;
+    const ally_hp = chara(picked).dungeon.体力 || 0;
+    const ally_en = chara(picked).dungeon.气力 || 0;
+
+    const reward_gold = Math.max(15000, Math.min(80000, Math.round(12000 + enemy.lv * 260)));
+    const reward_exp = Math.max(1200, Math.round(enemy.lv * 45));
+    const reward_medals = 2;
+    const reward_essence = 2;
+    const can_add_prog = region && !is_realm_conquered(region);
+    const reward_prog = can_add_prog
+      ? Math.max(1200, Math.round(region_max_progress(region) * 0.16))
+      : 0;
+
+    await change_screen();
+    era.drawLine();
+    era.print([
+      {
+        content: `【高危突袭简报】目标：${enemy.name}（动态配装锚定 ${enemy.scale_pct}%）`,
+        color: '#ff9966',
+        fontWeight: 'bold',
+      },
+    ]);
+    era.print(
+      ` 我方先锋：${cname}（Lv.${ally_lv}｜攻 ${ally_atk} / 防 ${ally_def}｜体 ${ally_hp} / 气 ${ally_en}｜无怪海护航）`,
+    );
+    era.print(
+      ` 敌方猎杀队：${enemy.name}（Lv.${enemy.lv}｜攻 ${enemy.atk} / 防 ${enemy.def}｜体 ${enemy.hp} / 气 ${enemy.en}）`,
+    );
+    era.print(
+      ` 凯旋悬赏：军费 +${reward_gold} G｜勋章 +${reward_medals}｜淫魔精粹 +${reward_essence}｜敌情弱点密函 +1｜战斗经验 +${reward_exp}${reward_prog > 0 ? `｜${region.name}侵攻度 +${reward_prog}` : ''}`,
+    );
+    era.drawLine();
+    if (captive_route()) {
+      era.print([
+        {
+          content:
+            ' [高危警告] 当前已开启【狂王俘虏/NTR线】！此战孤军深入且敌方战力高出我方 15%~35%，若体力≤300 或气力归零战败，【' +
+            cname +
+            '】将被当场生擒掳往狂王城（cflag:1=9），次夜起传回水晶球影像！',
+          color: '#ff6666',
+          fontWeight: 'bold',
+        },
+      ]);
+    } else {
+      era.print([
+        {
+          content:
+            ' [高危警告] 当前未开启狂王俘虏线，此战敌方战力高出我方 15%~35%，战败将令【' +
+            cname +
+            '】重伤退回城内。',
+          color: '#ffbb55',
+        },
+      ]);
+    }
+    era.drawLine();
+    era.printButton('孤军强袭！迎战猎杀队（消耗半日）', 1);
+    era.printButton('改选其他部下', 2);
+    era.printButton('取消撤回（不占时段）', 0);
+
+    let confirm = 0;
+    for (;;) {
+      confirm = await number_input();
+      if (confirm === 0 || confirm === 1 || confirm === 2) break;
+    }
+    if (confirm === 0) return RESTART;
+    if (confirm === 2) continue;
+
+    try {
+      emit_story_scene_ui(`高危突袭 / ${enemy.name}`);
+    } catch (err) {
+      log_caught_error('page/page-invasion:run_kyouou_vanguard_raid:emit_story_scene_ui', err);
+    }
+
+    const battle_res = await seiei_battle(
+      region.area,
+      { yusya_i: picked, sinkou: 0 },
+      rand,
+      {
+        custom_enemy: enemy,
+        hud_title: `高危突袭 / ${enemy.name}`,
+        skip_intro: true,
+        no_captive: false,
+      },
+    );
+
+    if (battle_res === 0) {
+      era_flag.money += reward_gold;
+      era_exflag.legit_money += reward_gold;
+      era.add('exp:0:81', reward_medals);
+      era.add('cflag:0:9430', reward_essence);
+      era.add('cflag:0:9425', 1);
+      chara(picked).dungeon.战斗经验 += reward_exp;
+      if (can_add_prog && reward_prog > 0) {
+        add_region_progress(region, reward_prog);
+      }
+      await era.printAndWait(
+        `★ 【高危突袭大捷】${cname}孤军斩破【${enemy.name}】！获军费 +${reward_gold} G、勋章 +${reward_medals}、淫魔精粹 +${reward_essence}、敌情密函 +1、战斗经验 +${reward_exp}${reward_prog > 0 ? `，${region.name}侵攻度 +${reward_prog}` : ''}！`,
+      );
+      return 1;
+    }
+
+    if (chara(picked).invasion.状态 === 9) {
+      await era.printAndWait([
+        {
+          content: `【战败被俘】${cname}在【${enemy.name}】围攻下力竭落网，被强行押解往狂王城！次夜起将传回狂王城水晶球影像；后续可待其被派回地下城时重新生擒，或攻打圣灵骑士堡垒解救。`,
+          color: '#ff6666',
+        },
+      ]);
+      return 1;
+    }
+
+    chara(picked).invasion.状态 = 0;
+    const max_hp = era.get(`maxbase:${picked}:0`) || 1000;
+    chara(picked).dungeon.体力 = Math.max(
+      1,
+      Math.min(chara(picked).dungeon.体力, Math.floor(max_hp * 0.2)),
+    );
+    await era.printAndWait(
+      `【突袭失利】${cname}不敌【${enemy.name}】，负伤突围撤回魔王城（体力已降至重伤状态）。`,
+    );
+    return 1;
+  }
+}
+
 module.exports = {
   AREA_MAX_PROGRESS,
   REALM_FINAL_BOSS_ROSTERS,
+  build_kyouou_vanguard_enemy,
+  run_kyouou_vanguard_raid,
   get_realm_siege_shred_stacks,
   set_realm_siege_shred_stacks,
   run_realm_final_boss_gauntlet,

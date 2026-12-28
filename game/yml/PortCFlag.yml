@@ -481,3 +481,9 @@
   id: 95
   name: "yin_mark_sites_hi"
   type: "number"
+
+# —— 淫魔精粹灌注次数（2026-12-28 Stage 2，每角色上限 6 次）——
+"精粹灌注次数":
+  id: 96
+  name: "essence_infusion_count"
+  type: "number"

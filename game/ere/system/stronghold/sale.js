@@ -708,12 +708,19 @@ async function chara_sale({
   }
 }
 
-/** sell_milk：调教结束时出售本轮榨出的母乳。 */
-async function sell_milk() {
-  const target = era_flag.target;
+/** sell_milk：调教结束时出售或装瓶本轮榨出的母乳，结算后立即清零 tflag:35。 */
+async function sell_milk(target_override = undefined, milk_units_override = undefined) {
+  const target = target_override !== undefined ? target_override : era_flag.target;
+  const raw_units =
+    milk_units_override !== undefined
+      ? Number(milk_units_override) || 0
+      : era.get('tflag:35') || 0;
+  if (milk_units_override === undefined) {
+    era.set('tflag:35', 0);
+  }
   if (!era.getAddedCharacters().includes(target)) return 0;
 
-  const amount = Math.min((era.get('tflag:35') || 0) * 10, MAX_MILK_AMOUNT);
+  const amount = Math.min(raw_units * 10, MAX_MILK_AMOUNT);
   if (amount <= 0) return 0;
 
   era.drawLine();
@@ -733,7 +740,7 @@ async function sell_milk() {
   const target_name = chara_callname(target);
   era.print(`使用挤奶器从${target_name}身上榨出了${amount}cc的母乳。`);
   const assi = era_flag.assi;
-  if (assi > 0 && value('abl', assi, 15)) {
+  if (assi > 0 && assi !== target && value('abl', assi, 15)) {
     const assi_name = chara_callname(assi);
     era.print(
       `${assi_name}巧妙地推销，使${target_name}的母乳卖得比平常更贵了。`,

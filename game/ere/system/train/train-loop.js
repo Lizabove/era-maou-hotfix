@@ -486,10 +486,10 @@ async function execute_command_round(result) {
     log_caught_error('system/train/train-loop:execute_command_round', _);
   }
   // 回合末尿意轴自然蓄积（挪至成功执行指令之后，第 1 回合开场前不白涨；
-  // 刚排空的当回合不立刻回涨：调教者执行 149 / 目标执行 85 时本回合跳过）
+  // 刚排空的当回合不立刻回涨：调教者执行 149 / 目标执行 85 或本回合刚失禁时跳过）
   {
     const done_com = era_flag.selectcom;
-    const is_urethra_com = done_com >= 139 && done_com <= 148;
+    const { calc_target_urine_gain } = require('#/system/train/urine-state');
     const seen = new Set();
     // 静默退场者仍在引擎训练表内，只保留退场前的数值。
     const resting = require('#/system/train/target-swap').silent_bystander_cid();
@@ -501,16 +501,16 @@ async function execute_command_round(result) {
       if (u_max <= 0) continue;
       if (cid === era_flag.player && done_com === 149) continue;
       if (cid === era_flag.target && done_com === 85) continue;
+      if (cid === era_flag.target && (era.get('tflag:9387') || 0) > 0) continue;
       if (cid === era_flag.target && done_com === 146 && era.get(`tequip:${cid}:146`)) continue;
       const u_cur = era.get(`base:${cid}:11`) || 0;
       const has_diuretic = Boolean(era.get(`tequip:${cid}:22`));
-      let u_gain;
-      if (cid === era_flag.player) {
-        u_gain = has_diuretic ? 2000 : 600;
-      } else {
-        u_gain = has_diuretic ? 1500 : 300;
-        if (cid === era_flag.target && is_urethra_com) u_gain += 600;
-      }
+      const u_gain =
+        cid === era_flag.player
+          ? has_diuretic
+            ? 2000
+            : 600
+          : calc_target_urine_gain(cid, done_com);
       era.set(`base:${cid}:11`, Math.min(u_max, u_cur + u_gain));
     }
   }
@@ -579,6 +579,9 @@ async function run_train() {
   // （#44 遗留）。首个消费者是指令的污垢移动（com0 的 V/B 口），在此补齐：
   // 口/手 0、Ｐ 2、Ｖ 1、Ａ 8
   era.set('tflag:189', 0);
+  era.set('tflag:9387', 0);
+  era.set('tflag:9388', 0);
+  era.set('tflag:9389', 0);
   require('#/system/train/passout').reset_passout_context();
   // 调教者（0）+ 场上角色：尿意轴要对玩家也初始化（`able149` 读的是 player）。
   for (const cid of [era_flag.player, ...era.getCharactersInTrain()]) {

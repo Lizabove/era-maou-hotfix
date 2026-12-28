@@ -94,6 +94,7 @@ const { monsterplay_list } = require('#/dungeon/monster-play');
 const { chara } = require('#/facade/chara');
 const { with_style } = require('#/utils/text-style');
 const { is_inner_circle, is_summoned_monster, is_unique_cast } = require('#/chara/chara-category');
+const { prompt_special_crystal_record } = require('#/system/stronghold/sell-video');
 const { log_caught_error } = require('#/utils/safe-catch');
 
 /** 判定返回值：不可结婚（状态不对） */
@@ -866,7 +867,81 @@ async function slave_marriage(arg, partner) {
  * @param {number} cid 角色号
  * @returns {string}
  */
+/** 已迎娶的在籍魔妃 ID 列表（`cflag:id:601 === 901`） */
+function maou_wives() {
+  return added_ids().filter(
+    (id) => id > 0 && (era.get(`cflag:${id}:601`) || 0) === SPOUSE_YOU,
+  );
+}
+
+/** 汇总魔王魔妃显示文案（0 人返回空串，1 人姓名，多人「X等N位魔妃」） */
+function format_maou_wives_text(wives) {
+  if (!Array.isArray(wives) || wives.length === 0) return '';
+  if (wives.length === 1) return name_of(wives[0]);
+  return `${name_of(wives[0])}等${wives.length}位魔妃`;
+}
+
+/**
+ * 婚礼完成后的影像水晶球录制询问（无水晶球或魔力源时由下层静默跳过）。
+ */
+async function prompt_wedding_crystal({
+  bride_cid,
+  groom_num,
+  groom_type,
+  groom_label,
+  lost_virgin = false,
+}) {
+  const bride_name = name_of(bride_cid);
+  const virgin_tag = lost_virgin ? ['初夜破处'] : [];
+  if (groom_num === SPOUSE_YOU) {
+    const public_gold = 3000;
+    return prompt_special_crystal_record({
+      prompt_line: `魔宫大婚的盛典余韵犹在，是否用录像水晶球将与${bride_name}的婚礼铭刻下来？`,
+      private_label: '水晶摄录并私藏（消耗1份魔力源，入影像水晶球棚重温）',
+      public_label: `刻录大典宣威母晶（消耗1份魔力源，入棚 + 可投放库存+1 + 威望+1 + 贺礼收益 ${public_gold} G）`,
+      private_title: `【婚典私藏】与${bride_name}的魔宫大婚`,
+      public_title: `【魔宫大婚】魔王迎娶${bride_name}纪实`,
+      who: bride_name,
+      is_virgin: lost_virgin,
+      tags: ['婚礼纪实', '魔王大婚', ...virgin_tag],
+      private_flavor: `柔和的晶光定格了${bride_name}披上嫁衣、立下婚誓的动人一幕，你施下私印将其珍藏进寝宫暗格。`,
+      public_flavor: `魔王迎娶${bride_name}的盛大婚典映像随母晶传遍魔界，各地势力纷纷献上贺礼与敬畏。`,
+      public_gold,
+      public_prestige: 1,
+      photo_exp_cid: bride_cid,
+    });
+  }
+  const is_slave = groom_type === 1000;
+  const is_lover = groom_num === SPOUSE_LOVER;
+  const kind_tag = is_slave ? '奴隶婚典' : is_lover ? '恋人婚典' : '异种婚典';
+  const public_gold = is_slave || is_lover ? 2000 : 2500;
+  const pair_label = `${bride_name}与${groom_label || '伴侣'}`;
+  return prompt_special_crystal_record({
+    prompt_line: `${pair_label}的婚礼刚刚礼成，是否用录像水晶球记录下这场${kind_tag}？`,
+    private_label: '水晶摄录并私藏（消耗1份魔力源，入影像水晶球棚重温）',
+    public_label: `刻录母晶流通（消耗1份魔力源，入棚 + 可投放库存+1 + 收益 ${public_gold} G）`,
+    private_title: `【私藏·婚典】${pair_label}的婚礼`,
+    public_title: `【${kind_tag}】${pair_label}成婚纪实`,
+    who: pair_label,
+    is_virgin: lost_virgin,
+    tags: ['婚礼纪实', kind_tag, ...virgin_tag],
+    private_flavor: is_slave
+      ? `晶核静静封存了${pair_label}在魔城赐婚下交换誓约的一幕，你将其收归私人书架留待回味。`
+      : is_lover
+        ? `晶光记录了${pair_label}终于修成正果的婚礼瞬间，你将其私印封存进寝宫暗格。`
+        : `这场荒诞艳丽的${kind_tag}被完整封存于水晶球中，你将其收入寝宫暗格独自鉴赏。`,
+    public_flavor: `这颗记录着${pair_label}成婚盛况的母晶迅速流入魔界暗市，引来不少好事者争相传阅。`,
+    public_gold,
+    public_prestige: 0,
+    photo_exp_cid: bride_cid,
+  });
+}
+
 function current_spouse_text(cid) {
+  if (cid === 0) {
+    const wives = maou_wives();
+    if (wives.length > 0) return format_maou_wives_text(wives);
+  }
   const spouse = era.get(`cflag:${cid}:601`) || 0;
   if (spouse === SPOUSE_DOG) return '野狗';
   if (spouse === SPOUSE_YOU) return '你';
@@ -906,7 +981,9 @@ function current_spouse_text(cid) {
  */
 function print_marriage_menu(arg) {
   const lover = era.get(`cflag:${arg}:606`) || 0;
-  const married = (era.get(`cflag:${arg}:601`) || 0) !== 0;
+  const married =
+    (era.get(`cflag:${arg}:601`) || 0) !== 0 ||
+    (arg === 0 && maou_wives().length > 0);
   // 四道 DRAWLINE ＋ 两行标题（逐行排布，以 monsterplay_list 为基准）
   era.drawLine();
   era.print('怪物');
@@ -1279,7 +1356,29 @@ async function marriage(arg, rand = default_rand) {
       partner = picked.partner;
       groom_type = 1000;
     } else if (result === 998) {
-      // 離婚
+      // 離婚：魔王有多位魔妃时让玩家明确选择要解除婚约的对象，避免盲解第一位
+      if (arg === 0) {
+        const wives = maou_wives();
+        if (wives.length === 1) {
+          divorce(wives[0]);
+          return 0;
+        }
+        if (wives.length > 1) {
+          era.drawLine();
+          era.print('请选择要解除婚约的魔妃：');
+          wives.forEach((wid, idx) => {
+            print_choice(name_of(wid), idx + 1);
+          });
+          print_choice('返回', 999);
+          const pick = Number(await era.input());
+          if (pick === 999) continue;
+          if (pick >= 1 && pick <= wives.length) {
+            divorce(wives[pick - 1]);
+            return 0;
+          }
+          continue;
+        }
+      }
       divorce(arg);
       return 0;
     } else if (!(era.get(`item:${result}`) || 0) && result !== SPOUSE_DOG) {
@@ -1289,12 +1388,60 @@ async function marriage(arg, rand = default_rand) {
     } else if (result <= 99) {
       era.print('恋物癖，请自重。'); // （同上）
       continue;
-    } else if (result === (era.get(`cflag:${arg}:601`) || 0)) {
-      era.print('对象已婚了。');
+    }
+
+    // 统一防重复结婚检查（置于所有实际结婚动作前，修复 901/902/904 绕过尾支检查的漏洞）
+    const cur_spouse = era.get(`cflag:${arg}:601`) || 0;
+    if (arg > 0 && cur_spouse !== 0) {
+      era.print(result === cur_spouse ? '对象已婚了。' : `${name_of(arg)}已婚了。`);
       return 0;
-    } else if ((era.get(`cflag:${arg}:601`) || 0) > 0) {
-      era.print(`${name_of(arg)}已婚了。`);
+    }
+    if (arg === 0 && result !== 904 && cur_spouse !== 0) {
+      era.print(result === cur_spouse ? '对象已婚了。' : `${name_of(arg)}已婚了。`);
       return 0;
+    }
+
+    // 魔王侧通过 [904] 从奴隶中选迎娶魔妃：统一走与勇者侧 [901] 对称的魔妃流程，
+    // 不再把 cflag:0:601 锁成单人编码，也不再跳过 marriage_you 的专属婚誓与洞房夜
+    if (arg === 0 && result === 904) {
+      settle_previous_marriage(partner);
+      await with_style('narrative', () =>
+        era.print(`*${name_of(partner)}和${name_of(0)}举行了结婚典礼*`),
+      );
+      const virgin_before = talent(partner, 0) === 1;
+      chara(partner).chara.结婚对象 = SPOUSE_YOU;
+      chara(partner).chara.结婚爱情 = 0;
+      era.set(`cflag:${partner}:${SPOUSE_NAME_SLOT}`, 0);
+
+      const partner_state = marriage_state(partner);
+      if (
+        partner_state === MARRIAGE_STATE_MARRIED ||
+        partner_state === MARRIAGE_STATE_DIVORCED
+      ) {
+        shift_marriage_state(partner, REMARRIAGE_DELTA);
+      }
+
+      era.set('cflag:0:9440', partner); // 记录今日新婚魔妃 ID，供当晚 turnend 优先触发洞房花烛夜
+      await with_style('narrative', async () => {
+        await marriage_you(partner);
+      });
+
+      apply_virgin_loss(partner, 0, 0);
+      apply_first_kiss(partner);
+      apply_cross_marriage(partner);
+      const lost_virgin_now = virgin_before && talent(partner, 0) === 0;
+      await prompt_wedding_crystal({
+        bride_cid: partner,
+        groom_num: SPOUSE_YOU,
+        groom_type: 0,
+        groom_label: '你',
+        lost_virgin: lost_virgin_now,
+      });
+
+      try { await require('#/system/quest-bus').quest_state_daily(); } catch (_) {
+        log_caught_error('chara/chara-marriage:marriage', _);
+      }
+      return 1; // リターン１でターンエンドする
     }
 
     settle_previous_marriage(arg);
@@ -1307,6 +1454,8 @@ async function marriage(arg, rand = default_rand) {
     await with_style('narrative', () =>
       era.print(`*${name_of(arg)}和${resolved.label}举行了结婚典礼*`),
     );
+
+    const virgin_before = talent(arg, 0) === 1;
 
     // 結婚相手と結婚爱情の再設定
     chara(arg).chara.结婚对象 = groom_num;
@@ -1345,6 +1494,15 @@ async function marriage(arg, rand = default_rand) {
     apply_first_kiss(arg);
     apply_cross_marriage(arg);
 
+    const lost_virgin_now = virgin_before && talent(arg, 0) === 0;
+    await prompt_wedding_crystal({
+      bride_cid: arg,
+      groom_num,
+      groom_type,
+      groom_label: resolved.label,
+      lost_virgin: lost_virgin_now,
+    });
+
     try { await require('#/system/quest-bus').quest_state_daily(); } catch (_) {
       log_caught_error('chara/chara-marriage:marriage', _);
     }
@@ -1359,12 +1517,23 @@ async function marriage(arg, rand = default_rand) {
  * @returns {number} 恒 0
  */
 function divorce(arg) {
+  const was_maou_wife = arg > 0 && (era.get(`cflag:${arg}:601`) || 0) === SPOUSE_YOU;
   const found = search_family(arg, 'MARRIAGE');
   // found 是不是真角色：大于 0 且在已加入角色表里（#21 的 ID 世界，
   // ID 可以有缺口，见文件头）
   if (found > 0 && added_ids().includes(found)) {
     era.set(`cflag:${found}:601`, 0);
     era.set(`cflag:${found}:609`, 0);
+  }
+  if (was_maou_wife) {
+    const arg_name_code = era.get(`cflag:${arg}:6`) || 0;
+    if (
+      arg_name_code !== 0 &&
+      (era.get(`cflag:0:${SPOUSE_NAME_SLOT}`) || 0) === arg_name_code
+    ) {
+      era.set('cflag:0:601', 0);
+      era.set(`cflag:0:${SPOUSE_NAME_SLOT}`, 0);
+    }
   }
   era.set(`cflag:${arg}:601`, 0);
   era.set(`cflag:${arg}:609`, 0);

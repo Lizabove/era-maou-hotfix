@@ -25,6 +25,7 @@
 'use strict';
 
 const era = require('#/era-electron');
+const { get_focus_priority_score } = require('#/event/daily-intimacy-gate');
 const { log_caught_error } = require('#/utils/safe-catch');
 
 const RECENT_KEYS_FLAG = 'global:dsc_recent_keys';
@@ -49,9 +50,11 @@ function register(name, fn, opts = {}) {
     opts && typeof opts.priority === 'number' ? opts.priority : 50;
   const group = opts && opts.group ? String(opts.group) : 'misc';
   const key = opts && opts.key ? String(opts.key) : name;
+  const focusCid =
+    opts && typeof opts.focusCid === 'number' ? opts.focusCid : 0;
 
   const dupIdx = SCENES.findIndex((s) => s.name === name && s.slot === slot);
-  const entry = { name, fn, slot, interactive, priority, group, key };
+  const entry = { name, fn, slot, interactive, priority, group, key, focusCid };
   if (dupIdx >= 0) {
     SCENES[dupIdx] = entry;
   } else {
@@ -135,7 +138,19 @@ function order_candidates(list, recent, rand, { ignorePriority = false } = {}) {
         stale.push({ item, idx });
       }
     }
+    const focusFresh = [];
+    const normalFresh = [];
     for (const f of shuffle(fresh, rand)) {
+      if (f.focusCid > 0 && get_focus_priority_score(f.focusCid) >= 30) {
+        focusFresh.push(f);
+      } else {
+        normalFresh.push(f);
+      }
+    }
+    for (const f of focusFresh) {
+      result.push(f);
+    }
+    for (const f of normalFresh) {
       result.push(f);
     }
     stale.sort((a, b) => a.idx - b.idx);

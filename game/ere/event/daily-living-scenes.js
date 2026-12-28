@@ -62,6 +62,7 @@ const era_flag = require('#/era-utils/era-flag');
 const { with_style } = require('#/utils/text-style');
 const { chara_callname } = require('#/utils/callname-utils');
 const { register } = require('#/event/daily-scenes');
+const { apply_daily_favor } = require('#/event/daily-intimacy-gate');
 const { log_caught_error } = require('#/utils/safe-catch');
 
 /** 素质号：恋慕/爱慕（event-endcheck.js:189 口径「TALENT:85 恋慕」） */
@@ -1098,7 +1099,7 @@ async function run_senior_persuade_scene(senior_cid, junior_cid) {
     const j6 = Math.max(150, Math.floor(1100 * mult));
     era.add(`juel:${junior_cid}:5`, j5); // 欲情
     era.add(`juel:${junior_cid}:6`, j6); // 屈服
-    era.add(`cflag:${senior_cid}:2`, 50);
+    apply_daily_favor(senior_cid, 50);
     await era.printAndWait(
       ` ★ 劝降大成功！${j_name} 的信仰大幅动摇，欲情宝珠+${j5}、屈服宝珠+${j6}，${s_name} 好感度+50！`,
     );
@@ -1117,7 +1118,7 @@ async function run_senior_persuade_scene(senior_cid, junior_cid) {
     const j6 = Math.max(120, Math.floor(800 * mult));
     era.add(`juel:${junior_cid}:4`, j4); // 恭顺
     era.add(`juel:${junior_cid}:6`, j6); // 屈服
-    era.add(`cflag:${senior_cid}:2`, 45);
+    apply_daily_favor(senior_cid, 45);
     await era.printAndWait(
       ` ★ 攻心成功！${j_name} 被前辈彻底说动，获得了【把柄】素质，恭顺宝珠+${j4}、屈服宝珠+${j6}！`,
     );
@@ -1144,8 +1145,8 @@ async function run_senior_persuade_scene(senior_cid, junior_cid) {
       era.set(`abl:${junior_cid}:10`, 1);
     }
     const j4 = Math.max(120, Math.floor(850 * mult));
-    era.add(`cflag:${junior_cid}:2`, 60);
-    era.add(`cflag:${senior_cid}:2`, 80);
+    apply_daily_favor(junior_cid, 60);
+    apply_daily_favor(senior_cid, 80);
     era.add(`juel:${junior_cid}:4`, j4);
     await era.printAndWait(
       mark_upgraded
@@ -1232,11 +1233,11 @@ async function run_harem_rivalry_scene(cid_a, cid_b) {
         ` 你接过 ${n_a} 手里的茶盏，冷淡朝她抬了下下巴，反手合上了寝殿木门。门外只剩 ${n_b} 咬着唇盯着门缝，半晌没挪步。`,
       );
     });
-    era.add(`cflag:${cid_a}:2`, 75);
+    apply_daily_favor(cid_a, 75);
     era.add(`juel:${cid_a}:4`, 750);
     era.add(`exp:${cid_a}:23`, 1);
     era.add(`juel:${cid_b}:5`, 550);
-    era.add(`cflag:${cid_b}:2`, 20);
+    apply_daily_favor(cid_b, 20);
     await era.printAndWait(
       ` ★ 今夜留用 ${n_a}：好感度+75、恭顺宝珠+750、爱情经验+1；${n_b} 欲情宝珠+550！`,
     );
@@ -1246,11 +1247,11 @@ async function run_harem_rivalry_scene(cid_a, cid_b) {
         ` 你越过茶盘扣住 ${n_b} 手腕把人拉进殿内。${n_b} 顺势贴近你身侧，而廊下的 ${n_a} 跺了下脚，脸色顿时沉了下来。`,
       );
     });
-    era.add(`cflag:${cid_b}:2`, 75);
+    apply_daily_favor(cid_b, 75);
     era.add(`juel:${cid_b}:4`, 750);
     era.add(`exp:${cid_b}:23`, 1);
     era.add(`juel:${cid_a}:5`, 550);
-    era.add(`cflag:${cid_a}:2`, 20);
+    apply_daily_favor(cid_a, 20);
     await era.printAndWait(
       ` ★ 裁定 ${n_b} 入殿：好感度+75、恭顺宝珠+750、爱情经验+1；${n_a} 欲情宝珠+550！`,
     );
@@ -1261,7 +1262,7 @@ async function run_harem_rivalry_scene(cid_a, cid_b) {
       );
     });
     for (const c of [cid_a, cid_b]) {
-      era.add(`cflag:${c}:2`, 55);
+      apply_daily_favor(c, 55);
       era.add(`juel:${c}:5`, 650);
       era.add(`juel:${c}:4`, 500);
       era.add(`exp:${c}:21`, 1);
@@ -1358,7 +1359,7 @@ async function run_family_bond_scene(cid_a, cid_b, rel_info) {
     });
     for (const c of [older, younger]) {
       const sc = [0.22, 0.35, 0.55, 0.8, 1.0][Math.min(4, get0(`abl:${c}:10`))];
-      era.add(`cflag:${c}:2`, 60);
+      apply_daily_favor(c, 60);
       era.add(`juel:${c}:5`, Math.max(120, Math.round(750 * sc)));
       era.add(`juel:${c}:6`, Math.max(120, Math.round(750 * sc)));
       if (!is_fallen(c)) {
@@ -1386,7 +1387,7 @@ async function run_family_bond_scene(cid_a, cid_b, rel_info) {
       const m_mp = get0(`maxbase:${c}:1`) || 1500;
       chara(c).dungeon.体力 = m_hp;
       chara(c).dungeon.气力 = m_mp;
-      era.add(`cflag:${c}:2`, 75);
+      apply_daily_favor(c, 75);
       if (!is_fallen(c)) {
         era.set(`talent:${c}:37`, 1);
         const reb = get0(`mark:${c}:3`);

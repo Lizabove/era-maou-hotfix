@@ -27,7 +27,7 @@ const { with_music } = require('#/page/components/scene-music');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { chara } = require('#/facade/chara');
-const { equip_check, equip_powerup } = require('#/system/equip/equip-check');
+const { equip_check, equip_powerup, apply_low_hp_ring_opening } = require('#/system/equip/equip-check');
 const {
   equip_database,
   decode_equip_no,
@@ -1541,6 +1541,11 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
   }
   if (sideb > 0) {
     era.set(`cflag:${sideb}:571`, 7);
+  }
+  for (const c of [arg0, enemy, sidea, sideb]) {
+    if (c > 0) {
+      apply_low_hp_ring_opening(c, { silent: should_quiet_duel });
+    }
   }
 
   const brief_duel_on = ((settings >> 9) & 1) !== 0; // [777] 设定 [9] 简略战报：ON

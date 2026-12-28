@@ -51,7 +51,7 @@ const {
   attack_koujo: speak_attack_koujo,
   victory_koujo: speak_victory_koujo,
 } = require('#/kojo/kojo-system');
-const { equip_check, equip_powerup } = require('#/system/equip/equip-check');
+const { equip_check, equip_powerup, apply_low_hp_ring_opening } = require('#/system/equip/equip-check');
 const { equip_database } = require('#/system/equip/equip-lookup');
 const { EQUIP_WEAPON_NAMES } = require('#/data/equip-database');
 const {
@@ -1703,6 +1703,16 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
       era.drawLine();
     }
     return 0;
+  }
+
+  for (const c of [
+    arg0,
+    era.get(`cflag:${arg0}:531`) || 0,
+    era.get(`cflag:${arg0}:532`) || 0,
+  ]) {
+    if (c > 0) {
+      apply_low_hp_ring_opening(c, { silent: digest_on && report_mode === 'minimal' });
+    }
   }
 
   // 分级战报判定：Boss 战、战役远征战、专属角色战、魔王参战为高光战斗

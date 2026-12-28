@@ -223,7 +223,7 @@ const { with_style } = require('#/utils/text-style');
 const { emit_invasion_ui, emit_story_scene_ui } = require('#/utils/subpage-ui-payload');
 const { log_caught_error } = require('#/utils/safe-catch');
 const { equip_database } = require('#/system/equip/equip-lookup');
-const { equip_powerup } = require('#/system/equip/equip-check');
+const { equip_powerup, apply_low_hp_ring_opening } = require('#/system/equip/equip-check');
 
 /**
  * RESTART 语义的 ere 侧信号（control-flow.md:376-377「回到当前函数开头重新
@@ -1747,6 +1747,7 @@ async function seiei_battle_body(area, state, rand, opts = {}) {
     ally_aegis_stacks += 1;
     era.print(`【战前军需·圣盾药剂】${chara_callname(yusya)}获得 1 层圣盾庇护！`);
   }
+  apply_low_hp_ring_opening(yusya);
   if (armor_oil_on) {
     era.print(`【战前军需·破甲剑油】前 2 回合攻击无视敌军 40% 防御力！`);
   }

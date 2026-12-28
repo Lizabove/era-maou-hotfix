@@ -19,6 +19,7 @@ const era = require('#/era-electron');
 const { with_music } = require('#/page/components/scene-music');
 const { chara } = require('#/facade/chara');
 const { weapon_restore } = require('#/system/equip/weapon-restore');
+const { apply_low_hp_ring_opening } = require('#/system/equip/equip-check');
 const {
   render_duel_hud,
   create_tower_battle_session,
@@ -146,6 +147,8 @@ async function arcana_battle(atker, defer, rand, move_ctx = {}, label = '圣灵�
   const boons = get_homefront_wife_boons();
   chara(atker).dungeon.弹药 = 15;
   chara(defer).dungeon.弹药 = 15;
+  apply_low_hp_ring_opening(atker);
+  apply_low_hp_ring_opening(defer);
   let outcome = await death_check4(atker, defer, label);
   let interrupted = false;
 

@@ -402,6 +402,7 @@ function able85() {
   if ((era.get('flag:25') || 0) & 16) return deny('虐系玩法已被关掉');
   if ((passout_state.get() || 0) > 0) return deny('对方已经昏过去了'); // 失神中
   if (!tequip(target, 58) && abl(target, 10) <= 2) return deny('顺从心还不到三级'); // 顺从3+（浴室例外）
+  if (tequip(target, 148)) return deny('尿道里还插着振动棒，没法放尿');
   const t_urine = era.get(`base:${target}:11`) || 0;
   if (t_urine < 5000 && !tal(target, 57) && !tequip(target, 22)) {
     return deny('对方尿意不足且没有漏尿癖（需尿意≥5000或漏尿癖）');

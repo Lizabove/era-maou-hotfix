@@ -260,6 +260,7 @@ const RING_SHOP_PRICES = {
   303: 16000, // 加速戒指（速度先手）
   310: 22000, // 成长戒指（额外经验）
   309: 28000, // 支配戒指（收服魔物/深渊惑控共鸣）
+  333: 1000, // 残血戒指（纯负面，开战即残血，便于触发狂王NTR或极限挑战）
   ...high_equip_prices(1),
 };
 
@@ -277,6 +278,7 @@ const RING_SHOP_REQ_LV = {
   303: 25,
   310: 35,
   309: 45,
+  333: 1,
 };
 
 const EQUIP_REQ_LV = {
@@ -1332,7 +1334,7 @@ async function pick_single_ring(cid, slot) {
     era.print([{ content: ' ── 【1. 背包库存戒指 / 点击立即佩戴】 ──', color: '#ffdd88' }]);
     const ring_grid = [];
     const wearer_lv = Math.max(maou_lv, era.get(`cflag:${cid}:9`) || 1);
-    for (let id = 300; id <= 332; id += 1) {
+    for (let id = 300; id <= 333; id += 1) {
       const count = era.get(`item:${id}`) || 0;
       if (count > 0) {
         const r_name = era.get(`itemname:${id}`) || `戒指 ${id}`;
@@ -1357,7 +1359,7 @@ async function pick_single_ring(cid, slot) {
       print_button_grid(ring_grid, 2);
     }
     era.drawLine();
-    era.print([{ content: ' ── 【2. 魔界秘宝行 / 直购正面魔导戒指并立即佩戴】 ──', color: '#88ddff' }]);
+    era.print([{ content: ' ── 【2. 魔界秘宝行 / 直购魔导戒指并立即佩戴】 ──', color: '#88ddff' }]);
     const ring_shop_grid = Object.entries(RING_SHOP_PRICES).map(([id_str, price]) => {
       const id = Number(id_str);
       const r_name = era.get(`itemname:${id}`) || `戒指 ${id}`;

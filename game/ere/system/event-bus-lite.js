@@ -117,6 +117,7 @@ const EXACT_PROVIDER_MAP = {
   'train:source164': 'system/train/com-sm',
   'train:enema_source_core': 'system/train/com-sm',
   'train:source7': 'system/train/com-caress',
+  'train:peek_bath_flush_summary': 'system/train/com-bath',
   'train:consume_bath_flush_summary': 'system/train/com-bath',
   'train:get_active_bath_variant': 'system/train/com-bath',
   'stronghold:sell_maturo_k1': 'system/stronghold/sell-maturo',

@@ -31,7 +31,7 @@ const { pick_tier, pick_variant, pool_for, resolve_bath_entry, resolve_first_poo
 const { resolve_kojo_addr } = require('#/kojo/kojo-text');
 const { chara_callname, chara_name } = require('#/utils/callname-utils');
 // 复用 K19（菲娅）的文案表与槽位 —— 见文件头
-const { PLAY, SLOT, URETHRA_TIERS, LAST_VARIANT_SLOT } = require('#/kojo/kojo-newplay-k19');
+const { PLAY, SLOT, URETHRA_TIERS, LAST_VARIANT_SLOT, emit_fia_bath_flush_line, emit_fia_com74_drip_line } = require('#/kojo/kojo-newplay-k19');
 
 /** 模板替换。`{heart}` = 字面 **❤**（U+2764）——与 K19 正文惯例一致（见 `kojo-newplay-k19.js` 的 `fill`）。 */
 function fill(line, names) {
@@ -84,6 +84,8 @@ async function kojo_newplay_904(rand) {
   if (first_pool) {
     era.set(`cflag:${target}:${slot}`, 1);
     await speak(first_pool);
+    await emit_fia_bath_flush_line(target, selectcom, rand_n, names);
+    await emit_fia_com74_drip_line(target, selectcom, rand_n, names);
     return 1;
   }
   // 六档判据：与 K19 / thicken 同一套纯函数
@@ -103,6 +105,8 @@ async function kojo_newplay_904(rand) {
     era.set(`cflag:${target}:${LAST_VARIANT_SLOT}`, index);
   }
   era.set(`cflag:${target}:${slot}`, tier);
+  await emit_fia_bath_flush_line(target, selectcom, rand_n, names);
+  await emit_fia_com74_drip_line(target, selectcom, rand_n, names);
   return 1;
 }
 

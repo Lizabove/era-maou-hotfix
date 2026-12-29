@@ -134,6 +134,7 @@ const {
   pick_variant,
   pool_for,
   resolve_fetish_placeholder,
+  resolve_piercing_placeholder,
   resolve_first_pool,
 } = require('#/kojo/kojo-text');
 const { resolve_kojo_addr } = require('#/kojo/kojo-text');
@@ -5510,12 +5511,14 @@ const VARIANTS_CODE = Object.fromEntries(Object.keys(VARIANTS).map((k, i) => [k,
  */
 function fill(line, names) {
   return resolve_kojo_addr(
-    resolve_fetish_placeholder(
-      adapt_female_maou_string(line)
-        .replace(/\{T\}/g, names.target)
-        .replace(/\{P\}/g, names.player)
-        .replace(/\{M\}/g, names.master)
-        .replace(/\{heart\}/g, '♡'),
+    resolve_piercing_placeholder(
+      resolve_fetish_placeholder(
+        adapt_female_maou_string(line)
+          .replace(/\{T\}/g, names.target)
+          .replace(/\{P\}/g, names.player)
+          .replace(/\{M\}/g, names.master)
+          .replace(/\{heart\}/g, '♡'),
+      ),
     ),
     names.addr,
   );
@@ -5787,9 +5790,551 @@ const PLAY_ASSI_63 = {
   },
 };
 
+/** 不在 EQUIP_TOOL_IDS 中的开关型场景收尾分支（COM 18 淋浴关水、COM 53 结束录像、COM 54 结束野外回房） */
+async function try_emit_fia_scene_stop_line(target, selectcom, tier, rand_n, names) {
+  if (selectcom !== 18 && selectcom !== 53 && selectcom !== 54) return false;
+  if ((era.get(`tequip:${target}:${selectcom}`) || 0) !== 0) return false;
+  const slot = SLOT[selectcom];
+  if (!slot || (era.get(`cflag:${target}:${slot}`) || 0) <= 0) return false;
+
+  const SCENE_STOP = {
+    18: {
+      lust: [
+        `水声一停，热气里的菲娅立刻眨着水汪汪的眼睛凑近半寸：「这就关掉水了吗，主人？我身上还滑滑暖暖的，不想这么快擦干呢{heart}」`,
+        `水珠顺着肩头滑下来，她乖乖仰起脸轻轻拉住你的手腕：「主人，趁着屋里还有热气，再多抱一会儿菲娅好不好{heart}」`,
+      ],
+      love: [
+        `花洒停下以后空气有点凉，{T}轻轻打了个冷战，怯怯地往你怀边挪了半步：「呜，关水之后有点冷呀……主人能不能帮我擦干，再陪我待一会儿{heart}」`,
+        `{T}抹开睫毛上的水珠望向你，羞怯地弯了弯嘴角：「洗得暖烘烘的好舒服呀……有主人陪着洗澡，一点也不怕滑倒了{heart}」`,
+      ],
+      other: [
+        `水流终于停住了，{T}吸了吸鼻尖，连忙用双臂虚遮住身前缩成一团：「呜、洗完了吗？屋里好冷呀，能不能把毛巾先借给我……」`,
+        `水雾慢慢散开，她红着脸怯生生望向你：「那个……已经冲干净了吧，魔王大人可以先转过去一下吗……」`,
+      ],
+    },
+    53: {
+      lust: [
+        `记录晶石暗了下去，{T}小声呼了口气，脸颊绯红地蹭近你：「这就录完啦，主人？菲娅刚才有没有表现得很听话呀{heart}」`,
+      ],
+      love: [
+        `悬在半空的微光终于熄灭，{T}松了口气又害羞地拉住你手腕：「录下来的画面……只准主人一个人看哦，不要给其他姐姐瞧见好不好{heart}」`,
+      ],
+      other: [
+        `晶石总算暗了下来，{T}赶紧用手背擦掉眼角的泪花，声音发颤：「终于关掉了……呜，那个画面不能留给别人看呀，好丢人……」`,
+      ],
+    },
+    54: {
+      lust: [
+        `回到暖和安静的屋里，{T}却没像往常那样躲进被窝，乖巧地靠向你轻喘：「外面吹风好吓人又好刺激呀……回到屋里就能一直黏着主人了{heart}」`,
+      ],
+      love: [
+        `门扉合上隔开了外面的风，{T}终于放心地靠进你身边轻声叹气：「总算回来了……刚才一直怕被谁看见，心跳得咚咚响，幸好有主人牵着菲娅{heart}」`,
+      ],
+      other: [
+        `重新回到关紧门的屋里，{T}腿一软蹲坐下来，吸了吸鼻尖委屈地抬头看你：「呜呜，外面又黑又冷，刚才吓得我快哭出来了……下次别再带我去那种地方好不好……」`,
+      ],
+    },
+  };
+
+  const entry = SCENE_STOP[selectcom];
+  const pool = tier >= 6 ? entry.lust : tier === 5 ? entry.love : entry.other;
+  await era.printAndWait(fill(pool[rand_n(pool.length)], names));
+  return true;
+}
+
+/** COM 52 调教者自服利尿剂反应（避免 PLAY[52] 误播「菲娅喝下药液」） */
+async function try_emit_fia_com52_self_line(selectcom, tier, rand_n, names) {
+  if (selectcom !== 52) return false;
+  if (!require('#/system/train/com-special').was_com52_drink_self()) return false;
+
+  let pool;
+  if (tier >= 6) {
+    pool = [
+      `见你仰头喝下药瓶里的液体，{T}瞪大了眼，脸颊一下涨得通红：「诶、主人居然自己喝下去了吗？待会儿难受的话，菲娅会乖乖守在旁边陪着你的{heart}」`,
+      `她慌忙凑近轻轻贴住你的手背，眼神满是依赖与羞怯：「主人要忍住吗……如果想让菲娅陪着，我一直都在这儿哦{heart}」`,
+    ];
+  } else if (tier === 5) {
+    pool = [
+      `看你把药水喝光了，{T}急得眼圈都红了一圈，连忙小跑过来轻轻按住空瓶：「呜、主人怎么自己喝掉啦？那个喝了肚子会好难受的，要是疼的话一定要告诉我呀{heart}」`,
+      `她忧心忡忡地拉住你的手腕，仰起小脸轻声嘀咕：「别硬撑着嘛……菲娅虽然帮不上大忙，但可以一直乖乖陪着主人的说{heart}」`,
+    ];
+  } else if (tier === 4) {
+    pool = [
+      `看着你一口喝干整瓶药液，{T}愣了好一会儿才怯生生开口：「主人……刚才那个不是用来给我喝的吗？待会儿会很难受的，要不要先坐下来歇一会儿……」`,
+      `她小心翼翼把空瓶接到一旁放好，声音又轻又软：「如果有哪里不舒服，主人别忍着不告诉我呀……」`,
+    ];
+  } else {
+    pool = [
+      `见你竟然把药水喝了下去，{T}吓得怔在原地，半晌才小声憋出一句：「诶……？那个、魔王大人为什么要自己喝掉呀？不会肚子疼吗……」`,
+      `她捏紧自己的指尖，眼神既害怕又有点担心：「要是喝坏肚子了怎么办……我、我没做错什么事吧……」`,
+    ];
+  }
+  await era.printAndWait(fill(pool[rand_n(pool.length)], names));
+  return true;
+}
+
+/** COM 8 浅探不破膜分流（仅当 confirm_lost_virgin 选择 2「停在浅处（不破膜）」时触发，截胡原版插入手指正文） */
+async function try_emit_fia_com8_shallow_line(target, selectcom, tier, rand_n, names) {
+  if (selectcom !== 8) return false;
+  if ((era.get(`talent:${target}:0`) || 0) !== 1) return false;
+  if (!require('#/system/train/com-caress').was_com8_shallow_virgin()) return false;
+
+  let pool;
+  if (tier >= 6) {
+    pool = [
+      `指尖只停在湿润发软的浅口边缘缓缓打转，没有继续往最深处推进。{T}红着眼尾轻轻扭了扭腰，声音又软又委屈：「主人故意停在外面逗菲娅吗……里面都已经好痒好暖了，再进来一点点也可以呀{heart}」`,
+      `浅处被轻轻揉得一阵发酸发麻，她乖巧地松开双腿仰头看你：「只碰边缘好难受呢……菲娅早就想完完全全交给主人了{heart}」`,
+    ];
+  } else if (tier === 5) {
+    pool = [
+      `察觉到你的手指温柔停在最浅处没有捅破那层薄膜，{T}紧张地呼出一口气，眼眶瞬间热热的：「主人是在怕弄疼菲娅吗……其实只要是主人的话，就算真的疼一下，我也会乖乖忍住的{heart}」`,
+      `她红着脸轻轻搭上你的手腕，声音软得像棉花：「被这么小心翼翼地对待，心里好安心呀……谢谢主人这么疼我{heart}」`,
+    ];
+  } else {
+    pool = [
+      `手指安分地停留在未经人事的浅口边缘，并没有往深处顶破。{T}死死绷紧的小腿微微松开了一线，吸了吸鼻尖怯怯低语：「呜……没有破掉……谢谢你停在外面，刚才真的吓坏我了……」`,
+      `感受到动作没有再往里推进，她含着泪花小心翼翼地松了口气：「请、请再轻一点，不要再往里滑进去了好不好……」`,
+    ];
+  }
+  await era.printAndWait(fill(pool[rand_n(pool.length)], names));
+  return true;
+}
+
+/** COM 4 舔阴×扶她（talent:121 === 1）追击句 */
+async function emit_fia_com4_futa_line(target, selectcom, tier, rand_n, names) {
+  if (selectcom !== 4 || (era.get(`talent:${target}:121`) || 0) !== 1) return false;
+  let pool;
+  if (tier >= 6) {
+    pool = [
+      `温热的口腔裹住那根硬起来的多余部位轻轻吮吸，{T}缩着腰眼尾泛泪，声音甜得发软：「呜、连菲娅长出来的这个奇怪地方，主人也肯用嘴疼爱呀……麻麻的都要站不住了{heart}」`,
+      `舌尖细致地绕过敏感顶端，她害羞地轻抓住你的发顶：「好舒服……要是主人喜欢的话，以后什么时候想舔都可以的{heart}」`,
+    ];
+  } else if (tier === 5) {
+    pool = [
+      `你居然连她被改造出来的那一处也毫无嫌弃地含进嘴里，{T}羞得整张脸透红，眼眶湿漉漉的：「呜……明明是很奇怪的身体，主人却一点都不讨厌吗……慢一点吸啦，菲娅快化掉了{heart}」`,
+      `前端在温热包裹下轻轻一跳，她小声哽咽着把脸埋进臂弯：「太羞人了……可是被主人这么温柔对待，真的好开心{heart}」`,
+    ];
+  } else {
+    pool = [
+      `那处原本不该长着的敏感突起骤然被含住，陌生的违和感与麻意吓得她掉下眼泪：「呜呜、不要舔那里呀……明明很奇怪的，请快点松口好不好……」`,
+      `她慌乱地死死攥住身下垫面，双腿僵直发颤：「好怪的感觉……我、我不想被这么看着那里呀……」`,
+    ];
+  }
+  await era.printAndWait(fill(pool[rand_n(pool.length)], names));
+  return true;
+}
+
+/** 爱抚与道具上下文分流（COM 3 录像/野外、COM 5 未陷落/屈服母乳缺口、COM 10 扶她宝石、COM 11/13 满月产卵） */
+async function emit_fia_context_line(target, selectcom, tier, rand_n, names) {
+  let pool = null;
+  if (
+    selectcom === 3 &&
+    ((era.get(`tequip:${target}:53`) || 0) !== 0 ||
+      (era.get(`tequip:${target}:54`) || 0) !== 0)
+  ) {
+    const outdoor = (era.get(`tequip:${target}:54`) || 0) !== 0;
+    if (tier >= 6) {
+      pool = [
+        outdoor
+          ? `微凉的风吹过湿润的腿心，{T}红着眼尾却乖巧地没有合上膝盖：「在外面吹着风好害羞呀……只要主人一直看着菲娅，我就继续听话动下去{heart}」`
+          : `记录晶石正对着她沾湿的指尖轻轻旋转，{T}羞怯地抬起眸望向微光：「主人会一直保存着吗？菲娅会乖乖对着晶石表现给主人看的{heart}」`,
+      ];
+    } else if (tier === 5) {
+      pool = [
+        outdoor
+          ? `凉风突然擦过发湿的腿根，{T}轻轻一抖放慢了动作，怯生生地唤你：「呜、外面好凉呀……主人站近一点挡着风好不好，别走太远哦{heart}」`
+          : `余光瞧见亮着微光的水晶球，{T}手指一僵红透了耳根：「真的要全录下来吗……那、那录完以后只准主人一个人看哦{heart}」`,
+      ];
+    } else {
+      pool = [
+        outdoor
+          ? `冷风骤然吹在敞开的腿间，{T}吓得直掉眼泪，声音发虚：「呜呜、这里随时会有人路过的……求你快点停下来带我回屋好不好……」`
+          : `半空泛着微光的晶石映出了她狼狈的手指，{T}慌得想捂脸却不敢违抗：「不要录下来呀……好丢人，会被别人笑话的……」`,
+      ];
+    }
+  } else if (
+    selectcom === 5 &&
+    (era.get(`talent:${target}:130`) || 0) === 1 &&
+    (era.get(`talent:${target}:76`) || 0) !== 1 &&
+    (era.get(`talent:${target}:85`) || 0) !== 1
+  ) {
+    if ((era.get(`mark:${target}:2`) || 0) >= 2) {
+      pool = [
+        `几滴乳白的温热汁珠突然从指腹间渗了出来，{T}吓得一僵，羞红着小脸小声抽泣：「呜……明明胸口还这么小，怎么居然流出奶水来了……主人别笑话菲娅好不好……」`,
+        `胸前传来的发胀酸意让她红透耳根，却还是乖巧地没有躲开你的手：「对不起，沾到你手上黏糊糊的……要是想擦掉的话，我乖乖不动就是了……」`,
+      ];
+    } else {
+      pool = [
+        `乳白温热的汁水突然顺着指尖滴落下来，{T}整个人瞬间僵直，羞耻得眼泪滚落：「呜呜、为什么会流出来这种东西……好丢人呀，快别捏了……」`,
+        `她吸了吸红通通的鼻尖，慌张地想护住胸口又怕惹你生气：「不要看……求你别再按那里了，再流出来真的要没脸见人了……」`,
+      ];
+    }
+  } else if (selectcom === 10 && (era.get(`talent:${target}:121`) || 0) === 1) {
+    if (tier >= 6) {
+      pool = [
+        `震动宝石贴紧缝隙与多余的敏感根部一起颤动，双倍酥麻让{T}眼角泛起泪光：「两处同时震得好厉害呀，主人……菲娅腿软得快坐不住了{heart}」`,
+      ];
+    } else if (tier === 5) {
+      pool = [
+        `细密麻意一路顺着根部往小腹蹿，{T}抓紧你的手腕羞红了脸：「呜、连这种奇怪的地方也被宝石震得直发抖……主人慢一点嘛{heart}」`,
+      ];
+    } else {
+      pool = [
+        `强烈的震颤撞上两处敏感处，她吓得眼泪汪汪直往后缩：「好麻好怪呀……快拿开好不好，那里受不了的……」`,
+      ];
+    }
+  } else if (
+    selectcom === 11 &&
+    (era.get(`tequip:${target}:11`) || 0) === 1 &&
+    era_flag.date === 15
+  ) {
+    if (tier >= 6) {
+      pool = [
+        `满月夜里腹中的虫身格外躁动，{T}轻轻护着发鼓的小腹泪眼盈盈：「今晚是满月呢，主人……它们动得这么厉害，真的要在菲娅里面下卵了吗{heart}」`,
+      ];
+    } else if (tier === 5) {
+      pool = [
+        `比平时凶了数倍的蠕动吓得她脸色发白，却仍乖顺地贴住你的手：「今晚是满月呀……主人一定要一直陪着菲娅盯着它们，不要丢下我好不好？」`,
+      ];
+    } else {
+      pool = [
+        `满月夜里腹中突然疯狂钻动，{T}吓得放声哭了出来：「呜呜、今晚是满月产卵期呀！好可怕，快帮我拿出去好不好……！」`,
+      ];
+    }
+  } else if (
+    selectcom === 13 &&
+    (era.get(`tequip:${target}:13`) || 0) === 1 &&
+    era_flag.date === 15
+  ) {
+    if (tier >= 6) {
+      pool = [
+        `满月催动的虫体在后穴深处翻滚钻磨，{T}含着泪乖乖趴稳轻喘：「今晚满月，后面也被顶得好胀好麻……连这里都要听主人的安排呢{heart}」`,
+      ];
+    } else if (tier === 5) {
+      pool = [
+        `后方突如其来的剧烈躁动让她浑身一紧，红着眼眶抓住你的手臂：「今晚满月，它们在里面动得好凶呀……主人不要走开，陪着菲娅嘛。」`,
+      ];
+    } else {
+      pool = [
+        `满月躁动的恐怖异物感吓得她涕泪横流：「呜呜、会产在里面的！求你快点取出来，菲娅真的好害怕……！」`,
+      ];
+    }
+  }
+  if (!pool) return false;
+  await era.printAndWait(fill(pool[rand_n(pool.length)], names));
+  return true;
+}
+
+/** 失禁 / 高尿意憋胀共用口上（供 kojo-k19-fia.js 与 kojo-k904-fia.js 的 palamcng 末尾调用） */
+async function emit_fia_urine_palamcng_line(target, rand) {
+  const grade = era.get('tflag:9387') || 0;
+  const urine = era.get(`base:${target}:11`) || 0;
+  const tier = pick_tier(
+    era.get(`talent:${target}:76`) === 1,
+    era.get(`talent:${target}:85`) === 1,
+    era.get(`mark:${target}:2`) || 0,
+  );
+  const target_name = chara_callname(target);
+  const rand_n = typeof rand === 'function' ? rand : (n) => Math.floor(Math.random() * n);
+
+  if (grade >= 1) {
+    const heavy = grade >= 2;
+    let pool;
+    if (!heavy) {
+      if (tier <= 2) {
+        pool = [
+          `温热突然顺着腿根滑下来一点，${target_name}整个人吓僵了，死死并紧膝盖掉眼泪：「呜……对不起，没忍住弄脏了……你先别低头看我好不好……」`,
+        ];
+      } else if (tier <= 4) {
+        pool = [
+          `几缕热意还是悄悄漏了出来，${target_name}红着眼眶遮住半张脸，吸了吸鼻尖：「对、对不起，魔王大人……菲娅明明拼命忍了，还是不小心漏出来一点点……」`,
+        ];
+      } else if (tier === 5) {
+        pool = [
+          `微烫的水迹滑落腿内侧，${target_name}羞得耳根通红，却乖乖没有躲开你的视线：「对不起主人，没忍住先漏了一点……你要罚菲娅的话，我乖乖认罚就是了❤」`,
+        ];
+      } else {
+        pool = [
+          `细细的热流沾湿了腿根，${target_name}水汪汪地仰起小脸轻喘：「还没等主人点头就先偷漏了一点……剩下的我乖乖忍着，等主人准许好不好❤」`,
+        ];
+      }
+    } else if (tier <= 2) {
+      pool = [
+        `温热一下冲破防线再也停不住，清晰的水声吓得她放声大哭。${target_name}蜷成小小一团捂住脸：「呜呜、停不下来了！好丢人呀，求你别看了……」`,
+      ];
+    } else if (tier <= 4) {
+      pool = [
+        `热流彻底关不住地淌湿大片垫面，${target_name}脱力抽泣着缩起双肩：「全都漏出来了……对不起，菲娅好没用，连这点都忍不住……」`,
+      ];
+    } else if (tier === 5) {
+      pool = [
+        `温热的水流毫无遮掩地洒落，${target_name}挂着泪珠却固执地望向你：「主人，菲娅实在撑不住啦……这么丢人的样子都被你看光了，不要讨厌我好不好❤」`,
+      ];
+    } else {
+      pool = [
+        `失控的排空余波抽走了她的力气，${target_name}瘫在湿洼里含泪轻轻弯起嘴角：「当着主人的面全流干净了……以后什么时候准菲娅松开，全都听主人的说❤」`,
+      ];
+    }
+    await era.printAndWait(adapt_female_maou_string(pool[rand_n(pool.length)]));
+  } else if (
+    urine >= 7500 &&
+    era_flag.selectcom !== 85 &&
+    !(era.get(`tequip:${target}:146`) || 0)
+  ) {
+    const step = urine >= 9000 ? 2 : 1;
+    if ((era.get('tflag:9389') || 0) < step) {
+      era.set('tflag:9389', step);
+      let warnLine;
+      if (step === 1) {
+        warnLine =
+          tier <= 4
+            ? `「呜……请先别按小肚子那儿。」${target_name}呼吸一滞，慌忙并紧膝盖红透了耳根：「已经胀得有点难受了，再压下去菲娅怕会忍不住的……」`
+            : tier === 5
+              ? `「主人，小肚子已经有点发胀了呢。」${target_name}咬着薄唇不敢乱动，眼尾泛红：「你还没点头我就努力忍着的，只是先别重压那里好不好❤」`
+              : `「主人，里面已经胀得酸酸的啦……」${target_name}乖乖挺直背脊不敢乱晃，眼里满是依赖：「没有主人允许，菲娅绝不会自己松开❤」`;
+      } else {
+        warnLine =
+          tier <= 4
+            ? `「呜呜，真的到极限了！」${target_name}脸色发白，双手死死按住发鼓的小腹急得掉泪：「再碰一下就要当场关不住了呀，先停一下好不好……！」`
+            : tier === 5
+              ? `「主人……真的快兜不住了！」${target_name}夹紧发抖的腿根，哭腔又急又软：「再挨一下就要全漏出来了……是要我继续憋着，还是现在就准菲娅松开呀？」`
+              : `「主人，满到换气都要溢出来了呢……」${target_name}轻托着发硬的小腹仰起湿漉漉的眼：「就要当面失守了的说……你要菲娅继续憋着，还是现在就点头赏我释放呀❤」`;
+      }
+      await era.printAndWait(adapt_female_maou_string(warnLine));
+    }
+  }
+}
+
+/** COM 31 女魔王无阴茎态口交分流（避免主正文误播「肉棒」） */
+async function try_emit_fia_com31_female_line(selectcom, tier, rand_n, names) {
+  if (selectcom !== 31 || player_rod_mode() !== 'female') return false;
+  let pool;
+  if (tier >= 6) {
+    pool = [
+      `{T}温顺地俯身贴在湿暖腿间，柔软小舌细细舔舐敏感花瓣：「主人的水甜甜的呢……菲娅会用嘴好好伺候你的{heart}」`,
+      `她抬起湿润的眼眸轻声呼气，唇瓣贴紧花核柔柔吸吮：「只要主人舒服，让我一直舔下去也可以的{heart}」`,
+    ];
+  } else if (tier === 5) {
+    pool = [
+      `{T}红着耳根怯生生俯下身，用舌尖轻轻点过湿润的花缝。「头一次这样用嘴侍奉女孩子那里，好害羞呀……主人舒服的话记得摸摸菲娅的头哦{heart}」`,
+      `温热呼吸洒在敏锐处，她乖乖仰眼偷看你：「动作要是不够温柔，一定要马上告诉我呢{heart}」`,
+    ];
+  } else {
+    pool = [
+      `被迫俯身贴近女子湿润的腿间，{T}羞得掉下泪花，小声抽泣：「呜……好近好害羞呀……请别一直按着我的头好不好……」`,
+      `舌尖刚碰到湿软边缘她就浑身一抖：「我、我会乖乖试着舔的，不要凶我嘛……」`,
+    ];
+  }
+  await era.printAndWait(fill(pool[rand_n(pool.length)], names));
+  return true;
+}
+
+/** COM 87 穿环 7 孔专属分流（乳头/肚脐/阴唇/阴蒂或阴茎/舌头/嘴唇/鼻子）+ 取下环 + 多重穿环响动 */
+async function try_emit_fia_piercing_line(target, selectcom, tier, rand_n, names) {
+  if (selectcom !== 87) return false;
+  const {
+    piercing_state,
+    get_piercing_part_key,
+    count_worn_piercings,
+  } = require('#/system/train/piercing-state');
+  if (!(piercing_state.p > 0)) return false;
+
+  const pickTierLine = (entry) => {
+    const pool = tier >= 6 ? entry.lust : tier === 5 ? entry.love : entry.other;
+    return pool[rand_n(pool.length)];
+  };
+
+  if (piercing_state.removing) {
+    const REMOVE_POOL = {
+      lust: [
+        `细环从{PIERCING}慢慢取下，{T}含着泪光轻轻颤了一下：「拿下来之后里面还是麻麻热热的呢，主人下次想换别的给菲娅戴吗{heart}」`,
+      ],
+      love: [
+        `冰凉金属滑出{PIERCING}，{T}长舒了口气乖乖贴进你手心：「取出来的时候有点酸酸的……谢谢主人动作那么轻柔呀{heart}」`,
+      ],
+      other: [
+        `金属环总算从{PIERCING}摘下了，{T}吸了吸发红的鼻尖小声抽噎：「终于拿掉了……呜，刚才一直觉得好疼好害怕……」`,
+      ],
+    };
+    await era.printAndWait(fill(pickTierLine(REMOVE_POOL), names));
+    return true;
+  }
+
+  const key = get_piercing_part_key(piercing_state.p);
+  const PART_POOLS = {
+    nipple: {
+      lust: [
+        `两枚小环穿过红嫩的乳尖扣紧，冰凉金属一坠让{T}腰肢发软：「胸前挂上主人的环了呀，轻轻晃一下就又麻又烫呢{heart}」`,
+      ],
+      love: [
+        `银环稳稳缀在微红的乳尖上，{T}含着泪花却乖巧地不敢躲开：「好疼又有点痒……可是这是主人留下的专属记号呢{heart}」`,
+      ],
+      other: [
+        `穿孔的锐痛逼出大片泪水，{T}死死抓紧垫面不敢乱动：「呜呜、胸口好疼呀……怎么连那里都要穿环呢……」`,
+      ],
+    },
+    navel: {
+      lust: [
+        `亮晶晶的小环嵌进平滑肚脐，随轻喘摇晃出微光。「主人给菲娅的小肚子戴上好看的环了呢，喜欢的话可以多摸摸呀{heart}」`,
+      ],
+      love: [
+        `冰凉脐环稳稳落在小腹中央，{T}羞红着脸低头轻轻瞧了一眼：「好像也没有那么疼呢……主人觉得菲娅戴着可爱吗{heart}」`,
+      ],
+      other: [
+        `小腹一阵火辣辣的刺痛，{T}吓得眼眶通红缩成一团：「呜……肚脐上多出冰冰的东西，好可怕呀……」`,
+      ],
+    },
+    labia: {
+      lust: [
+        `成对银环穿过发软的花唇扣合，轻轻一并腿便互碰发麻。「连下面两瓣都被主人锁上啦……稍微动一下就又湿又麻的呢{heart}」`,
+      ],
+      love: [
+        `冰凉金属垂在最隐秘的花唇边缘，{T}羞得捂住红透的小脸：「好丢人呀……可是只要是主人的记号，菲娅会乖乖戴着的{heart}」`,
+      ],
+      other: [
+        `最柔嫩的地方被穿过冰冷金属，{T}崩溃地哭出声：「呜呜、那里好疼好吓人……一动就会扯着，求你不要呀……」`,
+      ],
+    },
+    clit: {
+      lust: [
+        `小环稳稳穿过极度敏锐的{PIERCING}，蹿开的酥麻让{T}脚趾蜷紧：「直接穿在{PIERCING}上面好刺激呀……连呼一口气都像过电一样呢{heart}」`,
+      ],
+      love: [
+        `锐痛化成漫长酸麻坠在{PIERCING}上，{T}泪眼汪汪地拉紧你的手指：「好酸好麻……连{PIERCING}也全归主人管了呢{heart}」`,
+      ],
+      other: [
+        `尖锐刺痛直窜脑门，{T}浑身绷直放声痛哭：「呜哇、穿在{PIERCING}上太疼了！我动都不敢动了呀……」`,
+      ],
+    },
+    tongue: {
+      lust: [
+        `细小舌钉穿过柔软舌面扣稳，{T}红着脸轻轻伸出一点：「舌头挂上环了呢，以后用嘴伺候主人的时候一定会更舒服吧{heart}」`,
+      ],
+      love: [
+        `舌尖多出一粒硬凉触感，{T}说话微微有点含糊：「有点大舌头了呢……主人不许笑菲娅的说，亲亲的时候也要轻一点哦{heart}」`,
+      ],
+      other: [
+        `刚穿完的舌头又麻又肿，{T}眼泪汪汪不敢吞口水：「呜……舌头动起来好疼，话都说不清楚了……」`,
+      ],
+    },
+    lip: {
+      lust: [
+        `小巧唇环挂在发红下唇边缘，{T}害羞地用舌尖轻轻碰了碰：「嘴唇也戴上主人的环了，亲吻的时候就能一直想起你呢{heart}」`,
+      ],
+      love: [
+        `她小心翼翼舔了舔唇上的冰凉金属，怯怯仰起脸看你：「以后亲主人会不会不小心磕到呀？要是碍事要告诉我哦{heart}」`,
+      ],
+      other: [
+        `下唇肿得火辣辣发麻，{T}含着泪不敢张嘴：「呜呜、挂在嘴边好显眼呀，别人看见一定会笑话我的……」`,
+      ],
+    },
+    nose: {
+      lust: [
+        `晶亮鼻环悬在鼻尖轻轻晃动，{T}红透耳根却乖顺仰起下巴：「连鼻子也被主人戴上记号啦，这样不管去哪儿都不会走丢呢{heart}」`,
+      ],
+      love: [
+        `冰凉鼻环随呼吸微晃，{T}轻轻吸了吸鼻尖怯怯望向你：「会不会有点奇怪呀……只要主人喜欢，菲娅就会一直乖乖戴着的{heart}」`,
+      ],
+      other: [
+        `鼻尖酸疼得眼泪直掉，{T}盯着眼前轻晃的小环呜呜抽噎：「好酸好丢人……求你别给我挂在脸上好不好……」`,
+      ],
+    },
+  };
+
+  const partEntry = PART_POOLS[key];
+  if (!partEntry) return false;
+  await era.printAndWait(fill(pickTierLine(partEntry), names));
+
+  if (count_worn_piercings(target) >= 2) {
+    const MULTI_POOL = {
+      lust: [
+        `{T}轻轻一颤，身上几枚银环便碰出细脆微响，眼角顿时泛起亮晶晶的水光：「好几处环一齐轻轻响起来了呢，全身上下都是主人的记号啦{heart}」`,
+      ],
+      love: [
+        `细微的金属轻响让她耳尖通红，乖乖靠进你怀边：「不止一个地方挂着主人的环了……听着声音心里又羞又暖的说{heart}」`,
+      ],
+      other: [
+        `刚挪动半寸，好几处冰凉金属便一齐轻扯作响，吓得{T}缩成一团不敢喘气：「呜……到处都是铁环，动一下全都在响……」`,
+      ],
+    };
+    await era.printAndWait(fill(pickTierLine(MULTI_POOL), names));
+  }
+  return true;
+}
+
+/** Top 5 强反差追加（COM 24/25 真扶她逆强奸、COM 64 双穴 3P） */
+async function emit_fia_top5_play_line(target, selectcom, tier, rand_n, names) {
+  let pool = null;
+  if (selectcom === 24 && (era.get(`talent:${target}:121`) || 0) === 1) {
+    pool =
+      tier >= 6
+        ? [
+            `真实长出的硬热部位被温热内壁紧紧裹住，{T}含着泪轻颤不敢停下：「不是假器具，是菲娅自己的东西进到主人里面了呀……好暖好紧呢{heart}」`,
+          ]
+        : tier === 5
+          ? [
+              `真实的热度与紧绞顺着根部蹿上来，{T}吓得动作轻柔到极点：「里面好紧呀……主人疼不疼？不舒服一定马上叫我停下哦{heart}」`,
+            ]
+          : [
+              `自己多出来的部位真切没入了你的身体，{T}羞愧又害怕地僵在原地掉眼泪：「呜……这是真的长在我身上的呀，好吓人，让我退出来好不好……」`,
+            ];
+  } else if (selectcom === 25 && (era.get(`talent:${target}:121`) || 0) === 1) {
+    pool =
+      tier >= 6
+        ? [
+            `后庭清晰的紧绞感直冲头皮，{T}红透小脸连呼吸都乱了：「用菲娅自己的东西撑开主人后面，害羞得快要晕过去了呀{heart}」`,
+          ]
+        : tier === 5
+          ? [
+              `滚烫紧窒的真实包裹让她手脚发颤，小心地扶住你的腰不敢用力：「好紧好烫呀……主人放松一点，菲娅会很轻很轻的{heart}」`,
+            ]
+          : [
+              `真切传来的紧窒触感吓得她手足无措直抽噎：「呜呜、真的进去了……我怕会不小心弄伤你呀……」`,
+            ];
+  } else if (selectcom === 64) {
+    const t40 = era.get('tflag:40') || 0;
+    const t41 = era.get('tflag:41') || 0;
+    if ((t40 === 1 && t41 === 2) || (t40 === 2 && t41 === 1)) {
+      pool =
+        tier >= 6
+          ? [
+              `前后两处同一瞬间被彻底撑满，隔着软肉互撞的胀麻逼出泪光：「前面后面都被塞得满满的了，主人的声音都听不清啦{heart}」`,
+            ]
+          : tier === 5
+            ? [
+                `双穴同时被填满的胀感逼出了眼泪，{T}却死死抓住身旁你的手不松：「好胀好满……两处一起动太可怕啦，主人一定要一直牵着菲娅哦{heart}」`,
+              ]
+            : [
+                `前后骤然一齐被撑开的恐怖压迫感让她放声哭喊：「呜呜、两头一起进来真的会坏掉的！求你快拔出去一边呀……！」`,
+              ];
+    }
+  }
+  if (!pool) return false;
+  await era.printAndWait(fill(pool[rand_n(pool.length)], names));
+  return true;
+}
+
 async function kojo_thicken_19(rand) {
   const c = ctx(rand);
   const selectcom = era_flag.selectcom;
+
+  // 高优先级分流：COM 8 浅探不破膜 / COM 18/53/54 场景收尾 / COM 52 调教者自服利尿剂
+  if (await try_emit_fia_com8_shallow_line(c.target, selectcom, c.tier, c.rand_n, c.names)) {
+    return 1;
+  }
+  if (await try_emit_fia_com31_female_line(selectcom, c.tier, c.rand_n, c.names)) {
+    return 1;
+  }
+  if (await try_emit_fia_piercing_line(c.target, selectcom, c.tier, c.rand_n, c.names)) {
+    return 1;
+  }
+  if (await try_emit_fia_scene_stop_line(c.target, selectcom, c.tier, c.rand_n, c.names)) {
+    return 1;
+  }
+  if (await try_emit_fia_com52_self_line(selectcom, c.tier, c.rand_n, c.names)) {
+    return 1;
+  }
+
   const table =
     selectcom === 63 && is_assiplay() ? PLAY_ASSI_63 : PLAY[selectcom];
   const open = game.kojo.口上开关;
@@ -5817,6 +6362,8 @@ async function kojo_thicken_19(rand) {
     for (const line of first_pool) {
       await era.printAndWait(fill(line, c.names));
     }
+    await emit_fia_com4_futa_line(c.target, selectcom, c.tier, c.rand_n, c.names);
+    await emit_fia_top5_play_line(c.target, selectcom, c.tier, c.rand_n, c.names);
     return 1;
   }
 
@@ -5835,6 +6382,8 @@ async function kojo_thicken_19(rand) {
     era.set(`cflag:${c.target}:${PLAY_LAST_SLOT}`, index);
   }
   era.set(`cflag:${c.target}:${slot}`, c.tier);
+  await emit_fia_com4_futa_line(c.target, selectcom, c.tier, c.rand_n, c.names);
+  await emit_fia_top5_play_line(c.target, selectcom, c.tier, c.rand_n, c.names);
   return 1;
 }
 
@@ -5960,7 +6509,6 @@ async function kojo_append_19(rand) {
  * @returns {Promise<number>} 0
  */
 async function kojo_append_after_19(rand) {
-  if (era_flag.selectcom !== 74 && era_flag.selectcom !== 55 && (era.get('tflag:9385') || 0) >= 2) return 0;
   const t = era_flag.target;
   const selectcom = era_flag.selectcom;
   const muted =
@@ -5969,10 +6517,25 @@ async function kojo_append_after_19(rand) {
     game.train.失神 ||
     era.get(`tequip:${t}:89`) || // 兽奸（这一路走 `DOG`）
     era.get(`tequip:${t}:90`) || // 触手
+    era.get(`tequip:${t}:55`) || // 死斗场
     era.get(`talent:${t}:9`) == 1; // 崩坏
   if (muted) {
     return 0;
   }
+  // COM 8 浅探不破膜 / COM 31 女魔王态已在主口上截胡，避免 APPEND 同回合穿帮叠加
+  if (
+    selectcom === 8 &&
+    (era.get(`talent:${t}:0`) || 0) === 1 &&
+    require('#/system/train/com-caress').was_com8_shallow_virgin()
+  ) {
+    return 0;
+  }
+  if (selectcom === 31 && player_rod_mode() === 'female') {
+    return 0;
+  }
+  const c = ctx(rand);
+  await emit_fia_context_line(c.target, selectcom, c.tier, c.rand_n, c.names);
+  if (era_flag.selectcom !== 74 && era_flag.selectcom !== 55 && (era.get('tflag:9385') || 0) >= 2) return 0;
   return kojo_append_19(rand);
 }
 
@@ -6152,4 +6715,5 @@ module.exports = {
   kojo_dog_19,
   kojo_append_19,
   kojo_append_after_19,
+  emit_fia_urine_palamcng_line,
 };

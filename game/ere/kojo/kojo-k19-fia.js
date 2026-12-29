@@ -1568,7 +1568,7 @@ async function kojo_message_com_19(rand) {
   //   47 的「刚穿上」永远播不到（口上在 `kojo-k19-thicken.js:695` 的 `PLAY[47]`，
   //   调用点在本函数**之后**）。只放行 47，其余指令行为不变。
   //   先例：`kojo-k4-stoic.js:568-572`（2026-10-17，为触手 101-109 同款放行）。
-  if (era_flag.assi > 0 && era_flag.assiplay && era_flag.selectcom !== 47) {
+  if (era_flag.assi > 0 && era_flag.assiplay && ![47, 60, 65, 66, 68, 71].includes(era_flag.selectcom)) {
     return 0;
   }
 
@@ -8734,6 +8734,7 @@ async function kojo_message_palamcng_19() {
       );
     }
   }
+  await require('#/kojo/kojo-k19-thicken').emit_fia_urine_palamcng_line(target);
 }
 
 // kojo_message_markcng_19

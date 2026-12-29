@@ -2164,25 +2164,38 @@ async function com7() {
  * @returns {Promise<number>} 返回 1（确认拒绝返回 0；升格跳转时
  *   为跳转目标的返回值）
  */
+/** 仅本回合有效的临时标记：记录最近一次 com8 是否选择了「停在浅处（不破膜）」（不入存档）。 */
+let last_com8_shallow_virgin = false;
+function was_com8_shallow_virgin() {
+  return last_com8_shallow_virgin;
+}
+
 async function com8() {
   const target = era_flag.target;
   const player = era_flag.player;
 
-  // confirm_lost_virgin 拒绝时返回 0，不执行后续指令。
+  last_com8_shallow_virgin = false;
+
+  // confirm_lost_virgin 拒绝时返回 0，不执行后续指令；选择 2 时停在浅处不破膜。
   // 确认流程由 com-vaginasex.js 提供（#216）。
-  if ((await confirm_lost_virgin()) === 0) {
+  const virgin_choice = await confirm_lost_virgin({ allowShallow: true });
+  if (virgin_choice === 0) {
     return 0;
   }
+  const shallow_virgin = virgin_choice === 2;
+  last_com8_shallow_virgin = shallow_virgin;
 
-  // 头部升格跳转（LOCAL = 8 → CASE 8：PREVCOM==8 且技巧 3+ → 84）
-  const jumped = await jump_advanced(8);
-  if (jumped !== false) {
-    return jumped;
+  // 头部升格跳转（LOCAL = 8 → CASE 8：PREVCOM==8 且技巧 3+ → 84）；浅探不破膜时不升格到 G 点
+  if (!shallow_virgin) {
+    const jumped = await jump_advanced(8);
+    if (jumped !== false) {
+      return jumped;
+    }
   }
 
   const { src, set } = make_src_helpers(target);
 
-  era.print('插入手指');
+  era.print(shallow_virgin ? '插入手指（浅探）' : '插入手指');
   expose(target, 'V'); // 服装 Phase 1：掀裙 / 褪内裤（同 com1）
   await train_message_b();
 
@@ -2299,6 +2312,9 @@ async function com8() {
   if (era.get(`talent:${target}:135`)) {
     set(6, times(src(6), 2.0));
   }
+  if (shallow_virgin) {
+    set(6, times(src(6), 0.5));
+  }
 
   // 【2026-10-22 操作者拍板 A】AM `COMF60_インサート総合.ERB:1666 / 1707-1708`
   // 的插入共用尾段（指挿入 / 振動棒 / Ｖ拳交 / 双頭振動棒PLAY 共用）：
@@ -2315,15 +2331,25 @@ async function com8() {
     stain_exchange(target, 3, player, 1);
   }
 
-  // 经验增加：私处经验按 ABL:2 档给 1-4
-  const s = abl_v <= 1 ? 1 : abl_v <= 4 ? 2 : abl_v <= 7 ? 3 : 4;
+  // 经验增加：私处经验按 ABL:2 档给 1-4（浅探不破膜固定 +1）
+  const s = shallow_virgin
+    ? 1
+    : abl_v <= 1
+      ? 1
+      : abl_v <= 4
+        ? 2
+        : abl_v <= 7
+          ? 3
+          : 4;
   chara(target).dungeon.私处经验 += s; // （exp:0 属主 dungeon，走门面）
   era.print(`私处经验+${s}`);
 
   print_same_sex_exp(target, player, 4);
   print_love_exp(target, 1);
 
-  era.set('tflag:19', 1); // 记录本指令伴随私处经验
+  if (!shallow_virgin) {
+    era.set('tflag:19', 1); // 记录本指令伴随私处经验（触发破处判定）
+  }
 
   return 1;
 }
@@ -3191,6 +3217,21 @@ async function train_message_b_8() {
   const cloth_front =
     ((era.get(`cflag:${target}:40`) || 0) & 8) !== 0 &&
     (era.get(`abl:${target}:17`) || 0) !== 0;
+
+  if (last_com8_shallow_virgin) {
+    const skirt_prefix = cloth_front
+      ? `翻起${target_name}正穿着的${clothtype_main2_text(target)}的裙摆、`
+      : '';
+    era.print(
+      `${player_name}${skirt_prefix}将指尖停留在${target_name}${lube4 ? '湿润发亮的' : '未经人事的'}${era.get(`talent:${target}:132`) ? '幼女阴部' : '阴部'}浅口边缘，小心避开深处那层脆弱的薄膜，缓缓打转揉弄……`,
+    );
+    era.print(
+      lust3
+        ? `${target_name}双腿微微发颤，一边紧绷着防备一边漏出细碎的喘息……`
+        : `${target_name}死死绷紧腿根，生怕指尖再往里滑进半寸……`,
+    );
+    return;
+  }
 
   // 前缀先写入 finger_prefix，
   // 再与插入描写合为一行输出。
@@ -4441,4 +4482,4 @@ try {
   /* 独立单模块探针未桩 event-bus-lite 时安全跳过 */
 }
 
-module.exports = { source7 };
+module.exports = { source7, was_com8_shallow_virgin };

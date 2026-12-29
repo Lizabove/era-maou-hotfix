@@ -1930,6 +1930,77 @@ function fill(line, names) {
  *   这批口上**不掷随机**，逐阶梯定时出声，故形参保留仅为接口统一）
  * @returns {Promise<number>} 1 = 本批指令、已出词；0 = 不是本批指令、流程继续
  */
+/** COM 149（子宫内/膣内放尿）确实冲稀了膣内精液池时追加的动态反应（不消费 pending_bath_flush） */
+async function emit_k5_bath_flush_line(target, selectcom, rand_n, names) {
+  if (selectcom !== 149) return false;
+  const { call_handler } = require('#/system/event-bus-lite');
+  const flush = call_handler('train:peek_bath_flush_summary');
+  if (!flush || flush.cid !== target || !(flush.delta > 0)) return false;
+  if (flush.variant !== '子宫' && flush.variant !== '膣内') return false;
+
+  const tier = pick_tier(
+    era.get(`talent:${target}:76`) === 1,
+    era.get(`talent:${target}:85`) === 1,
+    era.get(`mark:${target}:2`) || 0,
+  );
+  let pool;
+  if (tier >= 6) {
+    pool = [
+      `被冲淡的白浊裹在热流里一道道淌了出来，{T}咬住唇角却挑衅地朝你眨眼：「连刚才射进去的精液都被冲光啦，{ADDR}真会浪费。趁热乎还不赶紧再把我灌满一点{heart}」`,
+      `大腿内侧湿漉漉滑下淡白与金亮混杂的水痕，她喘着气挺起腰：「洗得这么干干净净，里面反而更空更饿了呢，{ADDR}再补回来好不好{heart}」`,
+    ];
+  } else if (tier === 5) {
+    pool = [
+      `好不容易留住的种子被一点点冲淡带走，{T}低头盯着地上那滩水迹，有点别扭地轻按小腹：「……喂，把刚才留下的都冲掉了啊。要是{ADDR}还不想要孩子，直说就好了嘛，心里突然空了一块呢{heart}」`,
+      `混着淡白丝线的热液流尽，她撇开泛红的脸没再挡着，指尖却悄悄钩住你的手腕：「行吧，听你的就是了。不过冲掉了今晚得抱紧我睡才行{heart}」`,
+    ];
+  } else if (tier === 4) {
+    pool = [
+      `看着混着白浊的热流淌开，{T}怔了半拍，皱眉嘟囔得底气不太足：「……刚进去又给冲出来，折腾谁呢。不过怪得很，突然空下来倒让人心里发虚。」`,
+      `小腹里的热涨感一点点褪掉，她别开视线用力吸了口气：「脏死了……下次能不能别连着干这种事啊，我都不知道该怎么收拾了。」`,
+    ];
+  } else if (flush.variant === '子宫') {
+    pool = [
+      `发鼓发烫的小腹慢慢软下来，一缕缕被稀释的白浊随热流淌湿大片垫面。{T}气得浑身炸毛，眼底却闪过一丝藏不住的庆幸：「混蛋，太脏了吧！……算、算了，好歹里面那东西全冲出来了，应该不会怀上吧！」`,
+      `股间淌下大片浅白浑浊的水迹，她咬着牙强硬瞪你，肩背却悄悄松了一线：「别以为这样就算完了啊！只是……总算没留下来，算我勉强松一口气！」`,
+    ];
+  } else {
+    pool = [
+      `残留在里面的精液被热流一道道冲了出来，沿腿根滑落成洼。{T}气鼓鼓地抹了把脸，心底那根绷紧的弦却悄悄松开：「恶心死了！不过……全都流出来的话，应该就没事了吧。」`,
+      `看着淡白混着热尿一起淌走，她红透耳根狠狠瞪着别处：「别盯着看啊笨蛋！脏是脏透了，至少不用担心怀上你的孩子！」`,
+    ];
+  }
+  await era.printAndWait(fill(pool[rand_n(pool.length)], names));
+  return true;
+}
+
+/** COM 74 拔出带精追击（stain:3/4 含精液位 4 时触发） */
+async function emit_k5_com74_drip_line(target, selectcom, rand_n, names) {
+  if (selectcom !== 74) return false;
+  if (!((era.get(`stain:${target}:3`) & 4) || (era.get(`stain:${target}:4`) & 4))) {
+    return false;
+  }
+  const tier = pick_tier(
+    era.get(`talent:${target}:76`) === 1,
+    era.get(`talent:${target}:85`) === 1,
+    era.get(`mark:${target}:2`) || 0,
+  );
+  const pool =
+    tier >= 6
+      ? [
+          `刚一拔出来，满当当的白浊就顺着合不拢的出口流了出来。{T}意犹未尽地舔了舔唇角朝你坏笑：「全淌出来啦，{ADDR}真舍得浪费，快再顶进来堵回去嘛{heart}」`,
+        ]
+      : tier === 5
+        ? [
+            `温热白浊顺着腿根缓缓滑下，{T}耳根烧红，连忙伸手虚虚捂住：「呜……好不容易才留住的，一拔出来就漏掉好多呀，{ADDR}别让它全流光嘛{heart}」`,
+          ]
+        : [
+            `一缕缕浑白浊液随着抽离滑落沾湿垫面，{T}瞬间脸色发僵又炸红了脸：「……全、全流出来了！你刚才到底灌了多少进去啊混蛋！」`,
+          ];
+  await era.printAndWait(fill(pool[rand_n(pool.length)], names));
+  return true;
+}
+
 async function kojo_newplay_5(rand) {
   // 随机源由 `kojo_message_com_5` 注入（`bind_ctx` 的 `rand_n`）。
   // 操作者 2026-10-15：「同一指令、同一档，口上会随机」—— 本层同样处理。
@@ -1968,6 +2039,8 @@ async function kojo_newplay_5(rand) {
   if (first_pool) {
     era.set(`cflag:${target}:${slot}`, 1);
     await speak(first_pool);
+    await emit_k5_bath_flush_line(target, selectcom, rand_n, names);
+    await emit_k5_com74_drip_line(target, selectcom, rand_n, names);
     return 1;
   }
 
@@ -1994,6 +2067,8 @@ async function kojo_newplay_5(rand) {
     era.set(`cflag:${target}:${LAST_VARIANT_SLOT}`, index);
   }
   era.set(`cflag:${target}:${slot}`, tier);
+  await emit_k5_bath_flush_line(target, selectcom, rand_n, names);
+  await emit_k5_com74_drip_line(target, selectcom, rand_n, names);
   return 1;
 }
 

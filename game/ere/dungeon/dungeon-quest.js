@@ -663,14 +663,21 @@ async function quest_battle_set(arg0, rand = default_rand) {
   return quest_on;
 }
 
+/** 私处受封印（TALENT:273 或佩戴上锁贞操带 CFLAG:42=79 & CFLAG:40&64）。 */
+function is_v_sealed(cid) {
+  return Boolean(
+    era.get(`talent:${cid}:273`) ||
+      ((era.get(`cflag:${cid}:42`) || 0) === 79 &&
+        ((era.get(`cflag:${cid}:40`) || 0) & 64) !== 0),
+  );
+}
+
 /**
  * quest_bitch：性奉侍按怪物凌辱类型（E:(列头+7)）分派到
  * 12 个类型段，最后做失贞判定。
  *
- * 初吻/失贞写点（CFLAG:16 == -1 → 995、EXP:0 > 0 且 TALENT:0 == 1 →
- * TALENT:0 = 0 + CFLAG:15 = 104）是省略角色号写法 → 读 era_flag.target
- * （文件头结论）。调用时点 target 是战斗链的残留值（run_dungeon 开头设的
- * 队长，或更近的攻击者换手）——同样读 TARGET 残留，有意保留。
+ * 初吻/失贞写点按奉侍者 `arg` 结算（避免非队长成员污染残留 era_flag.target），
+ * 且受私处封印/上锁贞操带保护。
  *
  * @param {number} arg 奉侍者（ARG:0）
  * @param {(n: number) => number} [rand] RAND:N 随机源（缺省均匀随机）
@@ -706,27 +713,26 @@ async function quest_bitch(arg, rand = default_rand) {
     }
   }
 
-  // 失贞判定（省略角色号 → TARGET；104 = 初体验对象「怪物」，
-  // CFLAG:15/16 属主 train、TALENT:0 属主 chara——跨域写一律走门面）
-  const t = era_flag.target;
+  // 失贞判定（按实际奉侍者 arg 结算；受私处封印/上锁贞操带保护）
   if (
-    (era.get(`exp:${t}:0`) || 0) > 0 &&
-    (era.get(`talent:${t}:0`) || 0) === 1
+    (era.get(`exp:${arg}:0`) || 0) > 0 &&
+    (era.get(`talent:${arg}:0`) || 0) === 1 &&
+    !is_v_sealed(arg)
   ) {
-    chara(t).chara.处女 = 0; // TALENT:0 = 0（处女素质消去）
+    chara(arg).chara.处女 = 0; // TALENT:0 = 0（处女素质消去）
     era.print('【处女丧失】'); // PRINTL
-    chara(t).train.初体验对象 = 104; // CFLAG:15 = 104
+    chara(arg).train.初体验对象 = 104; // CFLAG:15 = 104
   }
 
   return 1;
 }
 
 /**
- * 各类型段共用的初吻判定（段内 `SIF CFLAG:16 == -1 / CFLAG:16 = 995`
- * ——省略角色号 → TARGET，995 = 初吻对象「怪物的阴茎」；train 属主门面）。
+ * 各类型段共用的初吻判定（995 = 初吻对象「怪物的阴茎」；train 属主门面）。
+ * @param {number} [arg] 实际奉侍者，缺省回落 era_flag.target
  */
-function first_kiss_check() {
-  const t = era_flag.target;
+function first_kiss_check(arg) {
+  const t = arg ?? era_flag.target;
   if (era.get(`cflag:${t}:16`) === -1) {
     chara(t).train.初吻对象 = 995; // CFLAG:16 = 995
   }
@@ -748,7 +754,7 @@ async function orc_quest_bitch(arg, mcount, rand_n) {
   era.print(`精液经验+${monnum}`);
   era.add(`exp:${arg}:22`, monnum); // EXP:ARG:22（口交）
   era.add(`exp:${arg}:20`, monnum); // EXP:ARG:20（精液）
-  first_kiss_check(); // ファーストキス
+  first_kiss_check(arg); // ファーストキス
   await (era.version && era.version.engine !== undefined && typeof era.delay === 'function' ? era.delay(800) : era.waitAnyKey()); // WAIT
   return 1;
 }
@@ -784,6 +790,10 @@ async function insect_quest_bitch(arg, mcount, rand_n) {
   if (era.get(`talent:${arg}:122`) || era.get(`talent:${arg}:121`)) {
     era.print(`阴茎宝珠+${monnum}`);
     era.add(`juel:${arg}:0`, monnum);
+  } else if (is_v_sealed(arg)) {
+    era.print(`${name_of(arg)}的私处被封印护住，转而以肛门承受了交尾……`);
+    era.print('肛门经验+1');
+    era.add(`exp:${arg}:1`, 1);
   } else {
     era.print('私处经验+1'); // PRINTL
     era.add(`exp:${arg}:0`, 1); // EXP:ARG:0 += 1
@@ -818,6 +828,12 @@ async function syokusyu_quest_bitch(arg, mcount, rand_n) {
   );
   if (era.get(`talent:${arg}:122`) || era.get(`talent:${arg}:121`)) {
     era.print(`阴茎宝珠+${monnum}`);
+    era.add(`juel:${arg}:0`, monnum);
+  } else if (is_v_sealed(arg)) {
+    era.print(`${name_of(arg)}的私处被封印挡住，触手转而钻入了肛门……`);
+    era.print('肛门经验+1');
+    era.print(`阴核宝珠+${monnum}`);
+    era.add(`exp:${arg}:1`, 1);
     era.add(`juel:${arg}:0`, monnum);
   } else {
     era.print('私处经验+1'); // PRINTL
@@ -861,7 +877,7 @@ async function giant_quest_bitch(arg, mcount, rand_n) {
   era.print(`精液经验+${monnum}`);
   era.add(`exp:${arg}:22`, monnum);
   era.add(`exp:${arg}:20`, monnum);
-  first_kiss_check(); // ファーストキス
+  first_kiss_check(arg); // ファーストキス
   await (era.version && era.version.engine !== undefined && typeof era.delay === 'function' ? era.delay(800) : era.waitAnyKey());
   return 1;
 }
@@ -878,7 +894,7 @@ async function man_quest_bitch(arg, mcount, rand_n) {
   era.print(`精液经验+${monnum}`);
   era.add(`exp:${arg}:22`, monnum);
   era.add(`exp:${arg}:20`, monnum);
-  first_kiss_check(); // ファーストキス
+  first_kiss_check(arg); // ファーストキス
   await (era.version && era.version.engine !== undefined && typeof era.delay === 'function' ? era.delay(800) : era.waitAnyKey());
   return 1;
 }
@@ -921,7 +937,7 @@ async function beast_quest_bitch(arg, mcount, rand_n) {
   era.add(`exp:${arg}:22`, monnum);
   era.add(`exp:${arg}:20`, monnum);
   era.add(`exp:${arg}:56`, monnum); // EXP:ARG:56（兽奸）
-  first_kiss_check(); // ファーストキス
+  first_kiss_check(arg); // ファーストキス
   await (era.version && era.version.engine !== undefined && typeof era.delay === 'function' ? era.delay(800) : era.waitAnyKey()); // WAIT
   return 1;
 }
@@ -955,7 +971,7 @@ async function horse_quest_bitch(arg, mcount, rand_n) {
   era.add(`exp:${arg}:22`, monnum);
   era.add(`exp:${arg}:20`, monnum);
   era.add(`exp:${arg}:56`, monnum); // EXP:ARG:56（兽奸）
-  first_kiss_check(); // ファーストキス
+  first_kiss_check(arg); // ファーストキス
   await (era.version && era.version.engine !== undefined && typeof era.delay === 'function' ? era.delay(800) : era.waitAnyKey()); // WAIT
   return 1;
 }

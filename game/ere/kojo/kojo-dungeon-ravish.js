@@ -579,11 +579,12 @@ async function ryouzyoku(arg, rand) {
         );
       }
       if (
-        (era.get(`exp:${0}:0`) || 0) > 0 &&
-        (era.get(`talent:${0}:0`) || 0) === 1
+        (era.get(`exp:${arg}:0`) || 0) > 0 &&
+        (era.get(`talent:${arg}:0`) || 0) === 1 &&
+        !era.get(`talent:${arg}:273`)
       ) {
-        chara(0).chara.处女 = 0;
-        chara(0).train.初体验对象 = 104;
+        chara(arg).chara.处女 = 0;
+        chara(arg).train.初体验对象 = 104;
       }
       await dungeon_ryouzyoku_after();
       await dungeon_ryouzyoku_escape(arg, rand_n);
@@ -655,14 +656,15 @@ async function ryouzyoku(arg, rand) {
     }
   }
 
-  // 魔王（角色 0）被凌辱的处女丧失（EXP:0 > 0 且 TALENT:0 == 1）
+  // 被凌辱者（arg）的处女丧失（EXP:arg:0 > 0 且 TALENT:arg:0 == 1 且无私处封印）
   if (
-    (era.get(`exp:${0}:0`) || 0) > 0 &&
-    (era.get(`talent:${0}:0`) || 0) === 1
+    (era.get(`exp:${arg}:0`) || 0) > 0 &&
+    (era.get(`talent:${arg}:0`) || 0) === 1 &&
+    !era.get(`talent:${arg}:273`)
   ) {
-    chara(0).chara.处女 = 0; // TALENT:0 = 0（chara 域门面）
+    chara(arg).chara.处女 = 0; // TALENT:arg:0 = 0（chara 域门面）
     await era.print('【处女丧失】');
-    chara(0).train.初体验对象 = 104; // CFLAG:15 = 104（怪物）
+    chara(arg).train.初体验对象 = 104; // CFLAG:arg:15 = 104（怪物）
   }
 
   // CALL DUNGEON_RYOUZYOKU_AFTER（按 GET_KOJO_NUM 分派）

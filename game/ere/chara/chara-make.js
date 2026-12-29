@@ -979,6 +979,7 @@ async function cm_virgin(cid, rand_n) {
   if (rand_n(12) === 0 && t(122) === 0 && !offspring && t(220) !== 1) {
     era.set(`talent:${cid}:157`, 1); // 人妻
     era.set(`talent:${cid}:0`, 0);
+    era.set(`talent:${cid}:273`, 0);
   }
 
   // 【2026-10-18 补】**330 尿道处女**：与「处女(0)」同步。
@@ -1924,6 +1925,7 @@ async function cm_ns_exp(cid, rand_n) {
     chara(cid).dungeon.私处经验 = v;
     chara(cid).dungeon.性交经验 = v;
     era.set(`talent:${cid}:0`, 0); // 処女を消す
+    era.set(`talent:${cid}:273`, 0);
   }
 
   // 自慰经验四连（偶发巨量 → 男/扶他 → 容易自慰 → 常态）

@@ -2358,6 +2358,77 @@ function resolve_anatomy_entry(selectcom, baseTable) {
   return baseTable;
 }
 
+/** COM 149（子宫内/膣内放尿）确实冲稀了膣内精液池时追加的动态反应（供 K19 与 K904 共用，不消费 pending_bath_flush） */
+async function emit_fia_bath_flush_line(target, selectcom, rand_n, names) {
+  if (selectcom !== 149) return false;
+  const { call_handler } = require('#/system/event-bus-lite');
+  const flush = call_handler('train:peek_bath_flush_summary');
+  if (!flush || flush.cid !== target || !(flush.delta > 0)) return false;
+  if (flush.variant !== '子宫' && flush.variant !== '膣内') return false;
+
+  const tier = pick_tier(
+    era.get(`talent:${target}:76`) === 1,
+    era.get(`talent:${target}:85`) === 1,
+    era.get(`mark:${target}:2`) || 0,
+  );
+  let pool;
+  if (tier >= 6) {
+    pool = [
+      `被冲淡的白浊顺着热流一道道淌出，{T}仰起湿红的小脸，水汪汪的眼睛满是渴求：「刚才留在里面的精液全被主人冲掉了呢……好可惜呀，待会儿再帮菲娅灌得更满好不好{heart}」`,
+      `腿根挂着金亮与浅白混杂的水痕，她乖顺地挺起发软的腰：「洗空以后里面更痒更寂寞了，主人快趁热再填满菲娅嘛{heart}」`,
+    ];
+  } else if (tier === 5) {
+    pool = [
+      `刚才好不容易留住的种子被一点点冲淡带走，{T}轻轻护着微微发空的小腹，眼尾泛红：「……主人，是不想让菲娅怀上吗？没关系的，我都听主人的……只是心里突然空空的{heart}」`,
+      `混着淡白丝线的热流滑尽，她红着耳根轻轻拉住你的手腕，声音又软又黏：「既然是主人的决定我都不怪你……就是今晚要多抱菲娅一会儿补回来哦{heart}」`,
+    ];
+  } else if (tier === 4) {
+    pool = [
+      `看着混着白浊的热流淌开，{T}怔怔吸了吸鼻尖，小声嘟囔：「……刚才留下的东西全被冲出来了呀。明明应该轻松一点才对，可总觉得心里空落落的……」`,
+      `小腹里的热涨慢慢褪去，她垂着睫毛没再抬头：「……只要主人没有生气就好。弄湿了这么多，我待会儿会乖乖帮着收拾的……」`,
+    ];
+  } else if (flush.variant === '子宫') {
+    pool = [
+      `微鼓发烫的小腹慢慢软下来，被稀释的白浊随热流淌湿了大片垫面。{T}哭得肩膀发抖，眼底却闪过一点小庆幸：「呜……留在最里面的东西全冲出来了……至少、至少不会怀上了……」`,
+      `股间淌开浅白浑浊的水渍，她死死捂住红通通的脸，紧绷的背脊却悄悄松了一线：「对不起……好脏好羞人，可我刚才居然松了一口气……」`,
+    ];
+  } else {
+    pool = [
+      `残留在里面的精液被热流一道道冲了出来，顺着腿根滑落成洼。{T}咬住薄唇小声抽泣，心底的慌乱却稍微松了一点：「……全都流出来的话，应该就不会留下来了吧……」`,
+      `盯着混着淡白的热液一点点淌走，她吓得脸色发白又羞红：「呜、太丢人了……可至少不用害怕会怀上孩子了……」`,
+    ];
+  }
+  await era.printAndWait(fill(pool[rand_n(pool.length)], names));
+  return true;
+}
+
+/** COM 74 拔出带精追击（供 K19 与 K904 共用，stain:3/4 含精液位 4 时触发） */
+async function emit_fia_com74_drip_line(target, selectcom, rand_n, names) {
+  if (selectcom !== 74) return false;
+  if (!((era.get(`stain:${target}:3`) & 4) || (era.get(`stain:${target}:4`) & 4))) {
+    return false;
+  }
+  const tier = pick_tier(
+    era.get(`talent:${target}:76`) === 1,
+    era.get(`talent:${target}:85`) === 1,
+    era.get(`mark:${target}:2`) || 0,
+  );
+  const pool =
+    tier >= 6
+      ? [
+          `刚一拔出来，满当当的白浊就顺着合不拢的出口滑落了出来。{T}羞红了小脸含泪轻喘：「全漏出来啦，主人……好可惜呀，快再顶进来堵回去好不好{heart}」`,
+        ]
+      : tier === 5
+        ? [
+            `温热白浊顺着腿根缓缓淌下，{T}耳根通红连忙虚虚捂住：「呜……好不容易留下的种子，一拔出来就漏掉好多呢，主人别让它跑光嘛{heart}」`,
+          ]
+        : [
+            `一缕缕浑白浊液随抽离滑落沾湿垫面，{T}吓得僵住直掉眼泪：「呜……全流出来了……怎么灌进来这么多呀……」`,
+          ];
+  await era.printAndWait(fill(pool[rand_n(pool.length)], names));
+  return true;
+}
+
 async function kojo_newplay_19(rand) {
   // 随机源由调用方注入（`bind_ctx` 的 `rand_n`），与 K19 正文同源。
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
@@ -2392,6 +2463,8 @@ async function kojo_newplay_19(rand) {
   if (first_pool) {
     era.set(`cflag:${target}:${slot}`, 1);
     await speak(first_pool);
+    await emit_fia_bath_flush_line(target, selectcom, rand_n, names);
+    await emit_fia_com74_drip_line(target, selectcom, rand_n, names);
     return 1;
   }
   // 六档判据：与 thicken 同一套纯函数（`kojo/kojo-text.js`），不各抄一份
@@ -2413,6 +2486,8 @@ async function kojo_newplay_19(rand) {
     era.set(`cflag:${target}:${LAST_VARIANT_SLOT}`, index);
   }
   era.set(`cflag:${target}:${slot}`, tier);
+  await emit_fia_bath_flush_line(target, selectcom, rand_n, names);
+  await emit_fia_com74_drip_line(target, selectcom, rand_n, names);
   return 1;
 }
 
@@ -2482,4 +2557,4 @@ for (const [k, v] of Object.entries(FIRST_VARIANTS)) {
   }
 }
 
-module.exports = { PLAY, SLOT, URETHRA_TIERS, LAST_VARIANT_SLOT, kojo_newplay_19 };
+module.exports = { PLAY, SLOT, URETHRA_TIERS, LAST_VARIANT_SLOT, kojo_newplay_19, emit_fia_bath_flush_line, emit_fia_com74_drip_line };

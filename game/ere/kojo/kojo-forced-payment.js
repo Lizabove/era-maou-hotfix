@@ -249,7 +249,13 @@ async function forced_payment(arg, rand = default_rand) {
   chara(arg).dungeon.性交经验 += play; // EXP:ARG:5 性交经验
   era.add(`juel:${arg}:5`, play * 20); // JUEL:ARG:5 欲情
   era.add(`juel:${arg}:7`, play); // JUEL:ARG:7 习得
-  if (era.get(`talent:${arg}:122`)) {
+  const v_blocked = Boolean(
+    era.get(`talent:${arg}:122`) ||
+      era.get(`talent:${arg}:273`) ||
+      ((era.get(`cflag:${arg}:42`) || 0) === 79 &&
+        ((era.get(`cflag:${arg}:40`) || 0) & 64) !== 0),
+  );
+  if (v_blocked) {
     chara(arg).dungeon.肛门经验 += play; // EXP:ARG:1 肛门经验
     era.add(`juel:${arg}:2`, play * 10); // JUEL:ARG:2 肛门
     era.print(

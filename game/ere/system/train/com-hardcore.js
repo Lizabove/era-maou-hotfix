@@ -54,7 +54,10 @@ const passout_state = require('#/system/train/passout-state');
 // 【#801】可用性检查的否决理由通道（灰按钮点开显示「不能实行的理由」）
 const { deny } = require('#/system/train/able-reason');
 const era_flag = require('#/era-utils/era-flag');
-const { piercing_state } = require('#/system/train/piercing-state');
+const {
+  piercing_state,
+  count_worn_piercings,
+} = require('#/system/train/piercing-state');
 const {
   no_new_wife, no_outdoor, need_bath, has_play_mat,
 } = require('#/system/train/play-limit');
@@ -1725,7 +1728,12 @@ async function com87() {
     }
   }
 
+  const before7 = era.get(`cflag:${target}:7`) || 0;
   piercing_state.p = p;
+  piercing_state.cid = target;
+  piercing_state.removing = (before7 & p) !== 0;
+  piercing_state.reinsert = !piercing_state.removing && (before7 & (p * 128)) !== 0;
+  piercing_state.wornCount = count_worn_piercings(target);
   await train_message_b();
 
   const { src, set } = make_src_helpers(target);
@@ -1834,6 +1842,7 @@ async function com87() {
       era.add('item:34', -1);
     }
   }
+  piercing_state.wornCount = count_worn_piercings(target);
 
   return 1;
 }

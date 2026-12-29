@@ -6344,7 +6344,7 @@ async function kojo_message_com_22(rand = default_rand) {
   const rand_n = typeof rand === 'function' ? rand : default_rand;
   const com = era_flag.selectcom;
   // 头部检查 3：助手主调教静默让位
-  if (era_flag.assi > 0 && era_flag.assiplay) return 0;
+  if (era_flag.assi > 0 && era_flag.assiplay && ![47, 60, 65, 66, 68, 71].includes(era_flag.selectcom)) return 0;
   // 头部检查 4：口塞（非 COM 45 时静默）
   if (era0(`tequip:${target}:45`) && com !== 45) return 0;
   // 头部检查 5：失神静默

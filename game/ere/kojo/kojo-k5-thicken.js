@@ -6474,6 +6474,318 @@ const PLAY_ASSI_63 = {
   }
 };
 
+/** 不在 EQUIP_TOOL_IDS 中的开关型场景收尾分支（COM 18 淋浴关水、COM 53 结束录像、COM 54 结束野外回房） */
+async function try_emit_k5_scene_stop_line(target, selectcom, tier, rand_n, names) {
+  if (selectcom !== 18 && selectcom !== 53 && selectcom !== 54) return false;
+  if ((era.get(`tequip:${target}:${selectcom}`) || 0) !== 0) return false;
+  const slot = SLOT[selectcom];
+  if (!slot || (era.get(`cflag:${target}:${slot}`) || 0) <= 0) return false;
+
+  const SCENE_STOP = {
+    18: {
+      lust: [
+        `水阀一拧紧，热雾里瞬间只剩水珠滴在砖地上的声响。{T}甩了甩湿漉漉的发梢，赤脚踩着水洼朝你歪头一笑：「这就关水啦，{ADDR}？我可是刚洗干净，连多余的水都没擦呢，现在就想在这里弄脏我吗{heart}」`,
+        `水流停住后皮肤反而发痒，她干脆把湿透的肩头凑到你手边蹭了蹭：「淋得浑身发麻，{ADDR}别急着递毛巾呀，趁热乎再来一回嘛{heart}」`,
+      ],
+      love: [
+        `水声一停，屋里突然静了下来。{T}抱住胳膊打了个小冷战，红着脸往你身边挪了半步：「嘶，关了水有点凉呢……{ADDR}，毛巾拿来给我呗，顺便再抱一会儿暖暖好不好{heart}」`,
+        `{T}抹开睫毛上的水珠望向你，嘴角带着点不好意思的弧度：「洗得挺舒服的，谢谢啦。要是待会儿没事做，陪我多坐一会儿也行{heart}」`,
+      ],
+      other: [
+        `花洒彻底停了，只剩水珠顺着砖面往下落。{T}飞快拿毛巾裹住身子，瞪了你一眼把发烫的耳根藏起来：「总算洗完了，喂，快把干毛巾递过来，别光站那儿看！」`,
+        `水雾散开一半，她有点不自在地抱紧双肩往墙角退了半寸：「站着湿答答的冷死了……洗都洗好了，还不让我出去穿东西啊？」`,
+      ],
+    },
+    53: {
+      lust: [
+        `悬在半空记录的晶石暗了下去，{T}却意犹未尽地舔了舔嘴唇凑过来：「这就停啦，{ADDR}？刚刚录的那段够不够劲，下次记得换个近一点的角度把我都拍全呀{heart}」`,
+      ],
+      love: [
+        `晶石的微光熄灭后，{T}终于长出了一口气，红着脸伸手去够你的手腕：「总算关掉了……说好了啊，里面录的东西只准{ADDR}一个人偷偷看，谁都不准给瞧见{heart}」`,
+      ],
+      other: [
+        `记录晶石暗下来的刹那，{T}猛地扑过去想挡却扑了个空，气得耳根通红：「总算停了！你最好把刚才那段赶紧删掉，要是敢拿给别人看，我绝对跟你没完！」`,
+      ],
+    },
+    54: {
+      lust: [
+        `从冷风里回到关紧门的暖室，{T}非但没松口气，反倒回手把门闩推死朝你笑：「在外面被风吹得腿心到现在还麻着呢，{ADDR}，屋里关好了门，不用再收着嗓子了吧{heart}」`,
+      ],
+      love: [
+        `门扉合上隔绝了外头的凉风，{T}靠在墙边慢慢喘匀气，眼神又羞又软：「总算回屋了……刚才在外面心脏一直跳得快蹦出来，不过有{ADDR}陪着，好像也没那么吓人啦{heart}」`,
+      ],
+      other: [
+        `总算离开了透风的空地，{T}砰地把房门带紧，浑身脱力地蹲在门边直瞪你：「哈啊，差点以为真要被巡逻的撞见了！下次你要是再敢往外头拖人，我可真要咬人了啊！」`,
+      ],
+    },
+  };
+
+  const entry = SCENE_STOP[selectcom];
+  const pool = tier >= 6 ? entry.lust : tier === 5 ? entry.love : entry.other;
+  await era.printAndWait(fill(pool[rand_n(pool.length)], names));
+  return true;
+}
+
+/** COM 52 调教者自服利尿剂反应（避免 PLAY[52] 误播「玛奥喝下药液」） */
+async function try_emit_k5_com52_self_line(selectcom, tier, rand_n, names) {
+  if (selectcom !== 52) return false;
+  if (!require('#/system/train/com-special').was_com52_drink_self()) return false;
+
+  let pool;
+  if (tier >= 6) {
+    pool = [
+      `看你仰头把那瓶药液灌了下去，{T}瞪圆了眼，随即咧嘴笑出几分坏心眼：「哟，{ADDR}居然自己喝了啊？那待会儿憋不住的时候可别偷偷躲起来，直接当着我面来嘛{heart}」`,
+      `{T}凑到你身旁伸手戳了戳你的小腹，眼底亮晶晶的全是促狭：「平时老逼着我忍，这回总算轮到{ADDR}尝尝胀得发酸的滋味啦。要是想找地方松快，随时叫我接着呀{heart}」`,
+    ];
+  } else if (tier === 5) {
+    pool = [
+      `见你把药瓶一饮而尽，{T}慌得连忙伸手想去拦却晚了一步，气呼呼又心疼地瞪着你：「笨蛋{ADDR}，干嘛自己喝那种古怪东西啊！待会儿肚子胀难受了别硬撑，赶紧告诉我好不好{heart}」`,
+      `她接过空瓶搁到一旁，耳根微红却乖乖靠在你身边：「真拿你没办法，乱喝这种药……待会儿要是真急了，不准甩开我一个人跑出去哦{heart}」`,
+    ];
+  } else if (tier === 4) {
+    pool = [
+      `看着你一口喝干整瓶药水，{T}愣了好半天，一脸看怪人的表情憋出一句：「……喂，那不是折腾我的东西吗，你自己灌下去干嘛呀？待会儿肚子胀起来可别赖我头上。」`,
+      `她眨了眨眼盯住你放下的空瓶，嘀咕得小声又别扭：「魔头做事真是没个准头……真要是不舒服了，桌角那边有干净木桶，别硬憋着。」`,
+    ];
+  } else {
+    pool = [
+      `你居然当着她的面仰头喝掉了利尿剂，{T}整个人直接看呆了，半晌才脱口骂道：「哈？你疯了吧！好端端的自己喝这种药干什么，真是个彻头彻尾的怪人！」`,
+      `{T}下意识往后退了半步，盯着空药瓶满脸戒备：「你、你不会是想等会儿拿我出气吧？丑话说前头，你自己喝的，可别想逼我跟着受罪啊！」`,
+    ];
+  }
+  await era.printAndWait(fill(pool[rand_n(pool.length)], names));
+  return true;
+}
+
+/** COM 8 浅探不破膜分流（仅当 confirm_lost_virgin 选择 2「停在浅处（不破膜）」时触发，截胡原版插入手指正文） */
+async function try_emit_k5_com8_shallow_line(target, selectcom, tier, rand_n, names) {
+  if (selectcom !== 8) return false;
+  if ((era.get(`talent:${target}:0`) || 0) !== 1) return false;
+  if (!require('#/system/train/com-caress').was_com8_shallow_virgin()) return false;
+
+  let pool;
+  if (tier >= 6) {
+    pool = [
+      `指尖只在湿热发紧的浅口处慢慢画圈，刻意避开最里面那层薄膜。{T}急得扭着腰往你手心蹭，眼尾泛红直嚷嚷：「喂，{ADDR}你故意吊我胃口呢吧？都湿成这样了，干嘛还停在外面不捅进来呀{heart}」`,
+      `浅处被挠得又酸又痒，她咬住唇角不服气地瞪着你：「光蹭边边算什么本事，真想收走我的第一次，干脆点进来嘛{heart}」`,
+    ];
+  } else if (tier === 5) {
+    pool = [
+      `察觉到你的指尖老实停在浅口没有再往深处顶，{T}原本绷直的背脊悄悄松了半寸，偏过头红着脸小声嘀咕：「……干嘛停在外面呀，怕弄疼我啊？其实要是{ADDR}的话，我也没有那么怕了啦{heart}」`,
+      `湿热的呼吸喷在床面，她轻抓住你的手腕没往外推：「留着这点小心干嘛呢……不过能被你这么顾着，心里还挺暖的{heart}」`,
+    ];
+  } else {
+    pool = [
+      `指尖克制地停在紧窄浅口处慢慢揉弄，没有撞向深处那层脆弱屏障。{T}死死攥紧布面，听见自己松了一口气的动静立刻恼羞成怒地顶嘴：「没、没捅破算你还有点良心！手别再往里滑了啊，停在这儿就行！」`,
+      `感受到手指安分地只蹭在边缘，她发僵的双腿稍微松开了一点，仍倔强地别开视线：「先说好，不破就不破，别以为这样我就会谢谢你！」`,
+    ];
+  }
+  await era.printAndWait(fill(pool[rand_n(pool.length)], names));
+  return true;
+}
+
+/** COM 4 舔阴×扶她（talent:121 === 1）追击句 */
+async function emit_k5_com4_futa_line(target, selectcom, tier, rand_n, names) {
+  if (selectcom !== 4 || (era.get(`talent:${target}:121`) || 0) !== 1) return false;
+  let pool;
+  if (tier >= 6) {
+    pool = [
+      `热湿的口腔裹住那根硬起来的多余部位狠狠吸吮，{T}腰肢一弹，喘得又急又爽：「呜、怎么光舔那根还不够，把我也含得这么狠……{ADDR}真是越来越会逗人了，再吸深一点嘛{heart}」`,
+      `舌尖扫过敏感顶端，她眼角泛起亮光，反手轻轻按住你的肩：「平时都是我伺候你，这回轮到你亲口舔我啦，{ADDR}可不许偷懒哟{heart}」`,
+    ];
+  } else if (tier === 5) {
+    pool = [
+      `连被改造成那样的地方都被你认真含进嘴里舔弄，{T}整张脸瞬间烧透，支支吾吾半天没敢乱动：「喂、连这种怪东西你也不嫌弃啊……慢点吸啦，我腿都要站不住了{heart}」`,
+      `顶端在温热舌尖下跳动了一下，她害羞地捂住眼睛，声音软得发烫：「太犯规了……明明刚才还在嘴硬，被你这么舔一下全完了{heart}」`,
+    ];
+  } else {
+    pool = [
+      `那处原本不该长着的敏感突起骤然被含入口中，剧烈的违和感与快意逼得她炸了毛：「喂！你往哪儿舔呢！松口啊混蛋，谁准你用嘴碰那个奇怪东西的！」`,
+      `陌生到发慌的麻痒一路窜上脊椎，她死死揪紧身下布面不敢乱踢：「快停下来听见没有……被你这么弄着，我连站都快站不稳了！」`,
+    ];
+  }
+  await era.printAndWait(fill(pool[rand_n(pool.length)], names));
+  return true;
+}
+
+/** 爱抚与道具上下文分流（COM 3 录像/野外、COM 10 扶她宝石、COM 11/13 满月产卵），挂在 kojo_append_after_5 顶部 */
+/** COM 31 女魔王无阴茎态口交分流（避免主正文误播「大鸡巴/阴茎」） */
+async function try_emit_k5_com31_female_line(selectcom, tier, rand_n, names) {
+  if (selectcom !== 31 || player_rod_mode() !== 'female') return false;
+  let pool;
+  if (tier >= 6) {
+    pool = [
+      `{T}顺从地俯身贴近湿暖腿间，柔软舌尖熟练扫开敏感花唇细细舔舐。「{ADDR}渗出来的水好甜呀，我这就用嘴把你舔到彻底腿软好不好{heart}」`,
+      `她抬起亮晶晶的红眼仰望你，唇瓣贴紧花核卖力轻吮：「只要能让{ADDR}舒服，跪在这儿舔多久我都乐意呢{heart}」`,
+    ];
+  } else if (tier === 5) {
+    pool = [
+      `{T}红着耳根俯在腿间，小心翼翼用舌尖轻点湿润的花瓣。「……第一次这样用嘴伺候女孩子那里，有点害羞呢。{ADDR}要是觉得舒服，就摸摸我的头好不好{heart}」`,
+      `湿热呼吸喷在敏锐处，她轻声嘟囔却没退缩：「我动作尽量放轻啦，哪里最喜欢就告诉我哦{heart}」`,
+    ];
+  } else {
+    pool = [
+      `被迫俯身贴近女子湿润的腿间，{T}耳根轰地烧透，咬紧牙关才挤出一句：「喂……怎么连女人的那里都要我用嘴舔啊！别按着我头，我自己慢慢来不行吗！」`,
+      `舌尖刚碰到湿凉边缘她就僵住肩膀直喘：「太羞耻了……赶紧完事让我起来好不好！」`,
+    ];
+  }
+  await era.printAndWait(fill(pool[rand_n(pool.length)], names));
+  return true;
+}
+
+/** Top 5 强反差追加（COM 24/25 真扶她逆强奸、COM 64 双穴 3P） */
+async function emit_k5_top5_play_line(target, selectcom, tier, rand_n, names) {
+  let pool = null;
+  if (selectcom === 24 && (era.get(`talent:${target}:121`) || 0) === 1) {
+    pool =
+      tier >= 6
+        ? [
+            `真实长出的硬热部位被湿暖内壁紧紧裹住，{T}爽得咧嘴直喘：「不是假道具，是我自己的东西顶进你里面了呢！{ADDR}夹得这么紧，我可要停不下来啦{heart}」`,
+          ]
+        : tier === 5
+          ? [
+              `真实的热度与紧度顺着根部直传上小腹，{T}红着脸小心翼翼放缓动作：「比想象中紧好多呀……{ADDR}疼不疼？不舒服马上叫我停哦{heart}」`,
+            ]
+          : [
+              `自己改造多出的部位真切没入了你的身体，{T}吓得僵直了腰不敢乱动：「喂、这可是真长在我身上的啊！太紧张了，快让我退出来！」`,
+            ];
+  } else if (selectcom === 25 && (era.get(`talent:${target}:121`) || 0) === 1) {
+    pool =
+      tier >= 6
+        ? [
+            `后庭传来的惊人紧绞感直冲头皮，{T}眼尾泛红喘得急促：「用我自己的肉身撑开{ADDR}后面，简直刺激得要命呀{heart}」`,
+          ]
+        : tier === 5
+          ? [
+              `滚烫紧窒的真实包裹让她手脚发软，轻扶住你的腰不敢乱冲：「后面好紧好烫……{ADDR}放松一点，我慢慢来不弄疼你{heart}」`,
+            ]
+          : [
+              `清晰无比的紧窒触感瞬间击垮了她的冷静，{T}涨红了脸不知所措：「这种事也太离谱了吧……快松开，我怕真的伤到你啊！」`,
+            ];
+  } else if (selectcom === 64) {
+    const t40 = era.get('tflag:40') || 0;
+    const t41 = era.get('tflag:41') || 0;
+    if ((t40 === 1 && t41 === 2) || (t40 === 2 && t41 === 1)) {
+      pool =
+        tier >= 6
+          ? [
+              `前后两处同一瞬间被彻底撑满，隔着薄薄软肉互撞的快感逼得{T}仰起脖颈：「上下两张小口全塞爆了呀，{ADDR}夹着一起撞，我脑子全白了{heart}」`,
+            ]
+          : tier === 5
+            ? [
+                `双穴同时被填满的胀感逼出她的眼泪，却还是紧紧抓住你的手：「好胀好满……两处一起动太欺负人啦，{ADDR}别放开我好不好{heart}」`,
+              ]
+            : [
+                `前后骤然一齐被撑开的压迫感让她彻底炸毛大喊：「两头一起进来真的会坏掉的！快拔出去一边啊混蛋！」`,
+              ];
+    }
+  }
+  if (!pool) return false;
+  await era.printAndWait(fill(pool[rand_n(pool.length)], names));
+  return true;
+}
+
+async function emit_k5_context_line(target, selectcom, tier, rand_n, names) {
+  let pool = null;
+  if (
+    selectcom === 3 &&
+    ((era.get(`tequip:${target}:53`) || 0) !== 0 ||
+      (era.get(`tequip:${target}:54`) || 0) !== 0)
+  ) {
+    const outdoor = (era.get(`tequip:${target}:54`) || 0) !== 0;
+    if (tier >= 6) {
+      pool = [
+        outdoor
+          ? `冷风顺着敞开的腿根直往里钻，{T}却干脆仰起下巴朝你坏笑：「在外面吹着风自己动手，越刺激越停不下来呢！{ADDR}看好了没，我可要弄出声啦{heart}」`
+          : `记录晶石正对着她发湿的手指不停转动，{T}挑起眉梢直视着微光，动作反倒更快了：「想录就全录下来吧，{ADDR}，以后哪天想看了随时拿出来重温嘛{heart}」`,
+      ];
+    } else if (tier === 5) {
+      pool = [
+        outdoor
+          ? `一阵凉风刮过湿亮的腿心，{T}哆嗦了一下放慢指尖，红着耳根催你：「在外面好冷又好丢人啊……{ADDR}不准走开，站近点挡着风呀{heart}」`
+          : `眼角余光瞥见悬空的晶石，她指尖一顿，别扭地把脸侧开半寸：「那、那颗破石头真在拍吗……录完了只准{ADDR}自己看，敢给别人瞧我就不理你了{heart}」`,
+      ];
+    } else {
+      pool = [
+        outdoor
+          ? `外头的凉风骤然吹在湿漉漉的腿间，{T}吓得动作一僵，压低嗓子又急又怒：「疯了吧！这里随时有人经过，快停下来回屋去啊！」`
+          : `亮着微光的水晶球正把她的狼狈映得清清楚楚，{T}咬牙瞪过去，手都在抖：「把那个关掉！谁准你拍这种丢人东西了！」`,
+      ];
+    }
+  } else if (selectcom === 10 && (era.get(`talent:${target}:121`) || 0) === 1) {
+    if (tier >= 6) {
+      pool = [
+        `震动的宝石同时贴紧缝隙与多余的硬热根部，双倍麻痒逼得{T}脚背绷紧：「两处一起震得太狠了，{ADDR}存心想让我当场腿软认输对吧{heart}」`,
+      ];
+    } else if (tier === 5) {
+      pool = [
+        `麻意顺着根部一阵阵往小腹上窜，{T}抓紧你的手腕涨红了脸：「喂、别光按着那儿震呀，奇怪得让人完全使不上劲了{heart}」`,
+      ];
+    } else {
+      pool = [
+        `尖锐的震颤撞上两处敏感地带，她瞬间绷直双腿气急败坏地喊：「快拿开！震到那个怪地方了，别折腾我啦！」`,
+      ];
+    }
+  } else if (
+    selectcom === 11 &&
+    (era.get(`tequip:${target}:11`) || 0) === 1 &&
+    era_flag.date === 15
+  ) {
+    if (tier >= 6) {
+      pool = [
+        `满月夜里腹中的虫身躁动得厉害，{T}却按着发鼓的小腹喘出笑意：「今晚是十五号满月呢，{ADDR}……真打算让这帮东西把卵下在我肚子里呀{heart}」`,
+      ];
+    } else if (tier === 5) {
+      pool = [
+        `里面比平时凶了数倍的蠕动吓得她攥紧你手指，脸色发白却没硬挣：「今晚满月，它们动得好可怕……{ADDR}你别走开，盯紧一点好不好？」`,
+      ];
+    } else {
+      pool = [
+        `满月夜让活虫疯狂乱拱，{T}瞬间吓白了脸，顾不上嘴硬放声大喊：「今晚是满月产卵期啊！快点拔出来，我才不要被虫子下卵在肚子里！」`,
+      ];
+    }
+  } else if (
+    selectcom === 13 &&
+    (era.get(`tequip:${target}:13`) || 0) === 1 &&
+    era_flag.date === 15
+  ) {
+    if (tier >= 6) {
+      pool = [
+        `受满月催动的虫体在直肠里翻来覆去乱钻，{T}仰起通红的脸急促喘气：「连后面都要在满月夜拿来孵卵了吗，{ADDR}玩得可真够疯的{heart}」`,
+      ];
+    } else if (tier === 5) {
+      pool = [
+        `后面突如其来的剧烈躁动让她浑身一紧，抓着你胳膊不肯松：「今晚是满月呀，它们动得太凶了……真出事了你得负责到底！」`,
+      ];
+    } else {
+      pool = [
+        `恐怖的满月躁动让她彻底慌了神，死死抓住身侧布面大叫：「满月夜会产在肠子里的！快点拿出来啊混蛋！」`,
+      ];
+    }
+  } else if (
+    selectcom === 87 &&
+    !require('#/system/train/piercing-state').piercing_state.removing &&
+    require('#/system/train/piercing-state').count_worn_piercings(target) >= 2
+  ) {
+    if (tier >= 6) {
+      pool = [
+        `她才刚喘了一口气，身上几枚银环便跟着轻轻碰响，眼尾顿时又亮又湿：「浑身挂这么多环，动一下全都在响呢，{ADDR}真是把我打扮得越来越色了{heart}」`,
+      ];
+    } else if (tier === 5) {
+      pool = [
+        `随着动作传来的细脆金属轻响让她耳根红透，别扭又依恋地靠向你：「好几处都戴上{ADDR}的环了……听着声音怪让人脸红的{heart}」`,
+      ];
+    } else {
+      pool = [
+        `刚挪动半寸，身上好几处金属环便一齐轻晃扯动，吓得{T}死死僵住不敢喘大气：「叮叮当当的全在响啊……你到底打算给我挂多少个！」`,
+      ];
+    }
+  }
+  if (!pool) return false;
+  await era.printAndWait(fill(pool[rand_n(pool.length)], names));
+  return true;
+}
+
 async function kojo_thicken_5(rand) {
   // 操作者要「同一指令、同一档，口上会随机」…… 随机源由
   // `kojo_message_com_5` 注入（`bind_ctx` 的 `rand_n`），与 K5 正文同源。
@@ -6514,6 +6826,20 @@ async function kojo_thicken_5(rand) {
     era.get(`mark:${target}:2`) || 0,
   );
 
+  // 高优先级分流：COM 8 浅探不破膜 / COM 18/53/54 场景收尾 / COM 52 调教者自服利尿剂
+  if (await try_emit_k5_com8_shallow_line(target, selectcom, tier, rand_n, names)) {
+    return 1;
+  }
+  if (await try_emit_k5_com31_female_line(selectcom, tier, rand_n, names)) {
+    return 1;
+  }
+  if (await try_emit_k5_scene_stop_line(target, selectcom, tier, rand_n, names)) {
+    return 1;
+  }
+  if (await try_emit_k5_com52_self_line(selectcom, tier, rand_n, names)) {
+    return 1;
+  }
+
   // …… 附加层（backlog B）：K5 正文已有分支，只**追加**一层分档反应 ……
   // 说完**返回 0**，于是 K5 正文那条分支照旧全部播出（不是截胡、是叠加）。
   if (!table) {
@@ -6533,6 +6859,8 @@ async function kojo_thicken_5(rand) {
   if (first_pool) {
     era.set(`cflag:${target}:${slot}`, 1);
     await speak(first_pool);
+    await emit_k5_com4_futa_line(target, selectcom, tier, rand_n, names);
+    await emit_k5_top5_play_line(target, selectcom, tier, rand_n, names);
     return 1;
   }
 
@@ -6550,6 +6878,8 @@ async function kojo_thicken_5(rand) {
     era.set(`cflag:${target}:${last_slot}`, index);
   }
   era.set(`cflag:${target}:${slot}`, tier);
+  await emit_k5_com4_futa_line(target, selectcom, tier, rand_n, names);
+  await emit_k5_top5_play_line(target, selectcom, tier, rand_n, names);
   return 1;
 }
 
@@ -6570,24 +6900,26 @@ async function kojo_thicken_5(rand) {
 async function kojo_append_after_5(rand) {
   const selectcom = era_flag.selectcom;
   const target = era_flag.target;
-  const plan = resolve_append_turn({
-    target,
-    selectcom,
-    prevcom: era_flag.prevcom,
-    hasEntry: (cid) => Boolean(APPEND[cid]),
-  });
-  if (plan.suppress || plan.comId === null) {
-    return 0;
-  }
-  const ap = APPEND[plan.comId];
   const muted =
     (era_flag.assi > 0 && era_flag.assiplay) || // 助手代打
     (era.get(`tequip:${target}:45`) && selectcom !== 45) || // 口塞
     game.train.失神 || // 失神
     era.get(`tequip:${target}:89`) || // 兽奸（走 DOG）
     era.get(`tequip:${target}:90`) || // 触手
-    era.get(`tequip:${target}:55`); // 死斗场
+    era.get(`tequip:${target}:55`) || // 死斗场
+    era.get(`talent:${target}:9`) === 1; // 崩坏
   if (muted) {
+    return 0;
+  }
+  // COM 8 浅探不破膜 / COM 31 女魔王态已在主口上截胡，避免 APPEND 同回合穿帮叠加
+  if (
+    selectcom === 8 &&
+    (era.get(`talent:${target}:0`) || 0) === 1 &&
+    require('#/system/train/com-caress').was_com8_shallow_virgin()
+  ) {
+    return 0;
+  }
+  if (selectcom === 31 && player_rod_mode() === 'female') {
     return 0;
   }
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
@@ -6599,12 +6931,24 @@ async function kojo_append_after_5(rand) {
     master: chara_name(0),
     addr: addr_for(attached, rand_n),
   };
-  const open = game.kojo.口上开关;
   const tier = pick_tier(
     era.get(`talent:${target}:76`) === 1,
     era.get(`talent:${target}:85`) === 1,
     era.get(`mark:${target}:2`) || 0,
   );
+  await emit_k5_context_line(target, selectcom, tier, rand_n, names);
+
+  const plan = resolve_append_turn({
+    target,
+    selectcom,
+    prevcom: era_flag.prevcom,
+    hasEntry: (cid) => Boolean(APPEND[cid]),
+  });
+  if (plan.suppress || plan.comId === null) {
+    return 0;
+  }
+  const ap = APPEND[plan.comId];
+  const open = game.kojo.口上开关;
   const last = era.get(`cflag:${target}:${APPEND_SLOT}`) || 0;
   const lastIdx = era.get(`cflag:${target}:${LAST_APPEND_SLOT}`) || 0;
   if (last === tier && open !== 2) {

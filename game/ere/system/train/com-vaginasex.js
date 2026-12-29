@@ -418,14 +418,23 @@ async function com_ejac_player_milk(b) {
  * confirm_lost_virgin：夺取处女的确认（INPUT 0/1）。
  * @returns {Promise<number>} 1 继续（含非处女时的直通）/ 0 玩家保留
  */
-async function confirm_lost_virgin() {
+/**
+ * confirm_lost_virgin：夺取处女的确认（默认 INPUT 0/1；allowShallow=true 时支持 0/2/1 三选一）。
+ * @param {{ allowShallow?: boolean }} [opts]
+ * @returns {Promise<number>} 1=破处继续 / 2=停在浅处不破膜（仅 allowShallow） / 0=中止
+ */
+async function confirm_lost_virgin(opts = {}) {
   const cid = era_flag.target;
+  const allowShallow = Boolean(opts && opts.allowShallow);
   if (tal(cid, 0)) {
     if (require('#/system/train/headless-patrol-state').is_headless_virgin_loss_allowed()) {
       return 1;
     }
     era.print(`夺取${name_of(cid)}的处女吗？`);
     era.printButton('- 来吧女人', 0);
+    if (allowShallow) {
+      era.printButton('- 停在浅处（不破膜）', 2);
+    }
     era.printButton('- 让她继续做女孩', 1);
     for (;;) {
       const result = await era.input();
@@ -435,7 +444,10 @@ async function confirm_lost_virgin() {
       if (result === 0) {
         break;
       }
-      // 只接受 0/1；其他输入继续等待。
+      if (allowShallow && result === 2) {
+        return 2;
+      }
+      // 只接受合法选项；其他输入继续等待。
     }
   }
   return 1;

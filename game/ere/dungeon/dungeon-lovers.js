@@ -1100,14 +1100,23 @@ function apply_love_bonuses(cid, love_lv, love_exp) {
     if (love_exp[3] > 0) love_exp[3] += love_exp[7];
   }
 
-  // 拍摄倾向即使本次没有基础拍摄次数也会增减。
-  if (talent(10)) love_exp[8] -= 1;
-  if (talent(20)) love_exp[8] -= 1;
-  if (talent(23)) love_exp[8] += 1;
-  if (talent(27)) love_exp[8] -= 1;
-  if (talent(28)) love_exp[8] += 2;
-  if (talent(89)) love_exp[8] += 3;
-  love_exp[8] += abl(17);
+  // 仅在实际发生过亲密/性行为或基础拍摄时才结算拍摄倾向加成，避免纯初见/纯接吻凭空获拍摄经验。
+  const has_sexual_scene =
+    love_exp[3] > 0 ||
+    love_exp[4] > 0 ||
+    love_exp[5] > 0 ||
+    love_exp[6] > 0 ||
+    love_exp[7] > 0 ||
+    love_exp[8] > 0;
+  if (has_sexual_scene) {
+    if (talent(10)) love_exp[8] -= 1;
+    if (talent(20)) love_exp[8] -= 1;
+    if (talent(23)) love_exp[8] += 1;
+    if (talent(27)) love_exp[8] -= 1;
+    if (talent(28)) love_exp[8] += 2;
+    if (talent(89)) love_exp[8] += 3;
+    love_exp[8] += abl(17);
+  }
 
   love_exp[9] += love_exp[5] + love_exp[4] + love_exp[6];
   if (love_exp[9] > 0) {

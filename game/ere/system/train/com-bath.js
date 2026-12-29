@@ -334,6 +334,10 @@ function get_active_bath_variant() {
   return active_bath_variant;
 }
 
+function peek_bath_flush_summary() {
+  return pending_bath_flush;
+}
+
 function consume_bath_flush_summary() {
   const out = pending_bath_flush;
   pending_bath_flush = null;
@@ -783,6 +787,7 @@ com_able_family.register(149, able149);
 train_message_b_family.register(149, message_b149);
 {
   const { register_handler } = require('#/system/event-bus-lite');
+  register_handler('train:peek_bath_flush_summary', peek_bath_flush_summary);
   register_handler('train:consume_bath_flush_summary', consume_bath_flush_summary);
   register_handler('train:get_active_bath_variant', get_active_bath_variant);
 }
@@ -1410,6 +1415,7 @@ module.exports = {
   bath_variant,
   // 0.8.6 浴尿六变体：动态名（train-name.js / page-usercom.js 解构）与染色（source149 内部用）
   bath_variant_name,
+  peek_bath_flush_summary,
   consume_bath_flush_summary,
   get_active_bath_variant,
   apply_bath_stain,

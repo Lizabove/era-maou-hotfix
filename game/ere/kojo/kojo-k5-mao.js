@@ -10976,6 +10976,85 @@ async function kojo_message_palamcng_5(rand) {
     // CFLAG:TARGET:228  = 1（变量语义：CFLAG 族，TARGET:228）
     kojo.首次B绝顶 = 1;
   }
+
+  // 失禁 / 高尿意憋胀专属口上（读取 urine-state 写入的 tflag:9387/9389 与 base:17:11）
+  {
+    const { pick_tier } = require('#/kojo/kojo-text');
+    const grade = era.get('tflag:9387') || 0;
+    const urine = era.get(`base:${target}:11`) || 0;
+    const tier = pick_tier(
+      era.get(`talent:${target}:76`) === 1,
+      era.get(`talent:${target}:85`) === 1,
+      era.get(`mark:${target}:2`) || 0,
+    );
+    const rand_n = typeof rand === 'function' ? rand : (n) => Math.floor(Math.random() * n);
+    if (grade >= 1) {
+      const heavy = grade >= 2;
+      let pool;
+      if (!heavy) {
+        if (tier <= 2) {
+          pool = [
+            `一股温热猝不及防滑过腿根，${target_name}猛地并紧膝盖，整张脸炸红到耳根：「喂、刚才那点不算！谁准你盯着看了，转过去啊！」`,
+          ];
+        } else if (tier <= 4) {
+          pool = [
+            `几缕热意还是漏了出来，${target_name}咬着牙拿手背捂住半张脸，气得嗓音发紧：「可恶……明明拼命忍了，你别盯那么死行不行！」`,
+          ];
+        } else if (tier === 5) {
+          pool = [
+            `微烫的水迹滑落腿内侧，${target_name}耳根通红却没躲开，闷声哼了一句：「……对不起主人，没忍住先漏了点。不准笑我啊${heart(1)}」`,
+          ];
+        } else {
+          pool = [
+            `细细的热流沾湿腿根，${target_name}咬着唇挑衅地望向你：「还没等主人发话就先偷漏了一点，剩下的我乖乖忍着，快接着逗我呀${heart(1)}」`,
+          ];
+        }
+      } else if (tier <= 2) {
+        pool = [
+          `热流冲破防线再也兜不住，清晰的水声让她整个人烧透了。${target_name}死死捂住脸蹲成一团，羞愤得声音全乱了：「别看！不准看啊混蛋！停不下来了啦！」`,
+        ];
+      } else if (tier <= 4) {
+        pool = [
+          `温热再也关不住地淌湿大片垫面，${target_name}脱力喘着气把头埋进臂弯：「……彻底泄干净了。气死人了，怎么排空以后里面反而发烫啊！」`,
+        ];
+      } else if (tier === 5) {
+        pool = [
+          `温热的水流毫无遮掩地洒落，${target_name}眼眶发红却固执地迎上你的目光：「撑不住全流出来了啦，主人……丢死人了，你可不许嫌弃我啊${heart(1)}」`,
+        ];
+      } else {
+        pool = [
+          `失控的排空浪潮抽走了她全部力气，${target_name}瘫在湿洼里喘息，眼睛亮得发烫：「当着主人的面全泄光了，这下彻底没脸见人了，快来负责吧${heart(1)}」`,
+        ];
+      }
+      await era.printAndWait(pool[rand_n(pool.length)]);
+    } else if (
+      urine >= 7500 &&
+      era_flag.selectcom !== 85 &&
+      !(era.get(`tequip:${target}:146`) || 0)
+    ) {
+      const step = urine >= 9000 ? 2 : 1;
+      if ((era.get('tflag:9389') || 0) < step) {
+        era.set('tflag:9389', step);
+        let warnLine;
+        if (step === 1) {
+          warnLine =
+            tier <= 4
+              ? `「喂、别往我小腹那儿按了！」${target_name}猛地并紧膝盖，耳根一下红透：「下面胀得厉害，你再压我真要撑不住了！」`
+              : tier === 5
+                ? `「主人，小肚子有点发胀了……」${target_name}咬着唇不敢乱动，眼尾泛红：「你还没点头我就先忍着，只是先别重压那里嘛${heart(1)}」`
+                : `「主人，里面已经胀得发酸啦……」${target_name}挺直腰板不敢松劲，眼里全是坏笑：「没有你发话，我才不会自己松开呢${heart(1)}」`;
+        } else {
+          warnLine =
+            tier <= 4
+              ? `「真的到极限了！」${target_name}脸色发白，双手死死按住发鼓的小腹急声大喊：「混蛋别再闹了，再碰一下我就当场关不住了！」`
+              : tier === 5
+                ? `「主人……真的快兜不住了！」${target_name}夹紧发抖的腿根，声音又急又软：「再挨一下就要全漏出来了，是要我继续憋着，还是现在就准我松开？」`
+                : `「主人，满到喘口气都要溢出来了……」${target_name}托着发硬的小腹仰起脸：「我就要当面失守啦，你是想看我憋哭，还是现在就点头赏我放出来呀${heart(1)}」`;
+        }
+        await era.printAndWait(warnLine);
+      }
+    }
+  }
 }
 
 // kojo_message_markcng_5

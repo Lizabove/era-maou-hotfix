@@ -230,13 +230,16 @@ async function gohoubi(cid) {
   } else if (result === 2) {
     // 承诺之物——按 CFLAG:x:504 分档
     const gift = era.get(`cflag:${cid}:504`) || 0; // CFLAG:504 要求的奖赏
-    // 处女（TALENT:0）或男人（TALENT:122）→ 肛门分支（兽奸四档共用判断条件）
+    // 处女（TALENT:0）、男人（TALENT:122）、私处封印（TALENT:273）或上锁贞操带 → 肛门分支
     const anal =
       (era.get(`talent:${cid}:0`) || 0) === 1 ||
-      (era.get(`talent:${cid}:122`) || 0) === 1;
-    // 性交・童贞狩的分支判断条件：私处感觉 > 肛门感觉
+      (era.get(`talent:${cid}:122`) || 0) === 1 ||
+      (era.get(`talent:${cid}:273`) || 0) === 1 ||
+      ((era.get(`cflag:${cid}:42`) || 0) === 79 &&
+        ((era.get(`cflag:${cid}:40`) || 0) & 64) !== 0);
+    // 性交・童贞狩的分支判断条件：非肛门受限且私处感觉 > 肛门感觉
     const vaginal_first =
-      chara(cid).system.私处感觉 > chara(cid).system.肛门感觉;
+      !anal && chara(cid).system.私处感觉 > chara(cid).system.肛门感觉;
 
     if (gift === 0) {
       // 金币

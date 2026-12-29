@@ -1548,7 +1548,7 @@ async function kojo_message_com_904(rand) {
   // 【2026-10-19 热修·操作者拍板 3A】与 `kojo-k19-fia.js` 同款：47 拘束衣放行助手回合
   //   （门 `able47` 要求 `assiplay !== 0`，而这里原本整体早退 ⇒ 47 的「刚穿上」播不到）。
   //   K904 的 47 口上经 `kojo-k904-thicken.js:67` 复用 K19 的 `PLAY[47]`，调用点在本函数之后。
-  if (era_flag.assi > 0 && era_flag.assiplay && era_flag.selectcom !== 47) {
+  if (era_flag.assi > 0 && era_flag.assiplay && ![47, 60, 65, 66, 68, 71].includes(era_flag.selectcom)) {
     return 0;
   }
 
@@ -8723,6 +8723,7 @@ async function kojo_message_palamcng_904() {
       );
     }
   }
+  await require('#/kojo/kojo-k19-thicken').emit_fia_urine_palamcng_line(target);
 }
 
 // kojo_message_markcng_904

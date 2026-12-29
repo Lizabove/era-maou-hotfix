@@ -6767,7 +6767,7 @@ async function kojo_message_com_21(rand = default_rand) {
   // 头部检查 2：性格素质校验（TALENT:386 三无）
   if (era0(`talent:${target}:${TALENT_ID}`) !== 1) return 0;
   // 头部检查 3：助手调教时避让
-  if (era_flag.assi > 0 && era_flag.assiplay) return 0;
+  if (era_flag.assi > 0 && era_flag.assiplay && ![47, 60, 65, 66, 68, 71].includes(era_flag.selectcom)) return 0;
   const rand_n = typeof rand === 'function' ? rand : default_rand;
   const com = era_flag.selectcom;
   // 头部检查 4：口塞状态仅允许 COM 45

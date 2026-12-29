@@ -1,25 +1,42 @@
 {
   "schema": 1,
-  "version": 1006001,
+  "version": 1006002,
   "patchRev": 0,
-  "versionName": "1.6.1",
+  "versionName": "1.6.2",
   "minAllowVersion": 1000002,
   "releasePage": "https://github.com/Lizabove/era-maou-rebuild-public-release/releases/latest",
-  "publishedAt": "2026-12-28T16:59:17.870Z",
-  "releaseId": "7a1e5f84aa5d56e0cb173d2e6460fe9048eacd8bce4d5b676e2acea23b8352de",
-  "notes": "- **新增纯负面饰品「残血戒指」**：可在角色装备管理页面的魔界秘宝行直接购买（Lv.1 解锁，售价 1,000 G）。在城内不影响出征资格与取消撤回，佩戴者进入侵攻战、狂王亲卫突袭、圣灵堡垒/狂王城单挑或地下城迎击/队伍战斗时，体力会立即压至残血（320 点，紧邻 300 投降/被俘线；低于该值时不抬血，不影响气力），方便想体验狂王俘虏/NTR 剧情或极限挑战的玩家主动触发。\n- **尿道振动棒与「放尿」指令联动修复**：目标正在佩戴尿道振动棒期间，调教菜单将自动隐藏奴隶「放尿」指令（开启「显示全部指令」时置灰并提示原因），卸除后恢复可用。\n- **更新方式与旧档兼容**：纯脚本与数据 T1 热更（游戏版本 `1006001`，最低支持版本仍为 `1000002`，不更换引擎、不废旧档）；在更新公告弹窗点击「立即更新」，下载完成后点击「重载」即可生效。",
+  "publishedAt": "2026-12-29T15:45:55.852Z",
+  "releaseId": "ba5d2805b79e0d2d0b3a245e3aaf3ff976853d39c7110ef58da314c9cb1def4d",
+  "notes": "- **31 琼（K901）全套口上重塑收官与多项运行修复**：完成琼主口上（全部调教指令、三态体格变体、初回变体、日常/事件/地城/死斗/兽奸/绝顶/刻印/五处置/奖赏/自慰妄想）、加厚余韵层及 18 项道具卸除台词的全面重塑，紧扣「端庄禁欲 × 抖M × 尿意羞耻」声线并统一清除外貌/职业武器锁定与模板复读；同步修复 `say()` 遗漏癖好/穿环占位符解析、`tequip:55` 抢断死斗场指令 `200~208`、`COM 149` 子宫内浴尿冲净残精挂点及 12 组全流程条件挂点。\n- **露露姆（K905）、玛奥（K5）与菲娅（K19/K904）动态口上联动补强**：补齐三人的失禁/高尿意憋胀专属口上、浴尿冲精与拔出滴落/拉丝挂点、穿环部位/卸环/重戴/多孔数动态联动与 `{PIERCING}` 占位符解析；同步放行菲娅与三无/元气性格在助手主调教下对 `60/65/66/68/71` 等协作指令的口上触发。\n- **召唤魔物从者口上（K38）全种族重塑**：重塑全 10 种族 × 21 指令分类 × 三态（男/假阳具/纯女）× 五档演出，修复扶她魔王在磨镜与侍奉舔阴下的器官穿帮、虫族精英易混指令串台及阴道内射判定，并补齐自动化回归校验。\n- **私处封印、上锁贞操带与地下城/约会结算修复**：修复随机生成角色抽到人妻/性交经验时残留私处封印、以及持私处封印的处女勇者错抽妓女/乞丐/奴隶出身的问题；修复地下城凌辱与探索性奉侍的失贞/初吻误计到魔王或残留目标的问题，统一按实际受害者结算并在私处封印/上锁贞操带生效时正确转入肛门分支（同步覆盖迎击凯旋奖赏与强行抵债）；修复地下城约会纯初见/纯接吻未发生亲密行为却凭空获得拍摄经验的问题。\n- **「插入手指」新增处女浅探不破膜选项**：对处女执行「插入手指」确认时新增「停在浅处（不破膜）」选项，选择后不升格 G 点、不触发破处、痛楚减半、固定获得 `私处经验+1` 并播放专属浅探地文。\n- **更新方式与旧档兼容**：纯脚本与数据 T1 热更（游戏版本 `1006002`，最低支持版本仍为 `1000002`，不更换引擎、不废旧档）；在更新公告弹窗点击「立即更新」，下载完成后点击「重载」即可生效。",
   "changelog": {
-    "version": 1006001,
-    "versionName": "1.6.1",
+    "version": 1006002,
+    "versionName": "1.6.2",
     "date": "2026-12-29",
-    "title": "新增「残血戒指」与尿道振动棒状态隐藏放尿（T1 热更版）",
+    "title": "琼（K901）全套口上重塑收官、露露姆/玛奥/菲娅动态挂点补强、魔物从者口上重塑、私处封印/贞操带归属全修与插入手指处女浅探（T1 热更版）",
     "items": [
-      "**新增纯负面饰品「残血戒指」**：可在角色装备管理页面的魔界秘宝行直接购买（Lv.1 解锁，售价 1,000 G）。在城内不影响出征资格与取消撤回，佩戴者进入侵攻战、狂王亲卫突袭、圣灵堡垒/狂王城单挑或地下城迎击/队伍战斗时，体力会立即压至残血（320 点，紧邻 300 投降/被俘线；低于该值时不抬血，不影响气力），方便想体验狂王俘虏/NTR 剧情或极限挑战的玩家主动触发。",
-      "**尿道振动棒与「放尿」指令联动修复**：目标正在佩戴尿道振动棒期间，调教菜单将自动隐藏奴隶「放尿」指令（开启「显示全部指令」时置灰并提示原因），卸除后恢复可用。",
-      "**更新方式与旧档兼容**：纯脚本与数据 T1 热更（游戏版本 `1006001`，最低支持版本仍为 `1000002`，不更换引擎、不废旧档）；在更新公告弹窗点击「立即更新」，下载完成后点击「重载」即可生效。"
+      "**31 琼（K901）全套口上重塑收官与多项运行修复**：完成琼主口上（全部调教指令、三态体格变体、初回变体、日常/事件/地城/死斗/兽奸/绝顶/刻印/五处置/奖赏/自慰妄想）、加厚余韵层及 18 项道具卸除台词的全面重塑，紧扣「端庄禁欲 × 抖M × 尿意羞耻」声线并统一清除外貌/职业武器锁定与模板复读；同步修复 `say()` 遗漏癖好/穿环占位符解析、`tequip:55` 抢断死斗场指令 `200~208`、`COM 149` 子宫内浴尿冲净残精挂点及 12 组全流程条件挂点。",
+      "**露露姆（K905）、玛奥（K5）与菲娅（K19/K904）动态口上联动补强**：补齐三人的失禁/高尿意憋胀专属口上、浴尿冲精与拔出滴落/拉丝挂点、穿环部位/卸环/重戴/多孔数动态联动与 `{PIERCING}` 占位符解析；同步放行菲娅与三无/元气性格在助手主调教下对 `60/65/66/68/71` 等协作指令的口上触发。",
+      "**召唤魔物从者口上（K38）全种族重塑**：重塑全 10 种族 × 21 指令分类 × 三态（男/假阳具/纯女）× 五档演出，修复扶她魔王在磨镜与侍奉舔阴下的器官穿帮、虫族精英易混指令串台及阴道内射判定，并补齐自动化回归校验。",
+      "**私处封印、上锁贞操带与地下城/约会结算修复**：修复随机生成角色抽到人妻/性交经验时残留私处封印、以及持私处封印的处女勇者错抽妓女/乞丐/奴隶出身的问题；修复地下城凌辱与探索性奉侍的失贞/初吻误计到魔王或残留目标的问题，统一按实际受害者结算并在私处封印/上锁贞操带生效时正确转入肛门分支（同步覆盖迎击凯旋奖赏与强行抵债）；修复地下城约会纯初见/纯接吻未发生亲密行为却凭空获得拍摄经验的问题。",
+      "**「插入手指」新增处女浅探不破膜选项**：对处女执行「插入手指」确认时新增「停在浅处（不破膜）」选项，选择后不升格 G 点、不触发破处、痛楚减半、固定获得 `私处经验+1` 并播放专属浅探地文。",
+      "**更新方式与旧档兼容**：纯脚本与数据 T1 热更（游戏版本 `1006002`，最低支持版本仍为 `1000002`，不更换引擎、不废旧档）；在更新公告弹窗点击「立即更新」，下载完成后点击「重载」即可生效。"
     ]
   },
   "changelogHistory": [
+    {
+      "version": 1006002,
+      "versionName": "1.6.2",
+      "date": "2026-12-29",
+      "title": "琼（K901）全套口上重塑收官、露露姆/玛奥/菲娅动态挂点补强、魔物从者口上重塑、私处封印/贞操带归属全修与插入手指处女浅探（T1 热更版）",
+      "items": [
+        "**31 琼（K901）全套口上重塑收官与多项运行修复**：完成琼主口上（全部调教指令、三态体格变体、初回变体、日常/事件/地城/死斗/兽奸/绝顶/刻印/五处置/奖赏/自慰妄想）、加厚余韵层及 18 项道具卸除台词的全面重塑，紧扣「端庄禁欲 × 抖M × 尿意羞耻」声线并统一清除外貌/职业武器锁定与模板复读；同步修复 `say()` 遗漏癖好/穿环占位符解析、`tequip:55` 抢断死斗场指令 `200~208`、`COM 149` 子宫内浴尿冲净残精挂点及 12 组全流程条件挂点。",
+        "**露露姆（K905）、玛奥（K5）与菲娅（K19/K904）动态口上联动补强**：补齐三人的失禁/高尿意憋胀专属口上、浴尿冲精与拔出滴落/拉丝挂点、穿环部位/卸环/重戴/多孔数动态联动与 `{PIERCING}` 占位符解析；同步放行菲娅与三无/元气性格在助手主调教下对 `60/65/66/68/71` 等协作指令的口上触发。",
+        "**召唤魔物从者口上（K38）全种族重塑**：重塑全 10 种族 × 21 指令分类 × 三态（男/假阳具/纯女）× 五档演出，修复扶她魔王在磨镜与侍奉舔阴下的器官穿帮、虫族精英易混指令串台及阴道内射判定，并补齐自动化回归校验。",
+        "**私处封印、上锁贞操带与地下城/约会结算修复**：修复随机生成角色抽到人妻/性交经验时残留私处封印、以及持私处封印的处女勇者错抽妓女/乞丐/奴隶出身的问题；修复地下城凌辱与探索性奉侍的失贞/初吻误计到魔王或残留目标的问题，统一按实际受害者结算并在私处封印/上锁贞操带生效时正确转入肛门分支（同步覆盖迎击凯旋奖赏与强行抵债）；修复地下城约会纯初见/纯接吻未发生亲密行为却凭空获得拍摄经验的问题。",
+        "**「插入手指」新增处女浅探不破膜选项**：对处女执行「插入手指」确认时新增「停在浅处（不破膜）」选项，选择后不升格 G 点、不触发破处、痛楚减半、固定获得 `私处经验+1` 并播放专属浅探地文。",
+        "**更新方式与旧档兼容**：纯脚本与数据 T1 热更（游戏版本 `1006002`，最低支持版本仍为 `1000002`，不更换引擎、不废旧档）；在更新公告弹窗点击「立即更新」，下载完成后点击「重载」即可生效。"
+      ]
+    },
     {
       "version": 1006001,
       "versionName": "1.6.1",
@@ -661,13 +678,13 @@
     }
   ],
   "fileBaseUrls": [
-    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/a9f1de25a765316b54d65c2cb5cea2fb2f5ae2e8/game",
-    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@a9f1de25a765316b54d65c2cb5cea2fb2f5ae2e8/game"
+    "https://raw.githubusercontent.com/Lizabove/era-maou-hotfix/c3f013cd68869bcc0d45a46bcf86be306f184d93/game",
+    "https://cdn.jsdelivr.net/gh/Lizabove/era-maou-hotfix@c3f013cd68869bcc0d45a46bcf86be306f184d93/game"
   ],
   "gameUpdateZip": {
-    "sha256": "3707f6c38d6e0e0bdf8d7ab3412e73e427b2fb8bbd46b3b88bedb6338f99efb9",
-    "size": 11276706,
-    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.6.1/maou-redux-game-update.zip"
+    "sha256": "e60ab12c7f2af6533db5e58583975511cd80661c0f89ee86d5f9a052b48fc52e",
+    "size": 11377638,
+    "url": "https://github.com/Lizabove/era-maou-hotfix/releases/download/v1.6.2/maou-redux-game-update.zip"
   },
   "engineAsar": {
     "sha256": "3e360baa422d267eac813a409aad5779dc4b6023411bdfa1fd3f7a7a08622448",
@@ -750,8 +767,8 @@
       "sha256": "05510ace97a64a4292ed3dbab26f7a1a393b3e1cbc04d43f58d2cdfde237a0dc"
     },
     "ere/chara/chara-make.js": {
-      "size": 97576,
-      "sha256": "6c8d254c1ba3d03630420b6287a580a7d2f5c2822a49eba19f81f20ff09aa457"
+      "size": 97650,
+      "sha256": "db54c2965711f6c6729da55095f187389f0cd02e1ce8486c0565b1201cc7196a"
     },
     "ere/chara/chara-marriage.js": {
       "size": 65483,
@@ -810,8 +827,8 @@
       "sha256": "00fe8b1d7fdb2c87364a89f1a593756c7c48a780f7cd07a9bd5249314160a679"
     },
     "ere/chara/look.js": {
-      "size": 89422,
-      "sha256": "020be3607fbe9f3ee858d0911377cf5a1c5ecd4178767398ec15e33bdee636d1"
+      "size": 89651,
+      "sha256": "fcb881a5e10e9c2056ac79a47d999a900a953f0075de63b2535d5f9cc11ebd65"
     },
     "ere/chara/lulum-repair.js": {
       "size": 1384,
@@ -1010,8 +1027,8 @@
       "sha256": "a846a0774de3657c2cb37f8f8475afc57f0f0577528e54a9750b81712382d176"
     },
     "ere/dungeon/dungeon-after.js": {
-      "size": 36623,
-      "sha256": "1381b0ade6a72798d43716e75c74f036545f864bdcf22572025661a505861d63"
+      "size": 36825,
+      "sha256": "e64ff8ec8c1a638b7dda2943c75dd40b111d999260229fa3e3d92519c950ec5f"
     },
     "ere/dungeon/dungeon-battle.js": {
       "size": 83043,
@@ -1030,8 +1047,8 @@
       "sha256": "00993b2226f4115e76af758aa8549c8c808a040c0dac8bbe16e70430ac4b6854"
     },
     "ere/dungeon/dungeon-lovers.js": {
-      "size": 52777,
-      "sha256": "b24370e21ab017787e2dbe3936ca387d8befa186017e0b57b2073c3c2b9d765b"
+      "size": 53055,
+      "sha256": "51751031c48c0e515431f188d671e7e9b7ab5589696dff14e84561ff3461bc00"
     },
     "ere/dungeon/dungeon-lvup.js": {
       "size": 19711,
@@ -1042,8 +1059,8 @@
       "sha256": "1d265037acc0668c0bd2d4320067248fc69c66e16c3cfcd6385882fbda80840f"
     },
     "ere/dungeon/dungeon-quest.js": {
-      "size": 38981,
-      "sha256": "eedeab70950d0ab272bdd2716cbad977b32eb26a0919d891b2caef38db01722a"
+      "size": 39474,
+      "sha256": "dec5518de5c912f180e4f9512259d980c124ea5046ab57ea77a6dfae510d9572"
     },
     "ere/dungeon/dungeon-room.js": {
       "size": 77323,
@@ -1538,16 +1555,16 @@
       "sha256": "f6b974cfe56ef393e8b730fcf157c926f75e237a2dee7c9abbaab26aa9ca8e68"
     },
     "ere/kojo/kojo-dungeon-ravish.js": {
-      "size": 185670,
-      "sha256": "37f0f4e9db182ba6f31be3a17a96ab50ee2802a9f5c78df55059edcbd4545251"
+      "size": 185791,
+      "sha256": "ea49200a359f4c03f7e2f679600a6147fd6d5265c54aaac5ab445a304d5454b0"
     },
     "ere/kojo/kojo-fallen.js": {
       "size": 1573,
       "sha256": "f781081dcbf0eb0c58cc250f4cd6fcbd5acf8ce005f1af803ab074c99f5544c3"
     },
     "ere/kojo/kojo-forced-payment.js": {
-      "size": 12426,
-      "sha256": "09d782d555b53c64c0114f13e647b476af470a83e219738a8320172be69f2521"
+      "size": 12623,
+      "sha256": "c7b4ad4632052ddc6772d46848dbc5900d82fbb28e029252d2a18f5d193830c8"
     },
     "ere/kojo/kojo-k0-tender.js": {
       "size": 697596,
@@ -1646,12 +1663,12 @@
       "sha256": "cdb429e8ea55e2c6a872a1a26506e983f9982479d6dd87cefd37649b1454fee5"
     },
     "ere/kojo/kojo-k19-fia.js": {
-      "size": 517401,
-      "sha256": "69d33a381c70c54d9f4146d157b27ed4bf5a0a312a2d2a95808e36df00464691"
+      "size": 517511,
+      "sha256": "1ddece205c24b67d9753f213776f4a7a334b6b301f48073cad9805d20c915de0"
     },
     "ere/kojo/kojo-k19-thicken.js": {
-      "size": 510596,
-      "sha256": "7e7a3f3f0b2299bf6f805a91a9d009b878386fb16d1ff3e407bdb7ae390b3645"
+      "size": 541774,
+      "sha256": "3d1a81376f65a898a16935d836285922b278e1fbc917f980caf24b14b04ced0e"
     },
     "ere/kojo/kojo-k2-thicken.js": {
       "size": 187203,
@@ -1666,12 +1683,12 @@
       "sha256": "5b1b5871f8ffdae2ca9e1c8e08b9bbf7a9c4a4b96d6edbadb19d6cd235d02060"
     },
     "ere/kojo/kojo-k21-kuudere.js": {
-      "size": 486454,
-      "sha256": "2e2714f2ef9b46d6f42ba9f4c7abfcfc0a77eaca8c9708b616baec4809118bc0"
+      "size": 486512,
+      "sha256": "d70ce00a462f550b0f9603ac276b4ae65e4726ddb2eb1065e6e73545afdcb8c8"
     },
     "ere/kojo/kojo-k22-genki.js": {
-      "size": 384541,
-      "sha256": "3806051370e8ec95ed8dcc7854e5a197d9c845c2c3a7c9f32bc2f78cdd5937a4"
+      "size": 384599,
+      "sha256": "d450c6a566b51140516016f9a88bd2a99fb22e57ca5627f270860fc85809b0ce"
     },
     "ere/kojo/kojo-k23-lazy.js": {
       "size": 397423,
@@ -1706,16 +1723,16 @@
       "sha256": "8ecb704c23c8d86bfa00ea19a6a8795f644946da2649ebc8eeae0b4c014af11c"
     },
     "ere/kojo/kojo-k5-mao.js": {
-      "size": 635453,
-      "sha256": "bed4c55a63e986ff3d6ad5d3be8fca9f1183d6bb47bb35338a4049e5c4ecf28a"
+      "size": 639939,
+      "sha256": "d64c1b51b01a46c35f7b4d99e2aef8dd2849322e6adaf15c94560cc878b99732"
     },
     "ere/kojo/kojo-k5-setpieces.js": {
       "size": 6034,
       "sha256": "6e802df2feac45589439d9c42806448b3b969b3acedbd9fbc58e06147fb03fe9"
     },
     "ere/kojo/kojo-k5-thicken.js": {
-      "size": 568797,
-      "sha256": "cc446790b82be469c18610a20ce3600cdb1f530d6c20b1f65c2d8d5e2fcbe658"
+      "size": 589303,
+      "sha256": "3d1282e621518a8b3bf0a6fc3e47187969e8e962d5418c841ce1dee8fe684c9c"
     },
     "ere/kojo/kojo-k6-thicken.js": {
       "size": 163299,
@@ -1762,16 +1779,16 @@
       "sha256": "9483fbcd1309eed0f956fc7de9eb00f1355e2ad1573dbe092f50f596b5e8c8c9"
     },
     "ere/kojo/kojo-k901-qiong.js": {
-      "size": 524645,
-      "sha256": "55425e8873eadd400b1f52af5eb1695373872de56e0795071589897fd8cc648a"
+      "size": 780070,
+      "sha256": "a4b3bc6290333a16457a149994d6e7595f4845fd71ed0d5c6b06a3d541ae77ff"
     },
     "ere/kojo/kojo-k901-setpieces.js": {
       "size": 9362,
       "sha256": "4da7587005051c50bd2ed3c4e4c9ba5336faf35c07d6aeb891e3e4e69231bde7"
     },
     "ere/kojo/kojo-k901-thicken.js": {
-      "size": 200805,
-      "sha256": "37cabc268766addf2016d1687d7bb74d70b1e548c2e0d38ac7f64b925100ae34"
+      "size": 116382,
+      "sha256": "834dae013f033a91349082fba0c374ad676f0fe8bfc6090424e93a045b5cbab9"
     },
     "ere/kojo/kojo-k902-princeth.js": {
       "size": 612276,
@@ -1798,8 +1815,8 @@
       "sha256": "211018b09aed7d5d23be420d278fb90fc81ef9fdcfb0bbb3de0a5e1d6d8b5282"
     },
     "ere/kojo/kojo-k904-fia.js": {
-      "size": 516375,
-      "sha256": "d1e3ff590cb3be9682531f791b4c52e882c0ba5fe287765c14d13860f0b309b5"
+      "size": 516485,
+      "sha256": "8c8ef2dc525f2807e81bbaa833e0329519a2771ab80ac9ccab1d6237b090fe87"
     },
     "ere/kojo/kojo-k904-setpieces.js": {
       "size": 9256,
@@ -1810,8 +1827,8 @@
       "sha256": "8c14822f3dbe02c9e454c795a5e83e2912b5a5c9370cf0b2eb536892d26a6d4d"
     },
     "ere/kojo/kojo-k905-lulum.js": {
-      "size": 923491,
-      "sha256": "1c61d2172e961f83ca5901a337231a8084b59c5772fcce832965452020f2ea0a"
+      "size": 956919,
+      "sha256": "8d197e3efb59f050fd0a78b56a358a0c35f9e1a08ebc9c0633a292341b175fcb"
     },
     "ere/kojo/kojo-k905-setpieces.js": {
       "size": 6627,
@@ -1822,8 +1839,8 @@
       "sha256": "83f906204591fb15739e1898874561b5a28886f5e562209662524d9abd027627"
     },
     "ere/kojo/kojo-monster-follower.js": {
-      "size": 183392,
-      "sha256": "e481e836c8cdac3658d221d314e3ae03f55b1aa52e67777375628170a1e494ad"
+      "size": 233658,
+      "sha256": "f5f547cca7c9a4ccdf21e2673e03f33ed8d7cf972803974a09682a83eb643d65"
     },
     "ere/kojo/kojo-newplay-k0.js": {
       "size": 108262,
@@ -1858,8 +1875,8 @@
       "sha256": "5cf6d4d4dc4d6b5824f7b9af5ff977d7ba4a34bcc776f58ac479b06b8c9495fd"
     },
     "ere/kojo/kojo-newplay-k19.js": {
-      "size": 239795,
-      "sha256": "b40951a84af4a92fdb30cdf975f05d87bb5add7154731f8a640d099b0f25133d"
+      "size": 244536,
+      "sha256": "a3c2cea74204243c161d5499ff984f766f224e346959527e4105113a6c138331"
     },
     "ere/kojo/kojo-newplay-k2.js": {
       "size": 101163,
@@ -1874,8 +1891,8 @@
       "sha256": "236d0d5be6c1d8509d6b717b2a6f1a68ebaf1d5869298a6608bb386384cfd2b0"
     },
     "ere/kojo/kojo-newplay-k5.js": {
-      "size": 164699,
-      "sha256": "f239ab5abc8f7ef6b10339e0f503f6edcd8759d1d8742a0b18e2651df51bbdc7"
+      "size": 169444,
+      "sha256": "e4129908d147c908a5b5dfc81759224d762d129c79fc1db75f7c33a0f6890255"
     },
     "ere/kojo/kojo-newplay-k6.js": {
       "size": 93687,
@@ -1898,8 +1915,8 @@
       "sha256": "52812fa39260f1caf136d0ddbbfe64a5a0a257f8b3087e0015aa22259e498a09"
     },
     "ere/kojo/kojo-newplay-k904.js": {
-      "size": 4707,
-      "sha256": "8abaa23d57823971cf76ce425d3eeaca353e2574255a00d430142e2561bcbde5"
+      "size": 5035,
+      "sha256": "6300d1bb900ec06829c4bf728e6e23aa1f8728aeec902b50c032cbbcea742e95"
     },
     "ere/kojo/kojo-offspring-opening.js": {
       "size": 23161,
@@ -1910,8 +1927,8 @@
       "sha256": "66ad765b74fa52b2ac088a74a5dce73ad15e4e3c79265ff91918cbeaf41ea61b"
     },
     "ere/kojo/kojo-text.js": {
-      "size": 17882,
-      "sha256": "7b60180bb67d3dc49136d13b9b9dd823c8e86dbaff88b64ef880c6f1e239eeef"
+      "size": 18516,
+      "sha256": "92ba05e986059e20a4e4804c4f4ed08047d2505c2f81fc46660426e6b02f8325"
     },
     "ere/kojo/kojo-urethra-unequip.js": {
       "size": 7225,
@@ -1930,8 +1947,8 @@
       "sha256": "b7584d7ba047b67d43147f5dfb21aca5c09c7d527d6ceac2d9e9643672ec7c1f"
     },
     "ere/kojo/unequip/unequip-batch-1.js": {
-      "size": 41986,
-      "sha256": "2e25eee6aa9ef5e3b8fba53402158fd98eff236a72f6ae9d944405b80bf27b9c"
+      "size": 46498,
+      "sha256": "5f75bbe55126ecd734aa3e213dd6b696d56be3a0554eb3602e66eb6ddfd327b2"
     },
     "ere/kojo/unequip/unequip-batch-2.js": {
       "size": 42416,
@@ -2350,8 +2367,8 @@
       "sha256": "2ca2873c8c3d7da47f05cd07a5567cd9c36860c1e6405dfa562a119f196af46a"
     },
     "ere/system/event-bus-lite.js": {
-      "size": 5598,
-      "sha256": "416b2371efb1addf73d7eecd47375d0980aa821f357733307b77862e6c8c2af1"
+      "size": 5658,
+      "sha256": "41fa901be801d98f644bcf953ae1cf629f0e872fb1e74415e581320073d1c776"
     },
     "ere/system/event/registry.js": {
       "size": 4058,
@@ -2502,12 +2519,12 @@
       "sha256": "731233af65b1bb8d281e4e14fda99955a9e7d61394eed194cf76b2baa7840dee"
     },
     "ere/system/train/com-bath.js": {
-      "size": 75618,
-      "sha256": "bca5682ff4b13c0e4cf9c663a1222bbac1a58a640425669ecec951c81b12a6dc"
+      "size": 75792,
+      "sha256": "f4a4a9489162cdfcd3e7f7bf4b1ee2cf66a605b7fa60b20098a59adf7a0f2435"
     },
     "ere/system/train/com-caress.js": {
-      "size": 155604,
-      "sha256": "cd5b634384b55eba10fb1a5c930e7989d0e583f02649679d6ae2de3872acf959"
+      "size": 157140,
+      "sha256": "ddc1a0172b53bfbf267990ef7899506ef055391f981ff8d376090557e26f3557"
     },
     "ere/system/train/com-cloth.js": {
       "size": 33063,
@@ -2530,8 +2547,8 @@
       "sha256": "a81cc2431fb5f10e4427972de7efbb1f881bfdcaf2830a27b6b4521d1f4a6c09"
     },
     "ere/system/train/com-hardcore.js": {
-      "size": 95161,
-      "sha256": "64f1b44d7c4ff39858c9f375155c361ec35ad5469a182929e688118bb11d3694"
+      "size": 95524,
+      "sha256": "6b9698afaa3e8215c0aa1d9c78292b54f07b07791688fa23e99bdc49c425049b"
     },
     "ere/system/train/com-index.js": {
       "size": 3971,
@@ -2586,8 +2603,8 @@
       "sha256": "919a4b4a388f2c32aba83383e4222b1cd1c07ba8ca9a581a3d77d2eee467ef90"
     },
     "ere/system/train/com-vaginasex.js": {
-      "size": 29386,
-      "sha256": "df94b97f254ff418695e3f15579a92b41b8230cc19fc44ee3bdfd1417fe9ce33"
+      "size": 29895,
+      "sha256": "f182e1a7ab906f9f72d911d4b7a08068afab85125de51880549644d09385d07a"
     },
     "ere/system/train/continuous-kiss.js": {
       "size": 20643,
@@ -2634,8 +2651,8 @@
       "sha256": "e15384f73b8b132b6e4589fae45f68cd7b1e469df717fc8ee2f02bf3e808f764"
     },
     "ere/system/train/piercing-state.js": {
-      "size": 253,
-      "sha256": "c4807c526cec4c7efffbf589e6c3efc139bf1a7e3fea95cd6ee749dfc611234c"
+      "size": 1793,
+      "sha256": "828246edbeecf8d44f8647f0550e025450fd995deda695947b7cbb278aa1b33f"
     },
     "ere/system/train/play-limit.js": {
       "size": 8302,
@@ -3926,8 +3943,8 @@
       "sha256": "425b9268575f446f1d9141a6cc27692562cb564fa9db4e8bddf1190336eff550"
     },
     "yml/GameBase.yml": {
-      "size": 81925,
-      "sha256": "d7637ad3033f2a9d070c2d06842be1171ffb7e5b3e63e68c8250aee14f320c5d"
+      "size": 82256,
+      "sha256": "a11fcec64a943ac2b3b2f24455e981bd67f8de4b02e049f7a613a4d249781380"
     },
     "yml/Global.yml": {
       "size": 5333,

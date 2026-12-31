@@ -1575,9 +1575,9 @@ async function kojo_message_com_5(rand) {
   //   68 双人口交 / 71 双人乳交）**只可能在助手调教状态下被选用** ——
   //   `com-assistant.js` 的 able60/65/66/68/71 首条就是 `if (player !== assi) return 0`。
   //   而这里整段跳过 ⇒ 加厚层对这 5 条永远够不着（`kojo-k5-thicken.js` 里约 150 行白写）。
-  //   故对这 5 条放行；正文本身**没有**这 5 个 selectcom 的分支（grep 实测），
-  //   放行后正文静默、由加厚层接管，不会双出。
-  const ASSI_COMS = new Set([60, 65, 66, 68, 71]);
+  //   另放行 63（磨镜助手分流，由 `kojo_thicken_5` 路由至 `PLAY_ASSI_63`）。
+  //   正文本身**没有**这些 selectcom 的分支（grep 实测），放行后正文静默、由加厚层接管，不会双出。
+  const ASSI_COMS = new Set([60, 63, 65, 66, 68, 71]);
   if (
     era_flag.assi > 0 &&
     era_flag.assiplay &&

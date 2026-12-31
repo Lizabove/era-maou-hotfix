@@ -9,9 +9,21 @@
 const era = require('#/era-electron');
 const era_flag = require('#/era-utils/era-flag');
 const { adapt_female_maou_string } = require('#/utils/text-style');
+const { mark_first_played } = require('#/kojo/kojo-text');
 
 const CID = 17;
+const LILY_CID = 24;
 const MASK_KEY = 'portcflag:17:玛奥·城务日常进度';
+const LOVE_NO_LILY_LINE =
+  '「还有，别看我胸口平就小瞧人……胸口大有什么了不起，真到了床上，比谁夹得更紧、更能咬着你不放，我可绝不输给任何人！」';
+
+function is_lily_ready() {
+  return (
+    era.getAddedCharacters().includes(LILY_CID) &&
+    (era.get(`cflag:${LILY_CID}:1`) || 0) === 0 &&
+    (era.get(`cflag:${LILY_CID}:21`) || 0) > 0
+  );
+}
 
 const SETPIECES = {
   first_resist_touch: {
@@ -83,7 +95,7 @@ function select_setpiece(target, com, kiss_seen) {
   if (is_love && (com === 0 || (com === 6 && kiss_seen > 0)) && !has_bit(SETPIECES.love_chosen_night.bit)) {
     return SETPIECES.love_chosen_night;
   }
-  if (com === 0 && (era.get(`cflag:${CID}:1000`) || 0) === 0 && mark2 < 2 && !has_bit(SETPIECES.first_resist_touch.bit)) {
+  if (com === 0 && (era.get(`cflag:${CID}:301`) || 0) === 0 && mark2 < 2 && !has_bit(SETPIECES.first_resist_touch.bit)) {
     return SETPIECES.first_resist_touch;
   }
   if (mark2 >= 2 && !is_love && !is_lust && (com === 0 || com === 5) && !has_bit(SETPIECES.yield_soften_touch.bit)) {
@@ -100,7 +112,15 @@ async function try_play_setpiece(target, com, kiss_seen = 0) {
   if (!sp) return false;
   const mask = era.get(MASK_KEY) || 0;
   era.set(MASK_KEY, mask | (1 << sp.bit));
-  for (const line of sp.lines) {
+  if (sp === SETPIECES.first_resist_touch && (era.get(`cflag:${CID}:301`) || 0) === 0) {
+    era.set(`cflag:${CID}:301`, 1);
+  }
+  mark_first_played();
+  const lines =
+    sp === SETPIECES.love_chosen_night && !is_lily_ready()
+      ? sp.lines.map((line) => (line.includes('别老盯着姐姐那边看') ? LOVE_NO_LILY_LINE : line))
+      : sp.lines;
+  for (const line of lines) {
     await era.printAndWait(adapt_female_maou_string(line));
   }
   return true;

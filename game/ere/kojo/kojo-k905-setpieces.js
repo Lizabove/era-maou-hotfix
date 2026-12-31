@@ -83,10 +83,10 @@ function select_setpiece(target, com) {
   if ((era.get(`talent:${CID}:85`) || 0) === 1 && (com === 0 || (com === 6 && (era.get(`cflag:${CID}:9206`) || 0) === 1)) && !has_bit(SETPIECES.love_milestone_touch.bit)) {
     return SETPIECES.love_milestone_touch;
   }
-  if (com === 0 && (era.get(`cflag:${CID}:1000`) || 0) === 0 && !has_bit(SETPIECES.first_caress.bit)) {
+  if (com === 0 && (era.get(`cflag:${CID}:9000`) || 0) === 0 && !has_bit(SETPIECES.first_caress.bit)) {
     return SETPIECES.first_caress;
   }
-  if (com === 6 && (era.get(`talent:${CID}:85`) || 0) === 0 && (era.get(`cflag:${CID}:1006`) || 0) === 0 && Boolean(era.get('tflag:13')) && !has_bit(SETPIECES.first_kiss.bit)) {
+  if (com === 6 && (era.get(`talent:${CID}:85`) || 0) === 0 && (era.get(`cflag:${CID}:9006`) || 0) === 0 && Boolean(era.get('tflag:13')) && !has_bit(SETPIECES.first_kiss.bit)) {
     return SETPIECES.first_kiss;
   }
   if (era_flag.prevcom === 6 && com === 0 && !has_bit(SETPIECES.combo_kiss_to_caress.bit)) {

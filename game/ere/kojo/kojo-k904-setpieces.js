@@ -91,7 +91,7 @@ function select_setpiece(target, com) {
   if (com === 0 && mark2 < 2 && !is_love && !is_lust && !has_bit(SETPIECES.first_timid_touch.bit)) {
     return SETPIECES.first_timid_touch;
   }
-  if (mark2 >= 3 && !is_love && !is_lust && (com === 0 || com === 5) && !has_bit(SETPIECES.yield_call_master.bit)) {
+  if (mark2 >= 3 && !is_love && !is_lust && (com === 0 || com === 6) && !has_bit(SETPIECES.yield_call_master.bit)) {
     return SETPIECES.yield_call_master;
   }
   if (is_love && (com === 0 || com === 6) && !has_bit(SETPIECES.love_compare_sisters.bit)) {
@@ -108,6 +108,7 @@ async function try_play_setpiece(target, com) {
   if (!sp) return false;
   const mask = era.get(MASK_KEY) || 0;
   era.set(MASK_KEY, mask | (1 << sp.bit));
+  era.set('tflag:9386', 1);
   for (const line of sp.lines) {
     await era.printAndWait(adapt_female_maou_string(line));
   }

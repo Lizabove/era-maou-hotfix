@@ -8,7 +8,7 @@ const { begin, STATE } = require('#/system/flow/begin-signal');
 const { on, TIER } = require('#/system/event/registry');
 const { ex_talentname_init } = require('#/chara/chara-ex');
 const { chara_name_init } = require('#/chara/chara-name-list');
-const { EXTRA_PRESET } = require('#/chara/preset-stats');
+const { EXTRA_PRESET, SLOT_PRESET_FAITH_INIT } = require('#/chara/preset-stats');
 const { resolve_talent_conflicts } = require('#/chara/chara-make-inherit');
 const { is_fixed_body_chara } = require('#/chara/chara-body');
 const {
@@ -273,6 +273,37 @@ on(
         }
         if (extra.self_call && !(era.get(`cstr:${cid}:60`) || '')) {
           era.set(`cstr:${cid}:60`, extra.self_call);
+        }
+        if (
+          extra.faith !== undefined &&
+          (era.get(`cflag:${cid}:${SLOT_PRESET_FAITH_INIT}`) || 0) === 0
+        ) {
+          const cur_faith = era.get(`cflag:${cid}:152`) || 0;
+          const interrogated = (era.get(`cflag:${cid}:9311`) || 0) > 0;
+          const collapsed_or_blasphemer =
+            (era.get(`talent:${cid}:9`) || 0) !== 0 || // 崩坏
+            (era.get(`talent:${cid}:282`) || 0) !== 0; // 亵渎者
+          const fallen =
+            collapsed_or_blasphemer ||
+            (era.get(`talent:${cid}:85`) || 0) !== 0 || // 爱慕
+            (era.get(`talent:${cid}:76`) || 0) !== 0; // 淫乱
+          const route_31 = cid === 31 ? (era.get('exflag:2808') || 0) : 0;
+          const route_31_pre_drop =
+            cid === 31 &&
+            (era.get('talent:31:315') || 0) === 12 &&
+            (route_31 === 0 || route_31 === 10 || route_31 === 11 || route_31 === 110 || route_31 === 111);
+          const need_repair =
+            !interrogated &&
+            !collapsed_or_blasphemer &&
+            ((!fallen && cur_faith < extra.faith) ||
+              (route_31_pre_drop && cur_faith < 20));
+          if (need_repair) {
+            era.set(`cflag:${cid}:152`, extra.faith);
+            if (cid === 31) {
+              era.set('portcflag:31:琼·信仰净差', 0);
+            }
+          }
+          era.set(`cflag:${cid}:${SLOT_PRESET_FAITH_INIT}`, 1);
         }
       }
 

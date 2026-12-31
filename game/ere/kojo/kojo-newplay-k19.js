@@ -175,7 +175,7 @@ const PLAY = {
       ],
       5: [
         '饱胀感一点点退去后，{T}轻喘着长出一口气，小手仍温顺地搭在{P}臂弯里：「唔……突然变得空落落的呢……{ADDR}先歇会儿，待会还要继续抱着我哦……{heart}」',
-        '她白皙的脸颊还泛着余韵般的淡红，眼神怯怯又满是依恋地望着{P}：「虽然终于能好好喘气了……可只要{ADDR}一离开，心里就觉得少了点什么……{heart}」',
+        '她白皙的脸颊还留着没褪干净的淡红，眼神怯怯又满是依恋地望着{P}：「虽然终于能好好喘气了……可只要{ADDR}一离开，心里就觉得少了点什么……{heart}」',
         '身下微微开合着平复余震，{T}有些不好意思地往{P}怀里蹭了半寸：「刚才一直那么贴着……{ADDR}也累了吧？靠过来让我轻轻擦擦汗好不好……{heart}」',
       ],
       4: [
@@ -2249,7 +2249,7 @@ function fill(line, names) {
       .replace(/\{T\}/g, names.target)
       .replace(/\{P\}/g, names.player)
       .replace(/\{M\}/g, names.master)
-      .replace(/\{heart\}/g, '♡'),
+      .replace(/\{heart\}/g, '❤'),
     names.addr,
   );
 }
@@ -2440,15 +2440,13 @@ async function kojo_newplay_19(rand) {
   const target = era_flag.target;
   const attached =
     era.get(`talent:${target}:85`) === 1 || era.get(`talent:${target}:76`) === 1;
+  const mark2 = era.get(`mark:${target}:2`) || 0;
   const names = {
     target: chara_callname(target),
     player: chara_callname(era_flag.player),
     master: chara_name(0),
-    // 对调教者的称呼：**只有建立了关系（爱慕/淫乱）才叫「主人」**。
-    // 原版的约定见 `kojo-k5-mao.js` —— 初回且无爱慕/淫乱时她根本不称呼，
-    // 只有抗拒（「不要啊啊…」「快点拔掉啊」）；出现「主人」是 85/76 命中之后。
-    // 本项目早期把这层漏了、无条件下写「主人」，此处按关系解析。
-    addr: attached ? '主人' : '你',
+    // 按圣经阶梯：屈服 Lv3 及陷落称「主人」，Lv2 称「魔王大人」，其余称「你」。
+    addr: attached || mark2 >= 3 ? '主人' : mark2 === 2 ? '魔王大人' : '你',
   };
   const slot = SLOT[selectcom];
   const state = era.get(`cflag:${target}:${slot}`) || 0;
@@ -2474,6 +2472,8 @@ async function kojo_newplay_19(rand) {
     era.get(`mark:${target}:2`) || 0,
   );
   if (state >= tier && open !== 2) {
+    await emit_fia_bath_flush_line(target, selectcom, rand_n, names);
+    await emit_fia_com74_drip_line(target, selectcom, rand_n, names);
     return 1;
   }
   // 该档没写就退回最近的更低档（`pool_for`：让「渐进」能逐条补而不破）
@@ -2557,4 +2557,4 @@ for (const [k, v] of Object.entries(FIRST_VARIANTS)) {
   }
 }
 
-module.exports = { PLAY, SLOT, URETHRA_TIERS, LAST_VARIANT_SLOT, kojo_newplay_19, emit_fia_bath_flush_line, emit_fia_com74_drip_line };
+module.exports = { PLAY, SLOT, URETHRA_TIERS, LAST_VARIANT_SLOT, kojo_newplay_19, emit_fia_bath_flush_line, emit_fia_com74_drip_line, resolve_anatomy_entry };

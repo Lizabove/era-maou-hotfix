@@ -69,4 +69,5 @@ module.exports = {
   // 收尾添笔（`APPEND`）—— 与 K19 同一具真身
   kojo_append_904: k19.kojo_append_19,
   kojo_append_after_904: k19.kojo_append_after_19,
+  emit_fia_urine_palamcng_line: k19.emit_fia_urine_palamcng_line,
 };

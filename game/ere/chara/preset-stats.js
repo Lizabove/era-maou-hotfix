@@ -17,6 +17,9 @@ const { chara } = require('#/facade/chara');
 const { FIXED_HEROINE_BODY, under_bust } = require('#/chara/chara-body');
 const { log_caught_error } = require('#/utils/safe-catch');
 
+/** 标记角色已完成预设初始信仰初始化/旧档迁移，避免后续合法降信仰再读档或重套预设时被误覆写 */
+const SLOT_PRESET_FAITH_INIT = 9470;
+
 /** 角色号 → [等级, 攻击力, 防御力, 基础攻击, 基础防御]（保持 5 元数组契约不变） */
 const PRESET = {
   // 【本地裁决 2026-10-28】云端补丁在这里加过 `17: [1, 15, 15, 15, 15]`（玛奥）。
@@ -111,6 +114,7 @@ const EXTRA_PRESET = {
     kiss: -1,
     cloth: 238, // CFLAG:41 圣女服
     karma: 99,
+    faith: 100, // CFLAG:152 初始信仰值
     named: 1,
     weapon: -1,
     sp_code: 1, // CFLAG:800 = 1
@@ -136,6 +140,7 @@ const EXTRA_PRESET = {
     kiss: -1,
     cloth: 239, // CFLAG:41 天界羽衣
     karma: 200,
+    faith: 100, // CFLAG:152 初始信仰值
     named: 1,
     weapon: -1,
     sp_code: 3, // CFLAG:800 = 3
@@ -251,6 +256,15 @@ function apply_preset_stats(cid) {
     if (extra.karma !== undefined && (era.get(`cflag:${cid}:151`) || 0) === 0) {
       view.chara.善恶值 = extra.karma;
     }
+    if (extra.faith !== undefined) {
+      if (
+        (era.get(`cflag:${cid}:152`) || 0) === 0 &&
+        (era.get(`cflag:${cid}:${SLOT_PRESET_FAITH_INIT}`) || 0) === 0
+      ) {
+        era.set(`cflag:${cid}:152`, extra.faith);
+      }
+      era.set(`cflag:${cid}:${SLOT_PRESET_FAITH_INIT}`, 1);
+    }
     if (extra.named !== undefined) {
       view.chara.命名检查 = extra.named;
     }
@@ -313,4 +327,4 @@ function apply_preset_stats(cid) {
   return true;
 }
 
-module.exports = { PRESET, EXTRA_PRESET, apply_preset_stats };
+module.exports = { PRESET, EXTRA_PRESET, SLOT_PRESET_FAITH_INIT, apply_preset_stats };

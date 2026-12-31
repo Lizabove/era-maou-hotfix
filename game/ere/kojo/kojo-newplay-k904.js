@@ -31,7 +31,7 @@ const { pick_tier, pick_variant, pool_for, resolve_bath_entry, resolve_first_poo
 const { resolve_kojo_addr } = require('#/kojo/kojo-text');
 const { chara_callname, chara_name } = require('#/utils/callname-utils');
 // 复用 K19（菲娅）的文案表与槽位 —— 见文件头
-const { PLAY, SLOT, URETHRA_TIERS, LAST_VARIANT_SLOT, emit_fia_bath_flush_line, emit_fia_com74_drip_line } = require('#/kojo/kojo-newplay-k19');
+const { PLAY, SLOT, URETHRA_TIERS, LAST_VARIANT_SLOT, emit_fia_bath_flush_line, emit_fia_com74_drip_line, resolve_anatomy_entry } = require('#/kojo/kojo-newplay-k19');
 
 /** 模板替换。`{heart}` = 字面 **❤**（U+2764）——与 K19 正文惯例一致（见 `kojo-newplay-k19.js` 的 `fill`）。 */
 function fill(line, names) {
@@ -40,7 +40,7 @@ function fill(line, names) {
       .replace(/\{T\}/g, names.target)
       .replace(/\{P\}/g, names.player)
       .replace(/\{M\}/g, names.master)
-      .replace(/\{heart\}/g, '♡'),
+      .replace(/\{heart\}/g, '❤'),
     names.addr,
   );
 }
@@ -54,22 +54,20 @@ function fill(line, names) {
 async function kojo_newplay_904(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const selectcom = era_flag.selectcom;
-  const table = resolve_bath_entry(selectcom, PLAY[selectcom]);
+  const table = resolve_anatomy_entry(selectcom, resolve_bath_entry(selectcom, PLAY[selectcom]));
   if (!table) {
     return 0;
   }
   const target = era_flag.target;
   const attached =
     era.get(`talent:${target}:85`) === 1 || era.get(`talent:${target}:76`) === 1;
+  const mark2 = era.get(`mark:${target}:2`) || 0;
   const names = {
     target: chara_callname(target),
     player: chara_callname(era_flag.player),
     master: chara_name(0),
-    // 对调教者的称呼：**只有建立了关系（爱慕/淫乱）才叫「主人」**。
-    // 原版的约定见 `kojo-k5-mao.js` —— 初回且无爱慕/淫乱时她根本不称呼，
-    // 只有抗拒（「不要啊啊…」「快点拔掉啊」）；出现「主人」是 85/76 命中之后。
-    // 本项目早期把这层漏了、无条件下写「主人」，此处按关系解析。
-    addr: attached ? '主人' : '你',
+    // 按圣经阶梯：屈服 Lv3 及陷落称「主人」，Lv2 称「魔王大人」，其余称「你」。
+    addr: attached || mark2 >= 3 ? '主人' : mark2 === 2 ? '魔王大人' : '你',
   };
   const slot = SLOT[selectcom];
   const state = era.get(`cflag:${target}:${slot}`) || 0;
@@ -95,6 +93,8 @@ async function kojo_newplay_904(rand) {
     era.get(`mark:${target}:2`) || 0,
   );
   if (state >= tier && open !== 2) {
+    await emit_fia_bath_flush_line(target, selectcom, rand_n, names);
+    await emit_fia_com74_drip_line(target, selectcom, rand_n, names);
     return 1;
   }
   const lines = pool_for(table.tiers, tier);
